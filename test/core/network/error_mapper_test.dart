@@ -1,0 +1,152 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:healthdastaan/core/error/app_exception.dart';
+import 'package:healthdastaan/core/network/error_mapper.dart';
+
+void main() {
+  group('ErrorMapper', () {
+    final requestOptions = RequestOptions(path: '/test');
+
+    test('maps 401 response to UnauthorizedException', () {
+      final dioException = DioException(
+        requestOptions: requestOptions,
+        response: Response(
+          requestOptions: requestOptions,
+          statusCode: 401,
+          data: {
+            'statusCode': 401,
+            'errorCode': 'UNAUTHORIZED',
+            'message': 'Token expired',
+            'requestId': 'req-401',
+          },
+        ),
+      );
+
+      final exception = ErrorMapper.fromDioException(dioException);
+
+      expect(exception, isA<UnauthorizedException>());
+      expect(exception.statusCode, 401);
+      expect(exception.errorCode, 'UNAUTHORIZED');
+      expect(exception.message, 'Token expired');
+      expect(exception.requestId, 'req-401');
+    });
+
+    test('maps 403 response to ForbiddenException', () {
+      final dioException = DioException(
+        requestOptions: requestOptions,
+        response: Response(
+          requestOptions: requestOptions,
+          statusCode: 403,
+          data: {
+            'statusCode': 403,
+            'errorCode': 'FORBIDDEN',
+            'message': 'Insufficient permissions',
+            'requestId': 'req-403',
+          },
+        ),
+      );
+
+      final exception = ErrorMapper.fromDioException(dioException);
+
+      expect(exception, isA<ForbiddenException>());
+      expect(exception.statusCode, 403);
+      expect(exception.errorCode, 'FORBIDDEN');
+    });
+
+    test('maps 404 response to NotFoundException', () {
+      final dioException = DioException(
+        requestOptions: requestOptions,
+        response: Response(
+          requestOptions: requestOptions,
+          statusCode: 404,
+          data: {
+            'statusCode': 404,
+            'errorCode': 'PATIENT_NOT_FOUND',
+            'message': 'Patient record does not exist',
+            'requestId': 'req-404',
+          },
+        ),
+      );
+
+      final exception = ErrorMapper.fromDioException(dioException);
+
+      expect(exception, isA<NotFoundException>());
+      expect(exception.statusCode, 404);
+      expect(exception.errorCode, 'PATIENT_NOT_FOUND');
+    });
+
+    test('maps 500 response to ServerException', () {
+      final dioException = DioException(
+        requestOptions: requestOptions,
+        response: Response(
+          requestOptions: requestOptions,
+          statusCode: 500,
+          data: {
+            'statusCode': 500,
+            'errorCode': 'DATABASE_ERROR',
+            'message': 'Database connection lost',
+            'requestId': 'req-500',
+          },
+        ),
+      );
+
+      final exception = ErrorMapper.fromDioException(dioException);
+
+      expect(exception, isA<ServerException>());
+      expect(exception.statusCode, 500);
+      expect(exception.errorCode, 'DATABASE_ERROR');
+    });
+
+    test('maps validation list message into formatted string', () {
+      final dioException = DioException(
+        requestOptions: requestOptions,
+        response: Response(
+          requestOptions: requestOptions,
+          statusCode: 400,
+          data: {
+            'statusCode': 400,
+            'errorCode': 'VALIDATION_FAILED',
+            'message': ['email must be valid', 'password too short'],
+            'requestId': 'req-400',
+          },
+        ),
+      );
+
+      final exception = ErrorMapper.fromDioException(dioException);
+
+      expect(exception, isA<ApiException>());
+      expect(exception.message, 'email must be valid, password too short');
+      expect(exception.statusCode, 400);
+    });
+
+    test('maps connection timeout to NetworkException', () {
+      final dioException = DioException(
+        requestOptions: requestOptions,
+        type: DioExceptionType.connectionTimeout,
+      );
+
+      final exception = ErrorMapper.fromDioException(dioException);
+
+      expect(exception, isA<NetworkException>());
+      expect(exception.errorCode, 'NETWORK_ERROR');
+    });
+
+    test('maps connection error to NetworkException', () {
+      final dioException = DioException(
+        requestOptions: requestOptions,
+        type: DioExceptionType.connectionError,
+      );
+
+      final exception = ErrorMapper.fromDioException(dioException);
+
+      expect(exception, isA<NetworkException>());
+    });
+
+    test('maps generic non-dio exception to UnknownException', () {
+      final exception = ErrorMapper.fromObject(const FormatException('Corrupt data'));
+
+      expect(exception, isA<UnknownException>());
+      expect(exception.message, contains('Corrupt data'));
+    });
+  });
+}

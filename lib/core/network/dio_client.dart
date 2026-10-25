@@ -1,0 +1,32 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:healthdastaan/core/config/app_config.dart';
+import 'package:healthdastaan/core/network/auth_interceptor.dart';
+import 'package:healthdastaan/core/network/request_id_interceptor.dart';
+import 'package:healthdastaan/core/storage/secure_storage_service.dart';
+
+/// Provider for configured [Dio] instance communicating with the NestJS API.
+final dioProvider = Provider<Dio>((ref) {
+  final config = ref.watch(appConfigProvider);
+  final tokenStorage = ref.watch(tokenStorageProvider);
+
+  final baseOptions = BaseOptions(
+    baseUrl: config.apiBaseUrl,
+    connectTimeout: const Duration(seconds: 15),
+    receiveTimeout: const Duration(seconds: 15),
+    sendTimeout: const Duration(seconds: 15),
+    headers: {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+    },
+  );
+
+  final dio = Dio(baseOptions);
+
+  dio.interceptors.addAll([
+    RequestIdInterceptor(),
+    AuthInterceptor(tokenStorage: tokenStorage),
+  ]);
+
+  return dio;
+});

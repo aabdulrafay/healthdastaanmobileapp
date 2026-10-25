@@ -1,0 +1,140 @@
+import 'package:dio/dio.dart';
+import 'package:healthdastaan/core/error/app_exception.dart';
+
+/// Maps DioExceptions and generic errors into typed [AppException] instances.
+class ErrorMapper {
+  const ErrorMapper._();
+
+  /// Converts a [DioException] into a domain-level [AppException].
+  static AppException fromDioException(DioException dioException) {
+    final response = dioException.response;
+    final statusCode = response?.statusCode;
+
+    // Check request ID from response header or request options
+    final headerRequestId = response?.headers.value('x-request-id') ??
+        dioException.requestOptions.headers['X-Request-Id']?.toString();
+
+    // Check if backend returned structured JSON error:
+    // { statusCode, errorCode, message, requestId }
+    final data = response?.data;
+    if (data is Map<String, dynamic>) {
+      final parsedStatusCode = (data['statusCode'] as num?)?.toInt() ?? statusCode;
+      final parsedErrorCode = data['errorCode']?.toString() ?? 'API_ERROR';
+      final dynamic rawMessage = data['message'];
+      final message = switch (rawMessage) {
+        final List<dynamic> list => list.map((e) => e.toString()).join(', '),
+        final String str => str,
+        null => response?.statusMessage ?? 'An unexpected error occurred.',
+        _ => rawMessage.toString(),
+      };
+      final requestId = data['requestId']?.toString() ?? headerRequestId;
+
+      switch (parsedStatusCode) {
+        case 401:
+          return UnauthorizedException(
+            message: message,
+            statusCode: parsedStatusCode,
+            errorCode: parsedErrorCode,
+            requestId: requestId,
+          );
+        case 403:
+          return ForbiddenException(
+            message: message,
+            statusCode: parsedStatusCode,
+            errorCode: parsedErrorCode,
+            requestId: requestId,
+          );
+        case 404:
+          return NotFoundException(
+            message: message,
+            statusCode: parsedStatusCode,
+            errorCode: parsedErrorCode,
+            requestId: requestId,
+          );
+        default:
+          if (parsedStatusCode != null && parsedStatusCode >= 500) {
+            return ServerException(
+              message: message,
+              statusCode: parsedStatusCode,
+              errorCode: parsedErrorCode,
+              requestId: requestId,
+            );
+          }
+          return ApiException(
+            message: message,
+            statusCode: parsedStatusCode,
+            errorCode: parsedErrorCode,
+            requestId: requestId,
+            details: data['details'],
+          );
+      }
+    }
+
+    // Handle connection/transport level errors
+    switch (dioException.type) {
+      case DioExceptionType.connectionTimeout:
+      case DioExceptionType.sendTimeout:
+      case DioExceptionType.receiveTimeout:
+      case DioExceptionType.transformTimeout:
+        return NetworkException(
+          message: 'Connection timed out. Please try again.',
+          statusCode: statusCode,
+          requestId: headerRequestId,
+        );
+      case DioExceptionType.connectionError:
+        return NetworkException(
+          message: 'Cannot connect to backend server. Check your network or server status.',
+          statusCode: statusCode,
+          requestId: headerRequestId,
+        );
+      case DioExceptionType.cancel:
+        return NetworkException(
+          message: 'Request was cancelled.',
+          statusCode: statusCode,
+          requestId: headerRequestId,
+        );
+      case DioExceptionType.badResponse:
+        final status = statusCode ?? 500;
+        final msg = response?.statusMessage ?? 'Server returned error $status';
+        if (status >= 500) {
+          return ServerException(
+            message: msg,
+            statusCode: status,
+            requestId: headerRequestId,
+          );
+        }
+        return ApiException(
+          message: msg,
+          statusCode: status,
+          requestId: headerRequestId,
+        );
+      case DioExceptionType.badCertificate:
+        return NetworkException(
+          message: 'SSL certificate validation failed.',
+          statusCode: statusCode,
+          requestId: headerRequestId,
+        );
+      case DioExceptionType.unknown:
+        return UnknownException(
+          message: dioException.message ?? 'An unexpected network error occurred.',
+          statusCode: statusCode,
+          requestId: headerRequestId,
+          cause: dioException.error,
+        );
+    }
+  }
+
+  /// Converts any object into an [AppException].
+  static AppException fromObject(Object error) {
+    if (error is AppException) {
+      return error;
+    }
+    if (error is DioException) {
+      return fromDioException(error);
+    }
+    return UnknownException(
+      message: error.toString(),
+      cause: error,
+    );
+  }
+}

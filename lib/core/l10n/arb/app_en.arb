@@ -1,0 +1,111 @@
+{
+  "@@locale": "en",
+  "appTitle": "HealthDastaan",
+  "@appTitle": {
+    "description": "The title of the application"
+  },
+  "tabHome": "Home",
+  "@tabHome": {
+    "description": "Home bottom navigation tab"
+  },
+  "tabBookOfLife": "Book of Life",
+  "@tabBookOfLife": {
+    "description": "Book of Life bottom navigation tab"
+  },
+  "tabMentalHealth": "Mental Health",
+  "@tabMentalHealth": {
+    "description": "Mental Health bottom navigation tab"
+  },
+  "tabDoctors": "Doctors",
+  "@tabDoctors": {
+    "description": "Doctors bottom navigation tab"
+  },
+  "tabProfile": "Profile",
+  "@tabProfile": {
+    "description": "Profile bottom navigation tab"
+  },
+  "systemStatusTitle": "System Status",
+  "@systemStatusTitle": {
+    "description": "Title for the system status screen"
+  },
+  "systemStatusSubtitle": "End-to-end API & Service Connectivity",
+  "@systemStatusSubtitle": {
+    "description": "Subtitle for system status screen"
+  },
+  "backendService": "Backend REST API",
+  "@backendService": {
+    "description": "Label for backend REST API status"
+  },
+  "databaseService": "PostgreSQL Database",
+  "@databaseService": {
+    "description": "Label for database status"
+  },
+  "aiService": "AI Health Service",
+  "@aiService": {
+    "description": "Label for AI service status"
+  },
+  "statusOperational": "Operational",
+  "@statusOperational": {
+    "description": "Status text when service is running"
+  },
+  "statusDegraded": "Degraded",
+  "@statusDegraded": {
+    "description": "Status text when service is degraded"
+  },
+  "statusDown": "Offline / Down",
+  "@statusDown": {
+    "description": "Status text when service is down"
+  },
+  "statusUnknown": "Unknown",
+  "@statusUnknown": {
+    "description": "Status text when service state is unknown"
+  },
+  "refreshStatus": "Refresh Status",
+  "@refreshStatus": {
+    "description": "Button to refresh health status"
+  },
+  "checkingStatus": "Checking service connectivity...",
+  "@checkingStatus": {
+    "description": "Message shown while checking health"
+  },
+  "offlineBannerMessage": "No internet connection. Operating in offline mode.",
+  "@offlineBannerMessage": {
+    "description": "Message shown when offline"
+  },
+  "languageLabel": "Language",
+  "@languageLabel": {
+    "description": "Language selector label"
+  },
+  "english": "English",
+  "@english": {
+    "description": "English language name"
+  },
+  "urdu": "اردو",
+  "@urdu": {
+    "description": "Urdu language name"
+  },
+  "romanUrdu": "Roman Urdu",
+  "@romanUrdu": {
+    "description": "Roman Urdu language name"
+  },
+  "environmentLabel": "Environment",
+  "@environmentLabel": {
+    "description": "Label showing the current flavor environment"
+  },
+  "apiBaseUrlLabel": "API Base URL",
+  "@apiBaseUrlLabel": {
+    "description": "Label showing the active API base URL"
+  },
+  "placeholderScreenContent": "This feature module is under active construction.",
+  "@placeholderScreenContent": {
+    "description": "Placeholder content for unbuilt features"
+  },
+  "retry": "Retry",
+  "@retry": {
+    "description": "Retry button label"
+  },
+  "unexpectedError": "An unexpected error occurred. Please try again.",
+  "@unexpectedError": {
+    "description": "Generic unexpected error message"
+  }
+}

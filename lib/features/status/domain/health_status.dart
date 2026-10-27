@@ -36,7 +36,8 @@ abstract class HealthStatus with _$HealthStatus {
     }
 
     final globalStatus = json['status']?.toString() ?? 'ok';
-    final dbStatus = extractServiceStatus('database');
+    final rawDb = extractServiceStatus('database');
+    final dbStatus = rawDb != 'unknown' ? rawDb : extractServiceStatus('db');
     final aiStatus = extractServiceStatus('ai');
     final backendStatus = json['backend']?.toString() ?? globalStatus;
 

@@ -1,23 +1,26 @@
-name: CI
+name: CI Pipeline
 
 on:
   push:
     branches:
       - main
+      - staging
+      - development
       - 'chore/**'
       - 'feature/**'
       - 'fix/**'
   pull_request:
     branches:
       - main
+      - staging
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  validate-and-build:
-    name: Lint, Test & Dev APK Build
+  validate-and-test:
+    name: Lint, Test & Build Validation
     runs-on: ubuntu-latest
 
     steps:
@@ -36,9 +39,10 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Prepare Dev Environment Config
+      - name: Prepare Environment Configurations
         run: |
           cp env/dev.example.json env/dev.json
+          cp env/staging.example.json env/staging.json
 
       - name: Install Dependencies
         run: flutter pub get
@@ -49,11 +53,14 @@ jobs:
       - name: Run Build Runner
         run: dart run build_runner build --delete-conflicting-outputs
 
-      - name: Analyze Project (Strict Lints)
+      - name: Analyze Code (Very Good Analysis Lints)
         run: flutter analyze
 
-      - name: Run Tests
+      - name: Run Unit & Widget Tests with Coverage
         run: flutter test --coverage
+
+      - name: Build Web Staging Bundle (Validation)
+        run: flutter build web --release -t lib/main.dart --dart-define-from-file=env/staging.json
 
       - name: Build Debug Dev APK
         run: flutter build apk --debug --flavor dev -t lib/main.dart --dart-define-from-file=env/dev.json

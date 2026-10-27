@@ -1,26 +1,198 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:healthdastaan/core/error/app_exception.dart';
+import 'package:healthdastaan/core/network/dio_client.dart';
+import 'package:healthdastaan/core/network/error_mapper.dart';
 import 'package:healthdastaan/features/auth/data/auth_repository.dart';
 import 'package:healthdastaan/features/auth/domain/auth_state.dart';
+import 'package:healthdastaan/features/auth/domain/user_entity.dart';
 
-/// Controller stub for managing authentication state.
+/// Application controller managing user authentication lifecycle and states.
 class AuthController extends Notifier<AuthState> {
   @override
   AuthState build() {
-    return const Unauthenticated();
+    // Listen for session revocation / replay attack events from interceptor
+    ref.listen(sessionExpiryProvider, (prev, next) {
+      if (next > 0) {
+        onSessionExpired();
+      }
+    });
+
+    // Check existing stored tokens and initialize session
+    unawaited(checkAuthStatus());
+    return const AuthInitial();
   }
 
-  Future<void> login(String email, String password) async {
-    state = const AuthLoading();
-    final repository = ref.read(authRepositoryProvider);
-    await repository.login(email: email, password: password);
-    state = const Unauthenticated();
+  /// Checks if stored tokens exist and restores active session.
+  Future<void> checkAuthStatus() async {
+    try {
+      final repository = ref.read(authRepositoryProvider);
+      final user = await repository.getCurrentUser();
+      if (user != null) {
+        state = Authenticated(user);
+      } else {
+        state = const Unauthenticated();
+      }
+    } on Object catch (_) {
+      state = const Unauthenticated();
+    }
   }
 
+  /// Authenticates using identifier (Email or Phone number) and password.
+  Future<UserEntity> login({
+    required String identifier,
+    required String password,
+    String? fcmToken,
+  }) async {
+    state = const AuthLoading(message: 'Authenticating patient...');
+    try {
+      final repository = ref.read(authRepositoryProvider);
+      final user = await repository.login(
+        identifier: identifier,
+        password: password,
+        fcmToken: fcmToken,
+      );
+      state = Authenticated(user);
+      return user;
+    } on AppException catch (e) {
+      state = AuthError(error: e, previousState: const Unauthenticated());
+      rethrow;
+    } on Object catch (e) {
+      final appEx = ErrorMapper.fromObject(e);
+      state = AuthError(error: appEx, previousState: const Unauthenticated());
+      rethrow;
+    }
+  }
+
+  /// Registers a patient and transitions state to [AuthOtpRequired].
+  Future<String> registerPatient({
+    required String password,
+    required String givenName,
+    required String familyName,
+    String? email,
+    String? phone,
+    String? cnic,
+    String? dob,
+    String? gender,
+  }) async {
+    state = const AuthLoading(message: 'Creating patient account...');
+    try {
+      final repository = ref.read(authRepositoryProvider);
+      final userId = await repository.registerPatient(
+        password: password,
+        givenName: givenName,
+        familyName: familyName,
+        email: email,
+        phone: phone,
+        cnic: cnic,
+        dob: dob,
+        gender: gender,
+      );
+      final identifier = (phone != null && phone.trim().isNotEmpty)
+          ? phone.trim()
+          : (email?.trim() ?? userId);
+
+      state = AuthOtpRequired(
+        userId: userId,
+        identifier: identifier,
+        email: email,
+        phone: phone,
+      );
+      return userId;
+    } on AppException catch (e) {
+      state = AuthError(error: e, previousState: const Unauthenticated());
+      rethrow;
+    } on Object catch (e) {
+      final appEx = ErrorMapper.fromObject(e);
+      state = AuthError(error: appEx, previousState: const Unauthenticated());
+      rethrow;
+    }
+  }
+
+  /// Verifies a 6-digit OTP code sent to email or SMS.
+  Future<void> verifyOtp({
+    required String userId,
+    required String code,
+    String purpose = 'verify_account',
+  }) async {
+    state = const AuthLoading(message: 'Verifying security code...');
+    try {
+      final repository = ref.read(authRepositoryProvider);
+      await repository.verifyOtp(
+        userId: userId,
+        code: code,
+        purpose: purpose,
+      );
+      state = const Unauthenticated(
+        message: 'Account verified successfully! Please log in with your credentials.',
+      );
+    } on AppException catch (e) {
+      state = AuthError(error: e, previousState: state);
+      rethrow;
+    } on Object catch (e) {
+      final appEx = ErrorMapper.fromObject(e);
+      state = AuthError(error: appEx, previousState: state);
+      rethrow;
+    }
+  }
+
+  /// Resends verification code.
+  Future<void> resendOtp({
+    required String userId,
+    String? identifier,
+  }) async {
+    try {
+      final repository = ref.read(authRepositoryProvider);
+      await repository.resendOtp(
+        userId: userId,
+        identifier: identifier,
+      );
+    } on AppException catch (e) {
+      state = AuthError(error: e, previousState: state);
+      rethrow;
+    } on Object catch (e) {
+      final appEx = ErrorMapper.fromObject(e);
+      state = AuthError(error: appEx, previousState: state);
+      rethrow;
+    }
+  }
+
+  /// Refreshes user profile data from backend.
+  Future<void> refreshProfile() async {
+    try {
+      final repository = ref.read(authRepositoryProvider);
+      final user = await repository.getProfile();
+      state = Authenticated(user);
+    } on Object catch (_) {}
+  }
+
+  /// Logs out user and destroys tokens locally and remotely.
   Future<void> logout() async {
-    final repository = ref.read(authRepositoryProvider);
-    await repository.logout();
-    state = const Unauthenticated();
+    state = const AuthLoading(message: 'Signing out...');
+    try {
+      final repository = ref.read(authRepositoryProvider);
+      await repository.logout();
+    } finally {
+      state = const Unauthenticated();
+    }
+  }
+
+  /// Callback when silent refresh detects expired/revoked session.
+  void onSessionExpired() {
+    state = const Unauthenticated(
+      message: 'Your session has expired. Please log in again to continue.',
+    );
+  }
+
+  /// Dismisses any active error state.
+  void clearError() {
+    if (state is AuthError) {
+      final prev = (state as AuthError).previousState;
+      state = prev ?? const Unauthenticated();
+    }
   }
 }
 
-final authControllerProvider = NotifierProvider<AuthController, AuthState>(AuthController.new);
+/// Provider for [AuthController].
+final authControllerProvider =
+    NotifierProvider<AuthController, AuthState>(AuthController.new);

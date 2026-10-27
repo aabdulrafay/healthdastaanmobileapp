@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:healthdastaan/core/config/app_environment.dart';
 
@@ -14,10 +15,12 @@ class AppConfig {
     const rawEnv = String.fromEnvironment('ENV_NAME', defaultValue: 'dev');
     final environment = AppEnvironment.fromString(rawEnv);
 
-    // Default base URL fallback based on environment
+    // Default base URL fallback based on environment.
+    // In web development mode, route through the local CORS reverse proxy to bypass browser restrictions.
     final defaultUrl = switch (environment) {
-      AppEnvironment.dev => 'http://10.0.2.2:3000/v1',
-      AppEnvironment.staging => 'https://staging-api.healthdastaan.com/v1',
+      AppEnvironment.dev =>
+        kIsWeb ? 'http://localhost:3000/v1' : 'https://api.healthdastaan.com/v1',
+      AppEnvironment.staging => 'https://api.healthdastaan.com/v1',
       AppEnvironment.prod => 'https://api.healthdastaan.com/v1',
     };
 

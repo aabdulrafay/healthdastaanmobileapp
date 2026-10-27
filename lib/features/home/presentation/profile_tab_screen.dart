@@ -6,10 +6,46 @@ import 'package:healthdastaan/app/theme/theme_provider.dart';
 import 'package:healthdastaan/core/config/app_config.dart';
 import 'package:healthdastaan/core/l10n/l10n.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
+import 'package:healthdastaan/features/auth/application/auth_controller.dart';
+import 'package:healthdastaan/features/auth/domain/auth_state.dart';
 
-/// Profile tab screen styled with Clinical Vitality design system.
+/// Profile tab screen displaying active clinical account, biometric encryption state,
+/// theme preferences, and session management.
 class ProfileTabScreen extends ConsumerWidget {
   const ProfileTabScreen({super.key});
+
+  Future<void> _confirmLogout(BuildContext context, WidgetRef ref) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogCtx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text('Sign Out'),
+        content: const Text(
+          'Are you sure you want to end your current session? All encrypted tokens will be cleared from this device.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogCtx).pop(false),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFBA1A1A),
+            ),
+            onPressed: () => Navigator.of(dialogCtx).pop(true),
+            child: const Text('Sign Out', style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true && context.mounted) {
+      await ref.read(authControllerProvider.notifier).logout();
+      if (context.mounted) {
+        context.go('/auth/login');
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -20,6 +56,7 @@ class ProfileTabScreen extends ConsumerWidget {
     final vitality = context.vitality;
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
+    final authState = ref.watch(authControllerProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -41,51 +78,146 @@ class ProfileTabScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         children: [
-          // Profile Hero Card
-          ClinicalCard(
-            telemetryState: ClinicalTelemetryState.cleared,
-            child: Row(
-              children: [
-                Container(
-                  width: 64,
-                  height: 64,
-                  decoration: BoxDecoration(
-                    gradient: vitality.brandGradient,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Center(
-                    child: Icon(Icons.person_rounded, size: 36, color: Colors.white),
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+          // Profile Hero Card (Dynamic based on AuthState)
+          if (authState is Authenticated) ...[
+            ClinicalCard(
+              telemetryState: ClinicalTelemetryState.cleared,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
                     children: [
-                      Text(
-                        'Patient Account',
-                        style: textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
+                      Container(
+                        width: 64,
+                        height: 64,
+                        decoration: BoxDecoration(
+                          gradient: vitality.brandGradient,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Center(
+                          child: Text(
+                            authState.user.initials,
+                            style: textTheme.titleLarge?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
                         ),
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'ID: HD-88492019',
-                        style: textTheme.bodySmall?.copyWith(
-                          color: colorScheme.outline,
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              authState.user.fullName,
+                              style: textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              authState.user.email ??
+                                  authState.user.phoneNumber ??
+                                  'ID: ${authState.user.id}',
+                              style: textTheme.bodySmall?.copyWith(
+                                color: colorScheme.outline,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Row(
+                              children: [
+                                ClinicalStatusChip(
+                                  label: authState.user.role.toUpperCase(),
+                                  type: ClinicalChipType.normal,
+                                ),
+                                const SizedBox(width: 6),
+                                const ClinicalStatusChip(
+                                  label: 'Biometrics Active',
+                                  type: ClinicalChipType.normal,
+                                ),
+                              ],
+                            ),
+                          ],
                         ),
-                      ),
-                      const SizedBox(height: 6),
-                      const ClinicalStatusChip(
-                        label: 'Biometrics Active',
-                        type: ClinicalChipType.normal,
                       ),
                     ],
                   ),
-                ),
-              ],
+                  if (authState.user.cnic != null &&
+                      authState.user.cnic!.isNotEmpty) ...[
+                    const Divider(height: 24),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'National ID (CNIC)',
+                          style: textTheme.bodySmall?.copyWith(
+                            color: colorScheme.outline,
+                          ),
+                        ),
+                        Text(
+                          authState.user.cnic!,
+                          style: textTheme.bodySmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
             ),
-          ),
+          ] else ...[
+            ClinicalCard(
+              telemetryState: ClinicalTelemetryState.monitoring,
+              child: Row(
+                children: [
+                  Container(
+                    width: 56,
+                    height: 56,
+                    decoration: BoxDecoration(
+                      color: colorScheme.surfaceContainer,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.person_outline_rounded,
+                      size: 32,
+                      color: colorScheme.outline,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Guest / Unauthenticated',
+                          style: textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Sign in to sync medical records & telemetry.',
+                          style: textTheme.bodySmall?.copyWith(
+                            color: colorScheme.outline,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      minimumSize: const Size(80, 36),
+                    ),
+                    onPressed: () => context.push('/auth/login'),
+                    child: const Text('Sign In'),
+                  ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 16),
 
           // Theme mode selector card
@@ -167,6 +299,24 @@ class ProfileTabScreen extends ConsumerWidget {
               ],
             ),
           ),
+
+          // Logout Button if Authenticated
+          if (authState is Authenticated) ...[
+            const SizedBox(height: 24),
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: colorScheme.error,
+                side: BorderSide(color: colorScheme.error.withValues(alpha: 0.5)),
+                padding: const EdgeInsets.symmetric(vertical: 14),
+              ),
+              icon: const Icon(Icons.logout_rounded),
+              label: const Text(
+                'End Clinical Session (Sign Out)',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+              onPressed: () => _confirmLogout(context, ref),
+            ),
+          ],
         ],
       ),
     );

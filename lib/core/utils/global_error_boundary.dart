@@ -23,8 +23,12 @@ class _GlobalErrorBoundaryState extends State<GlobalErrorBoundary> {
     final originalOnError = FlutterError.onError;
     FlutterError.onError = (details) {
       if (mounted) {
-        setState(() {
-          _errorDetails = details;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            setState(() {
+              _errorDetails = details;
+            });
+          }
         });
       }
       originalOnError?.call(details);

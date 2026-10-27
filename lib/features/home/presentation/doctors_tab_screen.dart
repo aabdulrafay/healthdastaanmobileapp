@@ -35,7 +35,7 @@ class DoctorsTabScreen extends StatelessWidget {
                         color: Theme.of(context).colorScheme.surfaceContainer,
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: Icon(Icons.medical_services_rounded, color: vitality.brandCyan, size: 28),
+                      child: Icon(Icons.medical_services_outlined, color: vitality.brandCyan, size: 28),
                     ),
                     const ClinicalStatusChip(
                       label: 'Verified Clinicians',

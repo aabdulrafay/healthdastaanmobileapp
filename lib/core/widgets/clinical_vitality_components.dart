@@ -125,7 +125,7 @@ class ClinicalStatusChip extends StatelessWidget {
     }
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(9999), // full pill
@@ -138,11 +138,15 @@ class ClinicalStatusChip extends StatelessWidget {
             Icon(icon, size: 14, color: text),
             const SizedBox(width: 4),
           ],
-          Text(
-            label,
-            style: (textTheme.labelMedium ?? const TextStyle()).copyWith(
-              color: text,
-              fontWeight: FontWeight.w700,
+          Flexible(
+            child: Text(
+              label,
+              style: (textTheme.labelMedium ?? const TextStyle()).copyWith(
+                color: text,
+                fontWeight: FontWeight.w700,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
         ],
@@ -152,6 +156,7 @@ class ClinicalStatusChip extends StatelessWidget {
 }
 
 /// Vital telemetry meter with brand gradient and track styling.
+/// Responsive and overflow-proof across all device widths.
 class ClinicalVitalsTracker extends StatelessWidget {
   const ClinicalVitalsTracker({
     required this.label,
@@ -190,54 +195,59 @@ class ClinicalVitalsTracker extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: colorScheme.surfaceContainer,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Icon(icon, size: 20, color: vitality.brandCyan),
-                  ),
-                  const SizedBox(width: 10),
-                  Text(
-                    label,
-                    style: textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: colorScheme.surfaceContainer,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(icon, size: 18, color: vitality.brandCyan),
               ),
-              ClinicalStatusChip(
-                label: statusText,
-                type: chipType,
+              const SizedBox(width: 8),
+              Flexible(
+                child: ClinicalStatusChip(
+                  label: statusText,
+                  type: chipType,
+                ),
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 10),
+          Text(
+            label,
+            style: textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 6),
           Row(
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
-              Text(
-                value,
-                style: textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: colorScheme.onSurface,
+              Flexible(
+                child: Text(
+                  value,
+                  style: textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: colorScheme.onSurface,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: 4),
               Text(
                 unit,
-                style: textTheme.labelMedium?.copyWith(
+                style: textTheme.labelSmall?.copyWith(
                   color: colorScheme.outline,
                   fontWeight: FontWeight.w600,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           // Gradient progress bar
           Container(
             height: 6,

@@ -34,7 +34,7 @@ class BookOfLifeTabScreen extends StatelessWidget {
                         color: Theme.of(context).colorScheme.surfaceContainer,
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: Icon(Icons.auto_stories_rounded, color: vitality.brandCyan, size: 28),
+                      child: Icon(Icons.auto_stories_outlined, color: vitality.brandCyan, size: 28),
                     ),
                     const ClinicalStatusChip(
                       label: 'Lifelong PHR',

@@ -1,10 +1,13 @@
 param (
     [Parameter(Mandatory = $true, Position = 0)]
-    [ValidateSet("run-dev", "run-staging", "build-apk-dev", "test", "lint", "gen", "l10n", "clean")]
+    [ValidateSet("run-dev", "run-staging", "run-web", "build-apk-dev", "test", "lint", "gen", "l10n", "clean")]
     [string]$Task
 )
 
 switch ($Task) {
+    "run-web" {
+        flutter run -d chrome -t lib/main.dart --dart-define-from-file=env/dev.json
+    }
     "run-dev" {
         flutter run --flavor dev -t lib/main.dart --dart-define-from-file=env/dev.json
     }

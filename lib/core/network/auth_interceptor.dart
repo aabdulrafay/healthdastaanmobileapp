@@ -1,22 +1,53 @@
+import 'dart:ui';
 import 'package:dio/dio.dart';
 import 'package:healthdastaan/core/storage/secure_storage_service.dart';
 
-/// Interceptor stub for attaching auth headers and handling 401 token refresh.
-/// (Full authentication will be wired in future auth feature milestones).
+/// Interceptor attaching Bearer token & handling silent 401 token refresh automatically.
 class AuthInterceptor extends QueuedInterceptor {
-  AuthInterceptor({required this.tokenStorage});
+  AuthInterceptor({
+    required this.tokenStorage,
+    required this.baseUrl,
+    this.onSessionExpired,
+    this.refreshDio,
+  });
 
   final TokenStorage tokenStorage;
+  final String baseUrl;
+  final VoidCallback? onSessionExpired;
+  final Dio? refreshDio;
+  Dio? _internalRefreshDio;
+
+  Dio get _client {
+    if (refreshDio != null) return refreshDio!;
+    return _internalRefreshDio ??= Dio(
+      BaseOptions(
+        baseUrl: baseUrl,
+        connectTimeout: const Duration(seconds: 10),
+        receiveTimeout: const Duration(seconds: 10),
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
+      ),
+    );
+  }
 
   @override
   Future<void> onRequest(
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
-    // Check if token exists and attach Authorization header
-    final token = await tokenStorage.getAccessToken();
-    if (token != null && token.isNotEmpty) {
-      options.headers['Authorization'] = 'Bearer $token';
+    final path = options.path;
+    final isAuthPublicPath = path.contains('/auth/login') ||
+        path.contains('/auth/refresh') ||
+        path.contains('/auth/register') ||
+        path.contains('/auth/verify-otp');
+
+    if (!isAuthPublicPath) {
+      final token = await tokenStorage.getAccessToken();
+      if (token != null && token.isNotEmpty) {
+        options.headers['Authorization'] = 'Bearer $token';
+      }
     }
     handler.next(options);
   }
@@ -26,14 +57,76 @@ class AuthInterceptor extends QueuedInterceptor {
     DioException err,
     ErrorInterceptorHandler handler,
   ) async {
-    // Stub: 401 Unauthorized token refresh logic
-    if (err.response?.statusCode == 401) {
-      final refreshToken = await tokenStorage.getRefreshToken();
-      if (refreshToken != null && refreshToken.isNotEmpty) {
-        // TODO(healthdastaan): In the auth milestone, call POST /v1/auth/refresh with refreshToken,
-        // persist new tokens via tokenStorage.saveTokens(), and retry err.requestOptions.
+    final path = err.requestOptions.path;
+    final isAuthEndpoint = path.contains('/auth/login') ||
+        path.contains('/auth/refresh') ||
+        path.contains('/auth/register') ||
+        path.contains('/auth/verify-otp');
+
+    // Silent token refresh on 401 Unauthorized
+    if (err.response?.statusCode == 401 && !isAuthEndpoint) {
+      final refreshed = await _attemptTokenRefresh();
+      if (refreshed) {
+        try {
+          final newToken = await tokenStorage.getAccessToken();
+          err.requestOptions.headers['Authorization'] = 'Bearer $newToken';
+
+          final response = await _client.request<dynamic>(
+            err.requestOptions.path,
+            data: err.requestOptions.data,
+            queryParameters: err.requestOptions.queryParameters,
+            options: Options(
+              method: err.requestOptions.method,
+              headers: err.requestOptions.headers,
+              responseType: err.requestOptions.responseType,
+              contentType: err.requestOptions.contentType,
+            ),
+          );
+          return handler.resolve(response);
+        } on Object catch (retryError) {
+          if (retryError is DioException) {
+            return handler.next(retryError);
+          }
+        }
       }
     }
+
     handler.next(err);
+  }
+
+  Future<bool> _attemptTokenRefresh() async {
+    try {
+      final refreshToken = await tokenStorage.getRefreshToken();
+      if (refreshToken == null || refreshToken.isEmpty) {
+        return false;
+      }
+
+      final response = await _client.post<Map<String, dynamic>>(
+        '/auth/refresh',
+        data: {'refreshToken': refreshToken},
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final data = response.data;
+        if (data != null) {
+          final newAccessToken = data['accessToken']?.toString();
+          final newRefreshToken = data['refreshToken']?.toString();
+
+          if (newAccessToken != null && newRefreshToken != null) {
+            await tokenStorage.saveTokens(
+              accessToken: newAccessToken,
+              refreshToken: newRefreshToken,
+            );
+            return true;
+          }
+        }
+      }
+    } on Object catch (_) {
+      // Refresh token expired, revoked, or replay attack detected
+      await tokenStorage.clearTokens();
+      await tokenStorage.clearUserSession();
+      onSessionExpired?.call();
+    }
+    return false;
   }
 }

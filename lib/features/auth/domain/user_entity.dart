@@ -1,14 +1,133 @@
-/// Stub domain entity representing an authenticated user.
+import 'package:flutter/foundation.dart';
+
+/// Domain entity representing an authenticated user in HealthDastaan.
+@immutable
 class UserEntity {
   const UserEntity({
     required this.id,
-    required this.email,
-    required this.fullName,
+    this.email,
     this.phoneNumber,
+    this.role = 'patient',
+    this.status = 'active',
+    this.givenName,
+    this.familyName,
+    this.cnic,
+    this.dob,
+    this.gender,
+    this.profileId,
   });
 
+  factory UserEntity.fromJson(Map<String, dynamic> json) {
+    return UserEntity(
+      id: json['id']?.toString() ?? '',
+      email: json['email']?.toString(),
+      phoneNumber: (json['phoneNumber'] ?? json['phone'])?.toString(),
+      role: json['role']?.toString() ?? 'patient',
+      status: json['status']?.toString() ?? 'active',
+      givenName: json['givenName']?.toString(),
+      familyName: json['familyName']?.toString(),
+      cnic: json['cnic']?.toString(),
+      dob: json['dob']?.toString(),
+      gender: json['gender']?.toString(),
+      profileId: json['profileId']?.toString(),
+    );
+  }
+
   final String id;
-  final String email;
-  final String fullName;
+  final String? email;
   final String? phoneNumber;
+  final String role;
+  final String status;
+  final String? givenName;
+  final String? familyName;
+  final String? cnic;
+  final String? dob;
+  final String? gender;
+  final String? profileId;
+
+  /// Returns full name or fallback representation.
+  String get fullName {
+    final first = givenName?.trim() ?? '';
+    final last = familyName?.trim() ?? '';
+    final combined = '$first $last'.trim();
+    if (combined.isNotEmpty) return combined;
+    if (email != null && email!.isNotEmpty) return email!;
+    if (phoneNumber != null && phoneNumber!.isNotEmpty) return phoneNumber!;
+    return 'Patient';
+  }
+
+  /// Initials for avatars (e.g. "FK" for Fatima Khan).
+  String get initials {
+    final first = givenName?.trim() ?? '';
+    final last = familyName?.trim() ?? '';
+    if (first.isNotEmpty && last.isNotEmpty) {
+      return '${first[0]}${last[0]}'.toUpperCase();
+    }
+    if (first.isNotEmpty) return first[0].toUpperCase();
+    if (email != null && email!.isNotEmpty) return email![0].toUpperCase();
+    return 'P';
+  }
+
+  bool get isPatient => role.toLowerCase() == 'patient';
+  bool get isPractitioner => role.toLowerCase() == 'practitioner';
+  bool get isActive => status.toLowerCase() == 'active';
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'email': email,
+      'phone': phoneNumber,
+      'phoneNumber': phoneNumber,
+      'role': role,
+      'status': status,
+      'givenName': givenName,
+      'familyName': familyName,
+      'cnic': cnic,
+      'dob': dob,
+      'gender': gender,
+      'profileId': profileId,
+    };
+  }
+
+  UserEntity copyWith({
+    String? id,
+    String? email,
+    String? phoneNumber,
+    String? role,
+    String? status,
+    String? givenName,
+    String? familyName,
+    String? cnic,
+    String? dob,
+    String? gender,
+    String? profileId,
+  }) {
+    return UserEntity(
+      id: id ?? this.id,
+      email: email ?? this.email,
+      phoneNumber: phoneNumber ?? this.phoneNumber,
+      role: role ?? this.role,
+      status: status ?? this.status,
+      givenName: givenName ?? this.givenName,
+      familyName: familyName ?? this.familyName,
+      cnic: cnic ?? this.cnic,
+      dob: dob ?? this.dob,
+      gender: gender ?? this.gender,
+      profileId: profileId ?? this.profileId,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is UserEntity &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          email == other.email &&
+          phoneNumber == other.phoneNumber &&
+          role == other.role &&
+          status == other.status;
+
+  @override
+  int get hashCode => Object.hash(id, email, phoneNumber, role, status);
 }

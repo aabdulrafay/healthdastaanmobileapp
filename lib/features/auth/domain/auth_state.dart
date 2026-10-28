@@ -46,6 +46,17 @@ class AuthOtpRequired extends AuthState {
   final String purpose;
 }
 
+/// User requested password reset OTP.
+class AuthPasswordResetOtpRequired extends AuthState {
+  const AuthPasswordResetOtpRequired({
+    required this.identifier,
+    this.message,
+  });
+
+  final String identifier;
+  final String? message;
+}
+
 /// Authentication operation encountered an error.
 class AuthError extends AuthState {
   const AuthError({

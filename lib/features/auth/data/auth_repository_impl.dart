@@ -75,21 +75,25 @@ class AuthRepositoryImpl implements AuthRepository {
     required String password,
     required String givenName,
     required String familyName,
+    String nationalityCode = 'PK',
     String? email,
     String? phone,
     String? cnic,
     String? dob,
     String? gender,
+    bool acceptedTerms = true,
   }) async {
     final request = RegisterPatientRequest(
       password: password,
       givenName: givenName,
       familyName: familyName,
+      nationalityCode: nationalityCode,
       email: email,
       phone: phone,
       cnic: cnic,
       dob: dob,
       gender: gender,
+      acceptedTerms: acceptedTerms,
     );
     return remoteDataSource.registerPatient(request);
   }
@@ -115,6 +119,24 @@ class AuthRepositoryImpl implements AuthRepository {
     return remoteDataSource.resendOtp(
       userId: userId,
       identifier: identifier,
+    );
+  }
+
+  @override
+  Future<String> forgotPassword({required String identifier}) {
+    return remoteDataSource.forgotPassword(identifier: identifier);
+  }
+
+  @override
+  Future<void> resetPassword({
+    required String userId,
+    required String code,
+    required String newPassword,
+  }) {
+    return remoteDataSource.resetPassword(
+      userId: userId,
+      code: code,
+      newPassword: newPassword,
     );
   }
 

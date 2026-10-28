@@ -17,11 +17,13 @@ abstract class AuthRepository {
     required String password,
     required String givenName,
     required String familyName,
+    String nationalityCode = 'PK',
     String? email,
     String? phone,
     String? cnic,
     String? dob,
     String? gender,
+    bool acceptedTerms = true,
   });
 
   /// Verifies a 6-digit OTP code sent for account activation or password reset.
@@ -35,6 +37,18 @@ abstract class AuthRepository {
   Future<void> resendOtp({
     required String userId,
     String? identifier,
+  });
+
+  /// Requests a 6-digit password reset OTP code.
+  Future<String> forgotPassword({
+    required String identifier,
+  });
+
+  /// Verifies the reset OTP and sets a new password.
+  Future<void> resetPassword({
+    required String userId,
+    required String code,
+    required String newPassword,
   });
 
   /// Fetches the fresh user profile from GET /v1/auth/me.

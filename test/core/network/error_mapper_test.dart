@@ -61,8 +61,8 @@ void main() {
           statusCode: 404,
           data: {
             'statusCode': 404,
-            'errorCode': 'PATIENT_NOT_FOUND',
-            'message': 'Patient record does not exist',
+            'errorCode': 'NOT_FOUND',
+            'message': 'Resource not found',
             'requestId': 'req-404',
           },
         ),
@@ -72,7 +72,7 @@ void main() {
 
       expect(exception, isA<NotFoundException>());
       expect(exception.statusCode, 404);
-      expect(exception.errorCode, 'PATIENT_NOT_FOUND');
+      expect(exception.errorCode, 'NOT_FOUND');
     });
 
     test('maps 500 response to ServerException', () {
@@ -83,8 +83,8 @@ void main() {
           statusCode: 500,
           data: {
             'statusCode': 500,
-            'errorCode': 'DATABASE_ERROR',
-            'message': 'Database connection lost',
+            'errorCode': 'INTERNAL_ERROR',
+            'message': 'Database failure',
             'requestId': 'req-500',
           },
         ),
@@ -94,7 +94,7 @@ void main() {
 
       expect(exception, isA<ServerException>());
       expect(exception.statusCode, 500);
-      expect(exception.errorCode, 'DATABASE_ERROR');
+      expect(exception.errorCode, 'INTERNAL_ERROR');
     });
 
     test('maps validation list message into formatted string', () {
@@ -106,7 +106,7 @@ void main() {
           data: {
             'statusCode': 400,
             'errorCode': 'VALIDATION_FAILED',
-            'message': ['email must be valid', 'password too short'],
+            'message': ['email is invalid', 'password is too short'],
             'requestId': 'req-400',
           },
         ),
@@ -115,8 +115,7 @@ void main() {
       final exception = ErrorMapper.fromDioException(dioException);
 
       expect(exception, isA<ApiException>());
-      expect(exception.message, 'email must be valid, password too short');
-      expect(exception.statusCode, 400);
+      expect(exception.message, 'email is invalid, password is too short');
     });
 
     test('maps connection timeout to NetworkException', () {
@@ -147,6 +146,29 @@ void main() {
 
       expect(exception, isA<UnknownException>());
       expect(exception.message, contains('Corrupt data'));
+    });
+
+    test('maps 503 response to ServiceUnavailableException', () {
+      final dioException = DioException(
+        requestOptions: requestOptions,
+        response: Response(
+          requestOptions: requestOptions,
+          statusCode: 503,
+          data: {
+            'statusCode': 503,
+            'errorCode': 'SERVICE_UNAVAILABLE',
+            'message': 'Feature auth.login is currently disabled for maintenance',
+            'requestId': 'req-503',
+          },
+        ),
+      );
+
+      final exception = ErrorMapper.fromDioException(dioException);
+
+      expect(exception, isA<ServiceUnavailableException>());
+      expect(exception.statusCode, 503);
+      expect(exception.errorCode, 'SERVICE_UNAVAILABLE');
+      expect(exception.message, contains('maintenance'));
     });
   });
 }

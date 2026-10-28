@@ -39,6 +39,41 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     return text.startsWith('+') || RegExp(r'^[0-9]+$').hasMatch(text);
   }
 
+  Future<void> _showBlockedDialog(String message) async {
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) {
+        return AlertDialog(
+          icon: const Icon(Icons.block_rounded, color: Color(0xFFBA1A1A), size: 36),
+          title: const Text('Account Restricted'),
+          content: Text(
+            message.isNotEmpty
+                ? message
+                : 'Your account has been restricted by an administrator.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('Dismiss'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.of(ctx).pop();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Please contact support at support@healthdastaan.com'),
+                  ),
+                );
+              },
+              child: const Text('Contact Support'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   Future<void> _handleLogin() async {
     setState(() => _localErrorMessage = null);
     ref.read(authControllerProvider.notifier).clearError();
@@ -81,6 +116,39 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         } else {
           context.go('/home');
         }
+      }
+    } on ForbiddenException catch (e) {
+      if (mounted) {
+        final msg = e.message.toLowerCase();
+        if (msg.contains('pending verification')) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(e.message),
+              action: SnackBarAction(
+                label: 'Verify OTP',
+                onPressed: () => context.push(
+                  Uri(
+                    path: '/auth/verify-otp',
+                    queryParameters: {'identifier': identifier},
+                  ).toString(),
+                ),
+              ),
+            ),
+          );
+        } else if (msg.contains('blocked') || msg.contains('suspended')) {
+          await _showBlockedDialog(e.message);
+        } else {
+          setState(() {
+            _failedAttempts++;
+            _localErrorMessage = e.message;
+          });
+        }
+      }
+    } on ServiceUnavailableException catch (e) {
+      if (mounted) {
+        setState(() {
+          _localErrorMessage = 'Service Temporarily Unavailable: ${e.message}';
+        });
       }
     } on AppException catch (e) {
       if (mounted) {
@@ -208,7 +276,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          'Secure patient access to longitudinal health records & telemetry.',
+                          'Secure access to longitudinal health records & telemetry.',
                           style: textTheme.bodyMedium?.copyWith(
                             color: colorScheme.outline,
                           ),
@@ -377,7 +445,31 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             return null;
                           },
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 8),
+
+                        // Forgot password button
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton(
+                            onPressed: () async {
+                              final raw = _identifierController.text.trim();
+                              await context.push(
+                                Uri(
+                                  path: '/auth/forgot-password',
+                                  queryParameters: raw.isNotEmpty ? {'identifier': raw} : null,
+                                ).toString(),
+                              );
+                            },
+                            child: Text(
+                              'Forgot Password?',
+                              style: TextStyle(
+                                color: vitality.brandCyan,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
 
                         // Lockout info note
                         Row(
@@ -395,7 +487,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 24),
+                        const SizedBox(height: 20),
 
                         // Authenticate Button
                         ElevatedButton(

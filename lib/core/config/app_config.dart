@@ -25,7 +25,21 @@ class AppConfig {
     };
 
     const rawBaseUrl = String.fromEnvironment('API_BASE_URL');
-    final apiBaseUrl = rawBaseUrl.isNotEmpty ? rawBaseUrl : defaultUrl;
+    var apiBaseUrl = rawBaseUrl.isNotEmpty ? rawBaseUrl : defaultUrl;
+
+    // When running in a web browser locally on localhost/127.0.0.1, browsers strictly enforce CORS.
+    // The remote cloud backend rejects requests originated from localhost origins.
+    // In that local web runtime, redirect traffic through the local CORS reverse proxy (port 3000)
+    // which forwards all calls to https://api.healthdastaan.com.
+    if (kIsWeb) {
+      final host = Uri.base.host;
+      if (host == 'localhost' || host == '127.0.0.1') {
+        if (!apiBaseUrl.contains('localhost:3000') &&
+            !apiBaseUrl.contains('127.0.0.1:3000')) {
+          apiBaseUrl = 'http://localhost:3000/v1';
+        }
+      }
+    }
 
     final appName = switch (environment) {
       AppEnvironment.dev => 'HealthDastaan Dev',

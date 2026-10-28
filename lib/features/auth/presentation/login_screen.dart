@@ -251,7 +251,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               shape: BoxShape.circle,
                               boxShadow: [
                                 BoxShadow(
-                                  color: vitality.brandPrimary.withValues(alpha: 0.2),
+                                  color: vitality.brandPrimary.withAlpha(50),
                                   blurRadius: 16,
                                   offset: const Offset(0, 4),
                                 ),
@@ -276,7 +276,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          'Secure access to longitudinal health records & telemetry.',
+                          'Secure access for Patients and Healthcare Practitioners.',
                           style: textTheme.bodyMedium?.copyWith(
                             color: colorScheme.outline,
                           ),
@@ -290,13 +290,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
                               color: isErrorBanner
-                                  ? colorScheme.errorContainer.withValues(alpha: 0.7)
+                                  ? colorScheme.errorContainer.withAlpha(180)
                                   : vitality.statusClearedBg,
                               borderRadius: BorderRadius.circular(10),
                               border: Border.all(
                                 color: isErrorBanner
-                                    ? colorScheme.error.withValues(alpha: 0.4)
-                                    : vitality.statusClearedText.withValues(alpha: 0.3),
+                                    ? colorScheme.error.withAlpha(100)
+                                    : vitality.statusClearedText.withAlpha(80),
                               ),
                             ),
                             child: Row(
@@ -333,10 +333,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFBA1A1A).withValues(alpha: 0.1),
+                              color: const Color(0xFFBA1A1A).withAlpha(25),
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(
-                                color: const Color(0xFFBA1A1A).withValues(alpha: 0.3),
+                                color: const Color(0xFFBA1A1A).withAlpha(75),
                               ),
                             ),
                             child: Row(
@@ -374,7 +374,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           onChanged: (_) => setState(() {}),
                           decoration: InputDecoration(
                             labelText: 'Email or Mobile Number',
-                            hintText: 'patient@example.com or +923001234567',
+                            hintText: 'user@example.com or +923001234567',
                             prefixIcon: Icon(
                               _isPhoneIdentifier
                                   ? Icons.phone_android_rounded
@@ -502,7 +502,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                   ),
                                 )
                               : const Text(
-                                  'Authenticate Patient',
+                                  'Sign In',
                                   style: TextStyle(fontWeight: FontWeight.w700),
                                 ),
                         ),
@@ -511,7 +511,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ),
                   const SizedBox(height: 20),
 
-                  // Navigation Links
+                  // Navigation Links: Patient & Doctor Registration
                   Wrap(
                     alignment: WrapAlignment.center,
                     crossAxisAlignment: WrapCrossAlignment.center,
@@ -528,6 +528,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           'Register as Patient',
                           style: TextStyle(
                             color: vitality.brandCyan,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        '|',
+                        style: TextStyle(color: colorScheme.outline),
+                      ),
+                      TextButton(
+                        onPressed: () => context.push('/auth/register-practitioner'),
+                        child: Text(
+                          'Register as Doctor',
+                          style: TextStyle(
+                            color: vitality.brandPrimary,
                             fontWeight: FontWeight.w700,
                           ),
                         ),

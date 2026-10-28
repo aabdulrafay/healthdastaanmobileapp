@@ -81,6 +81,24 @@ class AuthValidator {
     r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#^()_+\-=[\]{}|;:,.<>])[A-Za-z\d@$!%*?&#^()_+\-=[\]{}|;:,.<>]{8,}$',
   );
 
+  /// Valid practitioner medical specialties with human-readable labels.
+  static const Map<String, String> practitionerCategories = {
+    'psychiatrist': 'Psychiatrist',
+    'clinical_psychologist': 'Clinical Psychologist',
+    'counselling_psychologist': 'Counselling Psychologist',
+    'psychotherapist': 'Psychotherapist',
+    'counselor': 'Counselor',
+    'psychiatric_nurse': 'Psychiatric Nurse',
+    'psychiatric_social_worker': 'Psychiatric Social Worker',
+    'school_counselor': 'School Counselor',
+    'child_adolescent_specialist': 'Child & Adolescent Specialist',
+    'couples_family_therapist': 'Couples & Family Therapist',
+    'addiction_counselor': 'Addiction Counselor',
+    'occupational_therapist': 'Occupational Therapist',
+    'general_physician': 'General Physician',
+    'peer_support_worker': 'Peer Support Worker',
+  };
+
   /// Validates standard email address.
   static bool isValidEmail(String? value) {
     if (value == null) return false;
@@ -257,6 +275,40 @@ class AuthValidator {
     final minDate = DateTime(now.year - 125, now.month, now.day);
     if (date.isAfter(now) || date.isBefore(minDate)) {
       return 'dateOfBirth must be a valid date in the past within 125 years';
+    }
+    return null;
+  }
+
+  /// Validates practitioner medical registration / council license number (3 to 50 chars).
+  static String? validateRegistrationNumber(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Registration number is required';
+    }
+    final trimmed = value.trim();
+    if (trimmed.length < 3 || trimmed.length > 50) {
+      return 'Registration number must be between 3 and 50 characters';
+    }
+    return null;
+  }
+
+  /// Validates practitioner specialty category against backend allowed enum values.
+  static String? validateCategory(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Please select a valid practitioner specialty category';
+    }
+    if (!practitionerCategories.containsKey(value.trim())) {
+      return 'Please select a valid practitioner specialty category';
+    }
+    return null;
+  }
+
+  /// Validates country of registration (ISO 3166-1 alpha-2).
+  static String? validateRegistrationCountry(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return null; // Defaults to 'PK'
+    }
+    if (!_iso2CountryRegExp.hasMatch(value.trim())) {
+      return 'registrationCountry must be a 2-letter ISO country code';
     }
     return null;
   }

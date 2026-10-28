@@ -10,7 +10,7 @@ import 'package:healthdastaan/features/auth/application/auth_controller.dart';
 import 'package:healthdastaan/features/auth/domain/auth_state.dart';
 
 /// Profile tab screen displaying active clinical account, biometric encryption state,
-/// theme preferences, and session management.
+/// dual-role privileges, theme preferences, and session management.
 class ProfileTabScreen extends ConsumerWidget {
   const ProfileTabScreen({super.key});
 
@@ -125,13 +125,26 @@ class ProfileTabScreen extends ConsumerWidget {
                               ),
                             ),
                             const SizedBox(height: 6),
-                            Row(
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 4,
                               children: [
-                                ClinicalStatusChip(
-                                  label: authState.user.role.toUpperCase(),
-                                  type: ClinicalChipType.normal,
-                                ),
-                                const SizedBox(width: 6),
+                                if (authState.user.isDualRole) ...[
+                                  const ClinicalStatusChip(
+                                    label: 'PATIENT & PRACTITIONER',
+                                    type: ClinicalChipType.review,
+                                  ),
+                                ] else if (authState.user.isPractitioner) ...[
+                                  const ClinicalStatusChip(
+                                    label: 'HEALTHCARE PRACTITIONER',
+                                    type: ClinicalChipType.normal,
+                                  ),
+                                ] else ...[
+                                  const ClinicalStatusChip(
+                                    label: 'PATIENT',
+                                    type: ClinicalChipType.normal,
+                                  ),
+                                ],
                                 const ClinicalStatusChip(
                                   label: 'Biometrics Active',
                                   type: ClinicalChipType.normal,
@@ -167,6 +180,104 @@ class ProfileTabScreen extends ConsumerWidget {
                 ],
               ),
             ),
+
+            // Role-Based Expansion: Doctor Portal vs Link Doctor Profile
+            const SizedBox(height: 14),
+            if (authState.user.isPractitioner) ...[
+              ClinicalCard(
+                telemetryState: ClinicalTelemetryState.cleared,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.verified_user_rounded,
+                          color: vitality.brandEmerald,
+                          size: 24,
+                        ),
+                        const SizedBox(width: 10),
+                        Text(
+                          'Practitioner Clinical Portal',
+                          style: textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const Spacer(),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: vitality.brandEmerald.withAlpha(30),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            'Active Privileges',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: vitality.brandEmerald,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Access longitudinal patient records, electronic prescriptions, and teleconsultation sessions.',
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colorScheme.outline,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ] else ...[
+              // Patient-only user: invite to link doctor credentials
+              ClinicalCard(
+                telemetryState: ClinicalTelemetryState.monitoring,
+                onTap: () => context.push('/auth/register-practitioner'),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: vitality.brandPrimary.withAlpha(25),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Icon(
+                        Icons.medical_services_outlined,
+                        color: vitality.brandPrimary,
+                        size: 24,
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Are you a Healthcare Provider?',
+                            style: textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          Text(
+                            'Link your medical license to unlock Doctor tools on your unified login.',
+                            style: textTheme.bodySmall?.copyWith(
+                              color: colorScheme.outline,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right_rounded),
+                  ],
+                ),
+              ),
+            ],
           ] else ...[
             ClinicalCard(
               telemetryState: ClinicalTelemetryState.monitoring,
@@ -306,7 +417,7 @@ class ProfileTabScreen extends ConsumerWidget {
             OutlinedButton.icon(
               style: OutlinedButton.styleFrom(
                 foregroundColor: colorScheme.error,
-                side: BorderSide(color: colorScheme.error.withValues(alpha: 0.5)),
+                side: BorderSide(color: colorScheme.error.withAlpha(128)),
                 padding: const EdgeInsets.symmetric(vertical: 14),
               ),
               icon: const Icon(Icons.logout_rounded),

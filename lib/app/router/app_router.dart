@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/features/auth/presentation/forgot_password_screen.dart';
 import 'package:healthdastaan/features/auth/presentation/login_screen.dart';
+import 'package:healthdastaan/features/auth/presentation/register_practitioner_screen.dart';
 import 'package:healthdastaan/features/auth/presentation/register_screen.dart';
 import 'package:healthdastaan/features/auth/presentation/reset_password_screen.dart';
 import 'package:healthdastaan/features/auth/presentation/verify_otp_screen.dart';
@@ -91,6 +92,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: 'register',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const RegisterScreen(),
+      ),
+      GoRoute(
+        path: '/auth/register-practitioner',
+        name: 'registerPractitioner',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const RegisterPractitionerScreen(),
       ),
       GoRoute(
         path: '/auth/forgot-password',

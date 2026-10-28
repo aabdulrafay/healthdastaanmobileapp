@@ -391,14 +391,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                 : 'Passport or ID number',
                             prefixIcon: const Icon(Icons.badge_outlined),
                           ),
-                          validator: (val) {
-                            if (val != null && val.trim().isNotEmpty) {
-                              if (_nationalityCode == 'PK' && !AuthValidator.isValidCnic(val)) {
-                                return 'CNIC must be 13 digits (e.g. 42101-1234567-1)';
-                              }
-                            }
-                            return null;
-                          },
+                          validator: (val) => AuthValidator.validateNationalId(
+                            val,
+                            nationalityCode: _nationalityCode,
+                          ),
                         ),
                         const SizedBox(height: 16),
 
@@ -469,11 +465,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                   setState(() => _obscurePassword = !_obscurePassword),
                             ),
                           ),
-                          validator: (val) {
-                            if (val == null || val.isEmpty) return 'Password is required';
-                            if (val.length < 8) return 'Minimum 8 characters';
-                            return null;
-                          },
+                          validator: AuthValidator.validatePasswordField,
                         ),
                         const SizedBox(height: 10),
 

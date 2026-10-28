@@ -2,8 +2,9 @@
 class RegisterPatientRequest {
   const RegisterPatientRequest({
     required this.password,
-    required this.givenName,
-    required this.familyName,
+    this.givenName,
+    this.familyName,
+    this.fullName,
     this.nationalityCode = 'PK',
     this.email,
     this.phone,
@@ -14,8 +15,9 @@ class RegisterPatientRequest {
   });
 
   final String password;
-  final String givenName;
-  final String familyName;
+  final String? givenName;
+  final String? familyName;
+  final String? fullName;
   final String nationalityCode;
   final String? email;
   final String? phone;
@@ -27,11 +29,25 @@ class RegisterPatientRequest {
   Map<String, dynamic> toJson() {
     final map = <String, dynamic>{
       'password': password,
-      'givenName': givenName.trim(),
-      'familyName': familyName.trim(),
       'nationality_code': nationalityCode.trim().toUpperCase(),
       'acceptedTerms': acceptedTerms,
     };
+
+    if (givenName != null && givenName!.trim().isNotEmpty) {
+      map['givenName'] = givenName!.trim();
+    }
+    if (familyName != null && familyName!.trim().isNotEmpty) {
+      map['familyName'] = familyName!.trim();
+    }
+    if (fullName != null && fullName!.trim().isNotEmpty) {
+      map['fullName'] = fullName!.trim();
+    } else if (givenName != null && givenName!.trim().isNotEmpty) {
+      final fName = familyName?.trim() ?? '';
+      map['fullName'] = fName.isNotEmpty
+          ? '${givenName!.trim()} $fName'
+          : givenName!.trim();
+    }
+
     if (email != null && email!.trim().isNotEmpty) {
       map['email'] = email!.trim();
     }
@@ -40,11 +56,9 @@ class RegisterPatientRequest {
     }
     if (cnic != null && cnic!.trim().isNotEmpty) {
       map['nationalId'] = cnic!.trim();
-      map['cnic'] = cnic!.trim();
     }
     if (dob != null && dob!.trim().isNotEmpty) {
       map['dateOfBirth'] = dob!.trim();
-      map['dob'] = dob!.trim();
     }
     if (gender != null && gender!.trim().isNotEmpty) {
       map['gender'] = gender!.trim();

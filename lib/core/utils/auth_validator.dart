@@ -45,20 +45,40 @@ class PasswordValidationResult {
   }
 }
 
-/// Centralized security validation utility for patient authentication and registration.
+/// Centralized security validation utility matching backend specifications exactly.
 class AuthValidator {
   const AuthValidator._();
 
+  /// RFC 5322 compliant email regex matching backend
   static final RegExp _emailRegExp = RegExp(
-    r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+-/=?^_`{|}~]+@[a-zA-Z0-9-]+\.[a-zA-Z]+",
+    r'^[a-zA-Z0-9.!#$%&’*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+$',
   );
 
-  static final RegExp _pakistaniPhoneRegExp = RegExp(
+  /// Phone regex supporting both international E.164 and local PK format
+  /// Matches backend `/^(\+?[1-9]\d{7,14}|03\d{9})$/`
+  static final RegExp _phoneRegExp = RegExp(
+    r'^(\+?[1-9]\d{7,14}|03\d{9})$',
+  );
+
+  /// Pakistani mobile number detection pattern for normalization
+  static final RegExp _pakistaniMobileDetect = RegExp(
     r'^(?:\+92|0092|92|0)?(3[0-9]{9})$',
   );
 
+  /// Pakistani CNIC regex: 13 digits with optional hyphens (5-7-1)
   static final RegExp _cnicRegExp = RegExp(
-    r'^[0-9]{5}-[0-9]{7}-[0-9]{1}$',
+    r'^\d{5}-?\d{7}-?\d{1}$',
+  );
+
+  /// OTP regex: strictly 6 numeric digits
+  static final RegExp _otpRegExp = RegExp(r'^\d{6}$');
+
+  /// ISO 3166-1 alpha-2 nationality code: exactly 2 letters
+  static final RegExp _iso2CountryRegExp = RegExp(r'^[A-Za-z]{2}$');
+
+  /// Strong password regex matching backend
+  static final RegExp _strongPasswordRegExp = RegExp(
+    r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#^()_+\-=[\]{}|;:,.<>])[A-Za-z\d@$!%*?&#^()_+\-=[\]{}|;:,.<>]{8,}$',
   );
 
   /// Validates standard email address.
@@ -69,32 +89,73 @@ class AuthValidator {
     return _emailRegExp.hasMatch(trimmed);
   }
 
-  /// Validates Pakistani mobile phone number (+923..., 03..., 923...).
+  /// Form field validator for email.
+  static String? validateEmail(String? value, {bool required = false}) {
+    if (value == null || value.trim().isEmpty) {
+      return required ? 'Please provide an email address' : null;
+    }
+    if (!isValidEmail(value)) {
+      return 'Please provide a valid email address';
+    }
+    return null;
+  }
+
+  /// Validates phone number against backend spec (E.164 or PK 03XXXXXXXXX).
   static bool isValidPhone(String? value) {
     if (value == null) return false;
     final clean = value.replaceAll(RegExp(r'[\s\-]'), '');
-    return _pakistaniPhoneRegExp.hasMatch(clean);
+    if (clean.isEmpty) return false;
+    return _phoneRegExp.hasMatch(clean);
+  }
+
+  /// Form field validator for phone.
+  static String? validatePhone(String? value, {bool required = false}) {
+    if (value == null || value.trim().isEmpty) {
+      return required ? 'Phone number is required' : null;
+    }
+    if (!isValidPhone(value)) {
+      return 'Phone number must be a valid E.164 or mobile format (e.g. +923001234567)';
+    }
+    return null;
   }
 
   /// Normalizes Pakistani phone number into standard international format (+923001234567).
   static String? normalizePhone(String? value) {
     if (value == null) return null;
     final clean = value.replaceAll(RegExp(r'[\s\-]'), '');
-    final match = _pakistaniPhoneRegExp.firstMatch(clean);
+    final match = _pakistaniMobileDetect.firstMatch(clean);
     if (match != null) {
       final subscriber = match.group(1);
       return '+92$subscriber';
     }
-    return value.trim();
+    return clean;
   }
 
-  /// Validates CNIC format (13 digits or formatted 42101-1234567-1).
+  /// Validates CNIC format for PK or passport/ID length for international nationals.
   static bool isValidCnic(String? value) {
     if (value == null) return false;
     final trimmed = value.trim();
     if (_cnicRegExp.hasMatch(trimmed)) return true;
     final rawDigits = trimmed.replaceAll(RegExp(r'\D'), '');
     return rawDigits.length == 13;
+  }
+
+  /// Validates national ID according to nationality code.
+  static String? validateNationalId(String? value, {String nationalityCode = 'PK'}) {
+    if (value == null || value.trim().isEmpty) {
+      return null; // Optional field
+    }
+    final trimmed = value.trim();
+    if (nationalityCode.toUpperCase() == 'PK') {
+      if (!isValidCnic(trimmed)) {
+        return 'CNIC must match format: 42101-1234567-1 (13 digits)';
+      }
+    } else {
+      if (trimmed.length < 4 || trimmed.length > 30) {
+        return 'nationalId must be between 4 and 30 characters';
+      }
+    }
+    return null;
   }
 
   /// Formats raw digits into standard Pakistani CNIC format (XXXXX-XXXXXXX-X).
@@ -115,10 +176,52 @@ class AuthValidator {
     return RegExp(r"^[a-zA-Z\s\-']+$").hasMatch(trimmed);
   }
 
+  /// Form field validator for name.
+  static String? validateName(String? value, {String label = 'Name'}) {
+    if (value == null || value.trim().isEmpty) {
+      return '$label is required';
+    }
+    if (value.trim().length < 2) {
+      return '$label must be at least 2 characters long';
+    }
+    if (!isValidName(value)) {
+      return '$label must contain letters, spaces, or hyphens only';
+    }
+    return null;
+  }
+
   /// Validates OTP code: exactly 6 numeric digits.
   static bool isValidOtp(String? value) {
     if (value == null) return false;
-    return RegExp(r'^\d{6}$').hasMatch(value.trim());
+    return _otpRegExp.hasMatch(value.trim());
+  }
+
+  /// Form field validator for OTP.
+  static String? validateOtp(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'OTP code is required';
+    }
+    if (!isValidOtp(value)) {
+      return 'OTP code must be exactly 6 numeric digits';
+    }
+    return null;
+  }
+
+  /// Validates nationality code: ISO 3166-1 alpha-2 (2 uppercase letters).
+  static bool isValidNationality(String? value) {
+    if (value == null) return false;
+    return _iso2CountryRegExp.hasMatch(value.trim());
+  }
+
+  /// Form field validator for nationality.
+  static String? validateNationality(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Nationality is required';
+    }
+    if (!isValidNationality(value)) {
+      return 'nationality_code must be a 2-letter ISO country code';
+    }
+    return null;
   }
 
   /// Evaluates password strength criteria.
@@ -129,7 +232,32 @@ class AuthValidator {
       hasUppercase: RegExp('[A-Z]').hasMatch(pwd),
       hasLowercase: RegExp('[a-z]').hasMatch(pwd),
       hasNumber: RegExp('[0-9]').hasMatch(pwd),
-      hasSpecialChar: RegExp(r'[!@#\$%^&*(),.?":{}|<>]').hasMatch(pwd),
+      hasSpecialChar: RegExp(r'[@$!%*?&#^()_+\-=[\]{}|;:,.<>]').hasMatch(pwd),
     );
+  }
+
+  /// Comprehensive password field validator returning exact backend requirement message.
+  static String? validatePasswordField(String? value) {
+    if (value == null || value.isEmpty) {
+      return 'Password is required';
+    }
+    if (value.length < 8) {
+      return 'Password must be at least 8 characters long';
+    }
+    if (!_strongPasswordRegExp.hasMatch(value)) {
+      return 'Password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, one number, and one special character';
+    }
+    return null;
+  }
+
+  /// Validates date of birth: must be valid past date within 125 years.
+  static String? validateDob(DateTime? date) {
+    if (date == null) return null;
+    final now = DateTime.now();
+    final minDate = DateTime(now.year - 125, now.month, now.day);
+    if (date.isAfter(now) || date.isBefore(minDate)) {
+      return 'dateOfBirth must be a valid date in the past within 125 years';
+    }
+    return null;
   }
 }

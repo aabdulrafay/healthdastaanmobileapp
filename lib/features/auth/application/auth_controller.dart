@@ -113,6 +113,65 @@ class AuthController extends Notifier<AuthState> {
     }
   }
 
+  /// Registers a healthcare practitioner or links practitioner profile to an existing account.
+  Future<String> registerPractitioner({
+    required String password,
+    required String registrationNumber,
+    required String category,
+    required String givenName,
+    required String familyName,
+    String nationalityCode = 'PK',
+    String registrationCountry = 'PK',
+    String registrationAuthority = 'PMDC',
+    String? qualification,
+    String? bio,
+    String? email,
+    String? phone,
+    String? cnic,
+    String? gender,
+    bool acceptedTerms = true,
+  }) async {
+    state = const AuthLoading(message: 'Registering practitioner credentials...');
+    try {
+      final repository = ref.read(authRepositoryProvider);
+      final userId = await repository.registerPractitioner(
+        password: password,
+        registrationNumber: registrationNumber,
+        category: category,
+        givenName: givenName,
+        familyName: familyName,
+        nationalityCode: nationalityCode,
+        registrationCountry: registrationCountry,
+        registrationAuthority: registrationAuthority,
+        qualification: qualification,
+        bio: bio,
+        email: email,
+        phone: phone,
+        cnic: cnic,
+        gender: gender,
+        acceptedTerms: acceptedTerms,
+      );
+      final identifier = (phone != null && phone.trim().isNotEmpty)
+          ? phone.trim()
+          : (email?.trim() ?? userId);
+
+      state = AuthOtpRequired(
+        userId: userId,
+        identifier: identifier,
+        email: email,
+        phone: phone,
+      );
+      return userId;
+    } on AppException catch (e) {
+      state = AuthError(error: e, previousState: const Unauthenticated());
+      rethrow;
+    } on Object catch (e) {
+      final appEx = ErrorMapper.fromObject(e);
+      state = AuthError(error: appEx, previousState: const Unauthenticated());
+      rethrow;
+    }
+  }
+
   /// Verifies a 6-digit OTP code sent to email or SMS.
   Future<void> verifyOtp({
     required String userId,

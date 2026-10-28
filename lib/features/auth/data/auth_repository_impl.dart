@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:healthdastaan/core/storage/secure_storage_service.dart';
 import 'package:healthdastaan/features/auth/data/auth_remote_data_source.dart';
 import 'package:healthdastaan/features/auth/data/models/register_patient_request.dart';
+import 'package:healthdastaan/features/auth/data/models/register_practitioner_request.dart';
 import 'package:healthdastaan/features/auth/domain/auth_repository.dart';
 import 'package:healthdastaan/features/auth/domain/user_entity.dart';
 
@@ -96,6 +97,44 @@ class AuthRepositoryImpl implements AuthRepository {
       acceptedTerms: acceptedTerms,
     );
     return remoteDataSource.registerPatient(request);
+  }
+
+  @override
+  Future<String> registerPractitioner({
+    required String password,
+    required String registrationNumber,
+    required String category,
+    required String givenName,
+    required String familyName,
+    String nationalityCode = 'PK',
+    String registrationCountry = 'PK',
+    String registrationAuthority = 'PMDC',
+    String? qualification,
+    String? bio,
+    String? email,
+    String? phone,
+    String? cnic,
+    String? gender,
+    bool acceptedTerms = true,
+  }) async {
+    final request = RegisterPractitionerRequest(
+      password: password,
+      registrationNumber: registrationNumber,
+      category: category,
+      givenName: givenName,
+      familyName: familyName,
+      nationalityCode: nationalityCode,
+      registrationCountry: registrationCountry,
+      registrationAuthority: registrationAuthority,
+      qualification: qualification,
+      bio: bio,
+      email: email,
+      phone: phone,
+      cnic: cnic,
+      gender: gender,
+      acceptedTerms: acceptedTerms,
+    );
+    return remoteDataSource.registerPractitioner(request);
   }
 
   @override

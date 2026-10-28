@@ -6,11 +6,13 @@ import 'package:healthdastaan/core/network/dio_client.dart';
 import 'package:healthdastaan/core/network/error_mapper.dart';
 import 'package:healthdastaan/features/auth/data/models/auth_response_dto.dart';
 import 'package:healthdastaan/features/auth/data/models/register_patient_request.dart';
+import 'package:healthdastaan/features/auth/data/models/register_practitioner_request.dart';
 import 'package:healthdastaan/features/auth/domain/user_entity.dart';
 
 /// Contract for making remote HTTP calls to NestJS auth endpoints.
 abstract class AuthRemoteDataSource {
   Future<String> registerPatient(RegisterPatientRequest request);
+  Future<String> registerPractitioner(RegisterPractitionerRequest request);
   Future<void> verifyOtp({
     required String userId,
     required String code,
@@ -69,6 +71,28 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       if (userId == null || userId.isEmpty) {
         throw const ApiException(
           message: 'Registration completed but user ID was not returned by server.',
+        );
+      }
+      return userId;
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDioException(e);
+    } on Object catch (e) {
+      throw ErrorMapper.fromObject(e);
+    }
+  }
+
+  @override
+  Future<String> registerPractitioner(RegisterPractitionerRequest request) async {
+    try {
+      final response = await dio.post<Map<String, dynamic>>(
+        '/auth/register/practitioner',
+        data: request.toJson(),
+      );
+      final data = response.data;
+      final userId = (data?['userId'] ?? data?['id'])?.toString();
+      if (userId == null || userId.isEmpty) {
+        throw const ApiException(
+          message: 'Practitioner registration completed but user ID was not returned by server.',
         );
       }
       return userId;

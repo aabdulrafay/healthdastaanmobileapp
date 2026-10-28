@@ -40,8 +40,9 @@ void main() {
     expect(find.text('Clinical Authentication'), findsOneWidget);
     expect(find.text('Email or Mobile Number'), findsOneWidget);
     expect(find.text('Password'), findsOneWidget);
-    expect(find.text('Authenticate Patient'), findsOneWidget);
+    expect(find.text('Sign In'), findsOneWidget);
     expect(find.text('Register as Patient'), findsOneWidget);
+    expect(find.text('Register as Doctor'), findsOneWidget);
     expect(find.text('Enter Verification Code (OTP)'), findsOneWidget);
   });
 
@@ -50,7 +51,7 @@ void main() {
     await tester.pumpWidget(buildTestWidget());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Authenticate Patient'));
+    await tester.tap(find.text('Sign In'));
     await tester.pumpAndSettle();
 
     expect(find.text('Please enter your email or phone number'), findsOneWidget);
@@ -84,7 +85,7 @@ void main() {
       'Password123!',
     );
 
-    await tester.tap(find.text('Authenticate Patient'));
+    await tester.tap(find.text('Sign In'));
     await tester.pump();
 
     verify(

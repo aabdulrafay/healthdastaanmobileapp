@@ -596,6 +596,29 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   ),
                   const SizedBox(height: 20),
 
+                  // Healthcare provider link
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        'Healthcare Provider or Doctor?',
+                        style: textTheme.bodyMedium?.copyWith(color: colorScheme.outline),
+                      ),
+                      TextButton(
+                        onPressed: () => context.push('/auth/register-practitioner'),
+                        child: Text(
+                          'Register as Doctor',
+                          style: TextStyle(
+                            color: vitality.brandPrimary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+
                   // Already have an account row
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -605,7 +628,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         style: textTheme.bodyMedium?.copyWith(color: colorScheme.outline),
                       ),
                       TextButton(
-                        onPressed: () => context.pop(),
+                        onPressed: () {
+                          if (context.canPop()) {
+                            context.pop();
+                          } else {
+                            context.go('/auth/login');
+                          }
+                        },
                         child: Text(
                           'Sign In',
                           style: TextStyle(

@@ -26,6 +26,25 @@ abstract class AuthRepository {
     bool acceptedTerms = true,
   });
 
+  /// Registers a new healthcare practitioner account or links practitioner role to an existing account.
+  Future<String> registerPractitioner({
+    required String password,
+    required String registrationNumber,
+    required String category,
+    required String givenName,
+    required String familyName,
+    String nationalityCode = 'PK',
+    String registrationCountry = 'PK',
+    String registrationAuthority = 'PMDC',
+    String? qualification,
+    String? bio,
+    String? email,
+    String? phone,
+    String? cnic,
+    String? gender,
+    bool acceptedTerms = true,
+  });
+
   /// Verifies a 6-digit OTP code sent for account activation or password reset.
   Future<void> verifyOtp({
     required String userId,

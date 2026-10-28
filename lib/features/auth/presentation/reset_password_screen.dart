@@ -235,15 +235,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                             counterText: '',
                             prefixIcon: Icon(Icons.pin_outlined),
                           ),
-                          validator: (val) {
-                            if (val == null || val.trim().isEmpty) {
-                              return 'Enter the 6-digit code';
-                            }
-                            if (!AuthValidator.isValidOtp(val.trim())) {
-                              return 'Must be exactly 6 digits';
-                            }
-                            return null;
-                          },
+                          validator: AuthValidator.validateOtp,
                         ),
                         const SizedBox(height: 16),
 
@@ -265,11 +257,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                                   setState(() => _obscurePassword = !_obscurePassword),
                             ),
                           ),
-                          validator: (val) {
-                            if (val == null || val.isEmpty) return 'Password required';
-                            if (val.length < 8) return 'Minimum 8 characters';
-                            return null;
-                          },
+                          validator: AuthValidator.validatePasswordField,
                         ),
                         const SizedBox(height: 8),
 

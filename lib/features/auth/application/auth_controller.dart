@@ -44,7 +44,7 @@ class AuthController extends Notifier<AuthState> {
     required String password,
     String? fcmToken,
   }) async {
-    state = const AuthLoading(message: 'Authenticating patient...');
+    state = const AuthLoading(message: 'Authenticating user...');
     try {
       final repository = ref.read(authRepositoryProvider);
       final user = await repository.login(
@@ -69,11 +69,13 @@ class AuthController extends Notifier<AuthState> {
     required String password,
     required String givenName,
     required String familyName,
+    String nationalityCode = 'PK',
     String? email,
     String? phone,
     String? cnic,
     String? dob,
     String? gender,
+    bool acceptedTerms = true,
   }) async {
     state = const AuthLoading(message: 'Creating patient account...');
     try {
@@ -82,11 +84,13 @@ class AuthController extends Notifier<AuthState> {
         password: password,
         givenName: givenName,
         familyName: familyName,
+        nationalityCode: nationalityCode,
         email: email,
         phone: phone,
         cnic: cnic,
         dob: dob,
         gender: gender,
+        acceptedTerms: acceptedTerms,
       );
       final identifier = (phone != null && phone.trim().isNotEmpty)
           ? phone.trim()
@@ -125,6 +129,54 @@ class AuthController extends Notifier<AuthState> {
       );
       state = const Unauthenticated(
         message: 'Account verified successfully! Please log in with your credentials.',
+      );
+    } on AppException catch (e) {
+      state = AuthError(error: e, previousState: state);
+      rethrow;
+    } on Object catch (e) {
+      final appEx = ErrorMapper.fromObject(e);
+      state = AuthError(error: appEx, previousState: state);
+      rethrow;
+    }
+  }
+
+  /// Requests password reset OTP code for given email or phone identifier.
+  Future<String> forgotPassword({required String identifier}) async {
+    state = const AuthLoading(message: 'Sending password reset code...');
+    try {
+      final repository = ref.read(authRepositoryProvider);
+      final msg = await repository.forgotPassword(identifier: identifier);
+      state = AuthPasswordResetOtpRequired(
+        identifier: identifier,
+        message: msg,
+      );
+      return msg;
+    } on AppException catch (e) {
+      state = AuthError(error: e, previousState: const Unauthenticated());
+      rethrow;
+    } on Object catch (e) {
+      final appEx = ErrorMapper.fromObject(e);
+      state = AuthError(error: appEx, previousState: const Unauthenticated());
+      rethrow;
+    }
+  }
+
+  /// Verifies reset code and updates password.
+  Future<void> resetPassword({
+    required String userId,
+    required String code,
+    required String newPassword,
+  }) async {
+    state = const AuthLoading(message: 'Resetting password...');
+    try {
+      final repository = ref.read(authRepositoryProvider);
+      await repository.resetPassword(
+        userId: userId,
+        code: code,
+        newPassword: newPassword,
+      );
+      state = const Unauthenticated(
+        message: 'Password reset successful. Please log in with your new password.',
       );
     } on AppException catch (e) {
       state = AuthError(error: e, previousState: state);

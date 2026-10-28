@@ -41,7 +41,9 @@ class AuthInterceptor extends QueuedInterceptor {
     final isAuthPublicPath = path.contains('/auth/login') ||
         path.contains('/auth/refresh') ||
         path.contains('/auth/register') ||
-        path.contains('/auth/verify-otp');
+        path.contains('/auth/verify-otp') ||
+        path.contains('/auth/forgot-password') ||
+        path.contains('/auth/reset-password');
 
     if (!isAuthPublicPath) {
       final token = await tokenStorage.getAccessToken();
@@ -61,7 +63,9 @@ class AuthInterceptor extends QueuedInterceptor {
     final isAuthEndpoint = path.contains('/auth/login') ||
         path.contains('/auth/refresh') ||
         path.contains('/auth/register') ||
-        path.contains('/auth/verify-otp');
+        path.contains('/auth/verify-otp') ||
+        path.contains('/auth/forgot-password') ||
+        path.contains('/auth/reset-password');
 
     // Silent token refresh on 401 Unauthorized
     if (err.response?.statusCode == 401 && !isAuthEndpoint) {

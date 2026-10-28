@@ -7,8 +7,10 @@ class UserEntity {
     required this.id,
     this.email,
     this.phoneNumber,
-    this.role = 'patient',
+    this.roles = const ['patient'],
     this.status = 'active',
+    this.nationalityCode,
+    this.fullNameApi,
     this.givenName,
     this.familyName,
     this.cnic,
@@ -18,16 +20,27 @@ class UserEntity {
   });
 
   factory UserEntity.fromJson(Map<String, dynamic> json) {
+    var parsedRoles = ['patient'];
+    if (json['roles'] is List) {
+      parsedRoles = (json['roles'] as List)
+          .map((e) => e.toString().toLowerCase())
+          .toList();
+    } else if (json['role'] != null) {
+      parsedRoles = [json['role'].toString().toLowerCase()];
+    }
+
     return UserEntity(
       id: json['id']?.toString() ?? '',
       email: json['email']?.toString(),
       phoneNumber: (json['phoneNumber'] ?? json['phone'])?.toString(),
-      role: json['role']?.toString() ?? 'patient',
+      roles: parsedRoles,
       status: json['status']?.toString() ?? 'active',
+      nationalityCode: (json['nationality_code'] ?? json['nationalityCode'])?.toString(),
+      fullNameApi: json['fullName']?.toString(),
       givenName: json['givenName']?.toString(),
       familyName: json['familyName']?.toString(),
-      cnic: json['cnic']?.toString(),
-      dob: json['dob']?.toString(),
+      cnic: (json['cnic'] ?? json['nationalId'])?.toString(),
+      dob: (json['dob'] ?? json['dateOfBirth'])?.toString(),
       gender: json['gender']?.toString(),
       profileId: json['profileId']?.toString(),
     );
@@ -36,8 +49,10 @@ class UserEntity {
   final String id;
   final String? email;
   final String? phoneNumber;
-  final String role;
+  final List<String> roles;
   final String status;
+  final String? nationalityCode;
+  final String? fullNameApi;
   final String? givenName;
   final String? familyName;
   final String? cnic;
@@ -45,8 +60,14 @@ class UserEntity {
   final String? gender;
   final String? profileId;
 
+  /// Convenience getter for backward compatibility.
+  String get role => roles.isNotEmpty ? roles.first : 'patient';
+
   /// Returns full name or fallback representation.
   String get fullName {
+    if (fullNameApi != null && fullNameApi!.trim().isNotEmpty) {
+      return fullNameApi!.trim();
+    }
     final first = givenName?.trim() ?? '';
     final last = familyName?.trim() ?? '';
     final combined = '$first $last'.trim();
@@ -58,6 +79,14 @@ class UserEntity {
 
   /// Initials for avatars (e.g. "FK" for Fatima Khan).
   String get initials {
+    if (fullNameApi != null && fullNameApi!.trim().isNotEmpty) {
+      final parts = fullNameApi!.trim().split(' ').where((s) => s.isNotEmpty).toList();
+      if (parts.length >= 2) {
+        return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
+      } else if (parts.isNotEmpty) {
+        return parts[0][0].toUpperCase();
+      }
+    }
     final first = givenName?.trim() ?? '';
     final last = familyName?.trim() ?? '';
     if (first.isNotEmpty && last.isNotEmpty) {
@@ -68,8 +97,9 @@ class UserEntity {
     return 'P';
   }
 
-  bool get isPatient => role.toLowerCase() == 'patient';
-  bool get isPractitioner => role.toLowerCase() == 'practitioner';
+  bool get isPatient => roles.contains('patient');
+  bool get isPractitioner => roles.contains('practitioner');
+  bool get isDualRole => isPatient && isPractitioner;
   bool get isActive => status.toLowerCase() == 'active';
 
   Map<String, dynamic> toJson() {
@@ -78,8 +108,11 @@ class UserEntity {
       'email': email,
       'phone': phoneNumber,
       'phoneNumber': phoneNumber,
+      'roles': roles,
       'role': role,
       'status': status,
+      'nationality_code': nationalityCode,
+      'fullName': fullName,
       'givenName': givenName,
       'familyName': familyName,
       'cnic': cnic,
@@ -93,8 +126,10 @@ class UserEntity {
     String? id,
     String? email,
     String? phoneNumber,
-    String? role,
+    List<String>? roles,
     String? status,
+    String? nationalityCode,
+    String? fullNameApi,
     String? givenName,
     String? familyName,
     String? cnic,
@@ -106,8 +141,10 @@ class UserEntity {
       id: id ?? this.id,
       email: email ?? this.email,
       phoneNumber: phoneNumber ?? this.phoneNumber,
-      role: role ?? this.role,
+      roles: roles ?? this.roles,
       status: status ?? this.status,
+      nationalityCode: nationalityCode ?? this.nationalityCode,
+      fullNameApi: fullNameApi ?? this.fullNameApi,
       givenName: givenName ?? this.givenName,
       familyName: familyName ?? this.familyName,
       cnic: cnic ?? this.cnic,
@@ -125,9 +162,17 @@ class UserEntity {
           id == other.id &&
           email == other.email &&
           phoneNumber == other.phoneNumber &&
-          role == other.role &&
-          status == other.status;
+          listEquals(roles, other.roles) &&
+          status == other.status &&
+          nationalityCode == other.nationalityCode;
 
   @override
-  int get hashCode => Object.hash(id, email, phoneNumber, role, status);
+  int get hashCode => Object.hash(
+        id,
+        email,
+        phoneNumber,
+        Object.hashAll(roles),
+        status,
+        nationalityCode,
+      );
 }

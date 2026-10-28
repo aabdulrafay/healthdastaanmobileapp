@@ -20,6 +20,14 @@ abstract class AuthRemoteDataSource {
     required String userId,
     String? identifier,
   });
+  Future<String> forgotPassword({
+    required String identifier,
+  });
+  Future<void> resetPassword({
+    required String userId,
+    required String code,
+    required String newPassword,
+  });
   Future<AuthResponseDto> login({
     required String identifier,
     required String password,
@@ -99,19 +107,64 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     String? identifier,
   }) async {
     try {
+      if (identifier != null && identifier.trim().isNotEmpty) {
+        await dio.post<Map<String, dynamic>>(
+          '/auth/forgot-password',
+          data: {'identifier': identifier.trim()},
+        );
+        return;
+      }
       await dio.post<Map<String, dynamic>>(
         '/auth/resend-otp',
         data: {'userId': userId},
       );
     } on DioException catch (e) {
       if (e.response?.statusCode == 404 && identifier != null && identifier.isNotEmpty) {
-        // Fallback to forgot-password OTP generator if live backend does not have standalone resend-otp
         await dio.post<Map<String, dynamic>>(
           '/auth/forgot-password',
-          data: {'identifier': identifier},
+          data: {'identifier': identifier.trim()},
         );
         return;
       }
+      throw ErrorMapper.fromDioException(e);
+    } on Object catch (e) {
+      throw ErrorMapper.fromObject(e);
+    }
+  }
+
+  @override
+  Future<String> forgotPassword({required String identifier}) async {
+    try {
+      final response = await dio.post<Map<String, dynamic>>(
+        '/auth/forgot-password',
+        data: {'identifier': identifier.trim()},
+      );
+      final message = response.data?['message']?.toString() ??
+          'Password reset instructions sent.';
+      return message;
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDioException(e);
+    } on Object catch (e) {
+      throw ErrorMapper.fromObject(e);
+    }
+  }
+
+  @override
+  Future<void> resetPassword({
+    required String userId,
+    required String code,
+    required String newPassword,
+  }) async {
+    try {
+      await dio.post<Map<String, dynamic>>(
+        '/auth/reset-password',
+        data: {
+          'userId': userId,
+          'code': code.trim(),
+          'newPassword': newPassword,
+        },
+      );
+    } on DioException catch (e) {
       throw ErrorMapper.fromDioException(e);
     } on Object catch (e) {
       throw ErrorMapper.fromObject(e);

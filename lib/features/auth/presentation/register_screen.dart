@@ -29,6 +29,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
 
+  String _nationalityCode = 'PK';
   DateTime? _selectedDob;
   String _selectedGender = 'male';
   bool _obscurePassword = true;
@@ -114,6 +115,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             password: _passwordController.text,
             givenName: _givenNameController.text.trim(),
             familyName: _familyNameController.text.trim(),
+            nationalityCode: _nationalityCode,
             email: rawEmail.isNotEmpty ? rawEmail : null,
             phone: normalizedPhone,
             cnic: _cnicController.text.trim().isNotEmpty
@@ -121,6 +123,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 : null,
             dob: dobFormatted,
             gender: _selectedGender,
+            acceptedTerms: _consentAgreed,
           );
 
       if (mounted) {
@@ -251,6 +254,29 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           const SizedBox(height: 18),
                         ],
 
+                        // Nationality Dropdown
+                        DropdownButtonFormField<String>(
+                          initialValue: _nationalityCode,
+                          isExpanded: true,
+                          decoration: const InputDecoration(
+                            labelText: 'Nationality *',
+                            prefixIcon: Icon(Icons.public_rounded),
+                          ),
+                          items: const [
+                            DropdownMenuItem(value: 'PK', child: Text('Pakistan (PK)', overflow: TextOverflow.ellipsis)),
+                            DropdownMenuItem(value: 'AE', child: Text('United Arab Emirates (AE)', overflow: TextOverflow.ellipsis)),
+                            DropdownMenuItem(value: 'SA', child: Text('Saudi Arabia (SA)', overflow: TextOverflow.ellipsis)),
+                            DropdownMenuItem(value: 'GB', child: Text('United Kingdom (GB)', overflow: TextOverflow.ellipsis)),
+                            DropdownMenuItem(value: 'US', child: Text('United States (US)', overflow: TextOverflow.ellipsis)),
+                            DropdownMenuItem(value: 'CA', child: Text('Canada (CA)', overflow: TextOverflow.ellipsis)),
+                            DropdownMenuItem(value: 'OTHER', child: Text('Other / International', overflow: TextOverflow.ellipsis)),
+                          ],
+                          onChanged: (val) {
+                            if (val != null) setState(() => _nationalityCode = val);
+                          },
+                        ),
+                        const SizedBox(height: 16),
+
                         // Name fields: Given Name & Family Name
                         Row(
                           children: [
@@ -302,8 +328,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           controller: _phoneController,
                           keyboardType: TextInputType.phone,
                           decoration: InputDecoration(
-                            labelText: 'Mobile Phone (+923001234567)',
-                            hintText: '+923001234567 or 03001234567',
+                            labelText: _nationalityCode == 'PK'
+                                ? 'Mobile Phone (+923001234567)'
+                                : 'Mobile Phone (International format)',
+                            hintText: _nationalityCode == 'PK'
+                                ? '+923001234567 or 03001234567'
+                                : '+1234567890',
                             prefixIcon: Icon(
                               Icons.phone_android_rounded,
                               color: vitality.brandCyan,
@@ -311,7 +341,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           ),
                           validator: (val) {
                             if (val != null && val.trim().isNotEmpty) {
-                              if (!AuthValidator.isValidPhone(val)) {
+                              if (_nationalityCode == 'PK' && !AuthValidator.isValidPhone(val)) {
                                 return 'Invalid Pakistani mobile number';
                               }
                             }
@@ -343,19 +373,27 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         ),
                         const SizedBox(height: 16),
 
-                        // CNIC (National ID) with Auto-Hyphenation Formatter
+                        // CNIC / Passport field
                         TextFormField(
                           controller: _cnicController,
-                          keyboardType: TextInputType.number,
-                          inputFormatters: [CnicInputFormatter()],
-                          decoration: const InputDecoration(
-                            labelText: 'National Identity (CNIC)',
-                            hintText: '42101-1234567-1',
-                            prefixIcon: Icon(Icons.badge_outlined),
+                          keyboardType: _nationalityCode == 'PK'
+                              ? TextInputType.number
+                              : TextInputType.text,
+                          inputFormatters: _nationalityCode == 'PK'
+                              ? [CnicInputFormatter()]
+                              : [],
+                          decoration: InputDecoration(
+                            labelText: _nationalityCode == 'PK'
+                                ? 'National Identity (CNIC)'
+                                : 'National ID / Passport Number',
+                            hintText: _nationalityCode == 'PK'
+                                ? '42101-1234567-1'
+                                : 'Passport or ID number',
+                            prefixIcon: const Icon(Icons.badge_outlined),
                           ),
                           validator: (val) {
                             if (val != null && val.trim().isNotEmpty) {
-                              if (!AuthValidator.isValidCnic(val)) {
+                              if (_nationalityCode == 'PK' && !AuthValidator.isValidCnic(val)) {
                                 return 'CNIC must be 13 digits (e.g. 42101-1234567-1)';
                               }
                             }

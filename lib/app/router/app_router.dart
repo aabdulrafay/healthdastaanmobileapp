@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:healthdastaan/features/auth/presentation/forgot_password_screen.dart';
 import 'package:healthdastaan/features/auth/presentation/login_screen.dart';
 import 'package:healthdastaan/features/auth/presentation/register_screen.dart';
+import 'package:healthdastaan/features/auth/presentation/reset_password_screen.dart';
 import 'package:healthdastaan/features/auth/presentation/verify_otp_screen.dart';
 import 'package:healthdastaan/features/home/presentation/book_of_life_tab_screen.dart';
 import 'package:healthdastaan/features/home/presentation/doctors_tab_screen.dart';
@@ -89,6 +91,28 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: 'register',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const RegisterScreen(),
+      ),
+      GoRoute(
+        path: '/auth/forgot-password',
+        name: 'forgotPassword',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) {
+          final identifier = state.uri.queryParameters['identifier'];
+          return ForgotPasswordScreen(initialIdentifier: identifier);
+        },
+      ),
+      GoRoute(
+        path: '/auth/reset-password',
+        name: 'resetPassword',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) {
+          final userId = state.uri.queryParameters['userId'];
+          final identifier = state.uri.queryParameters['identifier'];
+          return ResetPasswordScreen(
+            userId: userId,
+            identifier: identifier,
+          );
+        },
       ),
       GoRoute(
         path: '/auth/verify-otp',

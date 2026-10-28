@@ -364,4 +364,63 @@ void main() {
       verify(() => mockTokenStorage.clearUserSession()).called(1);
     });
   });
+
+  group('API Flow 7: Forgot & Reset Password', () {
+    test('sends forgot password request successfully', () async {
+      when(
+        () => mockDio.post<Map<String, dynamic>>(
+          '/auth/forgot-password',
+          data: {'identifier': 'fatima.khan@example.com'},
+        ),
+      ).thenAnswer(
+        (_) async => Response(
+          requestOptions: RequestOptions(path: '/auth/forgot-password'),
+          statusCode: 200,
+          data: {
+            'message': 'If an account exists, a reset code has been sent.',
+          },
+        ),
+      );
+
+      final msg = await repository.forgotPassword(
+        identifier: 'fatima.khan@example.com',
+      );
+
+      expect(msg, contains('reset code'));
+      verify(
+        () => mockDio.post<Map<String, dynamic>>(
+          '/auth/forgot-password',
+          data: {'identifier': 'fatima.khan@example.com'},
+        ),
+      ).called(1);
+    });
+
+    test('resets password with 6-digit OTP successfully', () async {
+      when(
+        () => mockDio.post<Map<String, dynamic>>(
+          '/auth/reset-password',
+          data: {
+            'userId': 'user_pat_101',
+            'code': '123456',
+            'newPassword': 'NewClinicalPassword123!',
+          },
+        ),
+      ).thenAnswer(
+        (_) async => Response(
+          requestOptions: RequestOptions(path: '/auth/reset-password'),
+          statusCode: 200,
+          data: {'message': 'Password reset successful.'},
+        ),
+      );
+
+      await expectLater(
+        repository.resetPassword(
+          userId: 'user_pat_101',
+          code: '123456',
+          newPassword: 'NewClinicalPassword123!',
+        ),
+        completes,
+      );
+    });
+  });
 }

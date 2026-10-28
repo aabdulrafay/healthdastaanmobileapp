@@ -51,6 +51,13 @@ class ErrorMapper {
             errorCode: parsedErrorCode,
             requestId: requestId,
           );
+        case 503:
+          return ServiceUnavailableException(
+            message: message,
+            statusCode: parsedStatusCode,
+            errorCode: parsedErrorCode,
+            requestId: requestId,
+          );
         default:
           if (parsedStatusCode != null && parsedStatusCode >= 500) {
             return ServerException(
@@ -96,6 +103,13 @@ class ErrorMapper {
       case DioExceptionType.badResponse:
         final status = statusCode ?? 500;
         final msg = response?.statusMessage ?? 'Server returned error $status';
+        if (status == 503) {
+          return ServiceUnavailableException(
+            message: msg,
+            statusCode: status,
+            requestId: headerRequestId,
+          );
+        }
         if (status >= 500) {
           return ServerException(
             message: msg,

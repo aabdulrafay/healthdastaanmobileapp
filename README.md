@@ -179,3 +179,8 @@ To prevent accidental credential leaks into version control:
    storeFile=<PATH_TO_KEYSTORE>
    ```
 3. For CI environments, supply credentials via GitHub Secrets (e.g., `ANDROID_KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`).
+
+---
+
+## Security Architecture & Policies
+All developers and agents must read and strictly adhere to [docs/SECURITY_DECISIONS.md](docs/SECURITY_DECISIONS.md) before making changes touching auth, network, storage, permissions, builds, or health data.

@@ -60,3 +60,8 @@ This document tracks technical decisions made during the foundation setup of the
 
 - **Context**: Local backend runs on HTTP (`http://10.0.2.2:3000`), but Android blocks cleartext by default.
 - **Decision**: Allowed cleartext traffic exclusively in `android/app/src/dev/AndroidManifest.xml` and `android/app/src/debug/AndroidManifest.xml`. Production release builds enforce HTTPS without exceptions.
+
+---
+
+## Security Architecture & Decisions
+For comprehensive mobile security policies, data classification levels, non-negotiable architectural rules, threat mitigation matrices, and release checklists, see [SECURITY_DECISIONS.md](./SECURITY_DECISIONS.md).

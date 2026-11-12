@@ -107,5 +107,18 @@
   "unexpectedError": "An unexpected error occurred. Please try again.",
   "@unexpectedError": {
     "description": "Generic unexpected error message"
-  }
+  },
+  "phrTitle": "Personal Health Record",
+  "vitalsTitle": "Vitals & Biometrics",
+  "addVital": "Log Vital Sign",
+  "conditionsTitle": "Conditions & Diagnoses",
+  "addCondition": "Add Condition",
+  "medicationsTitle": "Prescriptions & Medications",
+  "addMedication": "Add Medication",
+  "allergiesTitle": "Allergies & Intolerances",
+  "addAllergy": "Add Allergy",
+  "documentsTitle": "Medical Documents & Reports",
+  "uploadDocument": "Upload Document",
+  "patientProfileTitle": "Patient Demographics Profile",
+  "noRecordsFound": "No records found in this category."
 }

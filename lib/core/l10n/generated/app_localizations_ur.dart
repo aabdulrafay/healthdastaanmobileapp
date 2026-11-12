@@ -90,6 +90,45 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get unexpectedError =>
       'ایک غیر متوقع مسئلہ پیش آیا۔ براہِ کرم دوبارہ کوشش کیجیے۔';
+
+  @override
+  String get phrTitle => 'ذاتی طبی ریکارڈ';
+
+  @override
+  String get vitalsTitle => 'حیاتیاتی علامات';
+
+  @override
+  String get addVital => 'علامت درج کریں';
+
+  @override
+  String get conditionsTitle => 'طبی مسائل و تشخیص';
+
+  @override
+  String get addCondition => 'مسئلہ شامل کریں';
+
+  @override
+  String get medicationsTitle => 'ادویات';
+
+  @override
+  String get addMedication => 'دوا شامل کریں';
+
+  @override
+  String get allergiesTitle => 'ایلرجی';
+
+  @override
+  String get addAllergy => 'ایلرجی شامل کریں';
+
+  @override
+  String get documentsTitle => 'طبی دستاویزات و رپورٹس';
+
+  @override
+  String get uploadDocument => 'دستاویز اپ لوڈ کریں';
+
+  @override
+  String get patientProfileTitle => 'مریض کا پروفائل';
+
+  @override
+  String get noRecordsFound => 'اس زمرے میں کوئی ریکارڈ موجود نہیں۔';
 }
 
 /// The translations for Urdu, using the Latin script (`ur_Latn`).
@@ -178,4 +217,43 @@ class AppLocalizationsUrLatn extends AppLocalizationsUr {
   @override
   String get unexpectedError =>
       'Koi ghair mutawaqqe masla paish aya hai. Baraye meherbani dobara koshish karein.';
+
+  @override
+  String get phrTitle => 'Zaati Tibbi Record';
+
+  @override
+  String get vitalsTitle => 'Hayatiati Alamaat';
+
+  @override
+  String get addVital => 'Vital Sign Darj Karein';
+
+  @override
+  String get conditionsTitle => 'Tibbi Masail & Tashkhees';
+
+  @override
+  String get addCondition => 'Condition Shamil Karein';
+
+  @override
+  String get medicationsTitle => 'Adviyat';
+
+  @override
+  String get addMedication => 'Dawa Shamil Karein';
+
+  @override
+  String get allergiesTitle => 'Allergies';
+
+  @override
+  String get addAllergy => 'Allergy Shamil Karein';
+
+  @override
+  String get documentsTitle => 'Tibbi Dastavezat & Reports';
+
+  @override
+  String get uploadDocument => 'Document Upload Karein';
+
+  @override
+  String get patientProfileTitle => 'Patient Profile';
+
+  @override
+  String get noRecordsFound => 'Is category mein koi record nahi mila.';
 }

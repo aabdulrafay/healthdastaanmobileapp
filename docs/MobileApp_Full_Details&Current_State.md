@@ -11,6 +11,7 @@ HealthDastaan Mobile Application (`healthdastaan`, `com.healthdastaan.app`) is a
 ### Key Architectural Invariants
 - **API Gateway Restriction**: The mobile client communicates **ONLY** with the NestJS REST API gateway (`/v1`). It never interfaces directly with PostgreSQL databases, Cloudflare R2 / MinIO storage, or external AI services.
 - **Dual-Role Support**: Supports unified user accounts for both **Patients** and **Healthcare Practitioners** (Doctors, Psychiatrists, Psychologists) with role-based UI adaptations and single login credentials.
+- **Target Audience Scope**: Mobile access is strictly dedicated to **Patients** and **Healthcare Practitioners (Doctors)**. Healthcare Organizations and Hospitals (`hospital_admin`, `org`) access HealthDastaan via the Web Portal at `healthdastaan.com`, while System Administrators (`admin`) access the Admin Portal at `admin.healthdastaan.com`.
 - **Clinical Vitality Design System**: Built on Material 3 with a custom healthcare theme, supporting Light and Dark modes, fluid typography, and responsive clinical telemetry components.
 - **Trilingual Localization & RTL**: Supports **English** (`en`), **Urdu** (`ur`, Arabic script with automatic RTL flipping and Noto Nastaliq typography), and **Roman Urdu** (`ur_Latn`).
 - **Security Baseline**: Strict data classification, hardware-backed token encryption (`flutter_secure_storage`), request tracing via UUID v4 `X-Request-Id`, and automatic silent token refresh handling.
@@ -186,6 +187,23 @@ When running locally on web browsers (`localhost`), standard cross-origin securi
   - NestJS REST Core (`/v1`)
   - Relational PostgreSQL Database
   - Mental Health AI Health Service
+
+### 5.6 Personal Health Record / PHR (`lib/features/phr`)
+- **Architecture**: Clean Layered Architecture (`domain`, `data`, `application`, `presentation`).
+- **Data Models**: `PatientProfileModel`, `PatientIdentifierModel`, `ObservationModel` & `ObservationComponentModel` (Vitals & Labs), `ConditionModel`, `MedicationRequestModel`, `AllergyModel`, `DocumentReferenceModel`, `PhrPaginatedList` & `PhrMeta`.
+- **Zero Client Trust**: All `/v1/phr/*` requests extract `patientId` server-side from JWT session tokens.
+- **Controllers & State**:
+  - `PatientProfileController`: Manages demographic profile updates & national identity credential (CNIC) registration.
+  - `ObservationsController`: Manages vitals (Heart rate, Blood pressure, SpO2, Body temp) & lab findings with category filtering & pagination.
+  - `ConditionsController`: Manages diagnoses & conditions list with clinical status filters (`active`, `resolved`).
+  - `DocumentsController`: Handles clinical document references & multipart file uploads (PDF, JPEG, PNG) to Cloudflare R2 / S3 storage.
+  - `MedicationsController` & `AllergiesController`: Manage prescriptions & allergy intolerances.
+- **Screens**:
+  - `BookOfLifeTabScreen`: Main longitudinal PHR hub displaying profile hero card, vitals telemetry cards, active conditions, documents, & quick action buttons.
+  - `PatientProfileScreen`: Detailed patient demographics & identity credential registration.
+  - `ObservationsListScreen` & `AddObservationScreen`: Paginated vitals & lab findings list + vital sign recording form.
+  - `ConditionsListScreen`: Diagnoses & active conditions list + diagnosis recording form.
+  - `DocumentsListScreen` & `UploadDocumentScreen`: Medical reports list + multipart report upload form.
 
 ---
 

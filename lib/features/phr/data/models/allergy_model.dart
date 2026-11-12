@@ -1,0 +1,44 @@
+import 'package:flutter/foundation.dart';
+
+/// Allergy Intolerance model matching /v1/phr/allergies.
+@immutable
+class AllergyModel {
+  const AllergyModel({
+    required this.id,
+    required this.substanceCode,
+    required this.substanceDisplay,
+    this.clinicalStatus = 'active',
+    this.severity = 'moderate',
+    this.reaction,
+  });
+
+  factory AllergyModel.fromJson(Map<String, dynamic> json) {
+    return AllergyModel(
+      id: json['id']?.toString() ?? '',
+      substanceCode: json['substanceCode']?.toString() ?? '',
+      substanceDisplay: json['substanceDisplay']?.toString() ?? 'Allergy',
+      clinicalStatus: json['clinicalStatus']?.toString() ?? 'active',
+      severity: json['severity']?.toString() ?? 'moderate',
+      reaction: json['reaction']?.toString(),
+    );
+  }
+
+  final String id;
+  final String substanceCode;
+  final String substanceDisplay;
+  final String clinicalStatus;
+  final String severity;
+  final String? reaction;
+
+  bool get isActive => clinicalStatus.toLowerCase() == 'active';
+  bool get isSevere => severity.toLowerCase() == 'severe';
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'substanceCode': substanceCode,
+        'substanceDisplay': substanceDisplay,
+        'clinicalStatus': clinicalStatus,
+        'severity': severity,
+        if (reaction != null) 'reaction': reaction,
+      };
+}

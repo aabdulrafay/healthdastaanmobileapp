@@ -26,5 +26,18 @@
   "apiBaseUrlLabel": "اے پی آئی یو آر ایل",
   "placeholderScreenContent": "یہ ماڈیول اس وقت زیرِ تکمیل ہے۔",
   "retry": "دوبارہ کوشش کریں",
-  "unexpectedError": "ایک غیر متوقع مسئلہ پیش آیا۔ براہِ کرم دوبارہ کوشش کیجیے۔"
+  "unexpectedError": "ایک غیر متوقع مسئلہ پیش آیا۔ براہِ کرم دوبارہ کوشش کیجیے۔",
+  "phrTitle": "ذاتی طبی ریکارڈ",
+  "vitalsTitle": "حیاتیاتی علامات",
+  "addVital": "علامت درج کریں",
+  "conditionsTitle": "طبی مسائل و تشخیص",
+  "addCondition": "مسئلہ شامل کریں",
+  "medicationsTitle": "ادویات",
+  "addMedication": "دوا شامل کریں",
+  "allergiesTitle": "ایلرجی",
+  "addAllergy": "ایلرجی شامل کریں",
+  "documentsTitle": "طبی دستاویزات و رپورٹس",
+  "uploadDocument": "دستاویز اپ لوڈ کریں",
+  "patientProfileTitle": "مریض کا پروفائل",
+  "noRecordsFound": "اس زمرے میں کوئی ریکارڈ موجود نہیں۔"
 }

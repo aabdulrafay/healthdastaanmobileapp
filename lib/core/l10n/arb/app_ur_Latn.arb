@@ -26,5 +26,18 @@
   "apiBaseUrlLabel": "API Base URL",
   "placeholderScreenContent": "Yeh feature abhi tayyar ho raha hai.",
   "retry": "Dobara Koshish Karein",
-  "unexpectedError": "Koi ghair mutawaqqe masla paish aya hai. Baraye meherbani dobara koshish karein."
+  "unexpectedError": "Koi ghair mutawaqqe masla paish aya hai. Baraye meherbani dobara koshish karein.",
+  "phrTitle": "Zaati Tibbi Record",
+  "vitalsTitle": "Hayatiati Alamaat",
+  "addVital": "Vital Sign Darj Karein",
+  "conditionsTitle": "Tibbi Masail & Tashkhees",
+  "addCondition": "Condition Shamil Karein",
+  "medicationsTitle": "Adviyat",
+  "addMedication": "Dawa Shamil Karein",
+  "allergiesTitle": "Allergies",
+  "addAllergy": "Allergy Shamil Karein",
+  "documentsTitle": "Tibbi Dastavezat & Reports",
+  "uploadDocument": "Document Upload Karein",
+  "patientProfileTitle": "Patient Profile",
+  "noRecordsFound": "Is category mein koi record nahi mila."
 }

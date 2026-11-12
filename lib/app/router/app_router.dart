@@ -13,6 +13,12 @@ import 'package:healthdastaan/features/home/presentation/home_shell_screen.dart'
 import 'package:healthdastaan/features/home/presentation/home_tab_screen.dart';
 import 'package:healthdastaan/features/home/presentation/mental_health_tab_screen.dart';
 import 'package:healthdastaan/features/home/presentation/profile_tab_screen.dart';
+import 'package:healthdastaan/features/phr/presentation/conditions/conditions_list_screen.dart';
+import 'package:healthdastaan/features/phr/presentation/documents/documents_list_screen.dart';
+import 'package:healthdastaan/features/phr/presentation/documents/upload_document_screen.dart';
+import 'package:healthdastaan/features/phr/presentation/observations/add_observation_screen.dart';
+import 'package:healthdastaan/features/phr/presentation/observations/observations_list_screen.dart';
+import 'package:healthdastaan/features/phr/presentation/profile/patient_profile_screen.dart';
 import 'package:healthdastaan/features/status/presentation/status_screen.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'rootNav');
@@ -80,6 +86,42 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: 'status',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const StatusScreen(),
+      ),
+      GoRoute(
+        path: '/phr/profile',
+        name: 'phrProfile',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const PatientProfileScreen(),
+      ),
+      GoRoute(
+        path: '/phr/observations',
+        name: 'phrObservations',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const ObservationsListScreen(),
+      ),
+      GoRoute(
+        path: '/phr/observations/add',
+        name: 'phrAddObservation',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const AddObservationScreen(),
+      ),
+      GoRoute(
+        path: '/phr/conditions',
+        name: 'phrConditions',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const ConditionsListScreen(),
+      ),
+      GoRoute(
+        path: '/phr/documents',
+        name: 'phrDocuments',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const DocumentsListScreen(),
+      ),
+      GoRoute(
+        path: '/phr/documents/upload',
+        name: 'phrUploadDocument',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const UploadDocumentScreen(),
       ),
       GoRoute(
         path: '/auth/login',

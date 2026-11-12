@@ -38,6 +38,7 @@ This document serves as the **single authoritative decision file** for the proje
 9. **No Client-Side Authorization Decision**: The mobile client **MUST NOT** make security or authorization decisions locally. Client roles (`patient`, `practitioner`) control UI rendering only; all privilege enforcement is executed server-side on every request.
 10. **Crisis Safety Screen Inviolability**: The mental health crisis safety screen, helpline directory, and emergency assistance mechanisms **CANNOT** be hidden, toggled off, or modified by dynamic backend configuration, feature flags, or AI outputs.
 11. **Web Build Limitation**: The Flutter web compilation is strictly for local developer testing and staging demonstration. It **MUST NOT** be distributed or deployed for live patient care due to browser local-storage security limitations.
+12. **Mobile Target Scope**: The mobile application is strictly dedicated to **Patients** and **Healthcare Practitioners (Doctors)**. Healthcare Organizations and Hospitals (`hospital_admin`, `org`) access HealthDastaan via the Web Portal at `healthdastaan.com`, while System Administrators (`admin`) access the Admin Portal at `admin.healthdastaan.com`.
 
 ---
 

@@ -98,8 +98,12 @@ class UserEntity {
   }
 
   bool get isPatient => roles.contains('patient');
-  bool get isPractitioner => roles.contains('practitioner');
+  bool get isPractitioner => roles.contains('practitioner') || roles.contains('doctor');
+  bool get isOrganization => roles.contains('org') || roles.contains('organization') || roles.contains('hospital_admin') || roles.contains('hospital');
+  bool get isHospitalAdmin => isOrganization;
+  bool get isAdmin => roles.contains('admin') || roles.contains('system_admin');
   bool get isDualRole => isPatient && isPractitioner;
+  bool get isMobileAllowed => isPatient || isPractitioner;
   bool get isActive => status.toLowerCase() == 'active';
 
   Map<String, dynamic> toJson() {

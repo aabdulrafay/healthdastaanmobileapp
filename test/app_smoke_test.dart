@@ -3,13 +3,68 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:healthdastaan/app/app.dart';
 import 'package:healthdastaan/core/l10n/l10n.dart';
+import 'package:healthdastaan/features/phr/data/models/patient_profile_model.dart';
+import 'package:healthdastaan/features/phr/data/models/phr_meta_model.dart';
+import 'package:healthdastaan/features/phr/data/phr_repository_impl.dart';
+import 'package:healthdastaan/features/phr/domain/phr_repository.dart';
+import 'package:mocktail/mocktail.dart';
+
+class MockPhrRepository extends Mock implements PhrRepository {}
 
 void main() {
+  late MockPhrRepository mockPhrRepository;
+
+  setUp(() {
+    mockPhrRepository = MockPhrRepository();
+    when(() => mockPhrRepository.getPatientProfile()).thenAnswer(
+      (_) async => const PatientProfileModel(
+        id: 'p-1',
+        userId: 'u-1',
+        givenName: 'Patient',
+        familyName: 'Test',
+        bloodType: 'O+',
+      ),
+    );
+    when(() => mockPhrRepository.getObservations(
+          category: any(named: 'category'),
+          code: any(named: 'code'),
+          page: any(named: 'page'),
+          limit: any(named: 'limit'),
+        )).thenAnswer(
+      (_) async => const PhrPaginatedList(
+        items: [],
+        meta: PhrMeta(page: 1, limit: 20, total: 0, totalPages: 1),
+      ),
+    );
+    when(() => mockPhrRepository.getConditions(
+          clinicalStatus: any(named: 'clinicalStatus'),
+          page: any(named: 'page'),
+          limit: any(named: 'limit'),
+        )).thenAnswer(
+      (_) async => const PhrPaginatedList(
+        items: [],
+        meta: PhrMeta(page: 1, limit: 20, total: 0, totalPages: 1),
+      ),
+    );
+    when(() => mockPhrRepository.getDocuments(
+          page: any(named: 'page'),
+          limit: any(named: 'limit'),
+        )).thenAnswer(
+      (_) async => const PhrPaginatedList(
+        items: [],
+        meta: PhrMeta(page: 1, limit: 20, total: 0, totalPages: 1),
+      ),
+    );
+  });
+
   testWidgets('smoke test: app launches and displays 5 bottom navigation tabs',
       (tester) async {
     await tester.pumpWidget(
-      const ProviderScope(
-        child: HealthDastaanApp(),
+      ProviderScope(
+        overrides: [
+          phrRepositoryProvider.overrideWithValue(mockPhrRepository),
+        ],
+        child: const HealthDastaanApp(),
       ),
     );
 
@@ -28,7 +83,7 @@ void main() {
     // Tap on the Book of Life tab and verify navigation succeeds
     await tester.tap(find.text('Book of Life'));
     await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.auto_stories_outlined), findsWidgets);
+    expect(find.text('Patient Test'), findsOneWidget);
 
     // Tap on Doctors tab
     await tester.tap(find.text('Doctors'));
@@ -42,6 +97,9 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
+        overrides: [
+          phrRepositoryProvider.overrideWithValue(mockPhrRepository),
+        ],
         child: Consumer(
           builder: (context, ref, child) {
             capturedRef = ref;

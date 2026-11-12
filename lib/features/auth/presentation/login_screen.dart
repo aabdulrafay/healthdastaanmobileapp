@@ -75,6 +75,31 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     );
   }
 
+  Future<void> _showWebPortalDialog({
+    required String roleLabel,
+    required String portalUrl,
+  }) async {
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) {
+        return AlertDialog(
+          icon: const Icon(Icons.language_rounded, color: Color(0xFF0B3C78), size: 36),
+          title: const Text('Web Portal Access Required'),
+          content: Text(
+            '$roleLabel accounts access HealthDastaan via the dedicated Web Portal. Please sign in or request access at $portalUrl',
+          ),
+          actions: [
+            ElevatedButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('Understood'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   Future<void> _handleLogin() async {
     setState(() => _localErrorMessage = null);
     ref.read(authControllerProvider.notifier).clearError();
@@ -92,13 +117,29 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         : rawIdentifier;
 
     try {
-      await ref.read(authControllerProvider.notifier).login(
+      final user = await ref.read(authControllerProvider.notifier).login(
             identifier: identifier,
             password: password,
           );
 
       if (mounted) {
         setState(() => _failedAttempts = 0);
+
+        if (!user.isMobileAllowed) {
+          final isAdmin = user.isAdmin;
+          final roleLabel = isAdmin ? 'System Administrator' : 'Web Portal';
+          final portalUrl = isAdmin ? 'admin.healthdastaan.com' : 'healthdastaan.com';
+
+          await ref.read(authControllerProvider.notifier).logout();
+          if (mounted) {
+            await _showWebPortalDialog(
+              roleLabel: roleLabel,
+              portalUrl: portalUrl,
+            );
+          }
+          return;
+        }
+
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             backgroundColor: Color(0xFF00875A),

@@ -91,4 +91,43 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get unexpectedError =>
       'An unexpected error occurred. Please try again.';
+
+  @override
+  String get phrTitle => 'Personal Health Record';
+
+  @override
+  String get vitalsTitle => 'Vitals & Biometrics';
+
+  @override
+  String get addVital => 'Log Vital Sign';
+
+  @override
+  String get conditionsTitle => 'Conditions & Diagnoses';
+
+  @override
+  String get addCondition => 'Add Condition';
+
+  @override
+  String get medicationsTitle => 'Prescriptions & Medications';
+
+  @override
+  String get addMedication => 'Add Medication';
+
+  @override
+  String get allergiesTitle => 'Allergies & Intolerances';
+
+  @override
+  String get addAllergy => 'Add Allergy';
+
+  @override
+  String get documentsTitle => 'Medical Documents & Reports';
+
+  @override
+  String get uploadDocument => 'Upload Document';
+
+  @override
+  String get patientProfileTitle => 'Patient Demographics Profile';
+
+  @override
+  String get noRecordsFound => 'No records found in this category.';
 }

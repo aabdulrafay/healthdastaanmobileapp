@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
 import 'package:healthdastaan/app/theme/theme_provider.dart';
 import 'package:healthdastaan/core/config/app_config.dart';
+import 'package:healthdastaan/core/constants/app_assets.dart';
 import 'package:healthdastaan/core/l10n/l10n.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 
@@ -27,18 +28,7 @@ class HomeTabScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Row(
           children: [
-            Container(
-              padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(
-                gradient: vitality.brandGradient,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const Icon(
-                Icons.health_and_safety_rounded,
-                color: Colors.white,
-                size: 20,
-              ),
-            ),
+            AppAssets.logoWidget(isDark: isDark, height: 28),
             const SizedBox(width: 10),
             Text(
               l10n.appTitle,

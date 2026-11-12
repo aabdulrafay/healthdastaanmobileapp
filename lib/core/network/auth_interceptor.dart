@@ -32,6 +32,27 @@ class AuthInterceptor extends QueuedInterceptor {
     );
   }
 
+  bool _isApiEndpoint(RequestOptions options) {
+    final uri = options.uri;
+    final baseUri = Uri.tryParse(baseUrl);
+
+    if (uri.hasAuthority && baseUri != null && baseUri.hasAuthority) {
+      if (uri.host.toLowerCase() != baseUri.host.toLowerCase()) {
+        return false;
+      }
+    }
+
+    final host = uri.host.toLowerCase();
+    if (host.contains('r2.cloudflarestorage.com') ||
+        host.contains('s3.amazonaws.com') ||
+        host.contains('storage.googleapis.com') ||
+        host.contains('blob.core.windows.net')) {
+      return false;
+    }
+
+    return true;
+  }
+
   @override
   Future<void> onRequest(
     RequestOptions options,
@@ -45,11 +66,16 @@ class AuthInterceptor extends QueuedInterceptor {
         path.contains('/auth/forgot-password') ||
         path.contains('/auth/reset-password');
 
-    if (!isAuthPublicPath) {
+    final isApiCall = _isApiEndpoint(options);
+
+    if (!isAuthPublicPath && isApiCall) {
       final token = await tokenStorage.getAccessToken();
       if (token != null && token.isNotEmpty) {
         options.headers['Authorization'] = 'Bearer $token';
       }
+    } else if (!isApiCall) {
+      options.headers.remove('Authorization');
+      options.headers.remove('X-Request-Id');
     }
     handler.next(options);
   }

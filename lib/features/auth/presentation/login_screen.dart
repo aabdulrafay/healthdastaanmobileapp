@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
 import 'package:healthdastaan/app/theme/theme_provider.dart';
+import 'package:healthdastaan/core/constants/app_assets.dart';
 import 'package:healthdastaan/core/error/app_exception.dart';
 import 'package:healthdastaan/core/l10n/l10n.dart';
 import 'package:healthdastaan/core/utils/auth_validator.dart';
@@ -257,11 +258,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 ),
                               ],
                             ),
-                            child: const Center(
-                              child: Icon(
-                                Icons.health_and_safety_rounded,
-                                size: 40,
-                                color: Colors.white,
+                            child: Center(
+                              child: AppAssets.logoWidget(
+                                isDark: true,
+                                height: 44,
                               ),
                             ),
                           ),

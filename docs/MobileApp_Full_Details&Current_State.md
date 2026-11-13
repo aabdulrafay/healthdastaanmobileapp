@@ -205,6 +205,19 @@ When running locally on web browsers (`localhost`), standard cross-origin securi
   - `ConditionsListScreen`: Diagnoses & active conditions list + diagnosis recording form.
   - `DocumentsListScreen` & `UploadDocumentScreen`: Medical reports list + multipart report upload form.
 
+### 5.7 Consent & Privacy Governance (`lib/features/consent`)
+- **Zero-Trust Security**: Server-authoritative patient identity extraction from JWT session (`POST /v1/consents`, `GET /v1/consents/me`).
+- **Data Models**: `ConsentModel` (grantee info, clinical data scope, authorized purpose, period start/end, status, withdrawal notes), `GranteeModel`, `AccessLogModel` (forensic audit events), `ConsentPaginatedList` & `ConsentMeta`.
+- **Controllers**:
+  - `MyConsentsController`: Manages consents list, status filtering (`active`, `withdrawn`, `expired`), pagination, and withdrawal revocation.
+  - `GrantConsentController`: Handles time-bound, purpose-restricted access grant form submission.
+  - `AccessLogController`: Manages append-only access audit trail with outcome filtering (`granted`, `denied`).
+- **Screens**:
+  - `MyConsentsScreen`: Patient consent policies list with status badges, status filter chips, and FAB to grant new access.
+  - `GrantConsentScreen`: Form to grant access to practitioners or institutions with data scope, medical purpose, future expiry date picker, and UUID presets.
+  - `ConsentDetailScreen`: Full detail view of a consent policy with red revocation button & confirmation modal (purges vector knowledge embeddings).
+  - `AccessLogScreen`: Append-only forensic audit trail detailing all access checks, timestamps, actors, and outcomes.
+
 ---
 
 ## 6. Testing & Quality Assurance State

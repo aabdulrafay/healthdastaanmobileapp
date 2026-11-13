@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
+import 'package:healthdastaan/app/theme/theme_provider.dart';
+import 'package:healthdastaan/core/constants/app_assets.dart';
 import 'package:healthdastaan/core/error/app_exception.dart';
 import 'package:healthdastaan/core/utils/auth_validator.dart';
 import 'package:healthdastaan/core/utils/cnic_input_formatter.dart';
@@ -154,6 +156,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final vitality = context.vitality;
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
+    final themeMode = ref.watch(themeModeProvider);
+    final isDark = themeMode == ThemeMode.dark;
     final authState = ref.watch(authControllerProvider);
     final isLoading = authState is AuthLoading;
 
@@ -173,6 +177,15 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  Center(
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 16),
+                      child: AppAssets.logoWidget(
+                        isDark: isDark,
+                        height: 48,
+                      ),
+                    ),
+                  ),
                   ClinicalCard(
                     telemetryState: _errorMessage != null
                         ? ClinicalTelemetryState.attention

@@ -7,6 +7,7 @@ import 'package:healthdastaan/core/config/app_config.dart';
 import 'package:healthdastaan/core/constants/app_assets.dart';
 import 'package:healthdastaan/core/l10n/l10n.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
+import 'package:healthdastaan/features/home/presentation/home_shell_screen.dart';
 
 /// Home tab screen demonstrating the Clinical Vitality design system.
 /// Bridges precision clinical health infrastructure with human-centered vitality.
@@ -26,10 +27,15 @@ class HomeTabScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+          tooltip: 'Open Menu',
+          icon: const Icon(Icons.menu_rounded),
+          onPressed: () => HomeShellScreen.scaffoldKey.currentState?.openDrawer(),
+        ),
         title: Row(
           children: [
             AppAssets.logoWidget(isDark: isDark, height: 28),
-            const SizedBox(width: 10),
+            const SizedBox(width: 8),
             Text(
               l10n.appTitle,
               style: textTheme.titleLarge?.copyWith(

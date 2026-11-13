@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:healthdastaan/app/app.dart';
 import 'package:healthdastaan/core/l10n/l10n.dart';
+import 'package:healthdastaan/features/auth/application/auth_controller.dart';
+import 'package:healthdastaan/features/auth/domain/auth_state.dart';
+import 'package:healthdastaan/features/auth/domain/user_entity.dart';
 import 'package:healthdastaan/features/phr/data/models/patient_profile_model.dart';
 import 'package:healthdastaan/features/phr/data/models/phr_meta_model.dart';
 import 'package:healthdastaan/features/phr/data/phr_repository_impl.dart';
@@ -10,6 +13,18 @@ import 'package:healthdastaan/features/phr/domain/phr_repository.dart';
 import 'package:mocktail/mocktail.dart';
 
 class MockPhrRepository extends Mock implements PhrRepository {}
+
+class FakeAuthController extends AuthController {
+  @override
+  AuthState build() => const Authenticated(
+        UserEntity(
+          id: 'u-test',
+          email: 'test@example.com',
+          givenName: 'Test',
+          familyName: 'Patient',
+        ),
+      );
+}
 
 void main() {
   late MockPhrRepository mockPhrRepository;
@@ -62,12 +77,15 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          authControllerProvider.overrideWith(FakeAuthController.new),
           phrRepositoryProvider.overrideWithValue(mockPhrRepository),
         ],
         child: const HealthDastaanApp(),
       ),
     );
 
+    // Fast-forward splash screen timer
+    await tester.pump(const Duration(milliseconds: 2000));
     await tester.pumpAndSettle();
 
     // Verify root MaterialApp rendered
@@ -98,6 +116,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          authControllerProvider.overrideWith(FakeAuthController.new),
           phrRepositoryProvider.overrideWithValue(mockPhrRepository),
         ],
         child: Consumer(
@@ -109,6 +128,8 @@ void main() {
       ),
     );
 
+    // Fast-forward splash screen timer
+    await tester.pump(const Duration(milliseconds: 2000));
     await tester.pumpAndSettle();
 
     // Switch locale to Urdu

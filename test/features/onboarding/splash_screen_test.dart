@@ -1,0 +1,61 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:healthdastaan/app/theme/app_theme.dart';
+import 'package:healthdastaan/core/storage/secure_storage_service.dart';
+
+import 'package:healthdastaan/features/onboarding/presentation/splash_screen.dart';
+import 'package:mocktail/mocktail.dart';
+
+class MockTokenStorage extends Mock implements TokenStorage {}
+
+void main() {
+  late MockTokenStorage mockTokenStorage;
+
+  setUp(() {
+    mockTokenStorage = MockTokenStorage();
+    when(() => mockTokenStorage.isOnboardingCompleted()).thenAnswer((_) async => true);
+    when(() => mockTokenStorage.getAccessToken()).thenAnswer((_) async => null);
+  });
+
+  Widget createWidgetUnderTest() {
+    final router = GoRouter(
+      initialLocation: '/splash',
+      routes: [
+        GoRoute(
+          path: '/splash',
+          builder: (context, state) => const SplashScreen(),
+        ),
+        GoRoute(
+          path: '/auth/login',
+          builder: (context, state) => const Scaffold(body: Text('Login Screen Test')),
+        ),
+      ],
+    );
+
+    return ProviderScope(
+      overrides: [
+        tokenStorageProvider.overrideWithValue(mockTokenStorage),
+      ],
+      child: MaterialApp.router(
+        theme: AppTheme.lightTheme(),
+        routerConfig: router,
+      ),
+    );
+  }
+
+  testWidgets('renders SplashScreen branding with logo and title', (tester) async {
+    await tester.pumpWidget(createWidgetUnderTest());
+
+    expect(find.text('HealthDastaan'), findsOneWidget);
+    expect(find.text('Personal Health Record & Mental Health Intelligence'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+    // Fast forward splash timer
+    await tester.pump(const Duration(milliseconds: 2000));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Login Screen Test'), findsOneWidget);
+  });
+}

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
 import 'package:healthdastaan/core/l10n/l10n.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
+import 'package:healthdastaan/features/home/presentation/home_shell_screen.dart';
 
 /// Doctors tab styled with Clinical Vitality design system.
 class DoctorsTabScreen extends StatelessWidget {
@@ -16,6 +17,11 @@ class DoctorsTabScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+          tooltip: 'Open Menu',
+          icon: const Icon(Icons.menu_rounded),
+          onPressed: () => HomeShellScreen.scaffoldKey.currentState?.openDrawer(),
+        ),
         title: Text(l10n.tabDoctors),
       ),
       body: ListView(

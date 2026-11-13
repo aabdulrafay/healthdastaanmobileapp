@@ -283,27 +283,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        // Brand Logo Icon
+                        // Brand Logo
                         Center(
-                          child: Container(
-                            width: 72,
-                            height: 72,
-                            decoration: BoxDecoration(
-                              gradient: vitality.brandGradient,
-                              shape: BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: vitality.brandPrimary.withAlpha(50),
-                                  blurRadius: 16,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
-                            ),
-                            child: Center(
-                              child: AppAssets.logoWidget(
-                                isDark: true,
-                                height: 44,
-                              ),
+                          child: Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: AppAssets.logoWidget(
+                              isDark: isDark,
+                              height: 56,
                             ),
                           ),
                         ),

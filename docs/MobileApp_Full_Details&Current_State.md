@@ -168,14 +168,14 @@ When running locally on web browsers (`localhost`), standard cross-origin securi
 - **`SecureStorage` Interface**: Abstract interface implemented by `FlutterSecureStorageService`. Uses hardware-backed KeyStore on Android and Keychain accessibility `first_unlock` on iOS, with an in-memory fallback for web and restricted testing environments.
 - **`TokenStorage`**: Encapsulates CRUD operations for access tokens (`hd_access_token`), refresh tokens (`hd_refresh_token`), and cached user profile JSON (`hd_user_session`).
 
-### 5.4 Navigation & UI Design System (`lib/app/router`, `lib/app/theme`, `lib/core/widgets`)
-- **`GoRouter` Navigation**: Configures persistent tab navigation via `StatefulShellRoute.indexedStack` across 5 primary branches:
-  1. `/home`: Main overview & telemetry dashboard.
-  2. `/book-of-life`: PHR longitudinal narrative & timeline.
-  3. `/mental-health`: Affective wellness index & PHQ-9/GAD-7 screening.
-  4. `/doctors`: Clinician care teams & record consent governance.
-  5. `/profile`: User credentials, practitioner portal link, theme settings, and sign-out.
-  - Subroutes: `/status`, `/auth/login`, `/auth/register`, `/auth/register-practitioner`, `/auth/verify-otp`, `/auth/forgot-password`, `/auth/reset-password`.
+### 5.4 Navigation, Onboarding & Auth Guard (`lib/app/router`, `lib/features/onboarding`, `lib/app/theme`)
+- **`SplashScreen`** ([`lib/features/onboarding/presentation/splash_screen.dart`](file:///C:/Users/user/Downloads/FYP%20Github%20Codes/healthdastaanmobileapp/lib/features/onboarding/presentation/splash_screen.dart)): Displays HealthDastaan logo branding for a minimum of 1.8 seconds while checking token validity and onboarding status.
+- **`OnboardingScreen`** ([`lib/features/onboarding/presentation/onboarding_screen.dart`](file:///C:/Users/user/Downloads/FYP%20Github%20Codes/healthdastaanmobileapp/lib/features/onboarding/presentation/onboarding_screen.dart)): 3-screen `PageView` onboarding flow (1. "Your Health Record, Always With You", 2. "Share With Consent", 3. "Smart Mental Health Support") with dot indicators, Next/Skip/Get Started controls, storing `hd_onboarding_completed` in hardware-backed `SecureStorage`.
+- **`AuthGuard`** ([`lib/app/router/auth_guard.dart`](file:///C:/Users/user/Downloads/FYP%20Github%20Codes/healthdastaanmobileapp/lib/app/router/auth_guard.dart)): Declarative `GoRouter` redirect guard listening to `authControllerProvider`:
+  - Unauthenticated users attempting to access protected internal routes (`/home`, `/book-of-life`, `/mental-health`, `/doctors`, `/profile`, `/status`, `/phr/*`) are redirected to `/auth/login`.
+  - Authenticated users attempting to access `/auth/login`, `/auth/register`, `/onboarding`, or `/splash` are redirected to `/home`.
+- **`GoRouter` Navigation**: Configures persistent tab navigation via `StatefulShellRoute.indexedStack` across 5 primary branches (`/home`, `/book-of-life`, `/mental-health`, `/doctors`, `/profile`) plus standalone subroutes.
+- **`AppDrawer`** ([`lib/core/widgets/app_drawer.dart`](file:///C:/Users/user/Downloads/FYP%20Github%20Codes/healthdastaanmobileapp/lib/core/widgets/app_drawer.dart)): HCI-focused left navigation side drawer featuring user avatar, initials, role badges, active item highlighting (`NavigationDrawer` / Material 3 spec), role-based menu sections, theme mode & language switches, and error-preventative sign-out confirmation.
 - **Clinical Vitality Design System**:
   - `ClinicalCard`: Rounded (16px) cards with optional 4px accent indicator bar corresponding to telemetry status (`cleared`, `monitoring`, `attention`).
   - `ClinicalStatusChip`: Pill badges with clinical status colors (`cleared`, `review`, `urgent`).

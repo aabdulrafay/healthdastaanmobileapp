@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/core/l10n/l10n.dart';
+import 'package:healthdastaan/core/widgets/app_drawer.dart';
 
-/// Stateful shell providing persistent bottom navigation across 5 tabs:
+/// Stateful shell providing persistent bottom navigation and HCI side drawer across 5 tabs:
 /// Home, Book of Life, Mental Health, Doctors, Profile.
 class HomeShellScreen extends StatelessWidget {
   const HomeShellScreen({
     required this.navigationShell,
     super.key,
   });
+
+  static final GlobalKey<ScaffoldState> scaffoldKey =
+      GlobalKey<ScaffoldState>(debugLabel: 'homeShellScaffold');
 
   final StatefulNavigationShell navigationShell;
 
@@ -17,6 +21,8 @@ class HomeShellScreen extends StatelessWidget {
     final l10n = context.l10n;
 
     return Scaffold(
+      key: scaffoldKey,
+      drawer: const AppDrawer(),
       body: navigationShell,
       bottomNavigationBar: NavigationBar(
         selectedIndex: navigationShell.currentIndex,

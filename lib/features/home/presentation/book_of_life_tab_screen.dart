@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
 import 'package:healthdastaan/core/l10n/l10n.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
+import 'package:healthdastaan/features/home/presentation/home_shell_screen.dart';
 import 'package:healthdastaan/features/phr/application/conditions_controller.dart';
 import 'package:healthdastaan/features/phr/application/documents_controller.dart';
 import 'package:healthdastaan/features/phr/application/observations_controller.dart';
@@ -28,6 +29,11 @@ class BookOfLifeTabScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+          tooltip: 'Open Menu',
+          icon: const Icon(Icons.menu_rounded),
+          onPressed: () => HomeShellScreen.scaffoldKey.currentState?.openDrawer(),
+        ),
         title: Text(l10n.tabBookOfLife),
         actions: [
           IconButton(

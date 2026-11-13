@@ -77,6 +77,7 @@ class TokenStorage {
   static const String _accessTokenKey = 'hd_access_token';
   static const String _refreshTokenKey = 'hd_refresh_token';
   static const String _userSessionKey = 'hd_user_session';
+  static const String _onboardingCompletedKey = 'hd_onboarding_completed';
 
   Future<void> saveTokens({
     required String accessToken,
@@ -96,6 +97,14 @@ class TokenStorage {
   Future<String?> getUserSession() => _storage.read(key: _userSessionKey);
 
   Future<void> clearUserSession() => _storage.delete(key: _userSessionKey);
+
+  Future<bool> isOnboardingCompleted() async {
+    final val = await _storage.read(key: _onboardingCompletedKey);
+    return val == 'true';
+  }
+
+  Future<void> setOnboardingCompleted() =>
+      _storage.write(key: _onboardingCompletedKey, value: 'true');
 
   Future<void> clearTokens() async {
     await _storage.delete(key: _accessTokenKey);

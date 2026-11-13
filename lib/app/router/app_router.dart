@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:healthdastaan/app/router/auth_guard.dart';
 import 'package:healthdastaan/features/auth/presentation/forgot_password_screen.dart';
 import 'package:healthdastaan/features/auth/presentation/login_screen.dart';
 import 'package:healthdastaan/features/auth/presentation/register_practitioner_screen.dart';
@@ -13,6 +14,8 @@ import 'package:healthdastaan/features/home/presentation/home_shell_screen.dart'
 import 'package:healthdastaan/features/home/presentation/home_tab_screen.dart';
 import 'package:healthdastaan/features/home/presentation/mental_health_tab_screen.dart';
 import 'package:healthdastaan/features/home/presentation/profile_tab_screen.dart';
+import 'package:healthdastaan/features/onboarding/presentation/onboarding_screen.dart';
+import 'package:healthdastaan/features/onboarding/presentation/splash_screen.dart';
 import 'package:healthdastaan/features/phr/presentation/conditions/conditions_list_screen.dart';
 import 'package:healthdastaan/features/phr/presentation/documents/documents_list_screen.dart';
 import 'package:healthdastaan/features/phr/presentation/documents/upload_document_screen.dart';
@@ -23,12 +26,28 @@ import 'package:healthdastaan/features/status/presentation/status_screen.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'rootNav');
 
-/// Provider for application routing managed by GoRouter.
+/// Provider for application routing managed by GoRouter with Auth Guard redirection.
 final routerProvider = Provider<GoRouter>((ref) {
+  final authRouterNotifier = ref.watch(authRouterNotifierProvider);
+
   return GoRouter(
     navigatorKey: _rootNavigatorKey,
-    initialLocation: '/home',
+    initialLocation: '/splash',
+    refreshListenable: authRouterNotifier,
+    redirect: authRouterNotifier.redirect,
     routes: [
+      GoRoute(
+        path: '/splash',
+        name: 'splash',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const SplashScreen(),
+      ),
+      GoRoute(
+        path: '/onboarding',
+        name: 'onboarding',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const OnboardingScreen(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return HomeShellScreen(navigationShell: navigationShell);

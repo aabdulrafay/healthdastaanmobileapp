@@ -243,6 +243,12 @@ class AppDrawer extends ConsumerWidget {
                     isSelected: currentLocation == '/doctors',
                     onTap: () => _navigateTo(context, '/doctors'),
                   ),
+                  _DrawerMenuItem(
+                    icon: Icons.shield_outlined,
+                    label: 'Consent & Privacy',
+                    isSelected: currentLocation.startsWith('/consent'),
+                    onTap: () => _navigateTo(context, '/consent'),
+                  ),
 
                   // Practitioner Section
                   if (user?.isPractitioner ?? false) ...[

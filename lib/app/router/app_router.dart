@@ -8,6 +8,11 @@ import 'package:healthdastaan/features/auth/presentation/register_practitioner_s
 import 'package:healthdastaan/features/auth/presentation/register_screen.dart';
 import 'package:healthdastaan/features/auth/presentation/reset_password_screen.dart';
 import 'package:healthdastaan/features/auth/presentation/verify_otp_screen.dart';
+import 'package:healthdastaan/features/consent/data/models/consent_model.dart';
+import 'package:healthdastaan/features/consent/presentation/access_log_screen.dart';
+import 'package:healthdastaan/features/consent/presentation/consent_detail_screen.dart';
+import 'package:healthdastaan/features/consent/presentation/grant_consent_screen.dart';
+import 'package:healthdastaan/features/consent/presentation/my_consents_screen.dart';
 import 'package:healthdastaan/features/home/presentation/book_of_life_tab_screen.dart';
 import 'package:healthdastaan/features/home/presentation/doctors_tab_screen.dart';
 import 'package:healthdastaan/features/home/presentation/home_shell_screen.dart';
@@ -141,6 +146,33 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: 'phrUploadDocument',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const UploadDocumentScreen(),
+      ),
+      GoRoute(
+        path: '/consent',
+        name: 'consentList',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const MyConsentsScreen(),
+      ),
+      GoRoute(
+        path: '/consent/grant',
+        name: 'grantConsent',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const GrantConsentScreen(),
+      ),
+      GoRoute(
+        path: '/consent/detail',
+        name: 'consentDetail',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) {
+          final consent = state.extra! as ConsentModel;
+          return ConsentDetailScreen(consent: consent);
+        },
+      ),
+      GoRoute(
+        path: '/consent/access-log',
+        name: 'accessLog',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const AccessLogScreen(),
       ),
       GoRoute(
         path: '/auth/login',

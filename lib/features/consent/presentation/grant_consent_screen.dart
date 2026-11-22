@@ -227,6 +227,7 @@ class _GrantConsentScreenState extends ConsumerState<GrantConsentScreen> {
 
               // 3. Clinical Data Scope
               DropdownButtonFormField<String>(
+                isExpanded: true,
                 initialValue: _dataType,
                 decoration: const InputDecoration(
                   labelText: 'Clinical Data Scope',
@@ -249,6 +250,7 @@ class _GrantConsentScreenState extends ConsumerState<GrantConsentScreen> {
 
               // 4. Authorized Purpose
               DropdownButtonFormField<String>(
+                isExpanded: true,
                 initialValue: _purpose,
                 decoration: const InputDecoration(
                   labelText: 'Authorized Purpose',

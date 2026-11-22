@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
+import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 import 'package:healthdastaan/features/consent/application/my_consents_controller.dart';
 import 'package:healthdastaan/features/consent/data/models/consent_model.dart';
@@ -148,7 +149,7 @@ class _MyConsentsScreenState extends ConsumerState<MyConsentsScreen> {
                   ),
                 );
               },
-              loading: () => const Center(child: CircularProgressIndicator()),
+              loading: () => const ClinicalListShimmer(),
               error: (err, _) => RefreshIndicator(
                 onRefresh: () => ref.read(myConsentsControllerProvider.notifier).refresh(),
                 child: ListView(

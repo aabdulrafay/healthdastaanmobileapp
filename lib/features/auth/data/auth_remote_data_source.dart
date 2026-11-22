@@ -29,6 +29,7 @@ abstract class AuthRemoteDataSource {
     required String userId,
     required String code,
     required String newPassword,
+    String? identifier,
   });
   Future<AuthResponseDto> login({
     required String identifier,
@@ -62,12 +63,38 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   @override
   Future<String> registerPatient(RegisterPatientRequest request) async {
     try {
-      final response = await dio.post<Map<String, dynamic>>(
-        '/auth/register/patient',
-        data: request.toJson(),
-      );
-      final data = response.data;
-      final userId = (data?['userId'] ?? data?['id'])?.toString();
+      late Response<Map<String, dynamic>> response;
+      try {
+        response = await dio.post<Map<String, dynamic>>(
+          '/auth/register/patient',
+          data: request.toJson(),
+        );
+      } on DioException catch (e) {
+        if (e.response?.statusCode == 404) {
+          response = await dio.post<Map<String, dynamic>>(
+            '/auth/register',
+            data: request.toJson(),
+          );
+        } else {
+          rethrow;
+        }
+      }
+
+      final body = response.data;
+      final payloadData = (body?['data'] is Map<String, dynamic>)
+          ? body!['data'] as Map<String, dynamic>
+          : body;
+      final userObj = payloadData?['user'] is Map<String, dynamic>
+          ? payloadData!['user'] as Map<String, dynamic>
+          : null;
+
+      final userId = (payloadData?['userId'] ??
+              payloadData?['id'] ??
+              userObj?['id'] ??
+              body?['userId'] ??
+              body?['id'])
+          ?.toString();
+
       if (userId == null || userId.isEmpty) {
         throw const ApiException(
           message: 'Registration completed but user ID was not returned by server.',
@@ -84,12 +111,41 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   @override
   Future<String> registerPractitioner(RegisterPractitionerRequest request) async {
     try {
-      final response = await dio.post<Map<String, dynamic>>(
-        '/auth/register/practitioner',
-        data: request.toJson(),
-      );
-      final data = response.data;
-      final userId = (data?['userId'] ?? data?['id'])?.toString();
+      late Response<Map<String, dynamic>> response;
+      try {
+        response = await dio.post<Map<String, dynamic>>(
+          '/auth/register/practitioner',
+          data: request.toJson(),
+        );
+      } on DioException catch (e) {
+        if (e.response?.statusCode == 404) {
+          response = await dio.post<Map<String, dynamic>>(
+            '/auth/register',
+            data: {
+              ...request.toJson(),
+              'role': 'practitioner',
+            },
+          );
+        } else {
+          rethrow;
+        }
+      }
+
+      final body = response.data;
+      final payloadData = (body?['data'] is Map<String, dynamic>)
+          ? body!['data'] as Map<String, dynamic>
+          : body;
+      final userObj = payloadData?['user'] is Map<String, dynamic>
+          ? payloadData!['user'] as Map<String, dynamic>
+          : null;
+
+      final userId = (payloadData?['userId'] ??
+              payloadData?['id'] ??
+              userObj?['id'] ??
+              body?['userId'] ??
+              body?['id'])
+          ?.toString();
+
       if (userId == null || userId.isEmpty) {
         throw const ApiException(
           message: 'Practitioner registration completed but user ID was not returned by server.',
@@ -131,25 +187,15 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     String? identifier,
   }) async {
     try {
-      if (identifier != null && identifier.trim().isNotEmpty) {
-        await dio.post<Map<String, dynamic>>(
-          '/auth/forgot-password',
-          data: {'identifier': identifier.trim()},
-        );
-        return;
-      }
       await dio.post<Map<String, dynamic>>(
         '/auth/resend-otp',
-        data: {'userId': userId},
+        data: {
+          'userId': userId,
+          if (identifier != null && identifier.trim().isNotEmpty)
+            'identifier': identifier.trim(),
+        },
       );
     } on DioException catch (e) {
-      if (e.response?.statusCode == 404 && identifier != null && identifier.isNotEmpty) {
-        await dio.post<Map<String, dynamic>>(
-          '/auth/forgot-password',
-          data: {'identifier': identifier.trim()},
-        );
-        return;
-      }
       throw ErrorMapper.fromDioException(e);
     } on Object catch (e) {
       throw ErrorMapper.fromObject(e);
@@ -157,15 +203,29 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 
   @override
-  Future<String> forgotPassword({required String identifier}) async {
+  Future<String> forgotPassword({
+    required String identifier,
+  }) async {
     try {
       final response = await dio.post<Map<String, dynamic>>(
         '/auth/forgot-password',
-        data: {'identifier': identifier.trim()},
+        data: {
+          'identifier': identifier.trim(),
+        },
       );
-      final message = response.data?['message']?.toString() ??
-          'Password reset instructions sent.';
-      return message;
+      final body = response.data;
+      final payloadData = (body?['data'] is Map<String, dynamic>)
+          ? body!['data'] as Map<String, dynamic>
+          : body;
+
+      final userId = (payloadData?['userId'] ??
+              payloadData?['id'] ??
+              payloadData?['message'] ??
+              body?['message'] ??
+              body?['userId'] ??
+              body?['id'])
+          ?.toString();
+      return userId ?? '';
     } on DioException catch (e) {
       throw ErrorMapper.fromDioException(e);
     } on Object catch (e) {
@@ -178,15 +238,19 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     required String userId,
     required String code,
     required String newPassword,
+    String? identifier,
   }) async {
     try {
+      final payload = <String, dynamic>{
+        'userId': userId.trim(),
+        if (identifier != null && identifier.trim().isNotEmpty)
+          'identifier': identifier.trim(),
+        'code': code.trim(),
+        'newPassword': newPassword,
+      };
       await dio.post<Map<String, dynamic>>(
         '/auth/reset-password',
-        data: {
-          'userId': userId,
-          'code': code.trim(),
-          'newPassword': newPassword,
-        },
+        data: payload,
       );
     } on DioException catch (e) {
       throw ErrorMapper.fromDioException(e);
@@ -202,22 +266,23 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     String? platform,
     String? deviceToken,
   }) async {
-    final effectivePlatform = platform ?? _resolvePlatform();
     try {
       final response = await dio.post<Map<String, dynamic>>(
         '/auth/login',
         data: {
           'identifier': identifier.trim(),
           'password': password,
-          'platform': effectivePlatform,
-          if (deviceToken != null && deviceToken.isNotEmpty) 'deviceToken': deviceToken,
+          'platform': platform ?? _resolvePlatform(),
+          if (deviceToken != null && deviceToken.trim().isNotEmpty)
+            'deviceToken': deviceToken.trim(),
         },
       );
-      final data = response.data;
-      if (data == null) {
-        throw const ApiException(message: 'Authentication server returned an empty response.');
-      }
-      return AuthResponseDto.fromJson(data);
+      final body = response.data ?? {};
+      final payloadData = (body['data'] is Map<String, dynamic>)
+          ? body['data'] as Map<String, dynamic>
+          : body;
+
+      return AuthResponseDto.fromJson(payloadData);
     } on DioException catch (e) {
       throw ErrorMapper.fromDioException(e);
     } on Object catch (e) {
@@ -229,11 +294,12 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   Future<UserEntity> getProfile() async {
     try {
       final response = await dio.get<Map<String, dynamic>>('/auth/me');
-      final data = response.data;
-      if (data == null) {
-        throw const ApiException(message: 'Profile data could not be retrieved.');
-      }
-      return UserEntity.fromJson(data);
+      final body = response.data ?? {};
+      final payloadData = (body['data'] is Map<String, dynamic>)
+          ? body['data'] as Map<String, dynamic>
+          : body;
+
+      return UserEntity.fromJson(payloadData);
     } on DioException catch (e) {
       throw ErrorMapper.fromDioException(e);
     } on Object catch (e) {
@@ -246,12 +312,12 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     try {
       await dio.post<Map<String, dynamic>>(
         '/auth/logout',
-        data: {'refreshToken': refreshToken},
+        data: {
+          'refreshToken': refreshToken,
+        },
       );
-    } on DioException catch (e) {
-      throw ErrorMapper.fromDioException(e);
-    } on Object catch (e) {
-      throw ErrorMapper.fromObject(e);
+    } on DioException catch (_) {
+      // Best-effort logout attempt
     }
   }
 }

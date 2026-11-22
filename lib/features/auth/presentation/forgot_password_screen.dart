@@ -55,23 +55,26 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         : raw;
 
     try {
-      final message = await ref
+      final userId = await ref
           .read(authControllerProvider.notifier)
           .forgotPassword(identifier: identifier);
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            backgroundColor: const Color(0xFF00875A),
+          const SnackBar(
+            backgroundColor: Color(0xFF00875A),
             behavior: SnackBarBehavior.floating,
-            content: Text(message),
+            content: Text('A 6-digit verification code has been sent to your registered account.'),
           ),
         );
 
         await context.push(
           Uri(
             path: '/auth/reset-password',
-            queryParameters: {'identifier': identifier},
+            queryParameters: {
+              'userId': userId,
+              'identifier': identifier,
+            },
           ).toString(),
         );
       }

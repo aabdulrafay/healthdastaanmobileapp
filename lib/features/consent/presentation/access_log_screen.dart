@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 import 'package:healthdastaan/features/consent/application/access_log_controller.dart';
 import 'package:healthdastaan/features/consent/data/models/access_log_model.dart';
@@ -117,7 +118,7 @@ class _AccessLogScreenState extends ConsumerState<AccessLogScreen> {
                   ),
                 );
               },
-              loading: () => const Center(child: CircularProgressIndicator()),
+              loading: () => const ClinicalListShimmer(),
               error: (err, _) => RefreshIndicator(
                 onRefresh: () => ref.read(accessLogControllerProvider.notifier).refresh(),
                 child: ListView(

@@ -575,13 +575,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                     ],
                   ),
-                  Center(
-                    child: TextButton.icon(
-                      icon: const Icon(Icons.pin_outlined, size: 18),
-                      label: const Text('Enter Verification Code (OTP)'),
-                      onPressed: () => context.push('/auth/verify-otp'),
-                    ),
-                  ),
                 ],
               ),
             ),

@@ -225,6 +225,7 @@ class AuthController extends Notifier<AuthState> {
     required String userId,
     required String code,
     required String newPassword,
+    String? identifier,
   }) async {
     state = const AuthLoading(message: 'Resetting password...');
     try {
@@ -233,6 +234,7 @@ class AuthController extends Notifier<AuthState> {
         userId: userId,
         code: code,
         newPassword: newPassword,
+        identifier: identifier,
       );
       state = const Unauthenticated(
         message: 'Password reset successful. Please log in with your new password.',

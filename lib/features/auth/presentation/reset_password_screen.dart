@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
@@ -9,6 +11,7 @@ import 'package:healthdastaan/features/auth/application/auth_controller.dart';
 import 'package:healthdastaan/features/auth/domain/auth_state.dart';
 
 /// Screen for entering 6-digit reset OTP code and setting a new secure password.
+/// Features 6 separate PIN boxes, clipboard auto-paste, and clean email/phone display.
 class ResetPasswordScreen extends ConsumerStatefulWidget {
   const ResetPasswordScreen({
     super.key,
@@ -25,8 +28,12 @@ class ResetPasswordScreen extends ConsumerStatefulWidget {
 
 class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
   final _formKey = GlobalKey<FormState>();
-  late final TextEditingController _userIdController;
-  final _codeController = TextEditingController();
+  late final String _internalUserId;
+
+  final List<TextEditingController> _pinControllers =
+      List.generate(6, (_) => TextEditingController());
+  final List<FocusNode> _focusNodes = List.generate(6, (_) => FocusNode());
+
   final _newPasswordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
 
@@ -37,26 +44,98 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
   @override
   void initState() {
     super.initState();
-    _userIdController = TextEditingController(text: widget.userId ?? widget.identifier ?? '');
+    _internalUserId = widget.userId ?? widget.identifier ?? '';
   }
 
   @override
   void dispose() {
-    _userIdController.dispose();
-    _codeController.dispose();
+    for (final controller in _pinControllers) {
+      controller.dispose();
+    }
+    for (final node in _focusNodes) {
+      node.dispose();
+    }
     _newPasswordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
   }
 
+  String get _otpCode => _pinControllers.map((c) => c.text.trim()).join();
+
+  String get _displayIdentifier {
+    final raw = widget.identifier;
+    if (raw != null && raw.isNotEmpty) {
+      if (raw.contains('@') || raw.startsWith('+') || RegExp(r'^\d+$').hasMatch(raw)) {
+        return raw;
+      }
+    }
+    return 'your registered Email or Mobile';
+  }
+
   PasswordValidationResult get _pwValidation =>
       AuthValidator.validatePassword(_newPasswordController.text);
+
+  Future<void> _pasteOtpFromClipboard() async {
+    final data = await Clipboard.getData(Clipboard.kTextPlain);
+    final text = data?.text?.replaceAll(RegExp(r'\D'), '') ?? '';
+    if (text.length >= 6) {
+      for (var i = 0; i < 6; i++) {
+        _pinControllers[i].text = text[i];
+      }
+      _focusNodes[5].unfocus();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            backgroundColor: Color(0xFF00875A),
+            behavior: SnackBarBehavior.floating,
+            content: Text('6-digit reset code pasted from clipboard.'),
+          ),
+        );
+      }
+    } else if (text.isNotEmpty) {
+      for (var i = 0; i < text.length && i < 6; i++) {
+        _pinControllers[i].text = text[i];
+      }
+      _focusNodes[text.length.clamp(0, 5)].requestFocus();
+    }
+  }
+
+  void _onDigitChanged(int index, String value) {
+    if (value.length > 1) {
+      final digits = value.replaceAll(RegExp(r'\D'), '');
+      for (var i = 0; i < 6 && i < digits.length; i++) {
+        _pinControllers[i].text = digits[i];
+      }
+      if (digits.length >= 6) {
+        _focusNodes[5].unfocus();
+      } else {
+        _focusNodes[digits.length.clamp(0, 5)].requestFocus();
+      }
+      return;
+    }
+
+    if (value.isNotEmpty) {
+      if (index < 5) {
+        _focusNodes[index + 1].requestFocus();
+      } else {
+        _focusNodes[index].unfocus();
+      }
+    }
+  }
 
   Future<void> _handleReset() async {
     setState(() => _errorMessage = null);
     ref.read(authControllerProvider.notifier).clearError();
 
     if (!_formKey.currentState!.validate()) {
+      return;
+    }
+
+    final code = _otpCode;
+    if (!AuthValidator.isValidOtp(code)) {
+      setState(() {
+        _errorMessage = 'Please enter all 6 digits of the reset code.';
+      });
       return;
     }
 
@@ -69,8 +148,9 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
 
     try {
       await ref.read(authControllerProvider.notifier).resetPassword(
-            userId: _userIdController.text.trim(),
-            code: _codeController.text.trim(),
+            userId: _internalUserId.trim(),
+            identifier: widget.identifier,
+            code: code,
             newPassword: _newPasswordController.text,
           );
 
@@ -160,9 +240,16 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          'Enter the 6-digit code sent to your device along with your new password.',
-                          style: textTheme.bodyMedium?.copyWith(
-                            color: colorScheme.outline,
+                          'Enter the 6-digit reset code sent to:',
+                          style: textTheme.bodySmall?.copyWith(color: colorScheme.outline),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          _displayIdentifier,
+                          style: textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: vitality.brandPrimary,
                           ),
                           textAlign: TextAlign.center,
                         ),
@@ -202,42 +289,78 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                           const SizedBox(height: 18),
                         ],
 
-                        // User ID / Identifier
-                        TextFormField(
-                          controller: _userIdController,
-                          decoration: const InputDecoration(
-                            labelText: 'User ID / Identifier *',
-                            prefixIcon: Icon(Icons.fingerprint_rounded),
-                          ),
-                          validator: (val) {
-                            if (val == null || val.trim().isEmpty) {
-                              return 'User ID or Identifier is required';
-                            }
-                            return null;
-                          },
+                        // Paste OTP Bar
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                '6-Digit Reset Code',
+                                style: textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
+                              ),
+                            ),
+                            ActionChip(
+                              avatar: Icon(Icons.content_paste_rounded, size: 16, color: vitality.brandCyan),
+                              label: Text('Paste Code', style: TextStyle(color: vitality.brandCyan, fontWeight: FontWeight.w700)),
+                              onPressed: () => unawaited(_pasteOtpFromClipboard()),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 10),
 
-                        // OTP Code
-                        TextFormField(
-                          controller: _codeController,
-                          keyboardType: TextInputType.number,
-                          maxLength: 6,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontSize: 22,
-                            letterSpacing: 6,
-                            fontWeight: FontWeight.w700,
-                          ),
-                          decoration: const InputDecoration(
-                            labelText: '6-Digit Code *',
-                            hintText: '123456',
-                            counterText: '',
-                            prefixIcon: Icon(Icons.pin_outlined),
-                          ),
-                          validator: AuthValidator.validateOtp,
+                        // 6 PIN Digit Input Boxes
+                        Row(
+                          children: List.generate(6, (index) {
+                            return Expanded(
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 3),
+                                child: SizedBox(
+                                  height: 52,
+                                  child: KeyboardListener(
+                                    focusNode: FocusNode(),
+                                    onKeyEvent: (event) {
+                                      if (event is KeyDownEvent &&
+                                          event.logicalKey == LogicalKeyboardKey.backspace) {
+                                        if (_pinControllers[index].text.isEmpty && index > 0) {
+                                          _focusNodes[index - 1].requestFocus();
+                                        }
+                                      }
+                                    },
+                                    child: TextField(
+                                      controller: _pinControllers[index],
+                                      focusNode: _focusNodes[index],
+                                      keyboardType: TextInputType.number,
+                                      textAlign: TextAlign.center,
+                                      maxLength: 1,
+                                      style: textTheme.titleMedium?.copyWith(
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                      decoration: InputDecoration(
+                                        counterText: '',
+                                        contentPadding: EdgeInsets.zero,
+                                        enabledBorder: OutlineInputBorder(
+                                          borderRadius: BorderRadius.circular(10),
+                                          borderSide: BorderSide(
+                                            color: colorScheme.outline.withValues(alpha: 0.3),
+                                          ),
+                                        ),
+                                        focusedBorder: OutlineInputBorder(
+                                          borderRadius: BorderRadius.circular(10),
+                                          borderSide: BorderSide(
+                                            color: vitality.brandCyan,
+                                            width: 2,
+                                          ),
+                                        ),
+                                      ),
+                                      onChanged: (val) => _onDigitChanged(index, val),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            );
+                          }),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 20),
 
                         // New Password
                         TextFormField(

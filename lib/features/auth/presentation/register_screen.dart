@@ -179,10 +179,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 children: [
                   Center(
                     child: Padding(
-                      padding: const EdgeInsets.only(bottom: 16),
+                      padding: const EdgeInsets.only(bottom: 8),
                       child: AppAssets.logoWidget(
                         isDark: isDark,
-                        height: 48,
+                        height: 44,
                       ),
                     ),
                   ),
@@ -190,8 +190,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     telemetryState: _errorMessage != null
                         ? ClinicalTelemetryState.attention
                         : ClinicalTelemetryState.cleared,
-                    padding: const EdgeInsets.all(24),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                     child: Column(
+                      mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         // Card Header
@@ -231,7 +232,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 20),
+                        const SizedBox(height: 14),
 
                         // Error Banner
                         if (_errorMessage != null) ...[
@@ -361,7 +362,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             return null;
                           },
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 12),
 
                         // Email Address
                         TextFormField(
@@ -384,7 +385,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             return null;
                           },
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 12),
 
                         // CNIC / Passport field
                         TextFormField(
@@ -409,7 +410,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             nationalityCode: _nationalityCode,
                           ),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 12),
 
                         // Date of Birth & Gender Row
                         Row(
@@ -441,6 +442,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             // Gender Dropdown
                             Expanded(
                               child: DropdownButtonFormField<String>(
+                                isExpanded: true,
                                 initialValue: _selectedGender,
                                 decoration: const InputDecoration(
                                   labelText: 'Gender',
@@ -458,7 +460,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 12),
 
                         // Password Field
                         TextFormField(

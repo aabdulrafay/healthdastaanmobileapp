@@ -112,9 +112,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         // Onboarding Page Card
                         ClinicalCard(
                           telemetryState: ClinicalTelemetryState.monitoring,
-                          padding: const EdgeInsets.all(32),
-                          child: Column(
-                            children: [
+                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                          child: SingleChildScrollView(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
                               Container(
                                 width: 96,
                                 height: 96,
@@ -154,7 +156,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                             ],
                           ),
                         ),
-                        const Spacer(),
+                      ),
+                      const Spacer(),
                       ],
                     ),
                   );

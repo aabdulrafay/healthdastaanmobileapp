@@ -1,3 +1,7 @@
+/// Explicitly enforce inherit: true on GoogleFonts text themes to prevent TextStyle lerp inherit mismatch.
+// ignore_for_file: avoid_redundant_argument_values
+library;
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -244,8 +248,10 @@ class AppTheme {
       );
     }
 
+    /// Explicitly enforce inherit: true across GoogleFonts text themes
     return TextTheme(
       displayLarge: GoogleFonts.plusJakartaSans(
+        textStyle: const TextStyle(inherit: true),
         fontSize: 48,
         fontWeight: FontWeight.w800,
         height: 56 / 48,
@@ -253,6 +259,7 @@ class AppTheme {
         color: onSurfaceColor,
       ),
       displayMedium: GoogleFonts.plusJakartaSans(
+        textStyle: const TextStyle(inherit: true),
         fontSize: 34,
         fontWeight: FontWeight.w800,
         height: 42 / 34,
@@ -260,6 +267,7 @@ class AppTheme {
         color: onSurfaceColor,
       ),
       displaySmall: GoogleFonts.plusJakartaSans(
+        textStyle: const TextStyle(inherit: true),
         fontSize: 28,
         fontWeight: FontWeight.w700,
         height: 36 / 28,
@@ -267,6 +275,7 @@ class AppTheme {
         color: onSurfaceColor,
       ),
       headlineLarge: GoogleFonts.plusJakartaSans(
+        textStyle: const TextStyle(inherit: true),
         fontSize: 32,
         fontWeight: FontWeight.w700,
         height: 40 / 32,
@@ -274,6 +283,7 @@ class AppTheme {
         color: onSurfaceColor,
       ),
       headlineMedium: GoogleFonts.plusJakartaSans(
+        textStyle: const TextStyle(inherit: true),
         fontSize: 22,
         fontWeight: FontWeight.w600,
         height: 30 / 22,
@@ -281,48 +291,56 @@ class AppTheme {
         color: onSurfaceColor,
       ),
       headlineSmall: GoogleFonts.plusJakartaSans(
+        textStyle: const TextStyle(inherit: true),
         fontSize: 18,
         fontWeight: FontWeight.w600,
         height: 26 / 18,
         color: onSurfaceColor,
       ),
       titleLarge: GoogleFonts.plusJakartaSans(
+        textStyle: const TextStyle(inherit: true),
         fontSize: 20,
         fontWeight: FontWeight.w600,
         height: 28 / 20,
         color: onSurfaceColor,
       ),
       titleMedium: GoogleFonts.plusJakartaSans(
+        textStyle: const TextStyle(inherit: true),
         fontSize: 16,
         fontWeight: FontWeight.w600,
         height: 24 / 16,
         color: onSurfaceColor,
       ),
       titleSmall: GoogleFonts.plusJakartaSans(
+        textStyle: const TextStyle(inherit: true),
         fontSize: 14,
         fontWeight: FontWeight.w600,
         height: 20 / 14,
         color: onSurfaceColor,
       ),
       bodyLarge: GoogleFonts.plusJakartaSans(
+        textStyle: const TextStyle(inherit: true),
         fontSize: 16,
         fontWeight: FontWeight.w400,
         height: 24 / 16,
         color: onSurfaceColor,
       ),
       bodyMedium: GoogleFonts.plusJakartaSans(
+        textStyle: const TextStyle(inherit: true),
         fontSize: 14,
         fontWeight: FontWeight.w400,
         height: 20 / 14,
         color: onSurfaceColor,
       ),
       bodySmall: GoogleFonts.plusJakartaSans(
+        textStyle: const TextStyle(inherit: true),
         fontSize: 12,
         fontWeight: FontWeight.w400,
         height: 16 / 12,
         color: onSurfaceColor.withValues(alpha: 0.75),
       ),
       labelLarge: GoogleFonts.plusJakartaSans(
+        textStyle: const TextStyle(inherit: true),
         fontSize: 14,
         fontWeight: FontWeight.w600,
         height: 20 / 14,
@@ -330,6 +348,7 @@ class AppTheme {
         color: onSurfaceColor,
       ),
       labelMedium: GoogleFonts.plusJakartaSans(
+        textStyle: const TextStyle(inherit: true),
         fontSize: 12,
         fontWeight: FontWeight.w600,
         height: 16 / 12,
@@ -337,6 +356,7 @@ class AppTheme {
         color: onSurfaceColor,
       ),
       labelSmall: GoogleFonts.plusJakartaSans(
+        textStyle: const TextStyle(inherit: true),
         fontSize: 11,
         fontWeight: FontWeight.w700,
         height: 14 / 11,
@@ -419,6 +439,7 @@ class AppTheme {
         titleTextStyle: textTheme.titleLarge?.copyWith(
           color: lightOnSurface,
           fontWeight: FontWeight.w700,
+          inherit: true,
         ),
       ),
       cardTheme: CardThemeData(
@@ -438,6 +459,7 @@ class AppTheme {
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final isSelected = states.contains(WidgetState.selected);
           return (textTheme.labelMedium ?? const TextStyle()).copyWith(
+            inherit: true,
             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
             color: isSelected ? lightPrimary : lightOutline,
             height: isUrdu ? 1.6 : 1.2,
@@ -463,6 +485,7 @@ class AppTheme {
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           textStyle: textTheme.labelLarge?.copyWith(
             fontWeight: FontWeight.w600,
+            inherit: true,
           ),
         ),
       ),
@@ -478,6 +501,7 @@ class AppTheme {
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           textStyle: textTheme.labelLarge?.copyWith(
             fontWeight: FontWeight.w600,
+            inherit: true,
           ),
         ),
       ),
@@ -584,6 +608,7 @@ class AppTheme {
         titleTextStyle: textTheme.titleLarge?.copyWith(
           color: darkOnSurface,
           fontWeight: FontWeight.w700,
+          inherit: true,
         ),
       ),
       cardTheme: CardThemeData(
@@ -603,6 +628,7 @@ class AppTheme {
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final isSelected = states.contains(WidgetState.selected);
           return (textTheme.labelMedium ?? const TextStyle()).copyWith(
+            inherit: true,
             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
             color: isSelected ? darkSecondary : const Color(0xFF8D929D),
             height: isUrdu ? 1.6 : 1.2,
@@ -628,6 +654,7 @@ class AppTheme {
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           textStyle: textTheme.labelLarge?.copyWith(
             fontWeight: FontWeight.w600,
+            inherit: true,
           ),
         ),
       ),
@@ -643,6 +670,7 @@ class AppTheme {
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           textStyle: textTheme.labelLarge?.copyWith(
             fontWeight: FontWeight.w600,
+            inherit: true,
           ),
         ),
       ),

@@ -171,11 +171,13 @@ class AuthRepositoryImpl implements AuthRepository {
     required String userId,
     required String code,
     required String newPassword,
+    String? identifier,
   }) {
     return remoteDataSource.resetPassword(
       userId: userId,
       code: code,
       newPassword: newPassword,
+      identifier: identifier,
     );
   }
 

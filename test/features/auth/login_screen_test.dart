@@ -43,7 +43,6 @@ void main() {
     expect(find.text('Sign In'), findsOneWidget);
     expect(find.text('Register as Patient'), findsOneWidget);
     expect(find.text('Register as Doctor'), findsOneWidget);
-    expect(find.text('Enter Verification Code (OTP)'), findsOneWidget);
   });
 
   testWidgets('validates required fields when Authenticate is clicked with empty inputs',

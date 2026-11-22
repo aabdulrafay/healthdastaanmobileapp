@@ -63,23 +63,23 @@ class ClinicalCard extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          child: IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (accentColor != null)
-                  Container(
+          child: Stack(
+            children: [
+              Padding(
+                padding: padding,
+                child: child,
+              ),
+              if (accentColor != null)
+                Positioned(
+                  left: 0,
+                  top: 0,
+                  bottom: 0,
+                  child: Container(
                     width: 4,
                     color: accentColor,
                   ),
-                Expanded(
-                  child: Padding(
-                    padding: padding,
-                    child: child,
-                  ),
                 ),
-              ],
-            ),
+            ],
           ),
         ),
       ),

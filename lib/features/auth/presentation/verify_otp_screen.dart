@@ -11,6 +11,7 @@ import 'package:healthdastaan/features/auth/application/auth_controller.dart';
 import 'package:healthdastaan/features/auth/domain/auth_state.dart';
 
 /// 6-Digit OTP Verification Screen for Account Activation and Identity Verification.
+/// Features 6 PIN digit boxes, clipboard auto-paste, and clean email/phone display.
 class VerifyOtpScreen extends ConsumerStatefulWidget {
   const VerifyOtpScreen({
     super.key,
@@ -26,7 +27,7 @@ class VerifyOtpScreen extends ConsumerStatefulWidget {
 }
 
 class _VerifyOtpScreenState extends ConsumerState<VerifyOtpScreen> {
-  late final TextEditingController _userIdController;
+  late final String _internalUserId;
   final List<TextEditingController> _pinControllers =
       List.generate(6, (_) => TextEditingController());
   final List<FocusNode> _focusNodes = List.generate(6, (_) => FocusNode());
@@ -39,14 +40,13 @@ class _VerifyOtpScreenState extends ConsumerState<VerifyOtpScreen> {
   @override
   void initState() {
     super.initState();
-    _userIdController = TextEditingController(text: widget.userId ?? '');
+    _internalUserId = widget.userId ?? widget.identifier ?? '';
     _startCountdown();
   }
 
   @override
   void dispose() {
     _countdownTimer?.cancel();
-    _userIdController.dispose();
     for (final controller in _pinControllers) {
       controller.dispose();
     }
@@ -70,13 +70,50 @@ class _VerifyOtpScreenState extends ConsumerState<VerifyOtpScreen> {
 
   String get _otpCode => _pinControllers.map((c) => c.text.trim()).join();
 
+  String get _displayIdentifier {
+    final raw = widget.identifier;
+    if (raw != null && raw.isNotEmpty) {
+      if (raw.contains('@') || raw.startsWith('+') || RegExp(r'^\d+$').hasMatch(raw)) {
+        return raw;
+      }
+    }
+    return 'your registered Email or Mobile';
+  }
+
+  Future<void> _pasteOtpFromClipboard() async {
+    final data = await Clipboard.getData(Clipboard.kTextPlain);
+    final text = data?.text?.replaceAll(RegExp(r'\D'), '') ?? '';
+
+    if (text.length >= 6) {
+      for (var i = 0; i < 6; i++) {
+        _pinControllers[i].text = text[i];
+      }
+      _focusNodes[5].unfocus();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            backgroundColor: Color(0xFF00875A),
+            behavior: SnackBarBehavior.floating,
+            content: Text('6-digit verification code pasted from clipboard.'),
+          ),
+        );
+        await _handleVerify();
+      }
+    } else if (text.isNotEmpty) {
+      for (var i = 0; i < text.length && i < 6; i++) {
+        _pinControllers[i].text = text[i];
+      }
+      _focusNodes[text.length.clamp(0, 5)].requestFocus();
+    }
+  }
+
   Future<void> _handleVerify() async {
     setState(() => _errorMessage = null);
-    final userId = _userIdController.text.trim();
+    final userId = _internalUserId.trim();
     final code = _otpCode;
 
     if (userId.isEmpty) {
-      setState(() => _errorMessage = 'User ID or identifier is required.');
+      setState(() => _errorMessage = 'User identifier is missing.');
       return;
     }
 
@@ -92,7 +129,6 @@ class _VerifyOtpScreenState extends ConsumerState<VerifyOtpScreen> {
           );
 
       if (mounted) {
-        // Show success dialog
         await showDialog<void>(
           context: context,
           barrierDismissible: false,
@@ -103,7 +139,7 @@ class _VerifyOtpScreenState extends ConsumerState<VerifyOtpScreen> {
                 children: [
                   Icon(Icons.check_circle_rounded, color: Color(0xFF00875A)),
                   SizedBox(width: 10),
-                  Text('Account Activated'),
+                  Text('Account Verified'),
                 ],
               ),
               content: const Text(
@@ -134,9 +170,9 @@ class _VerifyOtpScreenState extends ConsumerState<VerifyOtpScreen> {
   }
 
   Future<void> _handleResend() async {
-    final userId = _userIdController.text.trim();
+    final userId = _internalUserId.trim();
     if (userId.isEmpty) {
-      setState(() => _errorMessage = 'User ID required to resend verification code.');
+      setState(() => _errorMessage = 'User identifier required to resend verification code.');
       return;
     }
 
@@ -155,7 +191,7 @@ class _VerifyOtpScreenState extends ConsumerState<VerifyOtpScreen> {
           const SnackBar(
             backgroundColor: Color(0xFF00875A),
             behavior: SnackBarBehavior.floating,
-            content: Text('A fresh 6-digit code has been sent!'),
+            content: Text('A fresh 6-digit verification code has been sent!'),
           ),
         );
         _startCountdown();
@@ -177,7 +213,6 @@ class _VerifyOtpScreenState extends ConsumerState<VerifyOtpScreen> {
 
   void _onDigitChanged(int index, String value) {
     if (value.length > 1) {
-      // User pasted multiple characters (e.g. 6-digit code)
       final digits = value.replaceAll(RegExp(r'\D'), '');
       for (var i = 0; i < 6 && i < digits.length; i++) {
         _pinControllers[i].text = digits[i];
@@ -210,8 +245,6 @@ class _VerifyOtpScreenState extends ConsumerState<VerifyOtpScreen> {
     final colorScheme = Theme.of(context).colorScheme;
     final authState = ref.watch(authControllerProvider);
     final isLoading = authState is AuthLoading;
-
-    final displayIdentifier = widget.identifier ?? widget.userId ?? 'your mobile or email';
 
     return Scaffold(
       appBar: AppBar(
@@ -260,33 +293,22 @@ class _VerifyOtpScreenState extends ConsumerState<VerifyOtpScreen> {
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 8),
+
                       Text(
-                        'A one-time verification security code was generated for:',
+                        'A 6-digit verification code was sent to:',
                         style: textTheme.bodySmall?.copyWith(color: colorScheme.outline),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        displayIdentifier,
-                        style: textTheme.bodyMedium?.copyWith(
+                        _displayIdentifier,
+                        style: textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
-                          color: vitality.brandCyan,
+                          color: vitality.brandPrimary,
                         ),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 20),
-
-                      // If userId wasn't provided via route, allow entering it
-                      if (widget.userId == null || widget.userId!.isEmpty) ...[
-                        TextFormField(
-                          controller: _userIdController,
-                          decoration: const InputDecoration(
-                            labelText: 'User ID or Identifier *',
-                            prefixIcon: Icon(Icons.badge_outlined),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                      ],
 
                       // Error Alert Banner
                       if (_errorMessage != null) ...[
@@ -316,50 +338,72 @@ class _VerifyOtpScreenState extends ConsumerState<VerifyOtpScreen> {
                         const SizedBox(height: 18),
                       ],
 
-                      // 6 PIN Digit Input Boxes
+                      // Paste from Clipboard Action Bar
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              '6-Digit Security Code',
+                              style: textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
+                            ),
+                          ),
+                          ActionChip(
+                            avatar: Icon(Icons.content_paste_rounded, size: 16, color: vitality.brandCyan),
+                            label: Text('Paste OTP', style: TextStyle(color: vitality.brandCyan, fontWeight: FontWeight.w700)),
+                            onPressed: () => unawaited(_pasteOtpFromClipboard()),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+
+                      // 6 PIN Digit Input Boxes
+                      Row(
                         children: List.generate(6, (index) {
-                          return SizedBox(
-                            width: 48,
-                            height: 56,
-                            child: KeyboardListener(
-                              focusNode: FocusNode(),
-                              onKeyEvent: (event) {
-                                if (event is KeyDownEvent &&
-                                    event.logicalKey == LogicalKeyboardKey.backspace) {
-                                  if (_pinControllers[index].text.isEmpty && index > 0) {
-                                    _focusNodes[index - 1].requestFocus();
-                                  }
-                                }
-                              },
-                              child: TextField(
-                                controller: _pinControllers[index],
-                                focusNode: _focusNodes[index],
-                                keyboardType: TextInputType.number,
-                                textAlign: TextAlign.center,
-                                maxLength: 1,
-                                style: textTheme.titleLarge?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                ),
-                                decoration: InputDecoration(
-                                  counterText: '',
-                                  contentPadding: EdgeInsets.zero,
-                                  enabledBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                    borderSide: BorderSide(
-                                      color: colorScheme.outline.withValues(alpha: 0.3),
+                          return Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 3),
+                              child: SizedBox(
+                                height: 52,
+                                child: KeyboardListener(
+                                  focusNode: FocusNode(),
+                                  onKeyEvent: (event) {
+                                    if (event is KeyDownEvent &&
+                                        event.logicalKey == LogicalKeyboardKey.backspace) {
+                                      if (_pinControllers[index].text.isEmpty && index > 0) {
+                                        _focusNodes[index - 1].requestFocus();
+                                      }
+                                    }
+                                  },
+                                  child: TextField(
+                                    controller: _pinControllers[index],
+                                    focusNode: _focusNodes[index],
+                                    keyboardType: TextInputType.number,
+                                    textAlign: TextAlign.center,
+                                    maxLength: 1,
+                                    style: textTheme.titleMedium?.copyWith(
+                                      fontWeight: FontWeight.w700,
                                     ),
-                                  ),
-                                  focusedBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                    borderSide: BorderSide(
-                                      color: vitality.brandCyan,
-                                      width: 2,
+                                    decoration: InputDecoration(
+                                      counterText: '',
+                                      contentPadding: EdgeInsets.zero,
+                                      enabledBorder: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(10),
+                                        borderSide: BorderSide(
+                                          color: colorScheme.outline.withValues(alpha: 0.3),
+                                        ),
+                                      ),
+                                      focusedBorder: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(10),
+                                        borderSide: BorderSide(
+                                          color: vitality.brandCyan,
+                                          width: 2,
+                                        ),
+                                      ),
                                     ),
+                                    onChanged: (val) => _onDigitChanged(index, val),
                                   ),
                                 ),
-                                onChanged: (val) => _onDigitChanged(index, val),
                               ),
                             ),
                           );

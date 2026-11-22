@@ -68,6 +68,7 @@ abstract class AuthRepository {
     required String userId,
     required String code,
     required String newPassword,
+    String? identifier,
   });
 
   /// Fetches the fresh user profile from GET /v1/auth/me.

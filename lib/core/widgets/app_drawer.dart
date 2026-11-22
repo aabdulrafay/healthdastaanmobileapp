@@ -6,6 +6,7 @@ import 'package:healthdastaan/app/theme/app_theme.dart';
 import 'package:healthdastaan/app/theme/theme_provider.dart';
 import 'package:healthdastaan/core/constants/app_assets.dart';
 import 'package:healthdastaan/core/l10n/l10n.dart';
+import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 import 'package:healthdastaan/features/auth/application/auth_controller.dart';
 import 'package:healthdastaan/features/auth/domain/auth_state.dart';
@@ -109,29 +110,8 @@ class AppDrawer extends ConsumerWidget {
                     Row(
                       children: [
                         // Avatar
-                        Container(
-                          width: 54,
-                          height: 54,
-                          decoration: BoxDecoration(
-                            gradient: vitality.brandGradient,
-                            shape: BoxShape.circle,
-                            border: Border.all(color: Colors.white, width: 2),
-                          ),
-                          child: Center(
-                            child: user != null
-                                ? Text(
-                                    user.initials,
-                                    style: textTheme.titleMedium?.copyWith(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  )
-                                : const Icon(
-                                    Icons.person_rounded,
-                                    color: Colors.white,
-                                    size: 28,
-                                  ),
-                          ),
+                        ClinicalAvatarImage(
+                          initials: user?.initials ?? 'G',
                         ),
                         const SizedBox(width: 14),
                         Expanded(

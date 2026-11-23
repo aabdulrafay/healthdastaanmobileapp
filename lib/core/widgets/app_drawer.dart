@@ -75,7 +75,6 @@ class AppDrawer extends ConsumerWidget {
     final authState = ref.watch(authControllerProvider);
     final themeMode = ref.watch(themeModeProvider);
     final isDark = themeMode == ThemeMode.dark;
-    final currentLocale = ref.watch(localeProvider);
 
     final currentLocation = GoRouterState.of(context).matchedLocation;
     final user = authState is Authenticated ? authState.user : null;
@@ -276,31 +275,6 @@ class AppDrawer extends ConsumerWidget {
                       onChanged: (_) {
                         ref.read(themeModeProvider.notifier).toggleTheme();
                       },
-                    ),
-                  ),
-
-                  // Language Switch Item
-                  ListTile(
-                    minTileHeight: 48,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-                    leading: Icon(Icons.language_rounded, color: vitality.brandCyan, size: 22),
-                    title: Text(
-                      l10n.languageLabel,
-                      style: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600),
-                    ),
-                    trailing: DropdownButton<AppLanguage>(
-                      underline: const SizedBox.shrink(),
-                      value: AppLanguage.fromLocale(currentLocale),
-                      onChanged: (lang) {
-                        if (lang != null) {
-                          ref.read(localeProvider.notifier).language = lang;
-                        }
-                      },
-                      items: const [
-                        DropdownMenuItem(value: AppLanguage.english, child: Text('EN')),
-                        DropdownMenuItem(value: AppLanguage.urdu, child: Text('اردو')),
-                        DropdownMenuItem(value: AppLanguage.romanUrdu, child: Text('UR')),
-                      ],
                     ),
                   ),
 

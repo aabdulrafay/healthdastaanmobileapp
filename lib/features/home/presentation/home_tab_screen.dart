@@ -18,7 +18,6 @@ class HomeTabScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final config = ref.watch(appConfigProvider);
-    final currentLocale = ref.watch(localeProvider);
     final themeMode = ref.watch(themeModeProvider);
     final isDark = themeMode == ThemeMode.dark;
     final vitality = context.vitality;
@@ -55,28 +54,6 @@ class HomeTabScreen extends ConsumerWidget {
             onPressed: () {
               ref.read(themeModeProvider.notifier).toggleTheme();
             },
-          ),
-          PopupMenuButton<AppLanguage>(
-            tooltip: l10n.languageLabel,
-            icon: const Icon(Icons.language_rounded),
-            initialValue: AppLanguage.fromLocale(currentLocale),
-            onSelected: (language) {
-              ref.read(localeProvider.notifier).language = language;
-            },
-            itemBuilder: (context) => [
-              PopupMenuItem(
-                value: AppLanguage.english,
-                child: Text(l10n.english),
-              ),
-              PopupMenuItem(
-                value: AppLanguage.urdu,
-                child: Text(l10n.urdu),
-              ),
-              PopupMenuItem(
-                value: AppLanguage.romanUrdu,
-                child: Text(l10n.romanUrdu),
-              ),
-            ],
           ),
           IconButton(
             tooltip: l10n.systemStatusTitle,
@@ -366,41 +343,6 @@ class HomeTabScreen extends ConsumerWidget {
                   onPressed: () => context.push('/status'),
                   icon: const Icon(Icons.arrow_forward_rounded, size: 18),
                   label: Text(l10n.systemStatusTitle),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 24),
-          ClinicalCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.languageLabel,
-                  style: textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                SegmentedButton<AppLanguage>(
-                  segments: [
-                    ButtonSegment(
-                      value: AppLanguage.english,
-                      label: Text(l10n.english),
-                    ),
-                    ButtonSegment(
-                      value: AppLanguage.urdu,
-                      label: Text(l10n.urdu),
-                    ),
-                    ButtonSegment(
-                      value: AppLanguage.romanUrdu,
-                      label: Text(l10n.romanUrdu),
-                    ),
-                  ],
-                  selected: {AppLanguage.fromLocale(currentLocale)},
-                  onSelectionChanged: (selectedSet) {
-                    ref.read(localeProvider.notifier).language = selectedSet.first;
-                  },
                 ),
               ],
             ),

@@ -220,33 +220,9 @@ class AppTheme {
   );
 
   // ---------------------------------------------------------------------------
-  // TYPOGRAPHY FACTORY (Plus Jakarta Sans + Noto Nastaliq fallback)
+  // TYPOGRAPHY FACTORY (Plus Jakarta Sans)
   // ---------------------------------------------------------------------------
-  static TextTheme _buildTextTheme({required bool isUrdu, required Color onSurfaceColor}) {
-    if (isUrdu) {
-      final base = Typography.material2021().black.apply(
-            fontFamily: urduFontFamily,
-            bodyColor: onSurfaceColor,
-            displayColor: onSurfaceColor,
-          );
-      return base.copyWith(
-        displayLarge: base.displayLarge?.copyWith(fontFamily: urduFontFamily, height: 1.8),
-        displayMedium: base.displayMedium?.copyWith(fontFamily: urduFontFamily, height: 1.8),
-        displaySmall: base.displaySmall?.copyWith(fontFamily: urduFontFamily, height: 1.8),
-        headlineLarge: base.headlineLarge?.copyWith(fontFamily: urduFontFamily, height: 1.8),
-        headlineMedium: base.headlineMedium?.copyWith(fontFamily: urduFontFamily, height: 1.8),
-        headlineSmall: base.headlineSmall?.copyWith(fontFamily: urduFontFamily, height: 1.8),
-        titleLarge: base.titleLarge?.copyWith(fontFamily: urduFontFamily, height: 1.7),
-        titleMedium: base.titleMedium?.copyWith(fontFamily: urduFontFamily, height: 1.7),
-        titleSmall: base.titleSmall?.copyWith(fontFamily: urduFontFamily, height: 1.7),
-        bodyLarge: base.bodyLarge?.copyWith(fontFamily: urduFontFamily, height: 1.7),
-        bodyMedium: base.bodyMedium?.copyWith(fontFamily: urduFontFamily, height: 1.7),
-        bodySmall: base.bodySmall?.copyWith(fontFamily: urduFontFamily, height: 1.7),
-        labelLarge: base.labelLarge?.copyWith(fontFamily: urduFontFamily, height: 1.7),
-        labelMedium: base.labelMedium?.copyWith(fontFamily: urduFontFamily, height: 1.7),
-        labelSmall: base.labelSmall?.copyWith(fontFamily: urduFontFamily, height: 1.7),
-      );
-    }
+  static TextTheme _buildTextTheme({required Color onSurfaceColor}) {
 
     /// Explicitly enforce inherit: true across GoogleFonts text themes
     return TextTheme(
@@ -370,8 +346,7 @@ class AppTheme {
   // LIGHT THEME CREATOR
   // ---------------------------------------------------------------------------
   static ThemeData lightTheme({Locale? locale}) {
-    final isUrdu = locale?.languageCode == 'ur' && locale?.scriptCode != 'Latn';
-    final textTheme = _buildTextTheme(isUrdu: isUrdu, onSurfaceColor: lightOnSurface);
+    final textTheme = _buildTextTheme(onSurfaceColor: lightOnSurface);
 
     const colorScheme = ColorScheme.light(
       primary: lightPrimary,
@@ -462,7 +437,7 @@ class AppTheme {
             inherit: true,
             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
             color: isSelected ? lightPrimary : lightOutline,
-            height: isUrdu ? 1.6 : 1.2,
+            height: 1.2,
           );
         }),
         iconTheme: WidgetStateProperty.resolveWith((states) {
@@ -543,8 +518,7 @@ class AppTheme {
   // DARK THEME CREATOR
   // ---------------------------------------------------------------------------
   static ThemeData darkTheme({Locale? locale}) {
-    final isUrdu = locale?.languageCode == 'ur' && locale?.scriptCode != 'Latn';
-    final textTheme = _buildTextTheme(isUrdu: isUrdu, onSurfaceColor: darkOnSurface);
+    final textTheme = _buildTextTheme(onSurfaceColor: darkOnSurface);
 
     const colorScheme = ColorScheme.dark(
       primary: darkPrimary,
@@ -631,7 +605,7 @@ class AppTheme {
             inherit: true,
             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
             color: isSelected ? darkSecondary : const Color(0xFF8D929D),
-            height: isUrdu ? 1.6 : 1.2,
+            height: 1.2,
           );
         }),
         iconTheme: WidgetStateProperty.resolveWith((states) {

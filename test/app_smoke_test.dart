@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:healthdastaan/app/app.dart';
-import 'package:healthdastaan/core/l10n/l10n.dart';
 import 'package:healthdastaan/features/auth/application/auth_controller.dart';
 import 'package:healthdastaan/features/auth/domain/auth_state.dart';
 import 'package:healthdastaan/features/auth/domain/user_entity.dart';
@@ -109,22 +108,15 @@ void main() {
     expect(find.byIcon(Icons.medical_services_outlined), findsWidgets);
   });
 
-  testWidgets('locale switch test: switches language to Urdu and renders RTL',
+  testWidgets('locale test: renders English locale and LTR directionality',
       (tester) async {
-    late WidgetRef capturedRef;
-
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           authControllerProvider.overrideWith(FakeAuthController.new),
           phrRepositoryProvider.overrideWithValue(mockPhrRepository),
         ],
-        child: Consumer(
-          builder: (context, ref, child) {
-            capturedRef = ref;
-            return const HealthDastaanApp();
-          },
-        ),
+        child: const HealthDastaanApp(),
       ),
     );
 
@@ -132,23 +124,19 @@ void main() {
     await tester.pump(const Duration(milliseconds: 2000));
     await tester.pumpAndSettle();
 
-    // Switch locale to Urdu
-    capturedRef.read(localeProvider.notifier).language = AppLanguage.urdu;
-    await tester.pumpAndSettle();
+    // Verify English text rendered for tabs
+    expect(find.text('Home'), findsWidgets);
+    expect(find.text('Book of Life'), findsOneWidget);
+    expect(find.text('Mental Health'), findsOneWidget);
+    expect(find.text('Doctors'), findsOneWidget);
+    expect(find.text('Profile'), findsOneWidget);
 
-    // Verify Urdu text rendered for tabs
-    expect(find.text('ہوم'), findsWidgets);
-    expect(find.text('کتابِ زندگی'), findsOneWidget);
-    expect(find.text('ذہنی صحت'), findsOneWidget);
-    expect(find.text('معالجین'), findsOneWidget);
-    expect(find.text('پروفائل'), findsOneWidget);
-
-    // Verify Directionality is RTL
+    // Verify Directionality is LTR
     final directionality = tester.widget<Directionality>(
       find.byWidgetPredicate(
-        (widget) => widget is Directionality && widget.textDirection == TextDirection.rtl,
+        (widget) => widget is Directionality && widget.textDirection == TextDirection.ltr,
       ).first,
     );
-    expect(directionality.textDirection, TextDirection.rtl);
+    expect(directionality.textDirection, TextDirection.ltr);
   });
 }

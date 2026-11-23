@@ -17,7 +17,6 @@ class StatusScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final healthAsync = ref.watch(healthControllerProvider);
     final config = ref.watch(appConfigProvider);
-    final currentLocale = ref.watch(localeProvider);
     final themeMode = ref.watch(themeModeProvider);
     final isDark = themeMode == ThemeMode.dark;
     final vitality = context.vitality;
@@ -41,28 +40,6 @@ class StatusScreen extends ConsumerWidget {
             onPressed: () {
               ref.read(themeModeProvider.notifier).toggleTheme();
             },
-          ),
-          PopupMenuButton<AppLanguage>(
-            tooltip: l10n.languageLabel,
-            icon: const Icon(Icons.language_rounded),
-            initialValue: AppLanguage.fromLocale(currentLocale),
-            onSelected: (language) {
-              ref.read(localeProvider.notifier).language = language;
-            },
-            itemBuilder: (context) => [
-              PopupMenuItem(
-                value: AppLanguage.english,
-                child: Text(l10n.english),
-              ),
-              PopupMenuItem(
-                value: AppLanguage.urdu,
-                child: Text(l10n.urdu),
-              ),
-              PopupMenuItem(
-                value: AppLanguage.romanUrdu,
-                child: Text(l10n.romanUrdu),
-              ),
-            ],
           ),
           const SizedBox(width: 8),
         ],

@@ -239,17 +239,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         title: Text(l10n.appTitle),
         actions: [
           IconButton(
-            tooltip: 'Toggle Language',
-            icon: const Icon(Icons.language_rounded),
-            onPressed: () {
-              final currentLocale = ref.read(localeProvider);
-              final newLang = currentLocale.languageCode == 'ur'
-                  ? AppLanguage.english
-                  : AppLanguage.urdu;
-              ref.read(localeProvider.notifier).language = newLang;
-            },
-          ),
-          IconButton(
             tooltip: isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode',
             icon: Icon(
               isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,

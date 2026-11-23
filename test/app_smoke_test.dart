@@ -105,7 +105,7 @@ void main() {
     // Tap on Doctors tab
     await tester.tap(find.text('Doctors'));
     await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.medical_services_outlined), findsWidgets);
+    expect(find.byIcon(Icons.search_rounded), findsWidgets);
   });
 
   testWidgets('locale test: renders English locale and LTR directionality',

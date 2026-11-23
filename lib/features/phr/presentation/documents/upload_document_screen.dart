@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
 import 'package:healthdastaan/core/error/app_exception.dart';
+import 'package:healthdastaan/core/widgets/app_design_system_components.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 import 'package:healthdastaan/features/phr/application/documents_controller.dart';
 
@@ -65,6 +66,7 @@ class _UploadDocumentScreenState extends ConsumerState<UploadDocumentScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             backgroundColor: Color(0xFF00875A),
+            behavior: SnackBarBehavior.floating,
             content: Text('Document uploaded successfully to Cloudflare R2 storage!'),
           ),
         );
@@ -96,7 +98,7 @@ class _UploadDocumentScreenState extends ConsumerState<UploadDocumentScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              ClinicalCard(
+              AppCard(
                 telemetryState: ClinicalTelemetryState.monitoring,
                 padding: const EdgeInsets.all(20),
                 child: Column(
@@ -120,18 +122,14 @@ class _UploadDocumentScreenState extends ConsumerState<UploadDocumentScreen> {
               const SizedBox(height: 16),
 
               if (_errorMessage != null) ...[
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: colorScheme.errorContainer.withValues(alpha: 0.7),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(_errorMessage!, style: textTheme.bodySmall?.copyWith(color: colorScheme.onErrorContainer)),
+                AppErrorState(
+                  errorMessage: _errorMessage!,
+                  onRetry: () => setState(() => _errorMessage = null),
                 ),
                 const SizedBox(height: 16),
               ],
 
-              ClinicalCard(
+              AppCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -179,7 +177,7 @@ class _UploadDocumentScreenState extends ConsumerState<UploadDocumentScreen> {
                       controller: _descriptionController,
                       maxLines: 2,
                       decoration: const InputDecoration(
-                        labelText: 'Description / Notes',
+                        labelText: 'Description / Notes (Optional)',
                         hintText: 'e.g. Complete Blood Count (CBC) from Diagnostic Lab',
                         prefixIcon: Icon(Icons.notes_rounded),
                       ),
@@ -188,12 +186,11 @@ class _UploadDocumentScreenState extends ConsumerState<UploadDocumentScreen> {
                 ),
               ),
               const SizedBox(height: 24),
-              ElevatedButton.icon(
+              AppPrimaryButton(
                 onPressed: _isLoading ? null : _handleUpload,
-                icon: const Icon(Icons.cloud_upload_rounded),
-                label: _isLoading
-                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                    : const Text('Upload Document to Cloud Storage'),
+                isLoading: _isLoading,
+                label: 'Upload Document to Cloud Storage',
+                icon: Icons.cloud_upload_rounded,
               ),
             ],
           ),

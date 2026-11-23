@@ -142,42 +142,48 @@ class ClinicalVitalityColors extends ThemeExtension<ClinicalVitalityColors> {
 }
 
 /// Central theme definition for HealthDastaan implementing the "Clinical Vitality" design system.
-/// Primary: #193869 | Secondary: #234E92 | Accent: #D29538
+/// Primary: #002654 | Secondary: #006B5F | Tertiary: #002E1C | Background: #F7F9FF | Main Text: #121D27
 class AppTheme {
   const AppTheme._();
 
-  // Brand Color Tokens
-  static const Color brandPrimary = Color(0xFF193869);
-  static const Color brandSecondary = Color(0xFF234E92);
+  // Canonical Brand Tokens
+  static const Color brandPrimary = Color(0xFF002654);
+  static const Color brandSecondary = Color(0xFF006B5F);
   static const Color brandAccent = Color(0xFFD29538);
-  static const Color brandCyan = Color(0xFF00A896);
+  static const Color brandCyan = Color(0xFF006B5F);
   static const Color brandEmerald = Color(0xFF00875A);
-  static const Color brandSlate = Color(0xFF0F1A24);
+  static const Color brandSlate = Color(0xFF121D27);
 
   static const LinearGradient brandGradient = LinearGradient(
-    colors: [Color(0xFF193869), Color(0xFF234E92), Color(0xFFD29538)],
+    colors: [Color(0xFF002654), Color(0xFF006B5F), Color(0xFF00875A)],
     stops: [0.0, 0.5, 1.0],
   );
 
   // ---------------------------------------------------------------------------
   // LIGHT THEME TOKENS
   // ---------------------------------------------------------------------------
-  static const Color lightSurface = Color(0xFFF8FAFC);
+  static const Color lightSurface = Color(0xFFF7F9FF);
   static const Color lightSurfaceContainerLowest = Color(0xFFFFFFFF);
-  static const Color lightSurfaceContainerLow = Color(0xFFF1F5F9);
-  static const Color lightSurfaceContainer = Color(0xFFE2E8F0);
-  static const Color lightSurfaceContainerHigh = Color(0xFFCBD5E1);
-  static const Color lightSurfaceContainerHighest = Color(0xFF94A3B8);
-  static const Color lightOnSurface = Color(0xFF0F172A);
-  static const Color lightOnSurfaceVariant = Color(0xFF475569);
-  static const Color lightOutline = Color(0xFF64748B);
-  static const Color lightOutlineVariant = Color(0xFFCBD5E1);
+  static const Color lightSurfaceContainerLow = Color(0xFFEDF4FF);
+  static const Color lightSurfaceContainer = Color(0xFFE4EFFD);
+  static const Color lightSurfaceContainerHigh = Color(0xFFDEE9F8);
+  static const Color lightSurfaceContainerHighest = Color(0xFFD8E4F2);
+  static const Color lightOnSurface = Color(0xFF121D27);
+  static const Color lightOnSurfaceVariant = Color(0xFF434750);
+  static const Color lightOutline = Color(0xFF737781);
+  static const Color lightOutlineVariant = Color(0xFFC3C6D1);
 
-  static const Color lightPrimary = Color(0xFF193869);
+  static const Color lightPrimary = Color(0xFF002654);
   static const Color lightOnPrimary = Color(0xFFFFFFFF);
-  static const Color lightSecondary = Color(0xFF234E92);
+  static const Color lightPrimaryContainer = Color(0xFF1F3D6B);
+  static const Color lightOnPrimaryContainer = Color(0xFFFFFFFF);
+
+  static const Color lightSecondary = Color(0xFF006B5F);
   static const Color lightOnSecondary = Color(0xFFFFFFFF);
-  static const Color lightTertiary = Color(0xFFD29538);
+  static const Color lightSecondaryContainer = Color(0xFF9CEFDF);
+  static const Color lightOnSecondaryContainer = Color(0xFF006B5F);
+
+  static const Color lightTertiary = Color(0xFF002E1C);
   static const Color lightOnTertiary = Color(0xFFFFFFFF);
 
   static const Color lightError = Color(0xFFBA1A1A);
@@ -195,12 +201,12 @@ class AppTheme {
   static const Color darkOnSurface = Color(0xFFF1F5F9);
   static const Color darkOnSurfaceVariant = Color(0xFFCBD5E1);
 
-  static const Color darkPrimary = Color(0xFFABC7FE);
-  static const Color darkOnPrimary = Color(0xFF193869);
-  static const Color darkSecondary = Color(0xFF8DA8DE);
-  static const Color darkOnSecondary = Color(0xFF002654);
-  static const Color darkTertiary = Color(0xFFF3C278);
-  static const Color darkOnTertiary = Color(0xFF3F2B00);
+  static const Color darkPrimary = Color(0xFF8DA8DE);
+  static const Color darkOnPrimary = Color(0xFF002654);
+  static const Color darkSecondary = Color(0xFF9CEFDF);
+  static const Color darkOnSecondary = Color(0xFF003831);
+  static const Color darkTertiary = Color(0xFF86B299);
+  static const Color darkOnTertiary = Color(0xFF003920);
 
   static const Color darkError = Color(0xFFFF6B6B);
   static const Color darkOnError = Color(0xFF5C0004);
@@ -329,11 +335,11 @@ class AppTheme {
 
     const colorScheme = ColorScheme.light(
       primary: lightPrimary,
-      primaryContainer: Color(0xFF1F3D6B),
-      onPrimaryContainer: Color(0xFFD7E3FF),
+      primaryContainer: lightPrimaryContainer,
+      onPrimaryContainer: lightOnPrimaryContainer,
       secondary: lightSecondary,
-      secondaryContainer: Color(0xFFD8E4F2),
-      onSecondaryContainer: Color(0xFF193869),
+      secondaryContainer: lightSecondaryContainer,
+      onSecondaryContainer: lightOnSecondaryContainer,
       tertiary: lightTertiary,
       onTertiary: lightOnTertiary,
       surface: lightSurface,
@@ -362,17 +368,17 @@ class AppTheme {
       statusClearedBg: Color(0x1A00875A),
       statusClearedText: Color(0xFF00875A),
       statusClearedBorder: Colors.transparent,
-      statusReviewBg: Color(0x1F234E92),
-      statusReviewText: Color(0xFF234E92),
+      statusReviewBg: Color(0x1F006B5F),
+      statusReviewText: Color(0xFF006B5F),
       statusReviewBorder: Colors.transparent,
       statusUrgentBg: Color(0x1ABA1A1A),
       statusUrgentText: Color(0xFFBA1A1A),
       statusUrgentBorder: Colors.transparent,
-      cardBorder: Color(0x14193869),
+      cardBorder: Color(0x14002654),
       accentCleared: Color(0xFF00875A),
-      accentMonitoring: Color(0xFF234E92),
-      accentAttention: Color(0xFFD29538),
-      vitalsTrackBg: Color(0x14193869),
+      accentMonitoring: Color(0xFF006B5F),
+      accentAttention: Color(0xFFBA1A1A),
+      vitalsTrackBg: Color(0x14002654),
     );
 
     return ThemeData(
@@ -398,7 +404,7 @@ class AppTheme {
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: Color(0x14193869)),
+          side: const BorderSide(color: Color(0x14002654)),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
@@ -523,23 +529,23 @@ class AppTheme {
       brandPrimary: brandPrimary,
       brandSecondary: brandSecondary,
       brandAccent: brandAccent,
-      brandCyan: Color(0xFF00B4D8),
+      brandCyan: Color(0xFF9CEFDF),
       brandEmerald: Color(0xFF10B981),
       brandSlate: brandSlate,
       brandGradient: brandGradient,
       statusClearedBg: Color(0x2910B981),
       statusClearedText: Color(0xFF10B981),
       statusClearedBorder: Color(0x4D10B981),
-      statusReviewBg: Color(0x268DA8DE),
-      statusReviewText: Color(0xFF8DA8DE),
-      statusReviewBorder: Color(0x408DA8DE),
+      statusReviewBg: Color(0x269CEFDF),
+      statusReviewText: Color(0xFF9CEFDF),
+      statusReviewBorder: Color(0x409CEFDF),
       statusUrgentBg: Color(0x2EFF5A5F),
       statusUrgentText: Color(0xFFFF6B6B),
       statusUrgentBorder: Color(0x4DFF6B6B),
       cardBorder: darkBorder,
       accentCleared: Color(0xFF10B981),
-      accentMonitoring: Color(0xFF8DA8DE),
-      accentAttention: Color(0xFFF3C278),
+      accentMonitoring: Color(0xFF9CEFDF),
+      accentAttention: Color(0xFFFF6B6B),
       vitalsTrackBg: Color(0x14FFFFFF),
     );
 
@@ -593,7 +599,7 @@ class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF193869),
+          backgroundColor: const Color(0xFF002654),
           foregroundColor: Colors.white,
           elevation: 0,
           minimumSize: const Size.fromHeight(48),
@@ -610,9 +616,9 @@ class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           backgroundColor: darkContainer,
-          foregroundColor: const Color(0xFF8DA8DE),
+          foregroundColor: const Color(0xFF9CEFDF),
           minimumSize: const Size.fromHeight(48),
-          side: const BorderSide(color: Color(0xFF8DA8DE), width: 1.5),
+          side: const BorderSide(color: Color(0xFF9CEFDF), width: 1.5),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
@@ -637,7 +643,7 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFF8DA8DE), width: 2),
+          borderSide: const BorderSide(color: Color(0xFF9CEFDF), width: 2),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
@@ -673,16 +679,16 @@ extension ClinicalVitalityContext on BuildContext {
         statusClearedBg: Color(0x1A00875A),
         statusClearedText: Color(0xFF00875A),
         statusClearedBorder: Colors.transparent,
-        statusReviewBg: Color(0x1F234E92),
-        statusReviewText: Color(0xFF234E92),
+        statusReviewBg: Color(0x1F006B5F),
+        statusReviewText: Color(0xFF006B5F),
         statusReviewBorder: Colors.transparent,
         statusUrgentBg: Color(0x1ABA1A1A),
         statusUrgentText: Color(0xFFBA1A1A),
         statusUrgentBorder: Colors.transparent,
-        cardBorder: Color(0x14193869),
+        cardBorder: Color(0x14002654),
         accentCleared: Color(0xFF00875A),
-        accentMonitoring: Color(0xFF234E92),
-        accentAttention: Color(0xFFD29538),
-        vitalsTrackBg: Color(0x14193869),
+        accentMonitoring: Color(0xFF006B5F),
+        accentAttention: Color(0xFFBA1A1A),
+        vitalsTrackBg: Color(0x14002654),
       );
 }

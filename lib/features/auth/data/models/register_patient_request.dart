@@ -56,6 +56,7 @@ class RegisterPatientRequest {
     }
     if (cnic != null && cnic!.trim().isNotEmpty) {
       map['nationalId'] = cnic!.trim();
+      map['cnic'] = cnic!.trim();
     }
     if (dob != null && dob!.trim().isNotEmpty) {
       map['dateOfBirth'] = dob!.trim();

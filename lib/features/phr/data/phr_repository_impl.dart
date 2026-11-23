@@ -37,13 +37,15 @@ class PhrRepositoryImpl implements PhrRepository {
   @override
   Future<PatientIdentifierModel> addNationalIdentifier({
     required String value,
-    String idType = 'cnic_hash',
+    String idType = 'cnic',
     String system = 'https://nadra.gov.pk/cnic',
   }) {
     final body = <String, dynamic>{
       'idType': idType,
       'system': system,
       'value': value.trim(),
+      'cnic': value.trim(),
+      'nationalId': value.trim(),
     };
     return remoteDataSource.addPatientIdentifier(body);
   }

@@ -39,7 +39,7 @@ class UserEntity {
       fullNameApi: json['fullName']?.toString(),
       givenName: json['givenName']?.toString(),
       familyName: json['familyName']?.toString(),
-      cnic: (json['cnic'] ?? json['nationalId'])?.toString(),
+      cnic: (json['cnic'] ?? json['nationalId'] ?? json['maskedCnic'] ?? json['maskedValue'])?.toString(),
       dob: (json['dob'] ?? json['dateOfBirth'])?.toString(),
       gender: json['gender']?.toString(),
       profileId: json['profileId']?.toString(),

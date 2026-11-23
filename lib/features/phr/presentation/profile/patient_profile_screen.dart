@@ -73,7 +73,13 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
         );
       }
     } on AppException catch (e) {
-      if (mounted) setState(() => _errorMessage = e.message);
+      if (mounted) {
+        if (e.statusCode == 409 || e.errorCode.toUpperCase() == 'CONFLICT' || e.message.toLowerCase().contains('cnic') || e.message.toLowerCase().contains('already exists')) {
+          setState(() => _errorMessage = 'A profile with this CNIC already exists. If this is your account, please log in or contact support.');
+        } else {
+          setState(() => _errorMessage = e.message);
+        }
+      }
     } on Object catch (e) {
       if (mounted) setState(() => _errorMessage = e.toString());
     }
@@ -306,7 +312,7 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                           Text(id.idType.toUpperCase(), style: textTheme.labelSmall),
-                                          Text(id.value ?? 'Hashed', style: textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700)),
+                                          Text(id.displayValue, style: textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700)),
                                         ],
                                       ),
                                     ),

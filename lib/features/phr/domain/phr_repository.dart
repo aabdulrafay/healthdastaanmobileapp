@@ -17,7 +17,7 @@ abstract class PhrRepository {
   });
   Future<PatientIdentifierModel> addNationalIdentifier({
     required String value,
-    String idType = 'cnic_hash',
+    String idType = 'cnic',
     String system = 'https://nadra.gov.pk/cnic',
   });
 

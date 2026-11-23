@@ -78,10 +78,7 @@ void main() {
 
     expect(find.text('Book of Life'), findsWidgets);
     expect(find.text('Test Patient'), findsOneWidget);
-    expect(find.text('Log Vital'), findsOneWidget);
-    expect(find.text('Upload Report'), findsOneWidget);
-    expect(find.text('Vitals & Biometrics'), findsOneWidget);
-    expect(find.text('Conditions & Diagnoses'), findsOneWidget);
-    expect(find.text('Medical Documents & Reports'), findsOneWidget);
+    expect(find.byType(FloatingActionButton), findsOneWidget);
+    expect(find.text('Overview'), findsOneWidget);
   });
 }

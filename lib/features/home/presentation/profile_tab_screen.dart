@@ -5,13 +5,14 @@ import 'package:healthdastaan/app/theme/app_theme.dart';
 import 'package:healthdastaan/app/theme/theme_provider.dart';
 import 'package:healthdastaan/core/config/app_config.dart';
 import 'package:healthdastaan/core/l10n/l10n.dart';
+import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 import 'package:healthdastaan/features/auth/application/auth_controller.dart';
 import 'package:healthdastaan/features/auth/domain/auth_state.dart';
 import 'package:healthdastaan/features/home/presentation/home_shell_screen.dart';
 
-/// Profile tab screen displaying active clinical account, biometric encryption state,
-/// dual-role privileges, theme preferences, and session management.
+/// Consolidated Profile Hub displaying clinical account details, CNIC identity credentials,
+/// privacy consent governance links, theme preferences, and session termination.
 class ProfileTabScreen extends ConsumerWidget {
   const ProfileTabScreen({super.key});
 
@@ -20,7 +21,13 @@ class ProfileTabScreen extends ConsumerWidget {
       context: context,
       builder: (dialogCtx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Sign Out'),
+        title: const Row(
+          children: [
+            Icon(Icons.logout_rounded, color: Color(0xFFBA1A1A)),
+            SizedBox(width: 10),
+            Text('Sign Out'),
+          ],
+        ),
         content: const Text(
           'Are you sure you want to end your current session? All encrypted tokens will be cleared from this device.',
         ),
@@ -84,31 +91,19 @@ class ProfileTabScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         children: [
-          // Profile Hero Card (Dynamic based on AuthState)
+          // Profile Hero Card
           if (authState is Authenticated) ...[
             ClinicalCard(
               telemetryState: ClinicalTelemetryState.cleared,
+              onTap: () => context.push('/phr/profile'),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      Container(
-                        width: 64,
-                        height: 64,
-                        decoration: BoxDecoration(
-                          gradient: vitality.brandGradient,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Center(
-                          child: Text(
-                            authState.user.initials,
-                            style: textTheme.titleLarge?.copyWith(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ),
+                      ClinicalAvatarImage(
+                        initials: authState.user.initials,
+                        size: 60,
                       ),
                       const SizedBox(width: 16),
                       Expanded(
@@ -123,9 +118,7 @@ class ProfileTabScreen extends ConsumerWidget {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              authState.user.email ??
-                                  authState.user.phoneNumber ??
-                                  'ID: ${authState.user.id}',
+                              authState.user.email ?? authState.user.phoneNumber ?? 'ID: ${authState.user.id}',
                               style: textTheme.bodySmall?.copyWith(
                                 color: colorScheme.outline,
                               ),
@@ -137,7 +130,7 @@ class ProfileTabScreen extends ConsumerWidget {
                               children: [
                                 if (authState.user.isDualRole) ...[
                                   const ClinicalStatusChip(
-                                    label: 'PATIENT & PRACTITIONER',
+                                    label: 'PATIENT & DOCTOR',
                                     type: ClinicalChipType.review,
                                   ),
                                 ] else if (authState.user.isPractitioner) ...[
@@ -151,44 +144,55 @@ class ProfileTabScreen extends ConsumerWidget {
                                     type: ClinicalChipType.normal,
                                   ),
                                 ],
-                                const ClinicalStatusChip(
-                                  label: 'Biometrics Active',
-                                  type: ClinicalChipType.normal,
-                                ),
                               ],
                             ),
                           ],
                         ),
                       ),
+                      const Icon(Icons.chevron_right_rounded),
                     ],
                   ),
-                  if (authState.user.cnic != null &&
-                      authState.user.cnic!.isNotEmpty) ...[
-                    const Divider(height: 24),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'National ID (CNIC)',
-                          style: textTheme.bodySmall?.copyWith(
-                            color: colorScheme.outline,
-                          ),
-                        ),
-                        Text(
-                          authState.user.cnic!,
-                          style: textTheme.bodySmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
                 ],
               ),
             ),
+            const SizedBox(height: 14),
+
+            // Patient Identity & Consent Management Shortcuts
+            ClinicalCard(
+              child: Column(
+                children: [
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(Icons.person_pin_rounded, color: vitality.brandCyan),
+                    title: const Text('Patient Demographics & CNIC', style: TextStyle(fontWeight: FontWeight.w700)),
+                    subtitle: const Text('Manage full name, blood type, and Pakistani CNIC credentials'),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => context.push('/phr/profile'),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(Icons.shield_outlined, color: vitality.brandEmerald),
+                    title: const Text('Consent & Privacy Governance', style: TextStyle(fontWeight: FontWeight.w700)),
+                    subtitle: const Text('Manage data sharing consents given to doctors and institutions'),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => context.push('/consent'),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(Icons.history_rounded, color: vitality.brandPrimary),
+                    title: const Text('Access Audit Trail', style: TextStyle(fontWeight: FontWeight.w700)),
+                    subtitle: const Text('Inspect forensic transparency log of who accessed your records'),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => context.push('/consent/access-log'),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
 
             // Role-Based Expansion: Doctor Portal vs Link Doctor Profile
-            const SizedBox(height: 14),
             if (authState.user.isPractitioner) ...[
               ClinicalCard(
                 telemetryState: ClinicalTelemetryState.cleared,
@@ -241,7 +245,6 @@ class ProfileTabScreen extends ConsumerWidget {
                 ),
               ),
             ] else ...[
-              // Patient-only user: invite to link doctor credentials
               ClinicalCard(
                 telemetryState: ClinicalTelemetryState.monitoring,
                 onTap: () => context.push('/auth/register-practitioner'),
@@ -337,7 +340,7 @@ class ProfileTabScreen extends ConsumerWidget {
           ],
           const SizedBox(height: 16),
 
-          // Theme mode selector card
+          // Theme Mode Selector Card
           ClinicalCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -348,7 +351,7 @@ class ProfileTabScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Select Clinical Vitality mode',
+                  'Select Clinical Vitality appearance mode',
                   style: textTheme.bodySmall?.copyWith(color: colorScheme.outline),
                 ),
                 const SizedBox(height: 12),
@@ -380,7 +383,7 @@ class ProfileTabScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 16),
 
-          // System Status & Architecture Link
+          // System Status & Gateway Telemetry
           ClinicalCard(
             telemetryState: ClinicalTelemetryState.monitoring,
             onTap: () => context.push('/status'),

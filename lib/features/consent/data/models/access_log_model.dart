@@ -46,6 +46,21 @@ class AccessLogModel {
   bool get isGranted => outcome.toLowerCase() == 'granted' || outcome.toLowerCase() == 'success';
   bool get isDenied => outcome.toLowerCase() == 'denied' || outcome.toLowerCase() == 'failure';
 
+  String get humanDescription {
+    switch (actionCode.toLowerCase()) {
+      case 'consent.grant':
+        return 'Granted clinical data access permission to $actorName';
+      case 'consent.withdraw':
+        return 'Revoked clinical data access permission from $actorName';
+      case 'consent.check':
+        return '$actorName evaluated clinical data access policy';
+      case 'phr.read':
+        return '$actorName accessed $resourceType clinical record';
+      default:
+        return '$actorName performed $actionCode on $resourceType';
+    }
+  }
+
   String get actionCodeDisplay {
     switch (actionCode.toLowerCase()) {
       case 'consent.grant':

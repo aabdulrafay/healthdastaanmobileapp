@@ -6,7 +6,7 @@ import 'package:healthdastaan/core/error/app_exception.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 import 'package:healthdastaan/features/phr/application/observations_controller.dart';
 
-/// Screen for recording new clinical vitals (Heart rate, Blood Pressure, SpO2, Temperature, Glucose).
+/// Screen for recording new clinical vitals with reference guidance ranges.
 class AddObservationScreen extends ConsumerStatefulWidget {
   const AddObservationScreen({super.key});
 
@@ -31,6 +31,7 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
       'category': 'vital_signs',
       'unit': 'bpm',
       'hint': 'e.g. 72',
+      'referenceRange': 'Normal Resting: 60 - 100 bpm',
     },
     'blood_pressure': {
       'code': '85354-9',
@@ -38,6 +39,7 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
       'category': 'vital_signs',
       'unit': 'mmHg',
       'hint': 'Systolic / Diastolic',
+      'referenceRange': 'Normal Range: <120 / <80 mmHg',
     },
     'spo2': {
       'code': '2708-6',
@@ -45,6 +47,7 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
       'category': 'vital_signs',
       'unit': '%',
       'hint': 'e.g. 98',
+      'referenceRange': 'Normal Range: 95% - 100%',
     },
     'body_temp': {
       'code': '8310-5',
@@ -52,6 +55,7 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
       'category': 'vital_signs',
       'unit': '°C',
       'hint': 'e.g. 37.0',
+      'referenceRange': 'Normal Range: 36.1°C - 37.2°C',
     },
     'blood_glucose': {
       'code': '15074-8',
@@ -59,6 +63,7 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
       'category': 'laboratory',
       'unit': 'mg/dL',
       'hint': 'e.g. 95',
+      'referenceRange': 'Normal Fasting: 70 - 99 mg/dL',
     },
   };
 
@@ -111,7 +116,8 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             backgroundColor: Color(0xFF00875A),
-            content: Text('Vital sign recorded successfully!'),
+            behavior: SnackBarBehavior.floating,
+            content: Text('Vital sign reading recorded successfully!'),
           ),
         );
         context.pop();
@@ -189,9 +195,18 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Measurement Input', style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text('Measurement Input', style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                        ClinicalStatusChip(
+                          label: spec['unit']!,
+                          type: ClinicalChipType.normal,
+                        ),
+                      ],
+                    ),
                     const SizedBox(height: 6),
-                    Text('${spec['display']} • Unit: ${spec['unit']}', style: textTheme.bodySmall?.copyWith(color: colorScheme.outline)),
+                    Text(spec['referenceRange']!, style: textTheme.bodySmall?.copyWith(color: vitality.brandCyan, fontWeight: FontWeight.w600)),
                     const SizedBox(height: 16),
 
                     if (_selectedVitalType == 'blood_pressure') ...[
@@ -261,7 +276,7 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
                 icon: const Icon(Icons.save_rounded),
                 label: _isLoading
                     ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                    : const Text('Save Vital Reading'),
+                    : const Text('Save Vital Reading', style: TextStyle(fontWeight: FontWeight.w700)),
               ),
             ],
           ),

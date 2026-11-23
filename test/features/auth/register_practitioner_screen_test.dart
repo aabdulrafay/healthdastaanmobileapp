@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
-import 'package:healthdastaan/core/l10n/l10n.dart';
-import 'package:healthdastaan/features/auth/data/auth_repository.dart';
+import 'package:healthdastaan/features/auth/data/auth_repository_impl.dart';
+import 'package:healthdastaan/features/auth/domain/auth_repository.dart';
 import 'package:healthdastaan/features/auth/presentation/register_practitioner_screen.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -24,8 +24,6 @@ void main() {
       ],
       child: MaterialApp(
         theme: AppTheme.lightTheme(),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
         home: const RegisterPractitionerScreen(),
       ),
     );
@@ -37,13 +35,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Practitioner Registration'), findsOneWidget);
-    expect(find.text('Practitioner Credentialing'), findsOneWidget);
-    expect(find.text('1. Medical Credentials & Licensing'), findsOneWidget);
-    expect(find.text('Registration / License Number *'), findsOneWidget);
-    expect(find.text('First Name *'), findsOneWidget);
-    expect(find.text('Password *'), findsOneWidget);
-    expect(find.text('Confirm Password *'), findsOneWidget);
-    expect(find.text('Register Practitioner Credentials'), findsOneWidget);
+    expect(find.text('Medical License & Specialty'), findsOneWidget);
+    expect(find.text('Council Registration Number *'), findsOneWidget);
+    expect(find.text('Next: Practitioner Profile'), findsOneWidget);
   });
 
   testWidgets('validates required fields on register submit with empty inputs',
@@ -51,13 +45,11 @@ void main() {
     await tester.pumpWidget(buildTestWidget());
     await tester.pumpAndSettle();
 
-    // Scroll to submit button and tap
-    await tester.ensureVisible(find.text('Register Practitioner Credentials'));
-    await tester.tap(find.text('Register Practitioner Credentials'));
+    final nextButton = find.text('Next: Practitioner Profile');
+    await tester.ensureVisible(nextButton);
+    await tester.tap(nextButton);
     await tester.pumpAndSettle();
 
-    expect(find.text('Registration number is required'), findsOneWidget);
-    expect(find.text('First Name is required'), findsOneWidget);
-    expect(find.text('Password is required'), findsOneWidget);
+    expect(find.text('Please enter your Medical Council Registration Number.'), findsOneWidget);
   });
 }

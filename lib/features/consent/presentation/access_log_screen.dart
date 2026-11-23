@@ -187,18 +187,9 @@ class _AccessLogCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            Row(
-              children: [
-                Icon(Icons.person_outline_rounded, size: 16, color: colorScheme.outline),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    'Actor: ${log.actorName}',
-                    style: textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
+            Text(
+              log.humanDescription,
+              style: textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 4),
             Row(

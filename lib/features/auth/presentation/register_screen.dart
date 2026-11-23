@@ -12,7 +12,7 @@ import 'package:healthdastaan/features/auth/application/auth_controller.dart';
 import 'package:healthdastaan/features/auth/domain/auth_state.dart';
 import 'package:intl/intl.dart';
 
-/// Clinical Patient Registration Screen with rigorous healthcare data validation.
+/// Clinical Patient Registration Screen with 3-step progressive disclosure wizard.
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
 
@@ -23,20 +23,22 @@ class RegisterScreen extends ConsumerStatefulWidget {
 class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _formKey = GlobalKey<FormState>();
 
+  int _currentStep = 0; // 0: Personal, 1: Contact & Identity, 2: Security & Consent
+
   final _givenNameController = TextEditingController();
   final _familyNameController = TextEditingController();
+  DateTime? _selectedDob;
+  String _selectedGender = 'male';
+
+  String _nationalityCode = 'PK';
   final _emailController = TextEditingController();
   final _phoneController = TextEditingController();
   final _cnicController = TextEditingController();
-  final _passwordController = TextEditingController();
-  final _confirmPasswordController = TextEditingController();
 
-  String _nationalityCode = 'PK';
-  DateTime? _selectedDob;
-  String _selectedGender = 'male';
+  final _passwordController = TextEditingController();
   bool _obscurePassword = true;
-  bool _obscureConfirmPassword = true;
   bool _consentAgreed = false;
+
   String? _errorMessage;
 
   @override
@@ -47,7 +49,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     _phoneController.dispose();
     _cnicController.dispose();
     _passwordController.dispose();
-    _confirmPasswordController.dispose();
     super.dispose();
   }
 
@@ -56,73 +57,82 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
   Future<void> _pickDob() async {
     final now = DateTime.now();
+    final hundredYearsAgo = DateTime(now.year - 110);
     final picked = await showDatePicker(
       context: context,
-      initialDate: _selectedDob ?? DateTime(now.year - 25),
-      firstDate: DateTime(1900),
+      initialDate: DateTime(now.year - 20),
+      firstDate: hundredYearsAgo,
       lastDate: now,
-      helpText: 'Select Patient Date of Birth',
     );
     if (picked != null) {
       setState(() => _selectedDob = picked);
     }
   }
 
+  void _validateStepAndProceed() {
+    setState(() => _errorMessage = null);
+
+    if (_currentStep == 0) {
+      if (_givenNameController.text.trim().isEmpty || _familyNameController.text.trim().isEmpty) {
+        setState(() => _errorMessage = 'Please enter both Given Name and Family Name.');
+        return;
+      }
+      if (_selectedDob == null) {
+        setState(() => _errorMessage = 'Please select your Date of Birth.');
+        return;
+      }
+      setState(() => _currentStep = 1);
+    } else if (_currentStep == 1) {
+      final rawEmail = _emailController.text.trim();
+      final rawPhone = _phoneController.text.trim();
+      if (rawEmail.isEmpty && rawPhone.isEmpty) {
+        setState(() => _errorMessage = 'Please provide at least an Email address or Mobile number.');
+        return;
+      }
+      if (rawPhone.isNotEmpty && _nationalityCode == 'PK' && !AuthValidator.isValidPhone(rawPhone)) {
+        setState(() => _errorMessage = 'Please enter a valid Pakistani mobile number (e.g. 03001234567).');
+        return;
+      }
+      if (rawEmail.isNotEmpty && !AuthValidator.isValidEmail(rawEmail)) {
+        setState(() => _errorMessage = 'Please enter a valid Email address.');
+        return;
+      }
+      setState(() => _currentStep = 2);
+    }
+  }
+
   Future<void> _handleRegister() async {
     setState(() => _errorMessage = null);
-    ref.read(authControllerProvider.notifier).clearError();
 
-    if (!_formKey.currentState!.validate()) {
+    if (!_consentAgreed) {
+      setState(() {
+        _errorMessage = 'Please acknowledge clinical data consent and privacy terms to continue.';
+      });
       return;
     }
 
     if (!_pwValidation.isValid) {
       setState(() {
-        _errorMessage =
-            'Please meet all 5 password security complexity requirements.';
-      });
-      return;
-    }
-
-    if (!_consentAgreed) {
-      setState(() {
-        _errorMessage =
-            'Please acknowledge clinical data consent and privacy terms to continue.';
+        _errorMessage = 'Password must meet all 5 security complexity criteria.';
       });
       return;
     }
 
     final rawEmail = _emailController.text.trim();
     final rawPhone = _phoneController.text.trim();
-
-    if (rawEmail.isEmpty && rawPhone.isEmpty) {
-      setState(() {
-        _errorMessage = 'Please provide at least an Email address or Mobile number.';
-      });
-      return;
-    }
-
-    final normalizedPhone = rawPhone.isNotEmpty
-        ? AuthValidator.normalizePhone(rawPhone)
-        : null;
+    final normalizedPhone = rawPhone.isNotEmpty ? AuthValidator.normalizePhone(rawPhone) : null;
 
     try {
-      final dobFormatted = _selectedDob != null
-          ? DateFormat('yyyy-MM-dd').format(_selectedDob!)
-          : null;
+      final dobFormatted = _selectedDob != null ? DateFormat('yyyy-MM-dd').format(_selectedDob!) : null;
 
-      final userId = await ref
-          .read(authControllerProvider.notifier)
-          .registerPatient(
+      final userId = await ref.read(authControllerProvider.notifier).registerPatient(
             password: _passwordController.text,
             givenName: _givenNameController.text.trim(),
             familyName: _familyNameController.text.trim(),
             nationalityCode: _nationalityCode,
             email: rawEmail.isNotEmpty ? rawEmail : null,
             phone: normalizedPhone,
-            cnic: _cnicController.text.trim().isNotEmpty
-                ? _cnicController.text.trim()
-                : null,
+            cnic: _cnicController.text.trim().isNotEmpty ? _cnicController.text.trim() : null,
             dob: dobFormatted,
             gender: _selectedGender,
             acceptedTerms: _consentAgreed,
@@ -169,7 +179,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       ),
       body: Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 520),
             child: Form(
@@ -186,479 +196,274 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       ),
                     ),
                   ),
+
+                  // Step Progress Indicator Bar
                   ClinicalCard(
-                    telemetryState: _errorMessage != null
-                        ? ClinicalTelemetryState.attention
-                        : ClinicalTelemetryState.cleared,
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    padding: const EdgeInsets.all(14),
+                    child: Row(
+                      children: [
+                        _StepIndicator(
+                          stepNumber: 1,
+                          title: 'Personal',
+                          isActive: _currentStep >= 0,
+                          isCurrent: _currentStep == 0,
+                        ),
+                        const Expanded(child: Divider(indent: 8, endIndent: 8)),
+                        _StepIndicator(
+                          stepNumber: 2,
+                          title: 'Contact',
+                          isActive: _currentStep >= 1,
+                          isCurrent: _currentStep == 1,
+                        ),
+                        const Expanded(child: Divider(indent: 8, endIndent: 8)),
+                        _StepIndicator(
+                          stepNumber: 3,
+                          title: 'Security',
+                          isActive: _currentStep >= 2,
+                          isCurrent: _currentStep == 2,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  ClinicalCard(
+                    telemetryState: _errorMessage != null ? ClinicalTelemetryState.attention : ClinicalTelemetryState.cleared,
+                    padding: const EdgeInsets.all(20),
                     child: Column(
-                      mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        // Card Header
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                gradient: vitality.brandGradient,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: const Icon(
-                                Icons.person_add_alt_1_rounded,
-                                color: Colors.white,
-                                size: 26,
-                              ),
-                            ),
-                            const SizedBox(width: 14),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Create Patient Profile',
-                                    style: textTheme.titleMedium?.copyWith(
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                  Text(
-                                    'Longitudinal Electronic Health Record',
-                                    style: textTheme.bodySmall?.copyWith(
-                                      color: colorScheme.outline,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 14),
-
-                        // Error Banner
+                        // Error Alert Banner
                         if (_errorMessage != null) ...[
                           Container(
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
                               color: colorScheme.errorContainer.withValues(alpha: 0.7),
                               borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                color: colorScheme.error.withValues(alpha: 0.4),
+                              border: Border.all(color: colorScheme.error.withValues(alpha: 0.4)),
+                            ),
+                            child: Text(
+                              _errorMessage!,
+                              style: textTheme.bodySmall?.copyWith(
+                                color: colorScheme.onErrorContainer,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  Icons.error_outline_rounded,
-                                  color: colorScheme.error,
-                                  size: 20,
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Text(
-                                    _errorMessage!,
-                                    style: textTheme.bodySmall?.copyWith(
-                                      color: colorScheme.onErrorContainer,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
                           ),
-                          const SizedBox(height: 18),
+                          const SizedBox(height: 16),
                         ],
 
-                        // Nationality Dropdown
-                        DropdownButtonFormField<String>(
-                          initialValue: _nationalityCode,
-                          isExpanded: true,
-                          decoration: const InputDecoration(
-                            labelText: 'Nationality *',
-                            prefixIcon: Icon(Icons.public_rounded),
-                          ),
-                          items: const [
-                            DropdownMenuItem(value: 'PK', child: Text('Pakistan (PK)', overflow: TextOverflow.ellipsis)),
-                            DropdownMenuItem(value: 'AE', child: Text('United Arab Emirates (AE)', overflow: TextOverflow.ellipsis)),
-                            DropdownMenuItem(value: 'SA', child: Text('Saudi Arabia (SA)', overflow: TextOverflow.ellipsis)),
-                            DropdownMenuItem(value: 'GB', child: Text('United Kingdom (GB)', overflow: TextOverflow.ellipsis)),
-                            DropdownMenuItem(value: 'US', child: Text('United States (US)', overflow: TextOverflow.ellipsis)),
-                            DropdownMenuItem(value: 'CA', child: Text('Canada (CA)', overflow: TextOverflow.ellipsis)),
-                            DropdownMenuItem(value: 'OTHER', child: Text('Other / International', overflow: TextOverflow.ellipsis)),
-                          ],
-                          onChanged: (val) {
-                            if (val != null) setState(() => _nationalityCode = val);
-                          },
-                        ),
-                        const SizedBox(height: 16),
-
-                        // Name fields: Given Name & Family Name
-                        Row(
-                          children: [
-                            Expanded(
-                              child: TextFormField(
-                                controller: _givenNameController,
-                                textCapitalization: TextCapitalization.words,
-                                decoration: const InputDecoration(
-                                  labelText: 'First Name *',
-                                  prefixIcon: Icon(Icons.person_outline),
-                                ),
-                                validator: (val) {
-                                  if (val == null || val.trim().isEmpty) {
-                                    return 'First name required';
-                                  }
-                                  if (!AuthValidator.isValidName(val)) {
-                                    return '2-50 letters only';
-                                  }
-                                  return null;
-                                },
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: TextFormField(
-                                controller: _familyNameController,
-                                textCapitalization: TextCapitalization.words,
-                                decoration: const InputDecoration(
-                                  labelText: 'Last Name *',
-                                  prefixIcon: Icon(Icons.person_outline),
-                                ),
-                                validator: (val) {
-                                  if (val == null || val.trim().isEmpty) {
-                                    return 'Last name required';
-                                  }
-                                  if (!AuthValidator.isValidName(val)) {
-                                    return '2-50 letters only';
-                                  }
-                                  return null;
-                                },
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 16),
-
-                        // Mobile Phone
-                        TextFormField(
-                          controller: _phoneController,
-                          keyboardType: TextInputType.phone,
-                          decoration: InputDecoration(
-                            labelText: _nationalityCode == 'PK'
-                                ? 'Mobile Phone (+923001234567)'
-                                : 'Mobile Phone (International format)',
-                            hintText: _nationalityCode == 'PK'
-                                ? '+923001234567 or 03001234567'
-                                : '+1234567890',
-                            prefixIcon: Icon(
-                              Icons.phone_android_rounded,
-                              color: vitality.brandCyan,
-                            ),
-                          ),
-                          validator: (val) {
-                            if (val != null && val.trim().isNotEmpty) {
-                              if (_nationalityCode == 'PK' && !AuthValidator.isValidPhone(val)) {
-                                return 'Invalid Pakistani mobile number';
-                              }
-                            }
-                            return null;
-                          },
-                        ),
-                        const SizedBox(height: 12),
-
-                        // Email Address
-                        TextFormField(
-                          controller: _emailController,
-                          keyboardType: TextInputType.emailAddress,
-                          decoration: InputDecoration(
-                            labelText: 'Email Address',
-                            hintText: 'patient@example.com',
-                            prefixIcon: Icon(
-                              Icons.alternate_email_rounded,
-                              color: vitality.brandCyan,
-                            ),
-                          ),
-                          validator: (val) {
-                            if (val != null && val.trim().isNotEmpty) {
-                              if (!AuthValidator.isValidEmail(val)) {
-                                return 'Enter a valid email address';
-                              }
-                            }
-                            return null;
-                          },
-                        ),
-                        const SizedBox(height: 12),
-
-                        // CNIC / Passport field
-                        TextFormField(
-                          controller: _cnicController,
-                          keyboardType: _nationalityCode == 'PK'
-                              ? TextInputType.number
-                              : TextInputType.text,
-                          inputFormatters: _nationalityCode == 'PK'
-                              ? [CnicInputFormatter()]
-                              : [],
-                          decoration: InputDecoration(
-                            labelText: _nationalityCode == 'PK'
-                                ? 'National Identity (CNIC)'
-                                : 'National ID / Passport Number',
-                            hintText: _nationalityCode == 'PK'
-                                ? '42101-1234567-1'
-                                : 'Passport or ID number',
-                            prefixIcon: const Icon(Icons.badge_outlined),
-                          ),
-                          validator: (val) => AuthValidator.validateNationalId(
-                            val,
-                            nationalityCode: _nationalityCode,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-
-                        // Date of Birth & Gender Row
-                        Row(
-                          children: [
-                            // Date of Birth Picker Button
-                            Expanded(
-                              child: InkWell(
-                                onTap: _pickDob,
-                                borderRadius: BorderRadius.circular(8),
-                                child: InputDecorator(
+                        // STEP 0: Personal Details
+                        if (_currentStep == 0) ...[
+                          Text('Personal Details', style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                          const SizedBox(height: 12),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: TextFormField(
+                                  controller: _givenNameController,
                                   decoration: const InputDecoration(
-                                    labelText: 'Date of Birth',
-                                    prefixIcon: Icon(Icons.calendar_month_outlined),
+                                    labelText: 'Given Name *',
+                                    prefixIcon: Icon(Icons.person_outline_rounded),
                                   ),
-                                  child: Text(
-                                    _selectedDob != null
-                                        ? DateFormat('dd MMM yyyy').format(_selectedDob!)
-                                        : 'Select DOB',
-                                    style: textTheme.bodyMedium?.copyWith(
-                                      color: _selectedDob != null
-                                          ? colorScheme.onSurface
-                                          : colorScheme.outline,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: TextFormField(
+                                  controller: _familyNameController,
+                                  decoration: const InputDecoration(
+                                    labelText: 'Family Name *',
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: InkWell(
+                                  onTap: _pickDob,
+                                  borderRadius: BorderRadius.circular(8),
+                                  child: InputDecorator(
+                                    decoration: const InputDecoration(
+                                      labelText: 'Date of Birth *',
+                                      prefixIcon: Icon(Icons.calendar_month_outlined),
+                                    ),
+                                    child: Text(
+                                      _selectedDob != null ? DateFormat('dd MMM yyyy').format(_selectedDob!) : 'Select DOB',
+                                      style: textTheme.bodyMedium?.copyWith(
+                                        color: _selectedDob != null ? colorScheme.onSurface : colorScheme.outline,
+                                      ),
                                     ),
                                   ),
                                 ),
                               ),
-                            ),
-                            const SizedBox(width: 12),
-                            // Gender Dropdown
-                            Expanded(
-                              child: DropdownButtonFormField<String>(
-                                isExpanded: true,
-                                initialValue: _selectedGender,
-                                decoration: const InputDecoration(
-                                  labelText: 'Gender',
-                                  prefixIcon: Icon(Icons.transgender_rounded),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: DropdownButtonFormField<String>(
+                                  isExpanded: true,
+                                  initialValue: _selectedGender,
+                                  decoration: const InputDecoration(
+                                    labelText: 'Gender *',
+                                    prefixIcon: Icon(Icons.transgender_rounded),
+                                  ),
+                                  items: const [
+                                    DropdownMenuItem(value: 'male', child: Text('Male')),
+                                    DropdownMenuItem(value: 'female', child: Text('Female')),
+                                    DropdownMenuItem(value: 'other', child: Text('Other')),
+                                  ],
+                                  onChanged: (val) {
+                                    if (val != null) setState(() => _selectedGender = val);
+                                  },
                                 ),
-                                items: const [
-                                  DropdownMenuItem(value: 'male', child: Text('Male')),
-                                  DropdownMenuItem(value: 'female', child: Text('Female')),
-                                  DropdownMenuItem(value: 'other', child: Text('Other')),
-                                ],
-                                onChanged: (val) {
-                                  if (val != null) setState(() => _selectedGender = val);
-                                },
                               ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
+                            ],
+                          ),
+                          const SizedBox(height: 20),
+                          ElevatedButton(
+                            onPressed: _validateStepAndProceed,
+                            child: const Text('Next: Contact & Identity', style: TextStyle(fontWeight: FontWeight.w700)),
+                          ),
+                        ],
 
-                        // Password Field
-                        TextFormField(
-                          controller: _passwordController,
-                          obscureText: _obscurePassword,
-                          onChanged: (_) => setState(() {}),
-                          decoration: InputDecoration(
-                            labelText: 'Create Password *',
-                            prefixIcon: Icon(Icons.lock_outline_rounded, color: vitality.brandCyan),
-                            suffixIcon: IconButton(
-                              icon: Icon(
-                                _obscurePassword
-                                    ? Icons.visibility_outlined
-                                    : Icons.visibility_off_outlined,
-                              ),
-                              onPressed: () =>
-                                  setState(() => _obscurePassword = !_obscurePassword),
+                        // STEP 1: Contact & Identity Credentials
+                        if (_currentStep == 1) ...[
+                          Text('Contact & National Identity', style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                          const SizedBox(height: 12),
+                          DropdownButtonFormField<String>(
+                            isExpanded: true,
+                            initialValue: _nationalityCode,
+                            decoration: const InputDecoration(
+                              labelText: 'Nationality *',
+                              prefixIcon: Icon(Icons.flag_outlined),
+                            ),
+                            items: const [
+                              DropdownMenuItem(value: 'PK', child: Text('Pakistan (PK)')),
+                              DropdownMenuItem(value: 'AE', child: Text('United Arab Emirates (AE)')),
+                              DropdownMenuItem(value: 'SA', child: Text('Saudi Arabia (SA)')),
+                              DropdownMenuItem(value: 'GB', child: Text('United Kingdom (GB)')),
+                              DropdownMenuItem(value: 'US', child: Text('United States (US)')),
+                            ],
+                            onChanged: (val) {
+                              if (val != null) setState(() => _nationalityCode = val);
+                            },
+                          ),
+                          const SizedBox(height: 12),
+                          TextFormField(
+                            controller: _phoneController,
+                            keyboardType: TextInputType.phone,
+                            decoration: InputDecoration(
+                              labelText: 'Mobile Phone Number',
+                              hintText: _nationalityCode == 'PK' ? '03001234567' : '+923001234567',
+                              prefixIcon: Icon(Icons.phone_android_rounded, color: vitality.brandCyan),
                             ),
                           ),
-                          validator: AuthValidator.validatePasswordField,
-                        ),
-                        const SizedBox(height: 10),
-
-                        // Password Strength Bar & Label
-                        Row(
-                          children: [
-                            Expanded(
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(4),
-                                child: LinearProgressIndicator(
-                                  value: pwResult.score,
-                                  minHeight: 6,
-                                  backgroundColor: colorScheme.surfaceContainerHighest,
-                                  valueColor: AlwaysStoppedAnimation<Color>(
-                                    pwResult.score <= 0.4
-                                        ? const Color(0xFFBA1A1A)
-                                        : pwResult.score <= 0.8
-                                            ? Colors.amber.shade700
-                                            : const Color(0xFF00875A),
-                                  ),
+                          const SizedBox(height: 12),
+                          TextFormField(
+                            controller: _emailController,
+                            keyboardType: TextInputType.emailAddress,
+                            decoration: InputDecoration(
+                              labelText: 'Email Address',
+                              hintText: 'patient@example.com',
+                              prefixIcon: Icon(Icons.alternate_email_rounded, color: vitality.brandCyan),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          TextFormField(
+                            controller: _cnicController,
+                            keyboardType: _nationalityCode == 'PK' ? TextInputType.number : TextInputType.text,
+                            inputFormatters: _nationalityCode == 'PK' ? [CnicInputFormatter()] : [],
+                            decoration: InputDecoration(
+                              labelText: _nationalityCode == 'PK' ? 'National Identity (CNIC)' : 'Passport Number',
+                              hintText: _nationalityCode == 'PK' ? '42101-1234567-1' : 'Passport or ID number',
+                              prefixIcon: const Icon(Icons.badge_outlined),
+                            ),
+                          ),
+                          const SizedBox(height: 20),
+                          Row(
+                            children: [
+                              OutlinedButton(
+                                onPressed: () => setState(() => _currentStep = 0),
+                                child: const Text('Back'),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: ElevatedButton(
+                                  onPressed: _validateStepAndProceed,
+                                  child: const Text('Next: Security & Terms', style: TextStyle(fontWeight: FontWeight.w700)),
                                 ),
                               ),
+                            ],
+                          ),
+                        ],
+
+                        // STEP 2: Password, Strength, & Terms
+                        if (_currentStep == 2) ...[
+                          Text('Security & Consent', style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                          const SizedBox(height: 12),
+                          TextFormField(
+                            controller: _passwordController,
+                            obscureText: _obscurePassword,
+                            onChanged: (_) => setState(() {}),
+                            decoration: InputDecoration(
+                              labelText: 'Create Password *',
+                              prefixIcon: Icon(Icons.lock_outline_rounded, color: vitality.brandCyan),
+                              suffixIcon: IconButton(
+                                icon: Icon(_obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                                onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                              ),
                             ),
-                            const SizedBox(width: 10),
-                            Text(
-                              pwResult.strengthLabel,
-                              style: textTheme.labelSmall?.copyWith(
-                                fontWeight: FontWeight.w700,
-                                color: pwResult.score <= 0.4
+                          ),
+                          const SizedBox(height: 10),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(4),
+                            child: LinearProgressIndicator(
+                              value: pwResult.score,
+                              minHeight: 6,
+                              backgroundColor: colorScheme.surfaceContainerHighest,
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                pwResult.score <= 0.4
                                     ? const Color(0xFFBA1A1A)
                                     : pwResult.score <= 0.8
                                         ? Colors.amber.shade700
                                         : const Color(0xFF00875A),
                               ),
                             ),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-
-                        // Real-time 5-point Security Criteria
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 4,
-                          children: [
-                            _CriteriaChip(
-                              label: '8+ chars',
-                              met: pwResult.hasMinLength,
-                            ),
-                            _CriteriaChip(
-                              label: 'Uppercase (A-Z)',
-                              met: pwResult.hasUppercase,
-                            ),
-                            _CriteriaChip(
-                              label: 'Lowercase (a-z)',
-                              met: pwResult.hasLowercase,
-                            ),
-                            _CriteriaChip(
-                              label: 'Number (0-9)',
-                              met: pwResult.hasNumber,
-                            ),
-                            _CriteriaChip(
-                              label: 'Special (!@#)',
-                              met: pwResult.hasSpecialChar,
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 16),
-
-                        // Confirm Password Field
-                        TextFormField(
-                          controller: _confirmPasswordController,
-                          obscureText: _obscureConfirmPassword,
-                          decoration: InputDecoration(
-                            labelText: 'Confirm Password *',
-                            prefixIcon: const Icon(Icons.lock_clock_outlined),
-                            suffixIcon: IconButton(
-                              icon: Icon(
-                                _obscureConfirmPassword
-                                    ? Icons.visibility_outlined
-                                    : Icons.visibility_off_outlined,
-                              ),
-                              onPressed: () => setState(
-                                () => _obscureConfirmPassword = !_obscureConfirmPassword,
-                              ),
-                            ),
                           ),
-                          validator: (val) {
-                            if (val != _passwordController.text) {
-                              return 'Passwords do not match';
-                            }
-                            return null;
-                          },
-                        ),
-                        const SizedBox(height: 16),
-
-                        // Consent Checkbox
-                        CheckboxListTile(
-                          contentPadding: EdgeInsets.zero,
-                          controlAffinity: ListTileControlAffinity.leading,
-                          value: _consentAgreed,
-                          onChanged: (val) => setState(() => _consentAgreed = val ?? false),
-                          title: Text(
-                            'I consent to secure digital health record processing under HealthDastaan Clinical Data Privacy Policies.',
-                            style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurface),
+                          const SizedBox(height: 12),
+                          CheckboxListTile(
+                            contentPadding: EdgeInsets.zero,
+                            value: _consentAgreed,
+                            onChanged: (val) => setState(() => _consentAgreed = val ?? false),
+                            title: Text(
+                              'I acknowledge data privacy terms and grant HealthDastaan permission to manage my clinical health record.',
+                              style: textTheme.bodySmall,
+                            ),
+                            controlAffinity: ListTileControlAffinity.leading,
                           ),
-                        ),
-                        const SizedBox(height: 20),
-
-                        // Submit Button
-                        ElevatedButton(
-                          onPressed: isLoading ? null : _handleRegister,
-                          child: isLoading
-                              ? const SizedBox(
-                                  width: 22,
-                                  height: 22,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2.2,
-                                    color: Colors.white,
-                                  ),
-                                )
-                              : const Text(
-                                  'Create Patient Account',
-                                  style: TextStyle(fontWeight: FontWeight.w700),
+                          const SizedBox(height: 20),
+                          Row(
+                            children: [
+                              OutlinedButton(
+                                onPressed: () => setState(() => _currentStep = 1),
+                                child: const Text('Back'),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: ElevatedButton(
+                                  onPressed: isLoading ? null : _handleRegister,
+                                  child: isLoading
+                                      ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.2, color: Colors.white))
+                                      : const Text('Create Patient Account', style: TextStyle(fontWeight: FontWeight.w700)),
                                 ),
-                        ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ],
                     ),
-                  ),
-                  const SizedBox(height: 20),
-
-                  // Healthcare provider link
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text(
-                        'Healthcare Provider or Doctor?',
-                        style: textTheme.bodyMedium?.copyWith(color: colorScheme.outline),
-                      ),
-                      TextButton(
-                        onPressed: () => context.push('/auth/register-practitioner'),
-                        child: Text(
-                          'Register as Doctor',
-                          style: TextStyle(
-                            color: vitality.brandPrimary,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-
-                  // Already have an account row
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        'Already registered?',
-                        style: textTheme.bodyMedium?.copyWith(color: colorScheme.outline),
-                      ),
-                      TextButton(
-                        onPressed: () {
-                          if (context.canPop()) {
-                            context.pop();
-                          } else {
-                            context.go('/auth/login');
-                          }
-                        },
-                        child: Text(
-                          'Sign In',
-                          style: TextStyle(
-                            color: vitality.brandCyan,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ],
                   ),
                 ],
               ),
@@ -670,36 +475,45 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   }
 }
 
-class _CriteriaChip extends StatelessWidget {
-  const _CriteriaChip({
-    required this.label,
-    required this.met,
+class _StepIndicator extends StatelessWidget {
+  const _StepIndicator({
+    required this.stepNumber,
+    required this.title,
+    required this.isActive,
+    required this.isCurrent,
   });
 
-  final String label;
-  final bool met;
+  final int stepNumber;
+  final String title;
+  final bool isActive;
+  final bool isCurrent;
 
   @override
   Widget build(BuildContext context) {
     final vitality = context.vitality;
     final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
+
+    final color = isCurrent
+        ? vitality.brandCyan
+        : (isActive ? vitality.brandPrimary : colorScheme.outline.withValues(alpha: 0.5));
 
     return Row(
-      mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(
-          met ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
-          size: 13,
-          color: met ? vitality.brandEmerald : colorScheme.outline,
+        CircleAvatar(
+          radius: 12,
+          backgroundColor: color,
+          child: Text(
+            '$stepNumber',
+            style: const TextStyle(fontSize: 12, color: Colors.white, fontWeight: FontWeight.bold),
+          ),
         ),
-        const SizedBox(width: 4),
+        const SizedBox(width: 6),
         Text(
-          label,
-          style: textTheme.labelSmall?.copyWith(
-            fontSize: 10,
-            color: met ? vitality.brandEmerald : colorScheme.outline,
-            fontWeight: met ? FontWeight.w700 : FontWeight.w400,
+          title,
+          style: TextStyle(
+            fontSize: 12,
+            color: color,
+            fontWeight: isCurrent ? FontWeight.w800 : FontWeight.w500,
           ),
         ),
       ],

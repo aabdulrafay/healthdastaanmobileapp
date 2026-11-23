@@ -207,7 +207,7 @@ class _FilterChip extends StatelessWidget {
   }
 }
 
-class _ConsentCard extends StatelessWidget {
+class _ConsentCard extends ConsumerWidget {
   const _ConsentCard({
     required this.consent,
     required this.onTap,
@@ -217,7 +217,7 @@ class _ConsentCard extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final vitality = context.vitality;
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
@@ -326,10 +326,85 @@ class _ConsentCard extends StatelessWidget {
                   ),
                 ],
               ),
+              if (consent.isActive) ...[
+                const Divider(height: 16),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                    style: TextButton.styleFrom(
+                      foregroundColor: colorScheme.error,
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                      minimumSize: const Size(100, 36),
+                    ),
+                    icon: const Icon(Icons.block_rounded, size: 16),
+                    label: const Text('Revoke Access', style: TextStyle(fontWeight: FontWeight.w700)),
+                    onPressed: () => _confirmQuickRevoke(context, ref),
+                  ),
+                ),
+              ],
             ],
           ),
         ),
       ),
     );
+  }
+
+  Future<void> _confirmQuickRevoke(BuildContext context, WidgetRef ref) async {
+    final reasonController = TextEditingController();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Row(
+          children: [
+            Icon(Icons.block_rounded, color: Color(0xFFBA1A1A)),
+            SizedBox(width: 10),
+            Text('Revoke Access Consent?'),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Are you sure you want to revoke data access from ${consent.grantee?.displayName ?? "this provider"}?'),
+            const SizedBox(height: 12),
+            TextField(
+              controller: reasonController,
+              decoration: const InputDecoration(
+                labelText: 'Reason for Withdrawal (Optional)',
+                hintText: 'e.g. Care completed',
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Keep Active'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFBA1A1A)),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Revoke Access', style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true && context.mounted) {
+      await ref.read(myConsentsControllerProvider.notifier).withdrawConsent(
+        consent.id,
+        withdrawnReason: reasonController.text.trim(),
+      );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            backgroundColor: Color(0xFF00875A),
+            behavior: SnackBarBehavior.floating,
+            content: Text('Access consent revoked.'),
+          ),
+        );
+      }
+    }
   }
 }

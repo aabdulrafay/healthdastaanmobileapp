@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
+import 'package:healthdastaan/core/widgets/app_design_system_components.dart';
+import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 import 'package:healthdastaan/features/phr/application/documents_controller.dart';
 import 'package:intl/intl.dart';
@@ -26,49 +28,33 @@ class DocumentsListScreen extends ConsumerWidget {
             icon: const Icon(Icons.cloud_upload_outlined),
             onPressed: () => context.push('/phr/documents/upload'),
           ),
+          const SizedBox(width: 8),
         ],
       ),
       body: RefreshIndicator(
         onRefresh: () => ref.read(documentsControllerProvider.notifier).refresh(),
         child: documentsAsync.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (err, stack) => ListView(
+          loading: () => const ClinicalListShimmer(),
+          error: (err, _) => ListView(
             padding: const EdgeInsets.all(20),
             children: [
-              ClinicalCard(
-                telemetryState: ClinicalTelemetryState.attention,
-                child: Column(
-                  children: [
-                    Icon(Icons.error_outline_rounded, color: colorScheme.error, size: 40),
-                    const SizedBox(height: 10),
-                    Text('Failed to load documents', style: textTheme.titleSmall),
-                    const SizedBox(height: 6),
-                    Text(err.toString(), style: textTheme.bodySmall, textAlign: TextAlign.center),
-                    const SizedBox(height: 16),
-                    ElevatedButton(
-                      onPressed: () => ref.read(documentsControllerProvider.notifier).refresh(),
-                      child: const Text('Retry'),
-                    ),
-                  ],
-                ),
+              AppErrorState(
+                errorMessage: 'Failed to load medical documents: $err',
+                onRetry: () => ref.read(documentsControllerProvider.notifier).refresh(),
               ),
             ],
           ),
           data: (paginated) {
             if (paginated.items.isEmpty) {
               return ListView(
-                padding: const EdgeInsets.all(32),
+                padding: const EdgeInsets.all(20),
                 children: [
-                  Center(
-                    child: Column(
-                      children: [
-                        Icon(Icons.folder_open_rounded, size: 64, color: colorScheme.outline),
-                        const SizedBox(height: 16),
-                        Text('No Documents Uploaded', style: textTheme.titleMedium),
-                        const SizedBox(height: 6),
-                        Text('Upload lab reports, prescriptions, or discharge summaries using the button below.', style: textTheme.bodySmall, textAlign: TextAlign.center),
-                      ],
-                    ),
+                  AppEmptyState(
+                    title: 'No Documents Uploaded',
+                    description: 'Upload lab test PDFs, JPEG scans, or discharge summaries.',
+                    icon: Icons.folder_open_rounded,
+                    actionLabel: 'Upload Report',
+                    onActionPressed: () => context.push('/phr/documents/upload'),
                   ),
                 ],
               );
@@ -84,7 +70,7 @@ class DocumentsListScreen extends ConsumerWidget {
                     ? DateFormat('dd MMM yyyy, HH:mm').format(DateTime.parse(doc.uploadedAt!))
                     : 'Uploaded recently';
 
-                return ClinicalCard(
+                return AppCard(
                   telemetryState: ClinicalTelemetryState.cleared,
                   child: Row(
                     children: [
@@ -112,9 +98,8 @@ class DocumentsListScreen extends ConsumerWidget {
                           ],
                         ),
                       ),
-                      ClinicalStatusChip(
+                      AppStatusBadge(
                         label: doc.status.toUpperCase(),
-                        type: ClinicalChipType.normal,
                       ),
                     ],
                   ),
@@ -125,9 +110,10 @@ class DocumentsListScreen extends ConsumerWidget {
         ),
       ),
       floatingActionButton: FloatingActionButton.extended(
+        backgroundColor: vitality.brandPrimary,
         onPressed: () => context.push('/phr/documents/upload'),
-        icon: const Icon(Icons.cloud_upload_rounded),
-        label: const Text('Upload Report'),
+        icon: const Icon(Icons.cloud_upload_rounded, color: Colors.white),
+        label: const Text('Upload Report', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
       ),
     );
   }

@@ -4,6 +4,8 @@ import 'package:healthdastaan/app/theme/app_theme.dart';
 import 'package:healthdastaan/core/error/app_exception.dart';
 import 'package:healthdastaan/core/utils/auth_validator.dart';
 import 'package:healthdastaan/core/utils/cnic_input_formatter.dart';
+import 'package:healthdastaan/core/widgets/app_design_system_components.dart';
+import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 import 'package:healthdastaan/features/phr/application/patient_profile_controller.dart';
 import 'package:healthdastaan/features/phr/data/models/patient_profile_model.dart';
@@ -65,6 +67,7 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             backgroundColor: Color(0xFF00875A),
+            behavior: SnackBarBehavior.floating,
             content: Text('Patient demographics updated successfully!'),
           ),
         );
@@ -97,33 +100,19 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
               });
             },
           ),
+          const SizedBox(width: 8),
         ],
       ),
       body: RefreshIndicator(
         onRefresh: () => ref.read(patientProfileControllerProvider.notifier).refresh(),
         child: profileAsync.when(
-          loading: () => const Center(
-            child: CircularProgressIndicator(),
-          ),
-          error: (err, stack) => ListView(
-            padding: const EdgeInsets.all(24),
+          loading: () => const ClinicalListShimmer(itemCount: 3),
+          error: (err, _) => ListView(
+            padding: const EdgeInsets.all(20),
             children: [
-              ClinicalCard(
-                telemetryState: ClinicalTelemetryState.attention,
-                child: Column(
-                  children: [
-                    Icon(Icons.error_outline_rounded, color: colorScheme.error, size: 40),
-                    const SizedBox(height: 12),
-                    Text('Failed to load profile', style: textTheme.titleSmall),
-                    const SizedBox(height: 6),
-                    Text(err.toString(), style: textTheme.bodySmall, textAlign: TextAlign.center),
-                    const SizedBox(height: 16),
-                    ElevatedButton(
-                      onPressed: () => ref.read(patientProfileControllerProvider.notifier).refresh(),
-                      child: const Text('Retry'),
-                    ),
-                  ],
-                ),
+              AppErrorState(
+                errorMessage: 'Failed to load patient profile: $err',
+                onRetry: () => ref.read(patientProfileControllerProvider.notifier).refresh(),
               ),
             ],
           ),
@@ -139,27 +128,14 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     // Avatar & Hero Banner
-                    ClinicalCard(
+                    AppCard(
                       telemetryState: ClinicalTelemetryState.cleared,
-                      padding: const EdgeInsets.all(24),
+                      padding: const EdgeInsets.all(20),
                       child: Row(
                         children: [
-                          Container(
-                            width: 64,
-                            height: 64,
-                            decoration: BoxDecoration(
-                              gradient: vitality.brandGradient,
-                              shape: BoxShape.circle,
-                            ),
-                            child: Center(
-                              child: Text(
-                                profile.initials,
-                                style: textTheme.titleLarge?.copyWith(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                            ),
+                          ClinicalAvatarImage(
+                            initials: profile.initials,
+                            size: 60,
                           ),
                           const SizedBox(width: 16),
                           Expanded(
@@ -182,9 +158,8 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                                   overflow: TextOverflow.ellipsis,
                                 ),
                                 const SizedBox(height: 6),
-                                ClinicalStatusChip(
+                                AppStatusBadge(
                                   label: 'Blood Type: ${profile.bloodType ?? "Not set"}',
-                                  type: ClinicalChipType.normal,
                                 ),
                               ],
                             ),
@@ -194,7 +169,7 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                     ),
                     const SizedBox(height: 20),
 
-                    // Error Alert
+                    // Error Alert Banner
                     if (_errorMessage != null) ...[
                       Container(
                         padding: const EdgeInsets.all(12),
@@ -214,7 +189,7 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                     ],
 
                     // Demographics Form Card
-                    ClinicalCard(
+                    AppCard(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -254,6 +229,7 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                             children: [
                               Expanded(
                                 child: DropdownButtonFormField<String>(
+                                  isExpanded: true,
                                   initialValue: _selectedGender,
                                   decoration: const InputDecoration(
                                     labelText: 'Gender',
@@ -270,6 +246,7 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                               const SizedBox(width: 12),
                               Expanded(
                                 child: DropdownButtonFormField<String>(
+                                  isExpanded: true,
                                   initialValue: _selectedBloodType,
                                   decoration: const InputDecoration(
                                     labelText: 'Blood Type',
@@ -296,7 +273,7 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                     const SizedBox(height: 20),
 
                     // National Identity Credential Card
-                    ClinicalCard(
+                    AppCard(
                       telemetryState: ClinicalTelemetryState.monitoring,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -305,9 +282,8 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text('National Identifiers (CNIC)', style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-                              const ClinicalStatusChip(
+                              const AppStatusBadge(
                                 label: 'HMAC Peppered',
-                                type: ClinicalChipType.normal,
                               ),
                             ],
                           ),
@@ -368,10 +344,10 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                     ),
                     if (_isEditing) ...[
                       const SizedBox(height: 24),
-                      ElevatedButton.icon(
+                      AppPrimaryButton(
                         onPressed: _handleSaveProfile,
-                        icon: const Icon(Icons.check_rounded),
-                        label: const Text('Save Profile Changes'),
+                        label: 'Save Profile Changes',
+                        icon: Icons.check_rounded,
                       ),
                     ],
                   ],

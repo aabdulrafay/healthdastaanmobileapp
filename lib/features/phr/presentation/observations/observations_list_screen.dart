@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
+import 'package:healthdastaan/core/widgets/app_design_system_components.dart';
+import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 import 'package:healthdastaan/features/phr/application/observations_controller.dart';
 import 'package:intl/intl.dart';
@@ -34,43 +36,47 @@ class _ObservationsListScreenState extends ConsumerState<ObservationsListScreen>
             icon: const Icon(Icons.add_rounded),
             onPressed: () => context.push('/phr/observations/add'),
           ),
+          const SizedBox(width: 8),
         ],
       ),
       body: Column(
         children: [
-          // Filter Bar
+          // Category Filtering Bar
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             color: colorScheme.surfaceContainerLow,
-            child: Row(
-              children: [
-                FilterChip(
-                  label: const Text('All Observations'),
-                  selected: _selectedCategory == null,
-                  onSelected: (_) {
-                    setState(() => _selectedCategory = null);
-                    unawaited(ref.read(observationsControllerProvider.notifier).filterByCategory(null));
-                  },
-                ),
-                const SizedBox(width: 8),
-                FilterChip(
-                  label: const Text('Vitals Only'),
-                  selected: _selectedCategory == 'vital_signs',
-                  onSelected: (_) {
-                    setState(() => _selectedCategory = 'vital_signs');
-                    unawaited(ref.read(observationsControllerProvider.notifier).filterByCategory('vital_signs'));
-                  },
-                ),
-                const SizedBox(width: 8),
-                FilterChip(
-                  label: const Text('Lab Findings'),
-                  selected: _selectedCategory == 'laboratory',
-                  onSelected: (_) {
-                    setState(() => _selectedCategory = 'laboratory');
-                    unawaited(ref.read(observationsControllerProvider.notifier).filterByCategory('laboratory'));
-                  },
-                ),
-              ],
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  FilterChip(
+                    label: const Text('All Observations'),
+                    selected: _selectedCategory == null,
+                    onSelected: (_) {
+                      setState(() => _selectedCategory = null);
+                      unawaited(ref.read(observationsControllerProvider.notifier).filterByCategory(null));
+                    },
+                  ),
+                  const SizedBox(width: 8),
+                  FilterChip(
+                    label: const Text('Vital Signs'),
+                    selected: _selectedCategory == 'vital_signs',
+                    onSelected: (_) {
+                      setState(() => _selectedCategory = 'vital_signs');
+                      unawaited(ref.read(observationsControllerProvider.notifier).filterByCategory('vital_signs'));
+                    },
+                  ),
+                  const SizedBox(width: 8),
+                  FilterChip(
+                    label: const Text('Lab Findings'),
+                    selected: _selectedCategory == 'laboratory',
+                    onSelected: (_) {
+                      setState(() => _selectedCategory = 'laboratory');
+                      unawaited(ref.read(observationsControllerProvider.notifier).filterByCategory('laboratory'));
+                    },
+                  ),
+                ],
+              ),
             ),
           ),
 
@@ -79,44 +85,27 @@ class _ObservationsListScreenState extends ConsumerState<ObservationsListScreen>
             child: RefreshIndicator(
               onRefresh: () => ref.read(observationsControllerProvider.notifier).refresh(),
               child: observationsAsync.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (err, stack) => ListView(
+                loading: () => const ClinicalListShimmer(),
+                error: (err, _) => ListView(
                   padding: const EdgeInsets.all(20),
                   children: [
-                    ClinicalCard(
-                      telemetryState: ClinicalTelemetryState.attention,
-                      child: Column(
-                        children: [
-                          Icon(Icons.error_outline_rounded, color: colorScheme.error, size: 40),
-                          const SizedBox(height: 10),
-                          Text('Failed to load observations', style: textTheme.titleSmall),
-                          const SizedBox(height: 6),
-                          Text(err.toString(), style: textTheme.bodySmall, textAlign: TextAlign.center),
-                          const SizedBox(height: 16),
-                          ElevatedButton(
-                            onPressed: () => ref.read(observationsControllerProvider.notifier).refresh(),
-                            child: const Text('Retry'),
-                          ),
-                        ],
-                      ),
+                    AppErrorState(
+                      errorMessage: 'Failed to load observations: $err',
+                      onRetry: () => ref.read(observationsControllerProvider.notifier).refresh(),
                     ),
                   ],
                 ),
                 data: (paginated) {
                   if (paginated.items.isEmpty) {
                     return ListView(
-                      padding: const EdgeInsets.all(32),
+                      padding: const EdgeInsets.all(20),
                       children: [
-                        Center(
-                          child: Column(
-                            children: [
-                              Icon(Icons.speed_rounded, size: 64, color: colorScheme.outline),
-                              const SizedBox(height: 16),
-                              Text('No Observations Found', style: textTheme.titleMedium),
-                              const SizedBox(height: 6),
-                              Text('Log your first vital reading using the + button above.', style: textTheme.bodySmall, textAlign: TextAlign.center),
-                            ],
-                          ),
+                        AppEmptyState(
+                          title: 'No Observations Recorded',
+                          description: 'Log your first heart rate, blood pressure, or lab finding.',
+                          icon: Icons.speed_rounded,
+                          actionLabel: 'Log Vital Reading',
+                          onActionPressed: () => context.push('/phr/observations/add'),
                         ),
                       ],
                     );
@@ -128,7 +117,6 @@ class _ObservationsListScreenState extends ConsumerState<ObservationsListScreen>
                     separatorBuilder: (ctx, i) => const SizedBox(height: 12),
                     itemBuilder: (ctx, index) {
                       if (index == paginated.items.length) {
-                        // Pagination trigger
                         unawaited(ref.read(observationsControllerProvider.notifier).loadNextPage());
                         return const Center(
                           child: Padding(
@@ -143,7 +131,7 @@ class _ObservationsListScreenState extends ConsumerState<ObservationsListScreen>
                           ? DateFormat('dd MMM yyyy, HH:mm').format(DateTime.parse(obs.effectiveTime!))
                           : 'Recorded recently';
 
-                      return ClinicalCard(
+                      return AppCard(
                         telemetryState: obs.category == 'vital_signs'
                             ? ClinicalTelemetryState.cleared
                             : ClinicalTelemetryState.monitoring,
@@ -200,9 +188,10 @@ class _ObservationsListScreenState extends ConsumerState<ObservationsListScreen>
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
+        backgroundColor: vitality.brandPrimary,
         onPressed: () => context.push('/phr/observations/add'),
-        icon: const Icon(Icons.add_rounded),
-        label: const Text('Log Vital'),
+        icon: const Icon(Icons.add_rounded, color: Colors.white),
+        label: const Text('Log Vital', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
       ),
     );
   }

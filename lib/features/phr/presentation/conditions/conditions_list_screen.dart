@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
 import 'package:healthdastaan/core/error/app_exception.dart';
+import 'package:healthdastaan/core/widgets/app_design_system_components.dart';
+import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 import 'package:healthdastaan/features/phr/application/conditions_controller.dart';
 
@@ -48,7 +50,8 @@ class _ConditionsListScreenState extends ConsumerState<ConditionsListScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             backgroundColor: Color(0xFF00875A),
-            content: Text('Condition added successfully!'),
+            behavior: SnackBarBehavior.floating,
+            content: Text('Clinical condition added successfully!'),
           ),
         );
       }
@@ -77,6 +80,7 @@ class _ConditionsListScreenState extends ConsumerState<ConditionsListScreen> {
             icon: Icon(_isAdding ? Icons.close_rounded : Icons.add_rounded),
             onPressed: () => setState(() => _isAdding = !_isAdding),
           ),
+          const SizedBox(width: 8),
         ],
       ),
       body: RefreshIndicator(
@@ -85,7 +89,7 @@ class _ConditionsListScreenState extends ConsumerState<ConditionsListScreen> {
           padding: const EdgeInsets.all(20),
           children: [
             if (_isAdding) ...[
-              ClinicalCard(
+              AppCard(
                 telemetryState: ClinicalTelemetryState.monitoring,
                 child: Form(
                   key: _formKey,
@@ -119,10 +123,11 @@ class _ConditionsListScreenState extends ConsumerState<ConditionsListScreen> {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      ElevatedButton.icon(
-                        onPressed: _isLoading ? null : _handleCreate,
-                        icon: const Icon(Icons.check_rounded),
-                        label: _isLoading ? const CircularProgressIndicator(color: Colors.white) : const Text('Save Condition'),
+                      AppPrimaryButton(
+                        onPressed: _handleCreate,
+                        isLoading: _isLoading,
+                        label: 'Save Diagnosis Condition',
+                        icon: Icons.check_rounded,
                       ),
                     ],
                   ),
@@ -132,23 +137,19 @@ class _ConditionsListScreenState extends ConsumerState<ConditionsListScreen> {
             ],
 
             conditionsAsync.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (err, stack) => ClinicalCard(
-                telemetryState: ClinicalTelemetryState.attention,
-                child: Text(err.toString(), style: textTheme.bodySmall),
+              loading: () => const ClinicalListShimmer(),
+              error: (err, _) => AppErrorState(
+                errorMessage: 'Failed to load conditions: $err',
+                onRetry: () => ref.read(conditionsControllerProvider.notifier).refresh(),
               ),
               data: (paginated) {
                 if (paginated.items.isEmpty) {
-                  return ClinicalCard(
-                    child: Center(
-                      child: Column(
-                        children: [
-                          Icon(Icons.healing_outlined, size: 48, color: colorScheme.outline),
-                          const SizedBox(height: 12),
-                          Text('No active diagnoses recorded.', style: textTheme.bodyMedium),
-                        ],
-                      ),
-                    ),
+                  return AppEmptyState(
+                    title: 'No Diagnoses Recorded',
+                    description: 'No active clinical conditions recorded in your health record.',
+                    icon: Icons.healing_outlined,
+                    actionLabel: 'Add Diagnosis',
+                    onActionPressed: () => setState(() => _isAdding = true),
                   );
                 }
 
@@ -156,7 +157,7 @@ class _ConditionsListScreenState extends ConsumerState<ConditionsListScreen> {
                   children: paginated.items.map((cond) {
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 12),
-                      child: ClinicalCard(
+                      child: AppCard(
                         telemetryState: cond.isActive
                             ? ClinicalTelemetryState.attention
                             : ClinicalTelemetryState.cleared,
@@ -185,7 +186,7 @@ class _ConditionsListScreenState extends ConsumerState<ConditionsListScreen> {
                                 ],
                               ),
                             ),
-                            ClinicalStatusChip(
+                            AppStatusBadge(
                               label: cond.clinicalStatus.toUpperCase(),
                               type: cond.isActive ? ClinicalChipType.urgent : ClinicalChipType.normal,
                             ),

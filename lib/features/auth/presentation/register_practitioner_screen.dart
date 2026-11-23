@@ -335,12 +335,15 @@ class _RegisterPractitionerScreenState extends ConsumerState<RegisterPractitione
                           const SizedBox(height: 20),
                           Row(
                             children: [
-                              OutlinedButton(
-                                onPressed: () => setState(() => _currentStep = 0),
-                                child: const Text('Back'),
+                              Expanded(
+                                child: OutlinedButton(
+                                  onPressed: () => setState(() => _currentStep = 0),
+                                  child: const Text('Back'),
+                                ),
                               ),
                               const SizedBox(width: 12),
                               Expanded(
+                                flex: 2,
                                 child: ElevatedButton(
                                   onPressed: _validateStepAndProceed,
                                   child: const Text('Next: Account Security', style: TextStyle(fontWeight: FontWeight.w700)),
@@ -417,12 +420,15 @@ class _RegisterPractitionerScreenState extends ConsumerState<RegisterPractitione
                           const SizedBox(height: 20),
                           Row(
                             children: [
-                              OutlinedButton(
-                                onPressed: () => setState(() => _currentStep = 1),
-                                child: const Text('Back'),
+                              Expanded(
+                                child: OutlinedButton(
+                                  onPressed: () => setState(() => _currentStep = 1),
+                                  child: const Text('Back'),
+                                ),
                               ),
                               const SizedBox(width: 12),
                               Expanded(
+                                flex: 2,
                                 child: ElevatedButton(
                                   onPressed: isLoading ? null : _handleRegister,
                                   child: isLoading

@@ -24,7 +24,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       'subtitle': 'Keep all your medical history, vitals, and diagnostic lab reports in one secure place.',
       'icon': Icons.auto_stories_rounded,
       'badge': 'UNIFIED PHR',
-      'accentColor': AppTheme.brandOceanicBlue,
+      'accentColor': AppTheme.brandPrimary,
     },
     {
       'title': 'Share With Consent',

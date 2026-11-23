@@ -176,8 +176,19 @@ When running locally on web browsers (`localhost`), standard cross-origin securi
   - Authenticated users attempting to access `/auth/login`, `/auth/register`, `/onboarding`, or `/splash` are redirected to `/home`.
 - **`GoRouter` Navigation**: Configures persistent tab navigation via `StatefulShellRoute.indexedStack` across 5 primary branches (`/home`, `/book-of-life`, `/mental-health`, `/doctors`, `/profile`) plus standalone subroutes.
 - **`AppDrawer`** ([`lib/core/widgets/app_drawer.dart`](file:///C:/Users/user/Downloads/FYP%20Github%20Codes/healthdastaanmobileapp/lib/core/widgets/app_drawer.dart)): HCI-focused left navigation side drawer featuring user avatar, initials, role badges, active item highlighting (`NavigationDrawer` / Material 3 spec), role-based menu sections, theme mode & language switches, and error-preventative sign-out confirmation.
-- **Clinical Vitality Design System**:
-  - `ClinicalCard`: Rounded (16px) cards with optional 4px accent indicator bar corresponding to telemetry status (`cleared`, `monitoring`, `attention`).
+- **Clinical Vitality Design System Tokens & Reusable Component Guidelines**:
+  - **Brand Tokens**: Primary `#193869`, Secondary `#234E92`, Accent `#D29538`, Cyan `#00A896`, Emerald `#00875A`, Slate `#0F1A24`.
+  - **Typography**: Display/Main Headings (24–28sp `w800`), Section Headings (18–20sp `w700`), Body Text (14–16sp `w400`/`w500`), Captions (11–12sp `w700`).
+  - **Layout & Spacing**: Horizontal screen padding 16–20 dp, Section spacing 24 dp, Card corner radius 12–16 dp, Minimum touch target **48 × 48 dp**.
+  - **Reusable UI Library** ([`lib/core/widgets/app_design_system_components.dart`](file:///C:/Users/user/Downloads/FYP%20Github%20Codes/healthdastaanmobileapp/lib/core/widgets/app_design_system_components.dart)):
+    - `AppCard`: Standard design system card container with optional 4px clinical telemetry indicator bar.
+    - `AppSectionHeader`: Section title with subtitle and optional action button.
+    - `AppPrimaryButton`: High-contrast filled action button with 48dp minimum touch target height.
+    - `AppSecondaryButton`: Outlined action button with 48dp minimum touch target height.
+    - `AppStatusBadge`: Telemetry status badge.
+    - `AppEmptyState`: Human-centered empty state placeholder.
+    - `AppErrorState`: System notice error card with retry callback.
+    - `AppBottomSheet`: Standard modal bottom sheet container with rounded top corners.
   - `ClinicalStatusChip`: Pill badges with clinical status colors (`cleared`, `review`, `urgent`).
   - `ClinicalVitalsTracker`: Gradient track progress meters for vital metrics (Heart Rate, Oxygen SpO2, Blood Pressure).
 - **Internationalization & RTL**: Supports English, Urdu, and Roman Urdu. Uses `NotoNastaliqUrdu` font with automatic RTL text directional flipping when Urdu is active.

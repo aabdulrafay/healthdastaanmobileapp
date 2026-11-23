@@ -11,6 +11,8 @@ import 'package:google_fonts/google_fonts.dart';
 class ClinicalVitalityColors extends ThemeExtension<ClinicalVitalityColors> {
   const ClinicalVitalityColors({
     required this.brandPrimary,
+    required this.brandSecondary,
+    required this.brandAccent,
     required this.brandCyan,
     required this.brandEmerald,
     required this.brandSlate,
@@ -32,6 +34,8 @@ class ClinicalVitalityColors extends ThemeExtension<ClinicalVitalityColors> {
   });
 
   final Color brandPrimary;
+  final Color brandSecondary;
+  final Color brandAccent;
   final Color brandCyan;
   final Color brandEmerald;
   final Color brandSlate;
@@ -60,6 +64,8 @@ class ClinicalVitalityColors extends ThemeExtension<ClinicalVitalityColors> {
   @override
   ClinicalVitalityColors copyWith({
     Color? brandPrimary,
+    Color? brandSecondary,
+    Color? brandAccent,
     Color? brandCyan,
     Color? brandEmerald,
     Color? brandSlate,
@@ -81,6 +87,8 @@ class ClinicalVitalityColors extends ThemeExtension<ClinicalVitalityColors> {
   }) {
     return ClinicalVitalityColors(
       brandPrimary: brandPrimary ?? this.brandPrimary,
+      brandSecondary: brandSecondary ?? this.brandSecondary,
+      brandAccent: brandAccent ?? this.brandAccent,
       brandCyan: brandCyan ?? this.brandCyan,
       brandEmerald: brandEmerald ?? this.brandEmerald,
       brandSlate: brandSlate ?? this.brandSlate,
@@ -109,6 +117,8 @@ class ClinicalVitalityColors extends ThemeExtension<ClinicalVitalityColors> {
     }
     return ClinicalVitalityColors(
       brandPrimary: Color.lerp(brandPrimary, other.brandPrimary, t)!,
+      brandSecondary: Color.lerp(brandSecondary, other.brandSecondary, t)!,
+      brandAccent: Color.lerp(brandAccent, other.brandAccent, t)!,
       brandCyan: Color.lerp(brandCyan, other.brandCyan, t)!,
       brandEmerald: Color.lerp(brandEmerald, other.brandEmerald, t)!,
       brandSlate: Color.lerp(brandSlate, other.brandSlate, t)!,
@@ -132,46 +142,43 @@ class ClinicalVitalityColors extends ThemeExtension<ClinicalVitalityColors> {
 }
 
 /// Central theme definition for HealthDastaan implementing the "Clinical Vitality" design system.
-/// Bridges precision clinical health infrastructure with human-centered vitality and optimistic renewal.
+/// Primary: #193869 | Secondary: #234E92 | Accent: #D29538
 class AppTheme {
   const AppTheme._();
 
-  static const String urduFontFamily = 'NotoNastaliqUrdu';
+  // Brand Color Tokens
+  static const Color brandPrimary = Color(0xFF193869);
+  static const Color brandSecondary = Color(0xFF234E92);
+  static const Color brandAccent = Color(0xFFD29538);
+  static const Color brandCyan = Color(0xFF00A896);
+  static const Color brandEmerald = Color(0xFF00875A);
+  static const Color brandSlate = Color(0xFF0F1A24);
+
+  static const LinearGradient brandGradient = LinearGradient(
+    colors: [Color(0xFF193869), Color(0xFF234E92), Color(0xFFD29538)],
+    stops: [0.0, 0.5, 1.0],
+  );
 
   // ---------------------------------------------------------------------------
-  // CLINICAL VITALITY TOKENS (LIGHT)
+  // LIGHT THEME TOKENS
   // ---------------------------------------------------------------------------
-  static const Color lightSurface = Color(0xFFF7F9FF);
-  static const Color lightSurfaceDim = Color(0xFFD0DBE9);
-  static const Color lightSurfaceBright = Color(0xFFF7F9FF);
+  static const Color lightSurface = Color(0xFFF8FAFC);
   static const Color lightSurfaceContainerLowest = Color(0xFFFFFFFF);
-  static const Color lightSurfaceContainerLow = Color(0xFFEDF4FF);
-  static const Color lightSurfaceContainer = Color(0xFFE4EFFD);
-  static const Color lightSurfaceContainerHigh = Color(0xFFDEE9F8);
-  static const Color lightSurfaceContainerHighest = Color(0xFFD8E4F2);
-  static const Color lightOnSurface = Color(0xFF121D27);
-  static const Color lightOnSurfaceVariant = Color(0xFF434750);
-  static const Color lightInverseSurface = Color(0xFF27313C);
-  static const Color lightInverseOnSurface = Color(0xFFE7F2FF);
-  static const Color lightOutline = Color(0xFF737781);
-  static const Color lightOutlineVariant = Color(0xFFC3C6D1);
-  static const Color lightSurfaceTint = Color(0xFF435E8F);
+  static const Color lightSurfaceContainerLow = Color(0xFFF1F5F9);
+  static const Color lightSurfaceContainer = Color(0xFFE2E8F0);
+  static const Color lightSurfaceContainerHigh = Color(0xFFCBD5E1);
+  static const Color lightSurfaceContainerHighest = Color(0xFF94A3B8);
+  static const Color lightOnSurface = Color(0xFF0F172A);
+  static const Color lightOnSurfaceVariant = Color(0xFF475569);
+  static const Color lightOutline = Color(0xFF64748B);
+  static const Color lightOutlineVariant = Color(0xFFCBD5E1);
 
-  static const Color lightPrimary = Color(0xFF002654); // Deep Oceanic Royal Blue
+  static const Color lightPrimary = Color(0xFF193869);
   static const Color lightOnPrimary = Color(0xFFFFFFFF);
-  static const Color lightPrimaryContainer = Color(0xFF1F3D6B);
-  static const Color lightOnPrimaryContainer = Color(0xFF8DA8DE);
-  static const Color lightInversePrimary = Color(0xFFABC7FE);
-
-  static const Color lightSecondary = Color(0xFF006B5F); // Radiant Cyan / Aqua
+  static const Color lightSecondary = Color(0xFF234E92);
   static const Color lightOnSecondary = Color(0xFFFFFFFF);
-  static const Color lightSecondaryContainer = Color(0xFF9CEFDF);
-  static const Color lightOnSecondaryContainer = Color(0xFF0B6F63);
-
-  static const Color lightTertiary = Color(0xFF002E1C); // Leaf Emerald
+  static const Color lightTertiary = Color(0xFFD29538);
   static const Color lightOnTertiary = Color(0xFFFFFFFF);
-  static const Color lightTertiaryContainer = Color(0xFF1B4531);
-  static const Color lightOnTertiaryContainer = Color(0xFF86B299);
 
   static const Color lightError = Color(0xFFBA1A1A);
   static const Color lightOnError = Color(0xFFFFFFFF);
@@ -179,7 +186,7 @@ class AppTheme {
   static const Color lightOnErrorContainer = Color(0xFF93000A);
 
   // ---------------------------------------------------------------------------
-  // CLINICAL VITALITY TOKENS (DARK)
+  // DARK THEME TOKENS
   // ---------------------------------------------------------------------------
   static const Color darkCanvas = Color(0xFF0B131E);
   static const Color darkContainer = Color(0xFF111C2A);
@@ -189,102 +196,77 @@ class AppTheme {
   static const Color darkOnSurfaceVariant = Color(0xFFCBD5E1);
 
   static const Color darkPrimary = Color(0xFFABC7FE);
-  static const Color darkOnPrimary = Color(0xFF002654);
-  static const Color darkPrimaryContainer = Color(0xFF1F3D6B);
-  static const Color darkOnPrimaryContainer = Color(0xFFD7E3FF);
-
-  static const Color darkSecondary = Color(0xFF0ED2B0);
-  static const Color darkOnSecondary = Color(0xFF003831);
-  static const Color darkSecondaryContainer = Color(0xFF005047);
-  static const Color darkOnSecondaryContainer = Color(0xFF9FF2E2);
-
-  static const Color darkTertiary = Color(0xFF10B981);
-  static const Color darkOnTertiary = Color(0xFF003920);
-  static const Color darkTertiaryContainer = Color(0xFF005330);
-  static const Color darkOnTertiaryContainer = Color(0xFFBFEDD1);
+  static const Color darkOnPrimary = Color(0xFF193869);
+  static const Color darkSecondary = Color(0xFF8DA8DE);
+  static const Color darkOnSecondary = Color(0xFF002654);
+  static const Color darkTertiary = Color(0xFFF3C278);
+  static const Color darkOnTertiary = Color(0xFF3F2B00);
 
   static const Color darkError = Color(0xFFFF6B6B);
   static const Color darkOnError = Color(0xFF5C0004);
   static const Color darkErrorContainer = Color(0xFF93000A);
   static const Color darkOnErrorContainer = Color(0xFFFFDAD6);
 
-  // Brand Accents
-  static const Color brandOceanicBlue = Color(0xFF0B3C78);
-  static const Color brandCyan = Color(0xFF00A896);
-  static const Color brandEmerald = Color(0xFF00875A);
-  static const Color brandSlate = Color(0xFF0F1A24);
-
-  static const LinearGradient brandGradient = LinearGradient(
-    colors: [Color(0xFF0B3C78), Color(0xFF00A896), Color(0xFF00875A)],
-    stops: [0.0, 0.5, 1.0],
-  );
-
   // ---------------------------------------------------------------------------
   // TYPOGRAPHY FACTORY (Plus Jakarta Sans)
   // ---------------------------------------------------------------------------
   static TextTheme _buildTextTheme({required Color onSurfaceColor}) {
-
-    /// Explicitly enforce inherit: true across GoogleFonts text themes
     return TextTheme(
       displayLarge: GoogleFonts.plusJakartaSans(
         textStyle: const TextStyle(inherit: true),
-        fontSize: 48,
-        fontWeight: FontWeight.w800,
-        height: 56 / 48,
-        letterSpacing: -0.03 * 48,
-        color: onSurfaceColor,
-      ),
-      displayMedium: GoogleFonts.plusJakartaSans(
-        textStyle: const TextStyle(inherit: true),
-        fontSize: 34,
-        fontWeight: FontWeight.w800,
-        height: 42 / 34,
-        letterSpacing: -0.02 * 34,
-        color: onSurfaceColor,
-      ),
-      displaySmall: GoogleFonts.plusJakartaSans(
-        textStyle: const TextStyle(inherit: true),
         fontSize: 28,
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w800,
         height: 36 / 28,
         letterSpacing: -0.02 * 28,
         color: onSurfaceColor,
       ),
+      displayMedium: GoogleFonts.plusJakartaSans(
+        textStyle: const TextStyle(inherit: true),
+        fontSize: 26,
+        fontWeight: FontWeight.w800,
+        height: 34 / 26,
+        color: onSurfaceColor,
+      ),
+      displaySmall: GoogleFonts.plusJakartaSans(
+        textStyle: const TextStyle(inherit: true),
+        fontSize: 24,
+        fontWeight: FontWeight.w700,
+        height: 32 / 24,
+        color: onSurfaceColor,
+      ),
       headlineLarge: GoogleFonts.plusJakartaSans(
         textStyle: const TextStyle(inherit: true),
-        fontSize: 32,
+        fontSize: 22,
         fontWeight: FontWeight.w700,
-        height: 40 / 32,
-        letterSpacing: -0.02 * 32,
+        height: 28 / 22,
         color: onSurfaceColor,
       ),
       headlineMedium: GoogleFonts.plusJakartaSans(
         textStyle: const TextStyle(inherit: true),
-        fontSize: 22,
-        fontWeight: FontWeight.w600,
-        height: 30 / 22,
-        letterSpacing: -0.01 * 22,
+        fontSize: 20,
+        fontWeight: FontWeight.w700,
+        height: 26 / 20,
         color: onSurfaceColor,
       ),
       headlineSmall: GoogleFonts.plusJakartaSans(
         textStyle: const TextStyle(inherit: true),
         fontSize: 18,
         fontWeight: FontWeight.w600,
-        height: 26 / 18,
+        height: 24 / 18,
         color: onSurfaceColor,
       ),
       titleLarge: GoogleFonts.plusJakartaSans(
         textStyle: const TextStyle(inherit: true),
-        fontSize: 20,
-        fontWeight: FontWeight.w600,
-        height: 28 / 20,
+        fontSize: 18,
+        fontWeight: FontWeight.w700,
+        height: 24 / 18,
         color: onSurfaceColor,
       ),
       titleMedium: GoogleFonts.plusJakartaSans(
         textStyle: const TextStyle(inherit: true),
         fontSize: 16,
         fontWeight: FontWeight.w600,
-        height: 24 / 16,
+        height: 22 / 16,
         color: onSurfaceColor,
       ),
       titleSmall: GoogleFonts.plusJakartaSans(
@@ -320,7 +302,6 @@ class AppTheme {
         fontSize: 14,
         fontWeight: FontWeight.w600,
         height: 20 / 14,
-        letterSpacing: 0.01 * 14,
         color: onSurfaceColor,
       ),
       labelMedium: GoogleFonts.plusJakartaSans(
@@ -328,7 +309,6 @@ class AppTheme {
         fontSize: 12,
         fontWeight: FontWeight.w600,
         height: 16 / 12,
-        letterSpacing: 0.04 * 12,
         color: onSurfaceColor,
       ),
       labelSmall: GoogleFonts.plusJakartaSans(
@@ -336,7 +316,6 @@ class AppTheme {
         fontSize: 11,
         fontWeight: FontWeight.w700,
         height: 14 / 11,
-        letterSpacing: 0.08 * 11,
         color: onSurfaceColor,
       ),
     );
@@ -350,21 +329,16 @@ class AppTheme {
 
     const colorScheme = ColorScheme.light(
       primary: lightPrimary,
-      primaryContainer: lightPrimaryContainer,
-      onPrimaryContainer: lightOnPrimaryContainer,
-      inversePrimary: lightInversePrimary,
+      primaryContainer: Color(0xFF1F3D6B),
+      onPrimaryContainer: Color(0xFFD7E3FF),
       secondary: lightSecondary,
-      secondaryContainer: lightSecondaryContainer,
-      onSecondaryContainer: lightOnSecondaryContainer,
+      secondaryContainer: Color(0xFFD8E4F2),
+      onSecondaryContainer: Color(0xFF193869),
       tertiary: lightTertiary,
       onTertiary: lightOnTertiary,
-      tertiaryContainer: lightTertiaryContainer,
-      onTertiaryContainer: lightOnTertiaryContainer,
       surface: lightSurface,
       onSurface: lightOnSurface,
       onSurfaceVariant: lightOnSurfaceVariant,
-      inverseSurface: lightInverseSurface,
-      onInverseSurface: lightInverseOnSurface,
       outline: lightOutline,
       outlineVariant: lightOutlineVariant,
       error: lightError,
@@ -375,29 +349,30 @@ class AppTheme {
       surfaceContainer: lightSurfaceContainer,
       surfaceContainerHigh: lightSurfaceContainerHigh,
       surfaceContainerHighest: lightSurfaceContainerHighest,
-      surfaceTint: lightSurfaceTint,
     );
 
     const vitalityColors = ClinicalVitalityColors(
-      brandPrimary: brandOceanicBlue,
+      brandPrimary: brandPrimary,
+      brandSecondary: brandSecondary,
+      brandAccent: brandAccent,
       brandCyan: brandCyan,
       brandEmerald: brandEmerald,
       brandSlate: brandSlate,
       brandGradient: brandGradient,
-      statusClearedBg: Color(0x1A00875A), // rgba(0, 135, 90, 0.1)
+      statusClearedBg: Color(0x1A00875A),
       statusClearedText: Color(0xFF00875A),
       statusClearedBorder: Colors.transparent,
-      statusReviewBg: Color(0x1F00A896), // rgba(0, 168, 150, 0.12)
-      statusReviewText: Color(0xFF008375),
+      statusReviewBg: Color(0x1F234E92),
+      statusReviewText: Color(0xFF234E92),
       statusReviewBorder: Colors.transparent,
-      statusUrgentBg: Color(0x1ABA1A1A), // rgba(186, 26, 26, 0.1)
+      statusUrgentBg: Color(0x1ABA1A1A),
       statusUrgentText: Color(0xFFBA1A1A),
       statusUrgentBorder: Colors.transparent,
-      cardBorder: Color(0x140B3C78), // rgba(11, 60, 120, 0.08)
+      cardBorder: Color(0x14193869),
       accentCleared: Color(0xFF00875A),
-      accentMonitoring: Color(0xFF00A896),
-      accentAttention: Color(0xFF0B3C78),
-      vitalsTrackBg: Color(0x140B3C78),
+      accentMonitoring: Color(0xFF234E92),
+      accentAttention: Color(0xFFD29538),
+      vitalsTrackBg: Color(0x14193869),
     );
 
     return ThemeData(
@@ -423,12 +398,12 @@ class AppTheme {
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: Color(0x140B3C78)),
+          side: const BorderSide(color: Color(0x14193869)),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: lightSurfaceContainerLowest,
-        indicatorColor: lightSurfaceContainer,
+        indicatorColor: lightSurfaceContainerLow,
         height: 68,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
@@ -453,13 +428,13 @@ class AppTheme {
           backgroundColor: lightPrimary,
           foregroundColor: lightOnPrimary,
           elevation: 0,
-          minimumSize: const Size.fromHeight(44),
+          minimumSize: const Size.fromHeight(48),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(12),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
           textStyle: textTheme.labelLarge?.copyWith(
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w700,
             inherit: true,
           ),
         ),
@@ -468,14 +443,14 @@ class AppTheme {
         style: OutlinedButton.styleFrom(
           backgroundColor: lightSurfaceContainerLowest,
           foregroundColor: lightSecondary,
-          minimumSize: const Size.fromHeight(44),
+          minimumSize: const Size.fromHeight(48),
           side: const BorderSide(color: lightSecondary, width: 1.5),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(12),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
           textStyle: textTheme.labelLarge?.copyWith(
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w700,
             inherit: true,
           ),
         ),
@@ -483,27 +458,27 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: lightSurfaceContainerLowest,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: Color(0xFF00A896), width: 2),
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: lightPrimary, width: 2),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: lightError),
         ),
       ),
       chipTheme: ChipThemeData(
         shape: const StadiumBorder(),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         labelStyle: textTheme.labelMedium,
       ),
       dividerTheme: const DividerThemeData(
@@ -522,15 +497,13 @@ class AppTheme {
 
     const colorScheme = ColorScheme.dark(
       primary: darkPrimary,
-      primaryContainer: darkPrimaryContainer,
-      onPrimaryContainer: darkOnPrimaryContainer,
+      primaryContainer: Color(0xFF162436),
+      onPrimaryContainer: Color(0xFFABC7FE),
       secondary: darkSecondary,
-      secondaryContainer: darkSecondaryContainer,
-      onSecondaryContainer: darkOnSecondaryContainer,
+      secondaryContainer: Color(0xFF1E3046),
+      onSecondaryContainer: Color(0xFF8DA8DE),
       tertiary: darkTertiary,
       onTertiary: darkOnTertiary,
-      tertiaryContainer: darkTertiaryContainer,
-      onTertiaryContainer: darkOnTertiaryContainer,
       surface: darkCanvas,
       onSurface: darkOnSurface,
       onSurfaceVariant: darkOnSurfaceVariant,
@@ -547,7 +520,9 @@ class AppTheme {
     );
 
     const vitalityColors = ClinicalVitalityColors(
-      brandPrimary: brandOceanicBlue,
+      brandPrimary: brandPrimary,
+      brandSecondary: brandSecondary,
+      brandAccent: brandAccent,
       brandCyan: Color(0xFF00B4D8),
       brandEmerald: Color(0xFF10B981),
       brandSlate: brandSlate,
@@ -555,16 +530,16 @@ class AppTheme {
       statusClearedBg: Color(0x2910B981),
       statusClearedText: Color(0xFF10B981),
       statusClearedBorder: Color(0x4D10B981),
-      statusReviewBg: Color(0x260ED2B0),
-      statusReviewText: Color(0xFF0ED2B0),
-      statusReviewBorder: Color(0x400ED2B0),
+      statusReviewBg: Color(0x268DA8DE),
+      statusReviewText: Color(0xFF8DA8DE),
+      statusReviewBorder: Color(0x408DA8DE),
       statusUrgentBg: Color(0x2EFF5A5F),
       statusUrgentText: Color(0xFFFF6B6B),
       statusUrgentBorder: Color(0x4DFF6B6B),
       cardBorder: darkBorder,
       accentCleared: Color(0xFF10B981),
-      accentMonitoring: Color(0xFF00B4D8),
-      accentAttention: Color(0xFF60A5FA),
+      accentMonitoring: Color(0xFF8DA8DE),
+      accentAttention: Color(0xFFF3C278),
       vitalsTrackBg: Color(0x14FFFFFF),
     );
 
@@ -618,16 +593,16 @@ class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF0B3C78),
+          backgroundColor: const Color(0xFF193869),
           foregroundColor: Colors.white,
           elevation: 0,
-          minimumSize: const Size.fromHeight(44),
+          minimumSize: const Size.fromHeight(48),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(12),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
           textStyle: textTheme.labelLarge?.copyWith(
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w700,
             inherit: true,
           ),
         ),
@@ -635,15 +610,15 @@ class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           backgroundColor: darkContainer,
-          foregroundColor: const Color(0xFF00B4D8),
-          minimumSize: const Size.fromHeight(44),
-          side: const BorderSide(color: Color(0xFF00B4D8), width: 1.5),
+          foregroundColor: const Color(0xFF8DA8DE),
+          minimumSize: const Size.fromHeight(48),
+          side: const BorderSide(color: Color(0xFF8DA8DE), width: 1.5),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(12),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
           textStyle: textTheme.labelLarge?.copyWith(
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w700,
             inherit: true,
           ),
         ),
@@ -651,27 +626,27 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: darkContainer,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: darkBorder),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: darkBorder),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: Color(0xFF00B4D8), width: 2),
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: Color(0xFF8DA8DE), width: 2),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: darkError),
         ),
       ),
       chipTheme: ChipThemeData(
         shape: const StadiumBorder(),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         labelStyle: textTheme.labelMedium,
       ),
       dividerTheme: const DividerThemeData(
@@ -688,7 +663,9 @@ extension ClinicalVitalityContext on BuildContext {
   ClinicalVitalityColors get vitality =>
       Theme.of(this).extension<ClinicalVitalityColors>() ??
       const ClinicalVitalityColors(
-        brandPrimary: AppTheme.brandOceanicBlue,
+        brandPrimary: AppTheme.brandPrimary,
+        brandSecondary: AppTheme.brandSecondary,
+        brandAccent: AppTheme.brandAccent,
         brandCyan: AppTheme.brandCyan,
         brandEmerald: AppTheme.brandEmerald,
         brandSlate: AppTheme.brandSlate,
@@ -696,16 +673,16 @@ extension ClinicalVitalityContext on BuildContext {
         statusClearedBg: Color(0x1A00875A),
         statusClearedText: Color(0xFF00875A),
         statusClearedBorder: Colors.transparent,
-        statusReviewBg: Color(0x1F00A896),
-        statusReviewText: Color(0xFF008375),
+        statusReviewBg: Color(0x1F234E92),
+        statusReviewText: Color(0xFF234E92),
         statusReviewBorder: Colors.transparent,
         statusUrgentBg: Color(0x1ABA1A1A),
         statusUrgentText: Color(0xFFBA1A1A),
         statusUrgentBorder: Colors.transparent,
-        cardBorder: Color(0x140B3C78),
+        cardBorder: Color(0x14193869),
         accentCleared: Color(0xFF00875A),
-        accentMonitoring: Color(0xFF00A896),
-        accentAttention: Color(0xFF0B3C78),
-        vitalsTrackBg: Color(0x140B3C78),
+        accentMonitoring: Color(0xFF234E92),
+        accentAttention: Color(0xFFD29538),
+        vitalsTrackBg: Color(0x14193869),
       );
 }

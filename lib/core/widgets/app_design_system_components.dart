@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 
-/// Standard Design System Card wrapping [ClinicalCard] with brand styling.
+/// Standard Design System Card wrapping [ClinicalCard] with brand styling and screen reader semantics.
 class AppCard extends StatelessWidget {
   const AppCard({
     required this.child,
@@ -18,11 +18,15 @@ class AppCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClinicalCard(
-      padding: padding,
-      telemetryState: telemetryState,
-      onTap: onTap,
-      child: child,
+    return Semantics(
+      container: true,
+      button: onTap != null,
+      child: ClinicalCard(
+        padding: padding,
+        telemetryState: telemetryState,
+        onTap: onTap,
+        child: child,
+      ),
     );
   }
 }
@@ -47,49 +51,56 @@ class AppSectionHeader extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                if (subtitle != null) ...[
-                  const SizedBox(height: 2),
+    return Semantics(
+      header: true,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   Text(
-                    subtitle!,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: colorScheme.outline,
+                    title,
+                    style: textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
+                  if (subtitle != null) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle!,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colorScheme.outline,
+                      ),
+                    ),
+                  ],
                 ],
-              ],
-            ),
-          ),
-          if (actionLabel != null && onActionPressed != null)
-            TextButton(
-              style: TextButton.styleFrom(
-                minimumSize: const Size(48, 36),
-                padding: const EdgeInsets.symmetric(horizontal: 12),
               ),
-              onPressed: onActionPressed,
-              child: Text(actionLabel!),
             ),
-        ],
+            if (actionLabel != null && onActionPressed != null)
+              Semantics(
+                button: true,
+                label: actionLabel,
+                child: TextButton(
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(48, 36),
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                  ),
+                  onPressed: onActionPressed,
+                  child: Text(actionLabel!),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
 }
 
-/// Primary Action Button enforcing 48dp minimum touch target.
+/// Primary Action Button enforcing 48dp minimum touch target and screen reader semantics.
 class AppPrimaryButton extends StatelessWidget {
   const AppPrimaryButton({
     required this.onPressed,
@@ -132,15 +143,20 @@ class AppPrimaryButton extends StatelessWidget {
             ],
           );
 
-    return SizedBox(
-      height: height,
-      width: double.infinity,
-      child: ElevatedButton(
-        onPressed: isLoading ? null : onPressed,
-        style: ElevatedButton.styleFrom(
-          minimumSize: Size(double.infinity, height),
+    return Semantics(
+      button: true,
+      enabled: onPressed != null && !isLoading,
+      label: label,
+      child: SizedBox(
+        height: height,
+        width: double.infinity,
+        child: ElevatedButton(
+          onPressed: isLoading ? null : onPressed,
+          style: ElevatedButton.styleFrom(
+            minimumSize: Size(double.infinity, height),
+          ),
+          child: buttonChild,
         ),
-        child: buttonChild,
       ),
     );
   }
@@ -163,34 +179,39 @@ class AppSecondaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: height,
-      width: double.infinity,
-      child: OutlinedButton(
-        onPressed: onPressed,
-        style: OutlinedButton.styleFrom(
-          minimumSize: Size(double.infinity, height),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (icon != null) ...[
-              Icon(icon, size: 20),
-              const SizedBox(width: 8),
+    return Semantics(
+      button: true,
+      enabled: onPressed != null,
+      label: label,
+      child: SizedBox(
+        height: height,
+        width: double.infinity,
+        child: OutlinedButton(
+          onPressed: onPressed,
+          style: OutlinedButton.styleFrom(
+            minimumSize: Size(double.infinity, height),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: 20),
+                const SizedBox(width: 8),
+              ],
+              Text(
+                label,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
             ],
-            Text(
-              label,
-              style: const TextStyle(fontWeight: FontWeight.w700),
-            ),
-          ],
+          ),
         ),
       ),
     );
   }
 }
 
-/// Reusable Telemetry Status Badge.
+/// Reusable Telemetry Status Badge with accessibility semantics.
 class AppStatusBadge extends StatelessWidget {
   const AppStatusBadge({
     required this.label,
@@ -203,9 +224,12 @@ class AppStatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClinicalStatusChip(
-      label: label,
-      type: type,
+    return Semantics(
+      label: '$label status badge',
+      child: ClinicalStatusChip(
+        label: label,
+        type: type,
+      ),
     );
   }
 }
@@ -255,7 +279,7 @@ class AppEmptyState extends StatelessWidget {
             ElevatedButton(
               onPressed: onActionPressed,
               style: ElevatedButton.styleFrom(
-                minimumSize: const Size(160, 42),
+                minimumSize: const Size(160, 48),
               ),
               child: Text(actionLabel!),
             ),

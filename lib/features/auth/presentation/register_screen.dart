@@ -428,7 +428,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             obscureText: _obscurePassword,
                             onChanged: (_) => setState(() {}),
                             decoration: InputDecoration(
-                              labelText: 'Create Password *',
+                              labelText: 'Password *',
+                              hintText: 'Enter password for your account',
                               prefixIcon: Icon(Icons.lock_outline_rounded, color: vitality.brandCyan),
                               suffixIcon: IconButton(
                                 icon: Icon(_obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined),

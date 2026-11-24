@@ -21,13 +21,11 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     with TickerProviderStateMixin {
   late final AnimationController _logoAnimController;
   late final AnimationController _textAnimController;
-  late final AnimationController _pulseAnimController;
 
   late final Animation<double> _logoScale;
   late final Animation<double> _logoFade;
   late final Animation<Offset> _textSlide;
   late final Animation<double> _textFade;
-  late final Animation<double> _pulseGlow;
 
   String _statusFeedback = 'Initializing Secure Keystore...';
 
@@ -66,19 +64,6 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
       curve: Curves.easeIn,
     );
 
-    // 3. Ambient pulsing glow behind logo
-    _pulseAnimController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1400),
-    );
-    unawaited(_pulseAnimController.repeat(reverse: true));
-    _pulseGlow = Tween<double>(begin: 12, end: 28).animate(
-      CurvedAnimation(
-        parent: _pulseAnimController,
-        curve: Curves.easeInOut,
-      ),
-    );
-
     _startAnimations();
     unawaited(_initializeAndNavigate());
   }
@@ -98,7 +83,6 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   void dispose() {
     _logoAnimController.dispose();
     _textAnimController.dispose();
-    _pulseAnimController.dispose();
     super.dispose();
   }
 
@@ -184,44 +168,14 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
               children: [
                 const Spacer(),
 
-                // Animated Brand Logo Container with Halo Glow
+                // Animated Clean Brand Logo (Circle Removed)
                 Center(
-                  child: AnimatedBuilder(
-                    animation: _pulseAnimController,
-                    builder: (context, child) {
-                      return ScaleTransition(
-                        scale: _logoScale,
-                        child: FadeTransition(
-                          opacity: _logoFade,
-                          child: Container(
-                            width: 112,
-                            height: 112,
-                            decoration: BoxDecoration(
-                              color: isDark ? const Color(0xFF162436) : Colors.white,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: isDark
-                                    ? vitality.brandCyan.withValues(alpha: 0.3)
-                                    : vitality.brandPrimary.withValues(alpha: 0.12),
-                                width: 1.5,
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: isDark
-                                      ? vitality.brandCyan.withValues(alpha: 0.3)
-                                      : vitality.brandPrimary.withValues(alpha: 0.12),
-                                  blurRadius: _pulseGlow.value,
-                                  spreadRadius: 2,
-                                ),
-                              ],
-                            ),
-                            child: Center(
-                              child: AppAssets.logoWidget(isDark: isDark, height: 68),
-                            ),
-                          ),
-                        ),
-                      );
-                    },
+                  child: ScaleTransition(
+                    scale: _logoScale,
+                    child: FadeTransition(
+                      opacity: _logoFade,
+                      child: AppAssets.logoWidget(isDark: isDark, height: 76),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 24),

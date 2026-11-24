@@ -20,10 +20,11 @@ class ErrorMapper {
     if (data is Map<String, dynamic>) {
       final parsedStatusCode = (data['statusCode'] as num?)?.toInt() ?? statusCode;
       final parsedErrorCode = data['errorCode']?.toString() ?? 'API_ERROR';
-      final dynamic rawMessage = data['message'];
+      final dynamic rawMessage = data['message'] ?? data['error'] ?? data['details'] ?? data['reason'];
       final message = switch (rawMessage) {
         final List<dynamic> list => list.map((e) => e.toString()).join(', '),
         final String str => str,
+        final Map<String, dynamic> map => map.entries.map((e) => '${e.key}: ${e.value}').join(', '),
         null => response?.statusMessage ?? 'An unexpected error occurred.',
         _ => rawMessage.toString(),
       };

@@ -162,10 +162,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       }
     } on AppException catch (e) {
       if (mounted) {
-        if (e.statusCode == 409 || e.errorCode.toUpperCase() == 'CONFLICT' || e.message.toLowerCase().contains('cnic') || e.message.toLowerCase().contains('already exists')) {
+        final dbMsg = e.message.trim();
+        if (dbMsg.isNotEmpty) {
+          setState(() => _errorMessage = dbMsg);
+        } else if (e.statusCode == 409 || e.errorCode.toUpperCase() == 'CONFLICT') {
           setState(() => _errorMessage = 'A profile with this CNIC already exists. If this is your account, please log in or contact support.');
         } else {
-          setState(() => _errorMessage = e.message);
+          setState(() => _errorMessage = 'Registration error occurred. Please try again.');
         }
       }
     } on Object catch (e) {

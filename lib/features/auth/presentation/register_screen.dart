@@ -36,7 +36,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _cnicController = TextEditingController();
 
   final _passwordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
   bool _obscurePassword = true;
+  bool _obscureConfirmPassword = true;
   bool _consentAgreed = false;
 
   String? _errorMessage;
@@ -49,6 +51,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     _phoneController.dispose();
     _cnicController.dispose();
     _passwordController.dispose();
+    _confirmPasswordController.dispose();
     super.dispose();
   }
 
@@ -107,6 +110,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     if (!_consentAgreed) {
       setState(() {
         _errorMessage = 'Please acknowledge clinical data consent and privacy terms to continue.';
+      });
+      return;
+    }
+
+    if (_passwordController.text != _confirmPasswordController.text) {
+      setState(() {
+        _errorMessage = 'Passwords do not match.';
       });
       return;
     }
@@ -440,6 +450,28 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             ),
                           ),
                           const SizedBox(height: 12),
+
+                          // Confirm Password Field
+                          TextFormField(
+                            controller: _confirmPasswordController,
+                            obscureText: _obscureConfirmPassword,
+                            decoration: InputDecoration(
+                              labelText: 'Confirm Password *',
+                              prefixIcon: Icon(Icons.lock_clock_outlined, color: vitality.brandCyan),
+                              suffixIcon: IconButton(
+                                icon: Icon(_obscureConfirmPassword ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                                onPressed: () => setState(() => _obscureConfirmPassword = !_obscureConfirmPassword),
+                              ),
+                            ),
+                            validator: (val) {
+                              if (val != _passwordController.text) {
+                                return 'Passwords do not match';
+                              }
+                              return null;
+                            },
+                          ),
+                          const SizedBox(height: 12),
+
                           CheckboxListTile(
                             contentPadding: EdgeInsets.zero,
                             value: _consentAgreed,

@@ -36,7 +36,9 @@ class _RegisterPractitionerScreenState extends ConsumerState<RegisterPractitione
   final _emailController = TextEditingController();
   final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
   bool _obscurePassword = true;
+  bool _obscureConfirmPassword = true;
   bool _acceptedTerms = false;
 
   String? _errorMessage;
@@ -51,6 +53,7 @@ class _RegisterPractitionerScreenState extends ConsumerState<RegisterPractitione
     _emailController.dispose();
     _phoneController.dispose();
     _passwordController.dispose();
+    _confirmPasswordController.dispose();
     super.dispose();
   }
 
@@ -68,7 +71,7 @@ class _RegisterPractitionerScreenState extends ConsumerState<RegisterPractitione
       setState(() => _currentStep = 1);
     } else if (_currentStep == 1) {
       if (_givenNameController.text.trim().isEmpty || _familyNameController.text.trim().isEmpty) {
-        setState(() => _errorMessage = 'Please enter both Given Name and Family Name.');
+        setState(() => _errorMessage = 'Please enter both First Name and Last Name.');
         return;
       }
       setState(() => _currentStep = 2);
@@ -81,6 +84,13 @@ class _RegisterPractitionerScreenState extends ConsumerState<RegisterPractitione
     if (!_acceptedTerms) {
       setState(() {
         _errorMessage = 'Please acknowledge practitioner credentialing terms to continue.';
+      });
+      return;
+    }
+
+    if (_passwordController.text != _confirmPasswordController.text) {
+      setState(() {
+        _errorMessage = 'Passwords do not match.';
       });
       return;
     }
@@ -407,6 +417,28 @@ class _RegisterPractitionerScreenState extends ConsumerState<RegisterPractitione
                             ),
                           ),
                           const SizedBox(height: 12),
+
+                          // Confirm Password Field
+                          TextFormField(
+                            controller: _confirmPasswordController,
+                            obscureText: _obscureConfirmPassword,
+                            decoration: InputDecoration(
+                              labelText: 'Confirm Password *',
+                              prefixIcon: Icon(Icons.lock_clock_outlined, color: vitality.brandCyan),
+                              suffixIcon: IconButton(
+                                icon: Icon(_obscureConfirmPassword ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                                onPressed: () => setState(() => _obscureConfirmPassword = !_obscureConfirmPassword),
+                              ),
+                            ),
+                            validator: (val) {
+                              if (val != _passwordController.text) {
+                                return 'Passwords do not match';
+                              }
+                              return null;
+                            },
+                          ),
+                          const SizedBox(height: 12),
+
                           CheckboxListTile(
                             contentPadding: EdgeInsets.zero,
                             value: _acceptedTerms,

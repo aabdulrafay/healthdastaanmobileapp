@@ -7,14 +7,16 @@ abstract class AppAssets {
   static const String logo = 'assets/images/logo.png';
   static const String logoBlack = 'assets/images/logo-black.png';
   static const String logoWhite = 'assets/images/logo-white.png';
+  static const String emblem = 'assets/images/emblem.png';
   static const String favicon = 'assets/images/favicon.ico';
 
   /// Helper returning the appropriate branding logo based on dark mode state.
+  /// Always uses [emblem] (assets/images/emblem.png) in light mode.
   static String logoForTheme({required bool isDark}) {
-    return isDark ? logoWhite : logoBlack;
+    return isDark ? logoWhite : emblem;
   }
 
-  /// Helper returning themed logo image widget with fallback to standard logo.
+  /// Helper returning themed logo image widget with fallback to emblem logo.
   static Widget logoWidget({
     required bool isDark,
     double? height = 32,
@@ -28,7 +30,7 @@ abstract class AppAssets {
       fit: fit,
       errorBuilder: (context, error, stackTrace) {
         return Image.asset(
-          logo,
+          emblem,
           height: height,
           width: width,
           fit: fit,

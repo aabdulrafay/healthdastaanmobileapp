@@ -11,11 +11,23 @@ class ObservationComponentModel {
   });
 
   factory ObservationComponentModel.fromJson(Map<String, dynamic> json) {
+    var val = 0.0;
+    final valQuantity = json['valueQuantity'];
+
+    if (json['value'] is num) {
+      val = (json['value'] as num).toDouble();
+    } else if (valQuantity is Map<String, dynamic> && valQuantity['value'] is num) {
+      val = (valQuantity['value'] as num).toDouble();
+    }
+
+    final unitStr = json['unit']?.toString() ??
+        (valQuantity is Map<String, dynamic> ? valQuantity['unit']?.toString() : null);
+
     return ObservationComponentModel(
       code: json['code']?.toString() ?? '',
-      display: json['display']?.toString() ?? '',
-      value: (json['value'] as num?)?.toDouble() ?? 0.0,
-      unit: json['unit']?.toString(),
+      display: json['display']?.toString() ?? json['codeDisplay']?.toString() ?? '',
+      value: val,
+      unit: unitStr,
     );
   }
 
@@ -50,22 +62,54 @@ class ObservationModel {
 
   factory ObservationModel.fromJson(Map<String, dynamic> json) {
     var parsedComponents = <ObservationComponentModel>[];
-    if (json['components'] is List) {
-      parsedComponents = (json['components'] as List)
+    final rawComponents = json['components'] ?? json['component'];
+    if (rawComponents is List) {
+      parsedComponents = rawComponents
           .whereType<Map<String, dynamic>>()
           .map(ObservationComponentModel.fromJson)
           .toList();
     }
 
+    double? valNum;
+    final valQuantity = json['valueQuantity'];
+
+    if (json['valueNumeric'] is num) {
+      valNum = (json['valueNumeric'] as num).toDouble();
+    } else if (json['value_numeric'] is num) {
+      valNum = (json['value_numeric'] as num).toDouble();
+    } else if (json['value'] is num) {
+      valNum = (json['value'] as num).toDouble();
+    } else if (valQuantity is Map<String, dynamic> && valQuantity['value'] is num) {
+      valNum = (valQuantity['value'] as num).toDouble();
+    }
+
+    final unitStr = json['unit']?.toString() ??
+        (valQuantity is Map<String, dynamic> ? valQuantity['unit']?.toString() : null);
+
+    final codeDisp = json['codeDisplay']?.toString() ??
+        json['display']?.toString() ??
+        json['code_display']?.toString() ??
+        json['name']?.toString() ??
+        'Observation';
+
+    final effTime = json['effectiveTime']?.toString() ??
+        json['effectiveDateTime']?.toString() ??
+        json['createdAt']?.toString();
+
+    final categoryStr = json['category']?.toString() ??
+        json['category_code']?.toString() ??
+        json['categoryDisplay']?.toString() ??
+        'vital_signs';
+
     return ObservationModel(
       id: json['id']?.toString() ?? '',
-      category: json['category']?.toString() ?? 'vital_signs',
+      category: categoryStr,
       code: json['code']?.toString() ?? '',
-      codeDisplay: json['codeDisplay']?.toString() ?? 'Observation',
-      valueNumeric: (json['valueNumeric'] as num?)?.toDouble(),
-      valueString: json['valueString']?.toString(),
-      unit: json['unit']?.toString(),
-      effectiveTime: json['effectiveTime']?.toString(),
+      codeDisplay: codeDisp,
+      valueNumeric: valNum,
+      valueString: json['valueString']?.toString() ?? json['valueText']?.toString(),
+      unit: unitStr,
+      effectiveTime: effTime,
       isActive: json['isActive'] as bool? ?? true,
       components: parsedComponents,
     );
@@ -88,7 +132,6 @@ class ObservationModel {
       return components.map((c) => '${c.value.toInt()}').join(' / ');
     }
     if (valueNumeric != null) {
-      // If integer value, show without trailing .0
       if (valueNumeric == valueNumeric!.roundToDouble()) {
         return '${valueNumeric!.toInt()}';
       }

@@ -60,6 +60,16 @@ class UserEntity {
   final String? gender;
   final String? profileId;
 
+  /// Formatted full CNIC (e.g. 42101-1234567-1).
+  String? get formattedCnic {
+    if (cnic == null || cnic!.isEmpty) return null;
+    final digits = cnic!.replaceAll(RegExp(r'\D'), '');
+    if (digits.length == 13) {
+      return '${digits.substring(0, 5)}-${digits.substring(5, 12)}-${digits.substring(12, 13)}';
+    }
+    return cnic;
+  }
+
   /// Convenience getter for backward compatibility.
   String get role => roles.isNotEmpty ? roles.first : 'patient';
 

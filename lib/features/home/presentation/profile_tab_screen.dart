@@ -152,6 +152,28 @@ class ProfileTabScreen extends ConsumerWidget {
                       const Icon(Icons.chevron_right_rounded),
                     ],
                   ),
+                  if (authState.user.cnic != null &&
+                      authState.user.cnic!.isNotEmpty) ...[
+                    const Divider(height: 20),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'National ID (CNIC)',
+                          style: textTheme.bodySmall?.copyWith(
+                            color: colorScheme.outline,
+                          ),
+                        ),
+                        Text(
+                          authState.user.formattedCnic ?? authState.user.cnic!,
+                          style: textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ],
               ),
             ),

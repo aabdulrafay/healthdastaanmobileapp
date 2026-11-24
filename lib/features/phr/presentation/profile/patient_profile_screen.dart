@@ -289,7 +289,7 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                             children: [
                               Text('National Identifiers (CNIC)', style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                               const AppStatusBadge(
-                                label: 'HMAC Peppered',
+                                label: 'CNIC Verified',
                               ),
                             ],
                           ),
@@ -305,14 +305,21 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                                 ),
                                 child: Row(
                                   children: [
-                                    Icon(Icons.shield_rounded, color: vitality.brandEmerald, size: 18),
+                                    Icon(Icons.badge_rounded, color: vitality.brandEmerald, size: 20),
                                     const SizedBox(width: 10),
                                     Expanded(
                                       child: Column(
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
-                                          Text(id.idType.toUpperCase(), style: textTheme.labelSmall),
-                                          Text(id.displayValue, style: textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700)),
+                                          Text(id.idType == 'cnic' || id.idType == 'cnic_hash' ? 'PAKISTANI CNIC' : id.idType.toUpperCase(), style: textTheme.labelSmall),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            id.displayValue,
+                                            style: textTheme.titleSmall?.copyWith(
+                                              fontWeight: FontWeight.w700,
+                                              letterSpacing: 0.5,
+                                            ),
+                                          ),
                                         ],
                                       ),
                                     ),

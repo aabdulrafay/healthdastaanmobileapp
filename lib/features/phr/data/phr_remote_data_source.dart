@@ -131,9 +131,25 @@ class PhrRemoteDataSourceImpl implements PhrRemoteDataSource {
       };
       final response = await dio.get<Map<String, dynamic>>('/phr/observations', queryParameters: query);
       final body = response.data ?? {};
-      final rawList = body['data'] is List ? (body['data'] as List) : <Map<String, dynamic>>[];
-      final meta = body['meta'] is Map<String, dynamic>
-          ? PhrMeta.fromJson(body['meta'] as Map<String, dynamic>)
+      final dynamic envData = body.containsKey('data') ? body['data'] : body;
+
+      var rawList = <dynamic>[];
+      if (envData is List) {
+        rawList = envData;
+      } else if (envData is Map<String, dynamic> && envData['items'] is List) {
+        rawList = envData['items'] as List;
+      } else if (body['items'] is List) {
+        rawList = body['items'] as List;
+      } else if (body['data'] is List) {
+        rawList = body['data'] as List;
+      }
+
+      final metaJson = envData is Map<String, dynamic> && envData['meta'] is Map<String, dynamic>
+          ? envData['meta'] as Map<String, dynamic>
+          : (body['meta'] is Map<String, dynamic> ? body['meta'] as Map<String, dynamic> : null);
+
+      final meta = metaJson != null
+          ? PhrMeta.fromJson(metaJson)
           : PhrMeta(page: page, limit: limit, total: rawList.length, totalPages: 1);
 
       final items = rawList

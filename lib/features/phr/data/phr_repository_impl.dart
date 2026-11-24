@@ -22,11 +22,13 @@ class PhrRepositoryImpl implements PhrRepository {
 
   @override
   Future<PatientProfileModel> updatePatientProfile({
+    String? givenName,
     String? familyName,
     String? bloodType,
     String? gender,
   }) {
     final body = <String, dynamic>{
+      if (givenName?.trim().isNotEmpty ?? false) 'givenName': givenName!.trim(),
       if (familyName?.trim().isNotEmpty ?? false) 'familyName': familyName!.trim(),
       if (bloodType?.trim().isNotEmpty ?? false) 'bloodType': bloodType!.trim(),
       if (gender?.trim().isNotEmpty ?? false) 'gender': gender!.trim(),

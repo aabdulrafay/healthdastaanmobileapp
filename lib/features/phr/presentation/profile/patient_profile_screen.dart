@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
 import 'package:healthdastaan/core/error/app_exception.dart';
 import 'package:healthdastaan/core/utils/auth_validator.dart';
-import 'package:healthdastaan/core/utils/cnic_input_formatter.dart';
 import 'package:healthdastaan/core/widgets/app_design_system_components.dart';
 import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
@@ -22,27 +21,52 @@ class PatientProfileScreen extends ConsumerStatefulWidget {
 
 class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
   final _formKey = GlobalKey<FormState>();
+  final _givenNameController = TextEditingController();
   final _familyNameController = TextEditingController();
-  final _cnicController = TextEditingController();
+  final _phoneController = TextEditingController();
 
-  String _selectedBloodType = 'O+';
+  String _selectedBloodType = 'Unknown';
   String _selectedGender = 'female';
   bool _isEditing = false;
   String? _errorMessage;
 
+  static const List<String> _bloodTypeOptions = [
+    'Unknown',
+    'A+',
+    'A-',
+    'B+',
+    'B-',
+    'O+',
+    'O-',
+    'AB+',
+    'AB-',
+  ];
+
   @override
   void dispose() {
+    _givenNameController.dispose();
     _familyNameController.dispose();
-    _cnicController.dispose();
+    _phoneController.dispose();
     super.dispose();
   }
 
   void _populateFields(PatientProfileModel profile) {
     if (!_isEditing) {
+      _givenNameController.text = profile.givenName ?? '';
       _familyNameController.text = profile.familyName ?? '';
       _selectedGender = profile.gender ?? 'female';
-      if (profile.bloodType != null && profile.bloodType!.isNotEmpty) {
+
+      final authState = ref.read(authControllerProvider);
+      if (authState is Authenticated && authState.user.phoneNumber != null) {
+        _phoneController.text = authState.user.phoneNumber!;
+      }
+
+      if (profile.bloodType != null &&
+          profile.bloodType!.isNotEmpty &&
+          _bloodTypeOptions.contains(profile.bloodType)) {
         _selectedBloodType = profile.bloodType!;
+      } else {
+        _selectedBloodType = 'Unknown';
       }
     }
   }
@@ -53,16 +77,11 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
 
     try {
       await ref.read(patientProfileControllerProvider.notifier).updateDemographics(
+            givenName: _givenNameController.text.trim(),
             familyName: _familyNameController.text.trim(),
-            bloodType: _selectedBloodType,
+            bloodType: _selectedBloodType == 'Unknown' ? null : _selectedBloodType,
             gender: _selectedGender,
           );
-
-      if (_cnicController.text.trim().isNotEmpty) {
-        await ref
-            .read(patientProfileControllerProvider.notifier)
-            .addNationalIdentifier(_cnicController.text.trim());
-      }
 
       if (mounted) {
         setState(() => _isEditing = false);
@@ -70,17 +89,13 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
           const SnackBar(
             backgroundColor: Color(0xFF00875A),
             behavior: SnackBarBehavior.floating,
-            content: Text('Patient demographics updated successfully!'),
+            content: Text('Patient profile updated successfully!'),
           ),
         );
       }
     } on AppException catch (e) {
       if (mounted) {
-        if (e.statusCode == 409 || e.errorCode.toUpperCase() == 'CONFLICT' || e.message.toLowerCase().contains('cnic') || e.message.toLowerCase().contains('already exists')) {
-          setState(() => _errorMessage = 'A profile with this CNIC already exists. If this is your account, please log in or contact support.');
-        } else {
-          setState(() => _errorMessage = e.message);
-        }
+        setState(() => _errorMessage = e.message);
       }
     } on Object catch (e) {
       if (mounted) setState(() => _errorMessage = e.toString());
@@ -96,14 +111,25 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
     final colorScheme = Theme.of(context).colorScheme;
 
     final userCnic = authState is Authenticated ? authState.user.formattedCnic : null;
+    final userPhone = authState is Authenticated ? authState.user.phoneNumber : null;
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Patient Demographics'),
         actions: [
-          IconButton(
-            tooltip: _isEditing ? 'Cancel Edit' : 'Edit Profile',
-            icon: Icon(_isEditing ? Icons.close_rounded : Icons.edit_outlined),
+          TextButton.icon(
+            style: TextButton.styleFrom(
+              minimumSize: const Size(110, 36),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+            ),
+            icon: Icon(
+              _isEditing ? Icons.close_rounded : Icons.edit_outlined,
+              size: 18,
+            ),
+            label: Text(
+              _isEditing ? 'Cancel' : 'Edit Profile',
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
             onPressed: () {
               setState(() {
                 _isEditing = !_isEditing;
@@ -170,7 +196,7 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                                 ),
                                 const SizedBox(height: 6),
                                 AppStatusBadge(
-                                  label: 'Blood Type: ${profile.bloodType ?? "Not set"}',
+                                  label: 'Blood Type: ${profile.bloodType ?? "Unknown"}',
                                 ),
                               ],
                             ),
@@ -207,14 +233,20 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                           Text('Clinical Demographics', style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                           const SizedBox(height: 16),
 
-                          // First Name (Read-only)
+                          // First Name
                           TextFormField(
-                            initialValue: profile.givenName,
-                            enabled: false,
+                            controller: _givenNameController,
+                            enabled: _isEditing,
                             decoration: const InputDecoration(
-                              labelText: 'First Name',
+                              labelText: 'First Name *',
                               prefixIcon: Icon(Icons.person_outline),
                             ),
+                            validator: (v) {
+                              if (v == null || v.trim().isEmpty) {
+                                return 'First Name is required';
+                              }
+                              return AuthValidator.validateName(v, label: 'First Name');
+                            },
                           ),
                           const SizedBox(height: 14),
 
@@ -223,15 +255,28 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                             controller: _familyNameController,
                             enabled: _isEditing,
                             decoration: const InputDecoration(
-                              labelText: 'Last Name',
+                              labelText: 'Last Name *',
                               prefixIcon: Icon(Icons.person_outline),
                             ),
                             validator: (v) {
-                              if (v != null && v.trim().isNotEmpty) {
-                                return AuthValidator.validateName(v, label: 'Last Name');
+                              if (v == null || v.trim().isEmpty) {
+                                return 'Last Name is required';
                               }
-                              return null;
+                              return AuthValidator.validateName(v, label: 'Last Name');
                             },
+                          ),
+                          const SizedBox(height: 14),
+
+                          // Mobile Phone Number
+                          TextFormField(
+                            controller: _phoneController,
+                            enabled: _isEditing,
+                            keyboardType: TextInputType.phone,
+                            decoration: const InputDecoration(
+                              labelText: 'Mobile Phone Number',
+                              hintText: '+923001234567',
+                              prefixIcon: Icon(Icons.phone_android_rounded),
+                            ),
                           ),
                           const SizedBox(height: 14),
 
@@ -263,16 +308,9 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                                     labelText: 'Blood Type',
                                     prefixIcon: Icon(Icons.invert_colors_rounded),
                                   ),
-                                  items: const [
-                                    DropdownMenuItem(value: 'A+', child: Text('A+')),
-                                    DropdownMenuItem(value: 'A-', child: Text('A-')),
-                                    DropdownMenuItem(value: 'B+', child: Text('B+')),
-                                    DropdownMenuItem(value: 'B-', child: Text('B-')),
-                                    DropdownMenuItem(value: 'O+', child: Text('O+')),
-                                    DropdownMenuItem(value: 'O-', child: Text('O-')),
-                                    DropdownMenuItem(value: 'AB+', child: Text('AB+')),
-                                    DropdownMenuItem(value: 'AB-', child: Text('AB-')),
-                                  ],
+                                  items: _bloodTypeOptions
+                                      .map((b) => DropdownMenuItem(value: b, child: Text(b)))
+                                      .toList(),
                                   onChanged: _isEditing ? (val) => setState(() => _selectedBloodType = val!) : null,
                                 ),
                               ),
@@ -283,7 +321,7 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                     ),
                     const SizedBox(height: 20),
 
-                    // National Identity Credential Card
+                    // National Identity Credential Card (Read-only CNIC)
                     AppCard(
                       telemetryState: ClinicalTelemetryState.monitoring,
                       child: Column(
@@ -379,23 +417,36 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                               style: textTheme.bodySmall?.copyWith(color: colorScheme.outline),
                             ),
                           ],
-                          if (_isEditing) ...[
-                            const SizedBox(height: 14),
-                            TextFormField(
-                              controller: _cnicController,
-                              keyboardType: TextInputType.number,
-                              inputFormatters: [CnicInputFormatter()],
-                              decoration: const InputDecoration(
-                                labelText: 'Register Pakistani CNIC',
-                                hintText: '42101-1234567-1',
-                                prefixIcon: Icon(Icons.credit_card_rounded),
+                          if (userPhone != null && userPhone.isNotEmpty) ...[
+                            Container(
+                              margin: const EdgeInsets.only(top: 4),
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: colorScheme.surfaceContainer,
+                                borderRadius: BorderRadius.circular(8),
                               ),
-                              validator: (v) {
-                                if (v != null && v.trim().isNotEmpty) {
-                                  return AuthValidator.validateNationalId(v);
-                                }
-                                return null;
-                              },
+                              child: Row(
+                                children: [
+                                  Icon(Icons.phone_android_rounded, color: vitality.brandPrimary, size: 20),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text('MOBILE PHONE', style: textTheme.labelSmall),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          userPhone,
+                                          style: textTheme.titleSmall?.copyWith(
+                                            fontWeight: FontWeight.w700,
+                                            letterSpacing: 0.5,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ],
                         ],

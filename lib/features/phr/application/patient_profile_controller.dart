@@ -21,6 +21,7 @@ class PatientProfileController extends AsyncNotifier<PatientProfileModel> {
   }
 
   Future<void> updateDemographics({
+    String? givenName,
     String? familyName,
     String? bloodType,
     String? gender,
@@ -29,6 +30,7 @@ class PatientProfileController extends AsyncNotifier<PatientProfileModel> {
     state = await AsyncValue.guard(() async {
       final repository = ref.read<PhrRepository>(phrRepositoryProvider);
       return repository.updatePatientProfile(
+        givenName: givenName,
         familyName: familyName,
         bloodType: bloodType,
         gender: gender,

@@ -11,6 +11,7 @@ import 'package:healthdastaan/features/phr/data/models/phr_meta_model.dart';
 abstract class PhrRepository {
   Future<PatientProfileModel> getPatientProfile();
   Future<PatientProfileModel> updatePatientProfile({
+    String? givenName,
     String? familyName,
     String? bloodType,
     String? gender,

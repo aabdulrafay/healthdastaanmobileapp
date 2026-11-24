@@ -7,6 +7,8 @@ import 'package:healthdastaan/core/utils/cnic_input_formatter.dart';
 import 'package:healthdastaan/core/widgets/app_design_system_components.dart';
 import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
+import 'package:healthdastaan/features/auth/application/auth_controller.dart';
+import 'package:healthdastaan/features/auth/domain/auth_state.dart';
 import 'package:healthdastaan/features/phr/application/patient_profile_controller.dart';
 import 'package:healthdastaan/features/phr/data/models/patient_profile_model.dart';
 
@@ -88,9 +90,12 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final profileAsync = ref.watch(patientProfileControllerProvider);
+    final authState = ref.watch(authControllerProvider);
     final vitality = context.vitality;
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
+
+    final userCnic = authState is Authenticated ? authState.user.formattedCnic : null;
 
     return Scaffold(
       appBar: AppBar(
@@ -296,35 +301,76 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                           const SizedBox(height: 12),
                           if (profile.identifiers.isNotEmpty) ...[
                             ...profile.identifiers.map(
-                              (id) => Container(
-                                margin: const EdgeInsets.only(bottom: 8),
-                                padding: const EdgeInsets.all(10),
-                                decoration: BoxDecoration(
-                                  color: colorScheme.surfaceContainer,
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Row(
-                                  children: [
-                                    Icon(Icons.badge_rounded, color: vitality.brandEmerald, size: 20),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text(id.idType == 'cnic' || id.idType == 'cnic_hash' ? 'PAKISTANI CNIC' : id.idType.toUpperCase(), style: textTheme.labelSmall),
-                                          const SizedBox(height: 2),
-                                          Text(
-                                            id.displayValue,
-                                            style: textTheme.titleSmall?.copyWith(
-                                              fontWeight: FontWeight.w700,
-                                              letterSpacing: 0.5,
+                              (id) {
+                                final rawVal = id.displayValue;
+                                final displayVal = (id.isCnic && rawVal.contains('*') && userCnic != null && userCnic.isNotEmpty)
+                                    ? userCnic
+                                    : rawVal;
+
+                                return Container(
+                                  margin: const EdgeInsets.only(bottom: 8),
+                                  padding: const EdgeInsets.all(10),
+                                  decoration: BoxDecoration(
+                                    color: colorScheme.surfaceContainer,
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Icon(Icons.badge_rounded, color: vitality.brandEmerald, size: 20),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              id.isCnic ? 'PAKISTANI CNIC' : id.idType.toUpperCase(),
+                                              style: textTheme.labelSmall,
                                             ),
-                                          ),
-                                        ],
+                                            const SizedBox(height: 2),
+                                            Text(
+                                              displayVal,
+                                              style: textTheme.titleSmall?.copyWith(
+                                                fontWeight: FontWeight.w700,
+                                                letterSpacing: 0.5,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
                                       ),
+                                    ],
+                                  ),
+                                );
+                              },
+                            ),
+                          ] else if (userCnic != null && userCnic.isNotEmpty) ...[
+                            Container(
+                              margin: const EdgeInsets.only(bottom: 8),
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: colorScheme.surfaceContainer,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(Icons.badge_rounded, color: vitality.brandEmerald, size: 20),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text('PAKISTANI CNIC', style: textTheme.labelSmall),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          userCnic,
+                                          style: textTheme.titleSmall?.copyWith(
+                                            fontWeight: FontWeight.w700,
+                                            letterSpacing: 0.5,
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                  ],
-                                ),
+                                  ),
+                                ],
                               ),
                             ),
                           ] else ...[

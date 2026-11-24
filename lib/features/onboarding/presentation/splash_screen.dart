@@ -168,13 +168,13 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
               children: [
                 const Spacer(),
 
-                // Animated Clean Brand Logo (Circle Removed)
+                // Animated Clean Brand Emblem Logo
                 Center(
                   child: ScaleTransition(
                     scale: _logoScale,
                     child: FadeTransition(
                       opacity: _logoFade,
-                      child: AppAssets.logoWidget(isDark: isDark, height: 76),
+                      child: Image.asset(AppAssets.emblem, height: 80),
                     ),
                   ),
                 ),

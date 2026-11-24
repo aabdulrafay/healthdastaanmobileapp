@@ -259,12 +259,37 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               borderRadius: BorderRadius.circular(10),
                               border: Border.all(color: colorScheme.error.withValues(alpha: 0.4)),
                             ),
-                            child: Text(
-                              _errorMessage!,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: colorScheme.onErrorContainer,
-                                fontWeight: FontWeight.w600,
-                              ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Icon(Icons.error_outline_rounded, color: colorScheme.error, size: 20),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Text(
+                                        _errorMessage!,
+                                        style: textTheme.bodySmall?.copyWith(
+                                          color: colorScheme.onErrorContainer,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                if (_errorMessage!.toLowerCase().contains('password') ||
+                                    _errorMessage!.toLowerCase().contains('link')) ...[
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    'Tip: An account with this Email/Phone already exists. Enter the password you set previously to link your Patient profile.',
+                                    style: textTheme.bodySmall?.copyWith(
+                                      color: colorScheme.onErrorContainer.withValues(alpha: 0.9),
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ],
+                              ],
                             ),
                           ),
                           const SizedBox(height: 16),
@@ -348,6 +373,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         // STEP 1: Contact & Identity Credentials
                         if (_currentStep == 1) ...[
                           Text('Contact & National Identity', style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                          const SizedBox(height: 2),
+                          Text(
+                            'If you already have a HealthDastaan account, enter your registered Email/Phone here.',
+                            style: textTheme.bodySmall?.copyWith(color: colorScheme.outline),
+                          ),
                           const SizedBox(height: 12),
                           DropdownButtonFormField<String>(
                             isExpanded: true,
@@ -422,6 +452,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         // STEP 2: Password, Strength, & Terms
                         if (_currentStep == 2) ...[
                           Text('Security & Consent', style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Enter your password (or existing account password if linking an existing account).',
+                            style: textTheme.bodySmall?.copyWith(color: colorScheme.outline),
+                          ),
                           const SizedBox(height: 12),
                           TextFormField(
                             controller: _passwordController,
@@ -429,7 +464,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             onChanged: (_) => setState(() {}),
                             decoration: InputDecoration(
                               labelText: 'Password *',
-                              hintText: 'Enter password for your account',
+                              hintText: 'Enter account password',
                               prefixIcon: Icon(Icons.lock_outline_rounded, color: vitality.brandCyan),
                               suffixIcon: IconButton(
                                 icon: Icon(_obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined),

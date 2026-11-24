@@ -162,14 +162,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       }
     } on AppException catch (e) {
       if (mounted) {
-        final dbMsg = e.message.trim();
-        if (dbMsg.isNotEmpty) {
-          setState(() => _errorMessage = dbMsg);
-        } else if (e.statusCode == 409 || e.errorCode.toUpperCase() == 'CONFLICT') {
-          setState(() => _errorMessage = 'A profile with this CNIC already exists. If this is your account, please log in or contact support.');
-        } else {
-          setState(() => _errorMessage = 'Registration error occurred. Please try again.');
-        }
+        setState(() => _errorMessage = e.message);
       }
     } on Object catch (e) {
       if (mounted) {
@@ -259,36 +252,19 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               borderRadius: BorderRadius.circular(10),
                               border: Border.all(color: colorScheme.error.withValues(alpha: 0.4)),
                             ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                            child: Row(
                               children: [
-                                Row(
-                                  children: [
-                                    Icon(Icons.error_outline_rounded, color: colorScheme.error, size: 20),
-                                    const SizedBox(width: 8),
-                                    Expanded(
-                                      child: Text(
-                                        _errorMessage!,
-                                        style: textTheme.bodySmall?.copyWith(
-                                          color: colorScheme.onErrorContainer,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                if (_errorMessage!.toLowerCase().contains('password') ||
-                                    _errorMessage!.toLowerCase().contains('link')) ...[
-                                  const SizedBox(height: 8),
-                                  Text(
-                                    'Tip: An account with this Email/Phone already exists. Enter the password you set previously to link your Patient profile.',
+                                Icon(Icons.error_outline_rounded, color: colorScheme.error, size: 20),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    _errorMessage!,
                                     style: textTheme.bodySmall?.copyWith(
-                                      color: colorScheme.onErrorContainer.withValues(alpha: 0.9),
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w500,
+                                      color: colorScheme.onErrorContainer,
+                                      fontWeight: FontWeight.w600,
                                     ),
                                   ),
-                                ],
+                                ),
                               ],
                             ),
                           ),

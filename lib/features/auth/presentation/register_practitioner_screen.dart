@@ -145,14 +145,7 @@ class _RegisterPractitionerScreenState extends ConsumerState<RegisterPractitione
       }
     } on AppException catch (e) {
       if (mounted) {
-        final dbMsg = e.message.trim();
-        if (dbMsg.isNotEmpty) {
-          setState(() => _errorMessage = dbMsg);
-        } else if (e.statusCode == 409 || e.errorCode.toUpperCase() == 'CONFLICT') {
-          setState(() => _errorMessage = 'A profile with this CNIC already exists. If this is your account, please log in or contact support.');
-        } else {
-          setState(() => _errorMessage = 'Registration error occurred. Please try again.');
-        }
+        setState(() => _errorMessage = e.message);
       }
     } on Object catch (e) {
       if (mounted) {

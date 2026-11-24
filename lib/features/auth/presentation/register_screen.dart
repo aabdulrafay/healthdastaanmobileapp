@@ -74,7 +74,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
     if (_currentStep == 0) {
       if (_givenNameController.text.trim().isEmpty || _familyNameController.text.trim().isEmpty) {
-        setState(() => _errorMessage = 'Please enter both Given Name and Family Name.');
+        setState(() => _errorMessage = 'Please enter both First Name and Last Name.');
         return;
       }
       if (_selectedDob == null) {
@@ -267,7 +267,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                 child: TextFormField(
                                   controller: _givenNameController,
                                   decoration: const InputDecoration(
-                                    labelText: 'Given Name *',
+                                    labelText: 'First Name *',
                                     prefixIcon: Icon(Icons.person_outline_rounded),
                                   ),
                                 ),
@@ -277,7 +277,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                 child: TextFormField(
                                   controller: _familyNameController,
                                   decoration: const InputDecoration(
-                                    labelText: 'Family Name *',
+                                    labelText: 'Last Name *',
                                   ),
                                 ),
                               ),

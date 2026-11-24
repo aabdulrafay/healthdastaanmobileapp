@@ -300,14 +300,14 @@ class _RegisterPractitionerScreenState extends ConsumerState<RegisterPractitione
                               Expanded(
                                 child: TextFormField(
                                   controller: _givenNameController,
-                                  decoration: const InputDecoration(labelText: 'Given Name *', prefixIcon: Icon(Icons.person_outline_rounded)),
+                                  decoration: const InputDecoration(labelText: 'First Name *', prefixIcon: Icon(Icons.person_outline_rounded)),
                                 ),
                               ),
                               const SizedBox(width: 12),
                               Expanded(
                                 child: TextFormField(
                                   controller: _familyNameController,
-                                  decoration: const InputDecoration(labelText: 'Family Name *'),
+                                  decoration: const InputDecoration(labelText: 'Last Name *'),
                                 ),
                               ),
                             ],

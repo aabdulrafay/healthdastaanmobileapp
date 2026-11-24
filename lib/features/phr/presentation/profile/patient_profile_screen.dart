@@ -207,7 +207,7 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                             initialValue: profile.givenName,
                             enabled: false,
                             decoration: const InputDecoration(
-                              labelText: 'Given Name (First Name)',
+                              labelText: 'First Name',
                               prefixIcon: Icon(Icons.person_outline),
                             ),
                           ),
@@ -218,7 +218,7 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                             controller: _familyNameController,
                             enabled: _isEditing,
                             decoration: const InputDecoration(
-                              labelText: 'Family Name (Last Name)',
+                              labelText: 'Last Name',
                               prefixIcon: Icon(Icons.person_outline),
                             ),
                             validator: (v) {

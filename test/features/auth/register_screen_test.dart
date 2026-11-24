@@ -35,8 +35,8 @@ void main() {
 
     expect(find.text('Patient Registration'), findsOneWidget);
     expect(find.text('Personal Details'), findsOneWidget);
-    expect(find.text('Given Name *'), findsOneWidget);
-    expect(find.text('Family Name *'), findsOneWidget);
+    expect(find.text('First Name *'), findsOneWidget);
+    expect(find.text('Last Name *'), findsOneWidget);
     expect(find.text('Next: Contact & Identity'), findsOneWidget);
   });
 
@@ -49,6 +49,6 @@ void main() {
     await tester.tap(nextButton);
     await tester.pumpAndSettle();
 
-    expect(find.text('Please enter both Given Name and Family Name.'), findsOneWidget);
+    expect(find.text('Please enter both First Name and Last Name.'), findsOneWidget);
   });
 }

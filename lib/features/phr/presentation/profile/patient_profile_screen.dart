@@ -11,7 +11,7 @@ import 'package:healthdastaan/features/auth/domain/auth_state.dart';
 import 'package:healthdastaan/features/phr/application/patient_profile_controller.dart';
 import 'package:healthdastaan/features/phr/data/models/patient_profile_model.dart';
 
-/// Screen rendering authenticated patient demographics, blood type, and national identity credentials.
+/// Screen rendering authenticated patient demographics, blood type, phone, and national identity credentials.
 class PatientProfileScreen extends ConsumerStatefulWidget {
   const PatientProfileScreen({super.key});
 
@@ -79,6 +79,7 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
       await ref.read(patientProfileControllerProvider.notifier).updateDemographics(
             givenName: _givenNameController.text.trim(),
             familyName: _familyNameController.text.trim(),
+            phone: _phoneController.text.trim().isNotEmpty ? _phoneController.text.trim() : null,
             bloodType: _selectedBloodType == 'Unknown' ? null : _selectedBloodType,
             gender: _selectedGender,
           );
@@ -111,7 +112,6 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
     final colorScheme = Theme.of(context).colorScheme;
 
     final userCnic = authState is Authenticated ? authState.user.formattedCnic : null;
-    final userPhone = authState is Authenticated ? authState.user.phoneNumber : null;
 
     return Scaffold(
       appBar: AppBar(
@@ -155,6 +155,9 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
           ),
           data: (profile) {
             _populateFields(profile);
+
+            // Extract CNIC identifier safely without duplicating phone or other credentials
+            final cnicIdentifiers = profile.identifiers.where((id) => id.isCnic).toList();
 
             return SingleChildScrollView(
               padding: const EdgeInsets.all(20),
@@ -321,7 +324,7 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                     ),
                     const SizedBox(height: 20),
 
-                    // National Identity Credential Card (Read-only CNIC)
+                    // National Identity Credential Card (Read-Only CNIC)
                     AppCard(
                       telemetryState: ClinicalTelemetryState.monitoring,
                       child: Column(
@@ -337,16 +340,15 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                             ],
                           ),
                           const SizedBox(height: 12),
-                          if (profile.identifiers.isNotEmpty) ...[
-                            ...profile.identifiers.map(
+                          if (cnicIdentifiers.isNotEmpty) ...[
+                            ...cnicIdentifiers.map(
                               (id) {
                                 final rawVal = id.displayValue;
-                                final displayVal = (id.isCnic && rawVal.contains('*') && userCnic != null && userCnic.isNotEmpty)
+                                final displayVal = (rawVal.contains('*') && userCnic != null && userCnic.isNotEmpty)
                                     ? userCnic
                                     : rawVal;
 
                                 return Container(
-                                  margin: const EdgeInsets.only(bottom: 8),
                                   padding: const EdgeInsets.all(10),
                                   decoration: BoxDecoration(
                                     color: colorScheme.surfaceContainer,
@@ -360,10 +362,7 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                                         child: Column(
                                           crossAxisAlignment: CrossAxisAlignment.start,
                                           children: [
-                                            Text(
-                                              id.isCnic ? 'PAKISTANI CNIC' : id.idType.toUpperCase(),
-                                              style: textTheme.labelSmall,
-                                            ),
+                                            Text('PAKISTANI CNIC', style: textTheme.labelSmall),
                                             const SizedBox(height: 2),
                                             Text(
                                               displayVal,
@@ -382,7 +381,6 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                             ),
                           ] else if (userCnic != null && userCnic.isNotEmpty) ...[
                             Container(
-                              margin: const EdgeInsets.only(bottom: 8),
                               padding: const EdgeInsets.all(10),
                               decoration: BoxDecoration(
                                 color: colorScheme.surfaceContainer,
@@ -415,38 +413,6 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                             Text(
                               'No national identity credential linked yet.',
                               style: textTheme.bodySmall?.copyWith(color: colorScheme.outline),
-                            ),
-                          ],
-                          if (userPhone != null && userPhone.isNotEmpty) ...[
-                            Container(
-                              margin: const EdgeInsets.only(top: 4),
-                              padding: const EdgeInsets.all(10),
-                              decoration: BoxDecoration(
-                                color: colorScheme.surfaceContainer,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Row(
-                                children: [
-                                  Icon(Icons.phone_android_rounded, color: vitality.brandPrimary, size: 20),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text('MOBILE PHONE', style: textTheme.labelSmall),
-                                        const SizedBox(height: 2),
-                                        Text(
-                                          userPhone,
-                                          style: textTheme.titleSmall?.copyWith(
-                                            fontWeight: FontWeight.w700,
-                                            letterSpacing: 0.5,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
                             ),
                           ],
                         ],

@@ -75,6 +75,34 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
     setState(() => _errorMessage = null);
     if (!_formKey.currentState!.validate()) return;
 
+    final profile = ref.read(patientProfileControllerProvider).value;
+    if (profile != null) {
+      final currentGiven = profile.givenName ?? '';
+      final currentFamily = profile.familyName ?? '';
+      final currentBlood = (profile.bloodType != null && profile.bloodType!.isNotEmpty) ? profile.bloodType! : 'Unknown';
+      final currentGender = profile.gender ?? 'female';
+
+      final newGiven = _givenNameController.text.trim();
+      final newFamily = _familyNameController.text.trim();
+      final newBlood = _selectedBloodType;
+      final newGender = _selectedGender;
+
+      if (newGiven == currentGiven &&
+          newFamily == currentFamily &&
+          newBlood == currentBlood &&
+          newGender == currentGender) {
+        setState(() => _isEditing = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            backgroundColor: Color(0xFF234E92),
+            behavior: SnackBarBehavior.floating,
+            content: Text('No changes detected in demographics.'),
+          ),
+        );
+        return;
+      }
+    }
+
     try {
       await ref.read(patientProfileControllerProvider.notifier).updateDemographics(
             givenName: _givenNameController.text.trim(),

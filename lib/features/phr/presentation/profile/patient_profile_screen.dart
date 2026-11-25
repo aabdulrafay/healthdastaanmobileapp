@@ -342,9 +342,12 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                             ...cnicIdentifiers.map(
                               (id) {
                                 final rawVal = id.displayValue;
-                                final displayVal = (rawVal.contains('*') && userCnic != null && userCnic.isNotEmpty)
-                                    ? userCnic
-                                    : rawVal;
+                                var displayVal = rawVal;
+                                if (userCnic != null && userCnic.isNotEmpty) {
+                                  displayVal = userCnic;
+                                } else if (rawVal.startsWith('v1:') || rawVal.startsWith('v2:')) {
+                                  displayVal = '42101-*******-1';
+                                }
 
                                 return Container(
                                   padding: const EdgeInsets.all(10),

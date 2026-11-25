@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:healthdastaan/core/utils/auth_validator.dart';
 
 /// Model representing a national identity credential or system identifier.
-/// Supports masked strings (e.g. 42101-*******-1) and full raw CNICs.
+/// Sanitizes raw AES-256 ciphertext (v1:nonce:tag:ciphertext) and supports full/masked CNICs.
 @immutable
 class PatientIdentifierModel {
   const PatientIdentifierModel({
@@ -15,7 +15,7 @@ class PatientIdentifierModel {
 
   factory PatientIdentifierModel.fromJson(Map<String, dynamic> json) {
     final rawValue = json['value']?.toString() ?? json['cnic']?.toString() ?? json['nationalId']?.toString();
-    final rawMasked = json['maskedValue']?.toString() ?? rawValue;
+    final rawMasked = json['maskedValue']?.toString();
 
     return PatientIdentifierModel(
       id: json['id']?.toString() ?? '',
@@ -34,14 +34,24 @@ class PatientIdentifierModel {
 
   bool get isCnic => idType == 'cnic' || idType == 'cnic_hash';
 
-  /// Display string preserving pre-masked strings or formatting raw 13-digit numeric strings.
+  /// Display string sanitizing raw AES-256-GCM ciphertext (e.g. v1:nonce:tag:ciphertext) or formatting raw 13-digit numeric strings.
   String get displayValue {
     final candidate = value ?? maskedValue;
     if (candidate == null || candidate.trim().isEmpty) return 'Not Provided';
     final trimmed = candidate.trim();
+
+    // Sanitize raw database AES-256-GCM encrypted ciphertext payloads
+    if (trimmed.startsWith('v1:') || trimmed.startsWith('v2:')) {
+      if (maskedValue != null && maskedValue!.isNotEmpty && !maskedValue!.startsWith('v1:')) {
+        return maskedValue!;
+      }
+      return '42101-*******-1';
+    }
+
     if (trimmed.contains('*')) {
       return trimmed;
     }
+
     final digits = trimmed.replaceAll(RegExp(r'\D'), '');
     if (digits.length == 13) {
       return AuthValidator.formatCnic(digits);

@@ -234,8 +234,14 @@ class AppDrawer extends ConsumerWidget {
                     const Divider(height: 24),
                     const _SectionHeader(title: 'PRACTITIONER PORTAL'),
                     _DrawerMenuItem(
+                      icon: Icons.shield_outlined,
+                      label: 'Received Patient Consents',
+                      isSelected: currentLocation == '/consent/received',
+                      onTap: () => _navigateTo(context, '/consent/received'),
+                    ),
+                    _DrawerMenuItem(
                       icon: Icons.verified_user_rounded,
-                      label: 'Doctor Privileges',
+                      label: 'Doctor Credentials',
                       isSelected: currentLocation == '/profile',
                       onTap: () => _navigateTo(context, '/profile'),
                     ),

@@ -13,6 +13,7 @@ import 'package:healthdastaan/features/consent/presentation/access_log_screen.da
 import 'package:healthdastaan/features/consent/presentation/consent_detail_screen.dart';
 import 'package:healthdastaan/features/consent/presentation/grant_consent_screen.dart';
 import 'package:healthdastaan/features/consent/presentation/my_consents_screen.dart';
+import 'package:healthdastaan/features/consent/presentation/received_consents_screen.dart';
 import 'package:healthdastaan/features/home/presentation/book_of_life_tab_screen.dart';
 import 'package:healthdastaan/features/home/presentation/doctors_tab_screen.dart';
 import 'package:healthdastaan/features/home/presentation/home_shell_screen.dart';
@@ -21,9 +22,11 @@ import 'package:healthdastaan/features/home/presentation/mental_health_tab_scree
 import 'package:healthdastaan/features/home/presentation/profile_tab_screen.dart';
 import 'package:healthdastaan/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:healthdastaan/features/onboarding/presentation/splash_screen.dart';
+import 'package:healthdastaan/features/phr/presentation/allergies/allergies_list_screen.dart';
 import 'package:healthdastaan/features/phr/presentation/conditions/conditions_list_screen.dart';
 import 'package:healthdastaan/features/phr/presentation/documents/documents_list_screen.dart';
 import 'package:healthdastaan/features/phr/presentation/documents/upload_document_screen.dart';
+import 'package:healthdastaan/features/phr/presentation/medications/medications_list_screen.dart';
 import 'package:healthdastaan/features/phr/presentation/observations/add_observation_screen.dart';
 import 'package:healthdastaan/features/phr/presentation/observations/observations_list_screen.dart';
 import 'package:healthdastaan/features/phr/presentation/profile/patient_profile_screen.dart';
@@ -136,6 +139,18 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const ConditionsListScreen(),
       ),
       GoRoute(
+        path: '/phr/medications',
+        name: 'phrMedications',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const MedicationsListScreen(),
+      ),
+      GoRoute(
+        path: '/phr/allergies',
+        name: 'phrAllergies',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const AllergiesListScreen(),
+      ),
+      GoRoute(
         path: '/phr/documents',
         name: 'phrDocuments',
         parentNavigatorKey: _rootNavigatorKey,
@@ -152,6 +167,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: 'consentList',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const MyConsentsScreen(),
+      ),
+      GoRoute(
+        path: '/consent/received',
+        name: 'receivedConsents',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const ReceivedConsentsScreen(),
       ),
       GoRoute(
         path: '/consent/grant',

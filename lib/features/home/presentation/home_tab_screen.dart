@@ -129,6 +129,47 @@ class HomeTabScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 20),
 
+            // Practitioner Care Portal Banner
+            if (authState is Authenticated && authState.user.isPractitioner) ...[
+              AppCard(
+                telemetryState: ClinicalTelemetryState.monitoring,
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: colorScheme.surfaceContainer,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Icon(Icons.shield_outlined, color: vitality.brandCyan, size: 24),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Received Patient Consents',
+                            style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Inspect records authorized by patients for care coordination',
+                            style: textTheme.bodySmall?.copyWith(color: colorScheme.outline),
+                          ),
+                        ],
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () => context.push('/consent/received'),
+                      child: const Text('View All'),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
+            ],
+
             // B. HEALTH OVERVIEW: Concise Patient Profile & Latest Vitals Summary
             const AppSectionHeader(
               title: 'Health Overview',

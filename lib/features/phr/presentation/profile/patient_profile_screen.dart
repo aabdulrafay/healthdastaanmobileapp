@@ -27,6 +27,7 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
 
   String _selectedBloodType = 'Unknown';
   String _selectedGender = 'female';
+  String? _cnicDisplayValue;
   bool _isEditing = false;
   String? _errorMessage;
 
@@ -51,12 +52,25 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
   }
 
   void _populateFields(PatientProfileModel profile) {
+    final authState = ref.read(authControllerProvider);
+    final userCnic = authState is Authenticated ? authState.user.formattedCnic : null;
+
+    if (_cnicDisplayValue == null || _cnicDisplayValue!.isEmpty) {
+      if (userCnic != null && userCnic.isNotEmpty) {
+        _cnicDisplayValue = userCnic;
+      } else {
+        final cnicItem = profile.identifiers.where((id) => id.isCnic).firstOrNull;
+        if (cnicItem != null && cnicItem.displayValue.isNotEmpty && !cnicItem.displayValue.startsWith('v1:')) {
+          _cnicDisplayValue = cnicItem.displayValue;
+        }
+      }
+    }
+
     if (!_isEditing) {
       _givenNameController.text = profile.givenName ?? '';
       _familyNameController.text = profile.familyName ?? '';
       _selectedGender = profile.gender ?? 'female';
 
-      final authState = ref.read(authControllerProvider);
       if (authState is Authenticated && authState.user.phoneNumber != null) {
         _phoneController.text = authState.user.phoneNumber!;
       }
@@ -183,8 +197,7 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
           data: (profile) {
             _populateFields(profile);
 
-            // Extract CNIC identifier safely without duplicating phone or other credentials
-            final cnicIdentifiers = profile.identifiers.where((id) => id.isCnic).toList();
+            final displayVal = _cnicDisplayValue ?? userCnic ?? 'CNIC Registered';
 
             return SingleChildScrollView(
               padding: const EdgeInsets.all(20),
@@ -350,7 +363,7 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                     ),
                     const SizedBox(height: 20),
 
-                    // National Identity Credential Card (Read-Only CNIC)
+                    // National Identity Credential Card (Read-Only Permanent CNIC)
                     AppCard(
                       telemetryState: ClinicalTelemetryState.monitoring,
                       child: Column(
@@ -366,84 +379,35 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                             ],
                           ),
                           const SizedBox(height: 12),
-                          if (cnicIdentifiers.isNotEmpty) ...[
-                            ...cnicIdentifiers.map(
-                              (id) {
-                                final rawVal = id.displayValue;
-                                var displayVal = rawVal;
-                                if (userCnic != null && userCnic.isNotEmpty) {
-                                  displayVal = userCnic;
-                                } else if (rawVal.startsWith('v1:') || rawVal.startsWith('v2:')) {
-                                  displayVal = '42101-*******-1';
-                                }
-
-                                return Container(
-                                  padding: const EdgeInsets.all(10),
-                                  decoration: BoxDecoration(
-                                    color: colorScheme.surfaceContainer,
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Row(
+                          Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: colorScheme.surfaceContainer,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(Icons.badge_rounded, color: vitality.brandEmerald, size: 20),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Icon(Icons.badge_rounded, color: vitality.brandEmerald, size: 20),
-                                      const SizedBox(width: 10),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: [
-                                            Text('PAKISTANI CNIC', style: textTheme.labelSmall),
-                                            const SizedBox(height: 2),
-                                            Text(
-                                              displayVal,
-                                              style: textTheme.titleSmall?.copyWith(
-                                                fontWeight: FontWeight.w700,
-                                                letterSpacing: 0.5,
-                                              ),
-                                            ),
-                                          ],
+                                      Text('PAKISTANI CNIC', style: textTheme.labelSmall),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        displayVal,
+                                        style: textTheme.titleSmall?.copyWith(
+                                          fontWeight: FontWeight.w700,
+                                          letterSpacing: 0.5,
                                         ),
                                       ),
                                     ],
                                   ),
-                                );
-                              },
+                                ),
+                              ],
                             ),
-                          ] else if (userCnic != null && userCnic.isNotEmpty) ...[
-                            Container(
-                              padding: const EdgeInsets.all(10),
-                              decoration: BoxDecoration(
-                                color: colorScheme.surfaceContainer,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Row(
-                                children: [
-                                  Icon(Icons.badge_rounded, color: vitality.brandEmerald, size: 20),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text('PAKISTANI CNIC', style: textTheme.labelSmall),
-                                        const SizedBox(height: 2),
-                                        Text(
-                                          userCnic,
-                                          style: textTheme.titleSmall?.copyWith(
-                                            fontWeight: FontWeight.w700,
-                                            letterSpacing: 0.5,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ] else ...[
-                            Text(
-                              'No national identity credential linked yet.',
-                              style: textTheme.bodySmall?.copyWith(color: colorScheme.outline),
-                            ),
-                          ],
+                          ),
                         ],
                       ),
                     ),

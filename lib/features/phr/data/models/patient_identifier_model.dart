@@ -36,8 +36,8 @@ class PatientIdentifierModel {
 
   /// Display string sanitizing raw AES-256-GCM ciphertext (e.g. v1:nonce:tag:ciphertext) or formatting raw 13-digit numeric strings.
   String get displayValue {
-    final candidate = value ?? maskedValue;
-    if (candidate == null || candidate.trim().isEmpty) return 'Not Provided';
+    final candidate = maskedValue ?? value;
+    if (candidate == null || candidate.trim().isEmpty) return '';
     final trimmed = candidate.trim();
 
     // Sanitize raw database AES-256-GCM encrypted ciphertext payloads
@@ -45,7 +45,7 @@ class PatientIdentifierModel {
       if (maskedValue != null && maskedValue!.isNotEmpty && !maskedValue!.startsWith('v1:')) {
         return maskedValue!;
       }
-      return '42101-*******-1';
+      return '';
     }
 
     if (trimmed.contains('*')) {

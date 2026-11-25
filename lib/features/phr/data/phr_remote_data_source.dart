@@ -1,6 +1,5 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:healthdastaan/core/error/app_exception.dart';
 import 'package:healthdastaan/core/network/dio_client.dart';
 import 'package:healthdastaan/core/network/error_mapper.dart';
 import 'package:healthdastaan/features/phr/data/models/allergy_model.dart';
@@ -12,7 +11,7 @@ import 'package:healthdastaan/features/phr/data/models/patient_identifier_model.
 import 'package:healthdastaan/features/phr/data/models/patient_profile_model.dart';
 import 'package:healthdastaan/features/phr/data/models/phr_meta_model.dart';
 
-/// Contract for executing remote REST API requests against NestJS /v1/phr/* endpoints.
+/// Abstract remote data source for PHR (Personal Health Record) API calls.
 abstract class PhrRemoteDataSource {
   Future<PatientProfileModel> getPatientProfile();
   Future<PatientProfileModel> updatePatientProfile(Map<String, dynamic> body);
@@ -59,21 +58,49 @@ abstract class PhrRemoteDataSource {
   });
 }
 
+/// Concrete implementation connecting to NestJS `/v1/phr` endpoints.
 class PhrRemoteDataSourceImpl implements PhrRemoteDataSource {
-  PhrRemoteDataSourceImpl({required this.dio});
+  PhrRemoteDataSourceImpl(this.dio);
 
   final Dio dio;
 
-  /// Helper unpacking envelope: { success: true, data: ..., meta: ... }
-  Map<String, dynamic> _extractEnvelopeData(Response<Map<String, dynamic>> response) {
+  dynamic _extractEnvelopeData(Response<Map<String, dynamic>> response) {
     final body = response.data;
-    if (body == null) {
-      throw const ApiException(message: 'Empty response returned from server.');
-    }
-    if (body['data'] is Map<String, dynamic>) {
-      return body['data'] as Map<String, dynamic>;
+    if (body == null) return <String, dynamic>{};
+    if (body.containsKey('data')) {
+      return body['data'];
     }
     return body;
+  }
+
+  (List<Map<String, dynamic>>, PhrMeta) _extractListAndMeta(
+    Map<String, dynamic> body, {
+    int page = 1,
+    int limit = 20,
+  }) {
+    final dynamic envData = body.containsKey('data') ? body['data'] : body;
+
+    var rawList = <dynamic>[];
+    if (envData is List) {
+      rawList = envData;
+    } else if (envData is Map<String, dynamic> && envData['items'] is List) {
+      rawList = envData['items'] as List;
+    } else if (body['items'] is List) {
+      rawList = body['items'] as List;
+    } else if (body['data'] is List) {
+      rawList = body['data'] as List;
+    }
+
+    final metaJson = envData is Map<String, dynamic> && envData['meta'] is Map<String, dynamic>
+        ? envData['meta'] as Map<String, dynamic>
+        : (body['meta'] is Map<String, dynamic> ? body['meta'] as Map<String, dynamic> : null);
+
+    final meta = metaJson != null
+        ? PhrMeta.fromJson(metaJson)
+        : PhrMeta(page: page, limit: limit, total: rawList.length, totalPages: 1);
+
+    final maps = rawList.whereType<Map<String, dynamic>>().toList();
+    return (maps, meta);
   }
 
   @override
@@ -81,7 +108,7 @@ class PhrRemoteDataSourceImpl implements PhrRemoteDataSource {
     try {
       final response = await dio.get<Map<String, dynamic>>('/phr/me');
       final data = _extractEnvelopeData(response);
-      return PatientProfileModel.fromJson(data);
+      return PatientProfileModel.fromJson(data is Map<String, dynamic> ? data : response.data ?? {});
     } on DioException catch (e) {
       throw ErrorMapper.fromDioException(e);
     } on Object catch (e) {
@@ -94,7 +121,7 @@ class PhrRemoteDataSourceImpl implements PhrRemoteDataSource {
     try {
       final response = await dio.patch<Map<String, dynamic>>('/phr/me', data: body);
       final data = _extractEnvelopeData(response);
-      return PatientProfileModel.fromJson(data);
+      return PatientProfileModel.fromJson(data is Map<String, dynamic> ? data : response.data ?? {});
     } on DioException catch (e) {
       throw ErrorMapper.fromDioException(e);
     } on Object catch (e) {
@@ -107,7 +134,7 @@ class PhrRemoteDataSourceImpl implements PhrRemoteDataSource {
     try {
       final response = await dio.post<Map<String, dynamic>>('/phr/me/identifiers', data: body);
       final data = _extractEnvelopeData(response);
-      return PatientIdentifierModel.fromJson(data);
+      return PatientIdentifierModel.fromJson(data is Map<String, dynamic> ? data : response.data ?? {});
     } on DioException catch (e) {
       throw ErrorMapper.fromDioException(e);
     } on Object catch (e) {
@@ -131,32 +158,8 @@ class PhrRemoteDataSourceImpl implements PhrRemoteDataSource {
       };
       final response = await dio.get<Map<String, dynamic>>('/phr/observations', queryParameters: query);
       final body = response.data ?? {};
-      final dynamic envData = body.containsKey('data') ? body['data'] : body;
-
-      var rawList = <dynamic>[];
-      if (envData is List) {
-        rawList = envData;
-      } else if (envData is Map<String, dynamic> && envData['items'] is List) {
-        rawList = envData['items'] as List;
-      } else if (body['items'] is List) {
-        rawList = body['items'] as List;
-      } else if (body['data'] is List) {
-        rawList = body['data'] as List;
-      }
-
-      final metaJson = envData is Map<String, dynamic> && envData['meta'] is Map<String, dynamic>
-          ? envData['meta'] as Map<String, dynamic>
-          : (body['meta'] is Map<String, dynamic> ? body['meta'] as Map<String, dynamic> : null);
-
-      final meta = metaJson != null
-          ? PhrMeta.fromJson(metaJson)
-          : PhrMeta(page: page, limit: limit, total: rawList.length, totalPages: 1);
-
-      final items = rawList
-          .whereType<Map<String, dynamic>>()
-          .map(ObservationModel.fromJson)
-          .toList();
-
+      final (rawList, meta) = _extractListAndMeta(body, page: page, limit: limit);
+      final items = rawList.map(ObservationModel.fromJson).toList();
       return PhrPaginatedList(items: items, meta: meta);
     } on DioException catch (e) {
       throw ErrorMapper.fromDioException(e);
@@ -170,7 +173,7 @@ class PhrRemoteDataSourceImpl implements PhrRemoteDataSource {
     try {
       final response = await dio.post<Map<String, dynamic>>('/phr/observations', data: body);
       final data = _extractEnvelopeData(response);
-      return ObservationModel.fromJson(data);
+      return ObservationModel.fromJson(data is Map<String, dynamic> ? data : response.data ?? {});
     } on DioException catch (e) {
       throw ErrorMapper.fromDioException(e);
     } on Object catch (e) {
@@ -183,7 +186,7 @@ class PhrRemoteDataSourceImpl implements PhrRemoteDataSource {
     try {
       final response = await dio.patch<Map<String, dynamic>>('/phr/observations/$id', data: body);
       final data = _extractEnvelopeData(response);
-      return ObservationModel.fromJson(data);
+      return ObservationModel.fromJson(data is Map<String, dynamic> ? data : response.data ?? {});
     } on DioException catch (e) {
       throw ErrorMapper.fromDioException(e);
     } on Object catch (e) {
@@ -205,16 +208,8 @@ class PhrRemoteDataSourceImpl implements PhrRemoteDataSource {
       };
       final response = await dio.get<Map<String, dynamic>>('/phr/conditions', queryParameters: query);
       final body = response.data ?? {};
-      final rawList = body['data'] is List ? (body['data'] as List) : <Map<String, dynamic>>[];
-      final meta = body['meta'] is Map<String, dynamic>
-          ? PhrMeta.fromJson(body['meta'] as Map<String, dynamic>)
-          : PhrMeta(page: page, limit: limit, total: rawList.length, totalPages: 1);
-
-      final items = rawList
-          .whereType<Map<String, dynamic>>()
-          .map(ConditionModel.fromJson)
-          .toList();
-
+      final (rawList, meta) = _extractListAndMeta(body, page: page, limit: limit);
+      final items = rawList.map(ConditionModel.fromJson).toList();
       return PhrPaginatedList(items: items, meta: meta);
     } on DioException catch (e) {
       throw ErrorMapper.fromDioException(e);
@@ -228,7 +223,7 @@ class PhrRemoteDataSourceImpl implements PhrRemoteDataSource {
     try {
       final response = await dio.post<Map<String, dynamic>>('/phr/conditions', data: body);
       final data = _extractEnvelopeData(response);
-      return ConditionModel.fromJson(data);
+      return ConditionModel.fromJson(data is Map<String, dynamic> ? data : response.data ?? {});
     } on DioException catch (e) {
       throw ErrorMapper.fromDioException(e);
     } on Object catch (e) {
@@ -241,7 +236,7 @@ class PhrRemoteDataSourceImpl implements PhrRemoteDataSource {
     try {
       final response = await dio.patch<Map<String, dynamic>>('/phr/conditions/$id', data: body);
       final data = _extractEnvelopeData(response);
-      return ConditionModel.fromJson(data);
+      return ConditionModel.fromJson(data is Map<String, dynamic> ? data : response.data ?? {});
     } on DioException catch (e) {
       throw ErrorMapper.fromDioException(e);
     } on Object catch (e) {
@@ -261,16 +256,8 @@ class PhrRemoteDataSourceImpl implements PhrRemoteDataSource {
       };
       final response = await dio.get<Map<String, dynamic>>('/phr/medication-requests', queryParameters: query);
       final body = response.data ?? {};
-      final rawList = body['data'] is List ? (body['data'] as List) : <Map<String, dynamic>>[];
-      final meta = body['meta'] is Map<String, dynamic>
-          ? PhrMeta.fromJson(body['meta'] as Map<String, dynamic>)
-          : PhrMeta(page: page, limit: limit, total: rawList.length, totalPages: 1);
-
-      final items = rawList
-          .whereType<Map<String, dynamic>>()
-          .map(MedicationRequestModel.fromJson)
-          .toList();
-
+      final (rawList, meta) = _extractListAndMeta(body, page: page, limit: limit);
+      final items = rawList.map(MedicationRequestModel.fromJson).toList();
       return PhrPaginatedList(items: items, meta: meta);
     } on DioException catch (e) {
       throw ErrorMapper.fromDioException(e);
@@ -284,7 +271,7 @@ class PhrRemoteDataSourceImpl implements PhrRemoteDataSource {
     try {
       final response = await dio.post<Map<String, dynamic>>('/phr/medication-requests', data: body);
       final data = _extractEnvelopeData(response);
-      return MedicationRequestModel.fromJson(data);
+      return MedicationRequestModel.fromJson(data is Map<String, dynamic> ? data : response.data ?? {});
     } on DioException catch (e) {
       throw ErrorMapper.fromDioException(e);
     } on Object catch (e) {
@@ -304,16 +291,8 @@ class PhrRemoteDataSourceImpl implements PhrRemoteDataSource {
       };
       final response = await dio.get<Map<String, dynamic>>('/phr/allergies', queryParameters: query);
       final body = response.data ?? {};
-      final rawList = body['data'] is List ? (body['data'] as List) : <Map<String, dynamic>>[];
-      final meta = body['meta'] is Map<String, dynamic>
-          ? PhrMeta.fromJson(body['meta'] as Map<String, dynamic>)
-          : PhrMeta(page: page, limit: limit, total: rawList.length, totalPages: 1);
-
-      final items = rawList
-          .whereType<Map<String, dynamic>>()
-          .map(AllergyModel.fromJson)
-          .toList();
-
+      final (rawList, meta) = _extractListAndMeta(body, page: page, limit: limit);
+      final items = rawList.map(AllergyModel.fromJson).toList();
       return PhrPaginatedList(items: items, meta: meta);
     } on DioException catch (e) {
       throw ErrorMapper.fromDioException(e);
@@ -327,7 +306,7 @@ class PhrRemoteDataSourceImpl implements PhrRemoteDataSource {
     try {
       final response = await dio.post<Map<String, dynamic>>('/phr/allergies', data: body);
       final data = _extractEnvelopeData(response);
-      return AllergyModel.fromJson(data);
+      return AllergyModel.fromJson(data is Map<String, dynamic> ? data : response.data ?? {});
     } on DioException catch (e) {
       throw ErrorMapper.fromDioException(e);
     } on Object catch (e) {
@@ -347,16 +326,8 @@ class PhrRemoteDataSourceImpl implements PhrRemoteDataSource {
       };
       final response = await dio.get<Map<String, dynamic>>('/phr/documents', queryParameters: query);
       final body = response.data ?? {};
-      final rawList = body['data'] is List ? (body['data'] as List) : <Map<String, dynamic>>[];
-      final meta = body['meta'] is Map<String, dynamic>
-          ? PhrMeta.fromJson(body['meta'] as Map<String, dynamic>)
-          : PhrMeta(page: page, limit: limit, total: rawList.length, totalPages: 1);
-
-      final items = rawList
-          .whereType<Map<String, dynamic>>()
-          .map(DocumentReferenceModel.fromJson)
-          .toList();
-
+      final (rawList, meta) = _extractListAndMeta(body, page: page, limit: limit);
+      final items = rawList.map(DocumentReferenceModel.fromJson).toList();
       return PhrPaginatedList(items: items, meta: meta);
     } on DioException catch (e) {
       throw ErrorMapper.fromDioException(e);
@@ -391,8 +362,9 @@ class PhrRemoteDataSourceImpl implements PhrRemoteDataSource {
           },
         ),
       );
+
       final data = _extractEnvelopeData(response);
-      return DocumentReferenceModel.fromJson(data);
+      return DocumentReferenceModel.fromJson(data is Map<String, dynamic> ? data : response.data ?? {});
     } on DioException catch (e) {
       throw ErrorMapper.fromDioException(e);
     } on Object catch (e) {
@@ -404,5 +376,5 @@ class PhrRemoteDataSourceImpl implements PhrRemoteDataSource {
 /// Provider for [PhrRemoteDataSource].
 final phrRemoteDataSourceProvider = Provider<PhrRemoteDataSource>((ref) {
   final dio = ref.watch(dioProvider);
-  return PhrRemoteDataSourceImpl(dio: dio);
+  return PhrRemoteDataSourceImpl(dio);
 });

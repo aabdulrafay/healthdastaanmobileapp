@@ -23,7 +23,6 @@ class PatientProfileController extends AsyncNotifier<PatientProfileModel> {
   Future<void> updateDemographics({
     String? givenName,
     String? familyName,
-    String? phone,
     String? bloodType,
     String? gender,
   }) async {
@@ -33,7 +32,6 @@ class PatientProfileController extends AsyncNotifier<PatientProfileModel> {
       return repository.updatePatientProfile(
         givenName: givenName,
         familyName: familyName,
-        phone: phone,
         bloodType: bloodType,
         gender: gender,
       );

@@ -24,15 +24,12 @@ class PhrRepositoryImpl implements PhrRepository {
   Future<PatientProfileModel> updatePatientProfile({
     String? givenName,
     String? familyName,
-    String? phone,
     String? bloodType,
     String? gender,
   }) {
     final body = <String, dynamic>{
       if (givenName?.trim().isNotEmpty ?? false) 'givenName': givenName!.trim(),
       if (familyName?.trim().isNotEmpty ?? false) 'familyName': familyName!.trim(),
-      if (phone?.trim().isNotEmpty ?? false) 'phone': phone!.trim(),
-      if (phone?.trim().isNotEmpty ?? false) 'phoneNumber': phone!.trim(),
       if (bloodType?.trim().isNotEmpty ?? false) 'bloodType': bloodType!.trim(),
       if (gender?.trim().isNotEmpty ?? false) 'gender': gender!.trim(),
     };
@@ -49,8 +46,6 @@ class PhrRepositoryImpl implements PhrRepository {
       'idType': idType,
       'system': system,
       'value': value.trim(),
-      'cnic': value.trim(),
-      'nationalId': value.trim(),
     };
     return remoteDataSource.addPatientIdentifier(body);
   }

@@ -231,7 +231,12 @@ class _GrantConsentScreenState extends ConsumerState<GrantConsentScreen> {
       }
     } on AppException catch (e) {
       if (mounted) {
-        setState(() => _errorMessage = e.message);
+        if (e.statusCode == 404 || e.message.toLowerCase().contains('not found') || e.message.toLowerCase().contains('practitioner')) {
+          setState(() => _errorMessage =
+              'Selected practitioner is not currently registered in the live database. In local demo mode, please use verified practitioner credentials or register a doctor account first.');
+        } else {
+          setState(() => _errorMessage = e.message);
+        }
       }
     } on Object catch (e) {
       if (mounted) {

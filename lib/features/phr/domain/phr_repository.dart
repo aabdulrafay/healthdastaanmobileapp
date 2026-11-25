@@ -13,7 +13,6 @@ abstract class PhrRepository {
   Future<PatientProfileModel> updatePatientProfile({
     String? givenName,
     String? familyName,
-    String? phone,
     String? bloodType,
     String? gender,
   });

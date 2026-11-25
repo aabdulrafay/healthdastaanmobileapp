@@ -187,14 +187,32 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     String? identifier,
   }) async {
     try {
-      await dio.post<Map<String, dynamic>>(
-        '/auth/resend-otp',
-        data: {
-          'userId': userId,
-          if (identifier != null && identifier.trim().isNotEmpty)
-            'identifier': identifier.trim(),
-        },
-      );
+      try {
+        await dio.post<Map<String, dynamic>>(
+          '/auth/resend-otp',
+          data: {
+            'userId': userId,
+            if (identifier != null && identifier.trim().isNotEmpty)
+              'identifier': identifier.trim(),
+          },
+        );
+      } on DioException catch (e) {
+        if (e.response?.statusCode == 404) {
+          if (identifier != null && identifier.trim().isNotEmpty) {
+            try {
+              await forgotPassword(identifier: identifier.trim());
+              return;
+            } on Object catch (_) {
+              // Fall through to informative exception below
+            }
+          }
+          throw const ApiException(
+            message: 'Verification code is valid for 10 minutes. If you did not receive it, please ensure your email/phone is correct or retry registration.',
+            statusCode: 404,
+          );
+        }
+        rethrow;
+      }
     } on DioException catch (e) {
       throw ErrorMapper.fromDioException(e);
     } on Object catch (e) {

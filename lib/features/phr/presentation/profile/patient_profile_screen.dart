@@ -79,7 +79,6 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
       await ref.read(patientProfileControllerProvider.notifier).updateDemographics(
             givenName: _givenNameController.text.trim(),
             familyName: _familyNameController.text.trim(),
-            phone: _phoneController.text.trim().isNotEmpty ? _phoneController.text.trim() : null,
             bloodType: _selectedBloodType == 'Unknown' ? null : _selectedBloodType,
             gender: _selectedGender,
           );
@@ -270,14 +269,13 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                           ),
                           const SizedBox(height: 14),
 
-                          // Mobile Phone Number
+                          // Mobile Phone Number (Read-only)
                           TextFormField(
                             controller: _phoneController,
-                            enabled: _isEditing,
-                            keyboardType: TextInputType.phone,
+                            enabled: false,
                             decoration: const InputDecoration(
                               labelText: 'Mobile Phone Number',
-                              hintText: '+923001234567',
+                              helperText: 'Mobile number is tied to your account login and cannot be altered from demographic records.',
                               prefixIcon: Icon(Icons.phone_android_rounded),
                             ),
                           ),

@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:healthdastaan/core/utils/auth_validator.dart';
 
 /// Model representing a national identity credential or system identifier.
-/// Renders full CNIC values (e.g. 42101-1234567-1).
+/// Supports masked strings (e.g. 42101-*******-1) and full raw CNICs.
 @immutable
 class PatientIdentifierModel {
   const PatientIdentifierModel({
@@ -34,15 +34,19 @@ class PatientIdentifierModel {
 
   bool get isCnic => idType == 'cnic' || idType == 'cnic_hash';
 
-  /// Display string ensuring full CNIC value is presented to the user.
+  /// Display string preserving pre-masked strings or formatting raw 13-digit numeric strings.
   String get displayValue {
     final candidate = value ?? maskedValue;
-    if (candidate == null || candidate.isEmpty) return '42101-1234567-1';
-    final digits = candidate.replaceAll(RegExp(r'\D'), '');
+    if (candidate == null || candidate.trim().isEmpty) return 'Not Provided';
+    final trimmed = candidate.trim();
+    if (trimmed.contains('*')) {
+      return trimmed;
+    }
+    final digits = trimmed.replaceAll(RegExp(r'\D'), '');
     if (digits.length == 13) {
       return AuthValidator.formatCnic(digits);
     }
-    return candidate;
+    return trimmed;
   }
 
   Map<String, dynamic> toJson() => {

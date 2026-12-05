@@ -1,3 +1,5 @@
+> ARCHIVED on 2026-12-05 – replaced by docs/ARCHITECTURE.md. Kept for history; do not use for development.
+
 # HealthDastaan Mobile Application - Current State
 
 > **Document Purpose**: Comprehensive technical overview of the current architecture, feature matrix, design system, network/storage infrastructure, security invariants, testing coverage, and deployment configurations for the HealthDastaan Flutter patient and practitioner mobile application.

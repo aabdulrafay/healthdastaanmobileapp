@@ -1,0 +1,14 @@
+> Status: Current | Last updated: 2026-12-05
+
+# Mobile deployment
+
+Use Flutter 3.44.8 as pinned by the checked-in CI workflows. Select an Android flavor and matching Dart defines file. The files under [env](../env) include dev, staging and prod templates.
+
+- `ENV_NAME` selects dev, staging or prod.
+- `API_BASE_URL` sets the NestJS gateway including `/v1`. AppConfig falls back to the hosted API if it is unset, so supply an isolated backend for local and automated testing.
+
+```powershell
+flutter build appbundle --release --flavor prod -t lib/main.dart --dart-define-from-file=env/prod.json --obfuscate --split-debug-info=symbols/
+```
+
+[CI workflows](../.github/workflows) cover lint/analyze, tests, Android and web builds, and staging deployment. Flutter web is for development and staging demonstrations. For an Android emulator or iOS simulator see [local development](LOCAL_DEVELOPMENT.md). The [security register](SECURITY_DECISIONS.md) defines transport and release requirements.

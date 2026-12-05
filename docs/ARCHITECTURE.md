@@ -1,0 +1,51 @@
+> Status: Current | Last updated: 2026-12-05
+
+# Mobile architecture
+
+Flutter and Dart deliver patient and practitioner workflows. GoRouter owns navigation, Riverpod owns session and feature state, Dio owns HTTP, and flutter_secure_storage stores session credentials. `lib/app` wires router and theme, `lib/core` owns configuration, networking, storage and l10n, and `lib/features` groups onboarding, auth, home, PHR, consent and diagnostics. Where present, presentation calls Riverpod controllers over domain interfaces, repositories and remote data sources.
+
+## Routes and screens
+
+Backend paths below are relative to the configured `/v1` base. Routes in the indexed shell share a bottom navigation view.
+
+| Route | Purpose | Backend calls |
+| --- | --- | --- |
+| `/splash` | Startup and session restoration | `GET /auth/me` when restoring a session |
+| `/onboarding` | Introduction | None |
+| `/home` | Summary and workflow shortcuts | `GET /phr/me`, `GET /phr/observations` |
+| `/book-of-life` | Patient record overview and export | `GET /phr/me`, `GET /phr/observations`, `GET /phr/conditions`, `GET /phr/documents`, `GET /fhir/me/$everything` |
+| `/mental-health` | Local assessment UI | None. Backend mental-health integration is Planned (not implemented). |
+| `/doctors` | Practitioner directory and access to shared patients | `GET /directory/practitioners`. Appointment booking is Planned (not implemented). |
+| `/profile` | Cached identity, language and theme preferences, logout and navigation | `POST /auth/logout` on sign-out |
+| `/status` | Backend diagnostics, reachable via Profile | `GET /health` |
+| `/phr/profile` | Personal details and identifiers | `GET/PATCH /phr/me`, `POST /phr/me/identifiers` |
+| `/phr/observations` | List observations | `GET /phr/observations` |
+| `/phr/observations/add` | Record a self-reported observation | `POST /phr/observations` |
+| `/phr/conditions` | View and record conditions | `GET/POST /phr/conditions` |
+| `/phr/medications` | View prescriptions and self-reported medication | `GET /phr/medication-requests`, `GET/POST /phr/medication-statements` |
+| `/phr/allergies` | View and record allergies | `GET/POST /phr/allergies` |
+| `/phr/documents` | View document metadata | `GET /phr/documents` |
+| `/phr/documents/upload` | Submit a document through the backend | `POST /phr/documents` |
+| `/phr/contacts` | Manage emergency contacts | `GET/POST /phr/me/contacts`, `PATCH/DELETE /phr/me/contacts/:id` |
+| `/consent` | View granted consents | `GET /consents/me` |
+| `/consent/received` | View received consents | `GET /consents/received` |
+| `/consent/grant` | Choose a practitioner and grant consent | `GET /directory/practitioners`, `POST /consents` |
+| `/consent/detail` | Display the passed consent and withdraw it | `POST /consents/:id/withdraw`. Missing route data displays the consent listing. |
+| `/consent/access-log` | View the patient access history | `GET /access-log/me` |
+| `/shared/patients` | List consent-scoped patients | `GET /shared/patients` |
+| `/shared/patient-summary` | Display allowed clinical data for a selected patient | `GET /shared/patients/:id/summary` |
+| `/auth/awaiting-approval` | Show pending or rejected practitioner approval | None |
+| `/auth/login` | Sign in | `POST /auth/login` |
+| `/auth/register` | Register patient | `POST /auth/register/patient` |
+| `/auth/register-practitioner` | Register clinician | `POST /auth/register/practitioner` |
+| `/auth/forgot-password` | Request recovery OTP | `POST /auth/forgot-password` |
+| `/auth/reset-password` | Set a new password using OTP | `POST /auth/reset-password` |
+| `/auth/verify-otp` | Verify or resend code | `POST /auth/verify-otp`, `POST /auth/resend-otp` |
+
+## Session, state and testing
+
+The [router](../lib/app/router/app_router.dart) subscribes to `AuthRouterNotifier`. Startup goes through splash, signed-out users are sent to sign-in for protected routes, and backend permissions apply to all data requests. Flutter secure storage explicitly uses iOS Keychain `first_unlock`. The Android plugin uses its defaults. See the [security register](SECURITY_DECISIONS.md).
+
+Dio interceptors add trusted-origin bearer auth and request IDs, coordinate token refresh via `POST /auth/refresh`, replay eligible requests, and clear expired sessions when refresh fails. Riverpod exposes async loading/error/data state and local controllers own form input. Error mapping converts transport and backend failures to typed exceptions and preserves request IDs for tracing. The Flutter localization delegates support English and Urdu from ARB files, with automatic Urdu RTL. Translation coverage varies by screen.
+
+Flutter unit and widget tests cover app and service behavior, including auth interception. Use `flutter analyze` and `flutter test`. A backend-built unified timeline and document download UI are Planned (not implemented).

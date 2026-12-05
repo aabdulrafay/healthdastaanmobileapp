@@ -50,3 +50,6 @@ jobs:
 
       - name: Build Android Dev Debug APK
         run: flutter build apk --debug --flavor dev -t lib/main.dart --dart-define-from-file=env/dev.json
+
+      - name: Build Android Staging Debug APK
+        run: flutter build apk --debug --flavor staging -t lib/main.dart --dart-define-from-file=env/staging.json

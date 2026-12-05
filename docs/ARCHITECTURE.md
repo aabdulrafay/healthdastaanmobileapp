@@ -49,3 +49,9 @@ The [router](../lib/app/router/app_router.dart) subscribes to `AuthRouterNotifie
 Dio interceptors add trusted-origin bearer auth and request IDs, coordinate token refresh via `POST /auth/refresh`, replay eligible requests, and clear expired sessions when refresh fails. Riverpod exposes async loading/error/data state and local controllers own form input. Error mapping converts transport and backend failures to typed exceptions and preserves request IDs for tracing. The Flutter localization delegates support English and Urdu from ARB files, with automatic Urdu RTL. Translation coverage varies by screen.
 
 Flutter unit and widget tests cover app and service behavior, including auth interception. Use `flutter analyze` and `flutter test`. A backend-built unified timeline and document download UI are Planned (not implemented).
+
+## Diagnostics and request settings
+
+The diagnostics screen shows backend, database and AI health from `GET /health`. It supports pull-to-refresh and a manual refresh button, with a retry affordance on failure. The main Dio client sets 15-second connect, receive and send timeouts. The separate refresh client uses 10-second connect and receive timeouts.
+
+Startup checks session and onboarding status during the branded splash, which runs for at least 1.8 seconds. The three-page onboarding uses a page view with progress dots and Skip, Next and Get Started controls. Completion is persisted as `hd_onboarding_completed` through the secure-storage service. The drawer asks for confirmation on sign-out.

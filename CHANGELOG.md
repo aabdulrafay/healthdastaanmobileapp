@@ -8,3 +8,7 @@
 - `e4da815` Pinned Flutter 3.44.8 in CI and adjusted deprecation lint handling.
 - `2880454` Merged main into development.
 - Updated mobile architecture and security docs, renamed the local-development guide, and archived the previous state report.
+
+- Added documentation update rules, a pull request checklist, and offline Markdown link CI. Reconciled the historical documentation with current guidance.
+
+- Verified the documentation branch deployment checks and aligned CI with the documented test isolation and build configuration.

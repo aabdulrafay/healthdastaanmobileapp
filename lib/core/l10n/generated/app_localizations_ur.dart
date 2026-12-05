@@ -9,19 +9,19 @@ class AppLocalizationsUr extends AppLocalizations {
   AppLocalizationsUr([String locale = 'ur']) : super(locale);
 
   @override
-  String get appTitle => 'صحت داستان';
+  String get appTitle => 'ہیلتھ داستان';
 
   @override
   String get tabHome => 'ہوم';
 
   @override
-  String get tabBookOfLife => 'کتابِ زندگی';
+  String get tabBookOfLife => 'صحت کا ریکارڈ';
 
   @override
   String get tabMentalHealth => 'ذہنی صحت';
 
   @override
-  String get tabDoctors => 'معالجین';
+  String get tabDoctors => 'ڈاکٹرز';
 
   @override
   String get tabProfile => 'پروفائل';
@@ -30,38 +30,38 @@ class AppLocalizationsUr extends AppLocalizations {
   String get systemStatusTitle => 'سسٹم کی صورتحال';
 
   @override
-  String get systemStatusSubtitle => 'بیک اینڈ اور منسلک سروسز کی جانچ';
+  String get systemStatusSubtitle => 'اے پی آئی اور سروس کنیکٹیویٹی';
 
   @override
-  String get backendService => 'بیک اینڈ ریسٹ اے پی آئی';
+  String get backendService => 'بیک اینڈ سروس';
 
   @override
-  String get databaseService => 'پوسٹگریس ڈیٹا بیس';
+  String get databaseService => 'ڈیٹا بیس';
 
   @override
-  String get aiService => 'مصنوعی ذہانت سروس';
+  String get aiService => 'اے آئی ہیلتھ سروس';
 
   @override
-  String get statusOperational => 'فعال اور درست';
+  String get statusOperational => 'فعال';
 
   @override
-  String get statusDegraded => 'جزوی طور پر فعال';
+  String get statusDegraded => 'سست';
 
   @override
-  String get statusDown => 'غیر فعال / بند';
+  String get statusDown => 'غیر فعال';
 
   @override
   String get statusUnknown => 'نامعلوم';
 
   @override
-  String get refreshStatus => 'تازہ ترین جانچ کریں';
+  String get refreshStatus => 'صورتحال تازہ کریں';
 
   @override
-  String get checkingStatus => 'سروسز کا رابطہ چیک ہو رہا ہے...';
+  String get checkingStatus => 'سروس کی جانچ جاری ہے...';
 
   @override
   String get offlineBannerMessage =>
-      'انٹرنیٹ رابطہ موجود نہیں ہے۔ آف لائن موڈ فعال ہے۔';
+      'انٹرنیٹ دستیاب نہیں ہے۔ آف لائن موڈ جاری ہے۔';
 
   @override
   String get languageLabel => 'زبان';
@@ -73,7 +73,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get urdu => 'اردو';
 
   @override
-  String get romanUrdu => 'Roman Urdu';
+  String get romanUrdu => 'رومن اردو';
 
   @override
   String get environmentLabel => 'ماحول';
@@ -82,100 +82,51 @@ class AppLocalizationsUr extends AppLocalizations {
   String get apiBaseUrlLabel => 'اے پی آئی یو آر ایل';
 
   @override
-  String get placeholderScreenContent => 'یہ ماڈیول اس وقت زیرِ تکمیل ہے۔';
+  String get placeholderScreenContent => 'یہ فیچر زیر تعمیر ہے۔';
 
   @override
   String get retry => 'دوبارہ کوشش کریں';
 
   @override
   String get unexpectedError =>
-      'ایک غیر متوقع مسئلہ پیش آیا۔ براہِ کرم دوبارہ کوشش کیجیے۔';
-}
-
-/// The translations for Urdu, using the Latin script (`ur_Latn`).
-class AppLocalizationsUrLatn extends AppLocalizationsUr {
-  AppLocalizationsUrLatn() : super('ur_Latn');
+      'ایک غیر متوقع خرابی پیش آگئی۔ براہ کرم دوبارہ کوشش کریں۔';
 
   @override
-  String get appTitle => 'HealthDastaan';
+  String get phrTitle => 'ذاتی صحت کا ریکارڈ';
 
   @override
-  String get tabHome => 'Home';
+  String get vitalsTitle => 'اہم علامات';
 
   @override
-  String get tabBookOfLife => 'Kitab-e-Zindagi';
+  String get addVital => 'نئی علامت درج کریں';
 
   @override
-  String get tabMentalHealth => 'Zehni Sehat';
+  String get conditionsTitle => 'بیماریاں اور تشخیص';
 
   @override
-  String get tabDoctors => 'Doctors';
+  String get addCondition => 'نئی بیماری درج کریں';
 
   @override
-  String get tabProfile => 'Profile';
+  String get medicationsTitle => 'ادویات';
 
   @override
-  String get systemStatusTitle => 'System Ki Soorathal';
+  String get addMedication => 'دوائی درج کریں';
 
   @override
-  String get systemStatusSubtitle => 'API aur Services Ka Rabta';
+  String get allergiesTitle => 'الرجی';
 
   @override
-  String get backendService => 'Backend REST API';
+  String get addAllergy => 'الرجی درج کریں';
 
   @override
-  String get databaseService => 'PostgreSQL Database';
+  String get documentsTitle => 'طبی دستاویزات اور رپورٹس';
 
   @override
-  String get aiService => 'AI Health Service';
+  String get uploadDocument => 'دستاویز اپ لوڈ کریں';
 
   @override
-  String get statusOperational => 'Theek Kaam Kar Raha Hai';
+  String get patientProfileTitle => 'مریض کی معلومات';
 
   @override
-  String get statusDegraded => 'Kharabi Hai';
-
-  @override
-  String get statusDown => 'Band Hai';
-
-  @override
-  String get statusUnknown => 'Maloom Nahi';
-
-  @override
-  String get refreshStatus => 'Dobara Check Karein';
-
-  @override
-  String get checkingStatus => 'Services ka rabta check ho raha hai...';
-
-  @override
-  String get offlineBannerMessage =>
-      'Internet connection nahi hai. Offline mode chal raha hai.';
-
-  @override
-  String get languageLabel => 'Zuban';
-
-  @override
-  String get english => 'English';
-
-  @override
-  String get urdu => 'Urdu (اردو)';
-
-  @override
-  String get romanUrdu => 'Roman Urdu';
-
-  @override
-  String get environmentLabel => 'Environment';
-
-  @override
-  String get apiBaseUrlLabel => 'API Base URL';
-
-  @override
-  String get placeholderScreenContent => 'Yeh feature abhi tayyar ho raha hai.';
-
-  @override
-  String get retry => 'Dobara Koshish Karein';
-
-  @override
-  String get unexpectedError =>
-      'Koi ghair mutawaqqe masla paish aya hai. Baraye meherbani dobara koshish karein.';
+  String get noRecordsFound => 'اس زمرے میں کوئی ریکارڈ موجود نہیں۔';
 }

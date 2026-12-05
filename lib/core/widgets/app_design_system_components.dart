@@ -1,0 +1,374 @@
+import 'package:flutter/material.dart';
+import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
+
+/// Standard Design System Card wrapping [ClinicalCard] with brand styling and screen reader semantics.
+class AppCard extends StatelessWidget {
+  const AppCard({
+    required this.child,
+    this.padding = const EdgeInsets.all(16),
+    this.telemetryState,
+    this.onTap,
+    super.key,
+  });
+
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  final ClinicalTelemetryState? telemetryState;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      container: true,
+      button: onTap != null,
+      child: ClinicalCard(
+        padding: padding,
+        telemetryState: telemetryState,
+        onTap: onTap,
+        child: child,
+      ),
+    );
+  }
+}
+
+/// Standard Design System Section Header with Title, Subtitle, and Optional Action Button.
+class AppSectionHeader extends StatelessWidget {
+  const AppSectionHeader({
+    required this.title,
+    this.subtitle,
+    this.actionLabel,
+    this.onActionPressed,
+    super.key,
+  });
+
+  final String title;
+  final String? subtitle;
+  final String? actionLabel;
+  final VoidCallback? onActionPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Semantics(
+      header: true,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  if (subtitle != null) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle!,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colorScheme.outline,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            if (actionLabel != null && onActionPressed != null)
+              Semantics(
+                button: true,
+                label: actionLabel,
+                child: TextButton(
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(48, 36),
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                  ),
+                  onPressed: onActionPressed,
+                  child: Text(actionLabel!),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Primary Action Button enforcing 48dp minimum touch target and screen reader semantics.
+class AppPrimaryButton extends StatelessWidget {
+  const AppPrimaryButton({
+    required this.onPressed,
+    required this.label,
+    this.icon,
+    this.isLoading = false,
+    this.height = 48,
+    super.key,
+  });
+
+  final VoidCallback? onPressed;
+  final String label;
+  final IconData? icon;
+  final bool isLoading;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final buttonChild = isLoading
+        ? SizedBox(
+            width: 22,
+            height: 22,
+            child: CircularProgressIndicator(
+              strokeWidth: 2.2,
+              color: Theme.of(context).colorScheme.onPrimary,
+            ),
+          )
+        : Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: 20),
+                const SizedBox(width: 8),
+              ],
+              Text(
+                label,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ],
+          );
+
+    return Semantics(
+      button: true,
+      enabled: onPressed != null && !isLoading,
+      label: label,
+      child: SizedBox(
+        height: height,
+        width: double.infinity,
+        child: ElevatedButton(
+          onPressed: isLoading ? null : onPressed,
+          style: ElevatedButton.styleFrom(
+            minimumSize: Size(double.infinity, height),
+          ),
+          child: buttonChild,
+        ),
+      ),
+    );
+  }
+}
+
+/// Secondary Outlined Action Button enforcing 48dp minimum touch target.
+class AppSecondaryButton extends StatelessWidget {
+  const AppSecondaryButton({
+    required this.onPressed,
+    required this.label,
+    this.icon,
+    this.height = 48,
+    super.key,
+  });
+
+  final VoidCallback? onPressed;
+  final String label;
+  final IconData? icon;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      enabled: onPressed != null,
+      label: label,
+      child: SizedBox(
+        height: height,
+        width: double.infinity,
+        child: OutlinedButton(
+          onPressed: onPressed,
+          style: OutlinedButton.styleFrom(
+            minimumSize: Size(double.infinity, height),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: 20),
+                const SizedBox(width: 8),
+              ],
+              Text(
+                label,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Reusable Telemetry Status Badge with accessibility semantics.
+class AppStatusBadge extends StatelessWidget {
+  const AppStatusBadge({
+    required this.label,
+    this.type = ClinicalChipType.normal,
+    super.key,
+  });
+
+  final String label;
+  final ClinicalChipType type;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: '$label status badge',
+      child: ClinicalStatusChip(
+        label: label,
+        type: type,
+      ),
+    );
+  }
+}
+
+/// Human-centered Empty State Placeholder.
+class AppEmptyState extends StatelessWidget {
+  const AppEmptyState({
+    required this.title,
+    required this.description,
+    this.icon = Icons.inbox_rounded,
+    this.actionLabel,
+    this.onActionPressed,
+    super.key,
+  });
+
+  final String title;
+  final String description;
+  final IconData icon;
+  final String? actionLabel;
+  final VoidCallback? onActionPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, size: 56, color: colorScheme.outline.withValues(alpha: 0.5)),
+          const SizedBox(height: 16),
+          Text(
+            title,
+            style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            description,
+            style: textTheme.bodySmall?.copyWith(color: colorScheme.outline),
+            textAlign: TextAlign.center,
+          ),
+          if (actionLabel != null && onActionPressed != null) ...[
+            const SizedBox(height: 18),
+            ElevatedButton(
+              onPressed: onActionPressed,
+              style: ElevatedButton.styleFrom(
+                minimumSize: const Size(160, 48),
+              ),
+              child: Text(actionLabel!),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Human-centered Error State Banner with Retry Action.
+class AppErrorState extends StatelessWidget {
+  const AppErrorState({
+    required this.errorMessage,
+    this.onRetry,
+    super.key,
+  });
+
+  final String errorMessage;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return AppCard(
+      telemetryState: ClinicalTelemetryState.attention,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.error_outline_rounded, color: colorScheme.error, size: 22),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'System Notice',
+                  style: textTheme.titleSmall?.copyWith(
+                    color: colorScheme.error,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            errorMessage,
+            style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurface),
+          ),
+          if (onRetry != null) ...[
+            const SizedBox(height: 12),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                icon: const Icon(Icons.refresh_rounded, size: 18),
+                label: const Text('Retry'),
+                onPressed: onRetry,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Standard Modal Bottom Sheet Container with rounded top corners.
+class AppBottomSheet {
+  const AppBottomSheet._();
+
+  static Future<T?> show<T>({
+    required BuildContext context,
+    required Widget child,
+    bool isScrollControlled = true,
+  }) {
+    return showModalBottomSheet<T>(
+      context: context,
+      isScrollControlled: isScrollControlled,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(ctx).viewInsets.bottom,
+        ),
+        child: child,
+      ),
+    );
+  }
+}

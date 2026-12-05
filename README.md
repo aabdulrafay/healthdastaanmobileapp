@@ -32,7 +32,8 @@ healthdastaanmobileapp/
 │   └── fonts/                     # Bundled Noto Nastaliq Urdu typeface
 ├── docs/
 │   ├── BACKEND_LOCAL.md           # Local backend Docker Compose & emulator connectivity guide
-│   └── DECISIONS.md               # Architectural Decision Records (ADRs)
+│   ├── SECURITY_DECISIONS.md      # Unified Architecture & Security Decision Records (ADRs & SDRs)
+│   └── MobileApp_Full_Details&Current_State.md# Mobile application current state documentation
 ├── env/
 │   ├── dev.example.json           # Template for dev environment (uses 10.0.2.2:3000)
 │   ├── staging.example.json       # Template for staging QA environment
@@ -179,3 +180,8 @@ To prevent accidental credential leaks into version control:
    storeFile=<PATH_TO_KEYSTORE>
    ```
 3. For CI environments, supply credentials via GitHub Secrets (e.g., `ANDROID_KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`).
+
+---
+
+## Security Architecture & Policies
+All developers and agents must read and strictly adhere to [docs/SECURITY_DECISIONS.md](docs/SECURITY_DECISIONS.md) before making changes touching auth, network, storage, permissions, builds, or health data.

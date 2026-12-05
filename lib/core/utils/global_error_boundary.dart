@@ -1,7 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:healthdastaan/core/error/app_exception.dart';
 
 /// Global error boundary catching uncaught widget build errors
-/// and displaying a graceful fallback recovery screen.
+/// and displaying a graceful fallback recovery screen without leaking sensitive stack traces.
 class GlobalErrorBoundary extends StatefulWidget {
   const GlobalErrorBoundary({
     required this.child,
@@ -23,8 +25,12 @@ class _GlobalErrorBoundaryState extends State<GlobalErrorBoundary> {
     final originalOnError = FlutterError.onError;
     FlutterError.onError = (details) {
       if (mounted) {
-        setState(() {
-          _errorDetails = details;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            setState(() {
+              _errorDetails = details;
+            });
+          }
         });
       }
       originalOnError?.call(details);
@@ -35,6 +41,18 @@ class _GlobalErrorBoundaryState extends State<GlobalErrorBoundary> {
     setState(() {
       _errorDetails = null;
     });
+  }
+
+  String _sanitizeErrorMessage(FlutterErrorDetails details) {
+    if (kDebugMode) {
+      return details.exceptionAsString();
+    }
+    final exception = details.exception;
+    if (exception is AppException) {
+      final reqId = exception.requestId != null ? ' (Request ID: ${exception.requestId})' : '';
+      return 'An application error occurred$reqId. Please reload the screen.';
+    }
+    return 'An unexpected clinical application error occurred. Please reload the screen.';
   }
 
   @override
@@ -67,7 +85,7 @@ class _GlobalErrorBoundaryState extends State<GlobalErrorBoundary> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      details.exceptionAsString(),
+                      _sanitizeErrorMessage(details),
                       style: const TextStyle(
                         fontSize: 13,
                         color: Colors.black54,

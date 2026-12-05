@@ -96,7 +96,6 @@ abstract class AppLocalizations {
   static const List<Locale> supportedLocales = <Locale>[
     Locale('en'),
     Locale('ur'),
-    Locale.fromSubtags(languageCode: 'ur', scriptCode: 'Latn'),
   ];
 
   /// The title of the application
@@ -260,6 +259,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'An unexpected error occurred. Please try again.'**
   String get unexpectedError;
+
+  /// No description provided for @phrTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal Health Record'**
+  String get phrTitle;
+
+  /// No description provided for @vitalsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vitals & Biometrics'**
+  String get vitalsTitle;
+
+  /// No description provided for @addVital.
+  ///
+  /// In en, this message translates to:
+  /// **'Log Vital Sign'**
+  String get addVital;
+
+  /// No description provided for @conditionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Conditions & Diagnoses'**
+  String get conditionsTitle;
+
+  /// No description provided for @addCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Condition'**
+  String get addCondition;
+
+  /// No description provided for @medicationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prescriptions & Medications'**
+  String get medicationsTitle;
+
+  /// No description provided for @addMedication.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Medication'**
+  String get addMedication;
+
+  /// No description provided for @allergiesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allergies & Intolerances'**
+  String get allergiesTitle;
+
+  /// No description provided for @addAllergy.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Allergy'**
+  String get addAllergy;
+
+  /// No description provided for @documentsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical Documents & Reports'**
+  String get documentsTitle;
+
+  /// No description provided for @uploadDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload Document'**
+  String get uploadDocument;
+
+  /// No description provided for @patientProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Patient Demographics Profile'**
+  String get patientProfileTitle;
+
+  /// No description provided for @noRecordsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No records found in this category.'**
+  String get noRecordsFound;
 }
 
 class _AppLocalizationsDelegate
@@ -280,18 +357,6 @@ class _AppLocalizationsDelegate
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
-  // Lookup logic when language+script codes are specified.
-  switch (locale.languageCode) {
-    case 'ur':
-      {
-        switch (locale.scriptCode) {
-          case 'Latn':
-            return AppLocalizationsUrLatn();
-        }
-        break;
-      }
-  }
-
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
     case 'en':

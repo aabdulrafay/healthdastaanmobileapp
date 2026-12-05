@@ -14,21 +14,13 @@ class AppConfig {
     const rawEnv = String.fromEnvironment('ENV_NAME', defaultValue: 'dev');
     final environment = AppEnvironment.fromString(rawEnv);
 
-    // Default base URL fallback based on environment
-    final defaultUrl = switch (environment) {
-      AppEnvironment.dev => 'http://10.0.2.2:3000/v1',
-      AppEnvironment.staging => 'https://staging-api.healthdastaan.com/v1',
-      AppEnvironment.prod => 'https://api.healthdastaan.com/v1',
-    };
+    // Default base URL pointing to official production API gateway endpoint https://api.healthdastaan.com/v1
+    const defaultUrl = 'https://api.healthdastaan.com/v1';
 
     const rawBaseUrl = String.fromEnvironment('API_BASE_URL');
     final apiBaseUrl = rawBaseUrl.isNotEmpty ? rawBaseUrl : defaultUrl;
 
-    final appName = switch (environment) {
-      AppEnvironment.dev => 'HealthDastaan Dev',
-      AppEnvironment.staging => 'HealthDastaan Staging',
-      AppEnvironment.prod => 'HealthDastaan',
-    };
+    const appName = 'HealthDastaan';
 
     return AppConfig(
       environment: environment,

@@ -42,12 +42,12 @@ android {
         create("dev") {
             dimension = "default"
             applicationIdSuffix = ".dev"
-            resValue("string", "app_name", "HealthDastaan Dev")
+            resValue("string", "app_name", "HealthDastaan")
         }
         create("staging") {
             dimension = "default"
             applicationIdSuffix = ".staging"
-            resValue("string", "app_name", "HealthDastaan Staging")
+            resValue("string", "app_name", "HealthDastaan")
         }
         create("prod") {
             dimension = "default"

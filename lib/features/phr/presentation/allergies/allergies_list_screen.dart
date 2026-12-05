@@ -10,6 +10,117 @@ import 'package:healthdastaan/features/phr/application/allergies_controller.dart
 class AllergiesListScreen extends ConsumerWidget {
   const AllergiesListScreen({super.key});
 
+  Future<void> _showAddAllergyDialog(BuildContext context, WidgetRef ref) async {
+    final formKey = GlobalKey<FormState>();
+    final substanceCtrl = TextEditingController();
+    final codeCtrl = TextEditingController(text: '91936005');
+    final reactionCtrl = TextEditingController();
+    var category = 'medication';
+    var type = 'allergy';
+    var criticality = 'high';
+    var severity = 'moderate';
+
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setState) => AlertDialog(
+          title: const Text('Record Allergy / Intolerance'),
+          content: SingleChildScrollView(
+            child: Form(
+              key: formKey,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextFormField(
+                    controller: substanceCtrl,
+                    decoration: const InputDecoration(labelText: 'Substance (e.g. Penicillin)'),
+                    validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
+                  ),
+                  const SizedBox(height: 10),
+                  TextFormField(
+                    controller: codeCtrl,
+                    decoration: const InputDecoration(labelText: 'SNOMED / Code'),
+                    validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
+                  ),
+                  const SizedBox(height: 10),
+                  DropdownButtonFormField<String>(
+                    initialValue: category,
+                    decoration: const InputDecoration(labelText: 'Category'),
+                    items: const [
+                      DropdownMenuItem(value: 'medication', child: Text('Medication')),
+                      DropdownMenuItem(value: 'food', child: Text('Food')),
+                      DropdownMenuItem(value: 'environment', child: Text('Environment')),
+                      DropdownMenuItem(value: 'biologic', child: Text('Biologic')),
+                    ],
+                    onChanged: (v) => setState(() => category = v ?? 'medication'),
+                  ),
+                  const SizedBox(height: 10),
+                  DropdownButtonFormField<String>(
+                    initialValue: type,
+                    decoration: const InputDecoration(labelText: 'Type'),
+                    items: const [
+                      DropdownMenuItem(value: 'allergy', child: Text('Allergy')),
+                      DropdownMenuItem(value: 'intolerance', child: Text('Intolerance')),
+                    ],
+                    onChanged: (v) => setState(() => type = v ?? 'allergy'),
+                  ),
+                  const SizedBox(height: 10),
+                  DropdownButtonFormField<String>(
+                    initialValue: criticality,
+                    decoration: const InputDecoration(labelText: 'Criticality'),
+                    items: const [
+                      DropdownMenuItem(value: 'high', child: Text('High')),
+                      DropdownMenuItem(value: 'low', child: Text('Low')),
+                      DropdownMenuItem(value: 'unable_to_assess', child: Text('Unable to Assess')),
+                    ],
+                    onChanged: (v) => setState(() => criticality = v ?? 'high'),
+                  ),
+                  const SizedBox(height: 10),
+                  DropdownButtonFormField<String>(
+                    initialValue: severity,
+                    decoration: const InputDecoration(labelText: 'Severity'),
+                    items: const [
+                      DropdownMenuItem(value: 'mild', child: Text('Mild')),
+                      DropdownMenuItem(value: 'moderate', child: Text('Moderate')),
+                      DropdownMenuItem(value: 'severe', child: Text('Severe')),
+                    ],
+                    onChanged: (v) => setState(() => severity = v ?? 'moderate'),
+                  ),
+                  const SizedBox(height: 10),
+                  TextFormField(
+                    controller: reactionCtrl,
+                    decoration: const InputDecoration(labelText: 'Reaction (optional)'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Cancel')),
+            ElevatedButton(
+              onPressed: () {
+                if (formKey.currentState!.validate()) Navigator.of(ctx).pop(true);
+              },
+              child: const Text('Save'),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (saved == true) {
+      await ref.read(allergiesControllerProvider.notifier).createAllergy(
+            substanceCode: codeCtrl.text.trim(),
+            substanceDisplay: substanceCtrl.text.trim(),
+            category: category,
+            type: type,
+            criticality: criticality,
+            severity: severity,
+            reaction: reactionCtrl.text.trim().isEmpty ? null : reactionCtrl.text.trim(),
+          );
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final allergiesAsync = ref.watch(allergiesControllerProvider);
@@ -20,6 +131,11 @@ class AllergiesListScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Allergies & Intolerances'),
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => _showAddAllergyDialog(context, ref),
+        icon: const Icon(Icons.add_rounded),
+        label: const Text('Add Allergy'),
       ),
       body: RefreshIndicator(
         onRefresh: () => ref.read(allergiesControllerProvider.notifier).refresh(),

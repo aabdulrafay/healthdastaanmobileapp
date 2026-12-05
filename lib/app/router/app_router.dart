@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/app/router/auth_guard.dart';
+import 'package:healthdastaan/features/auth/presentation/awaiting_approval_screen.dart';
 import 'package:healthdastaan/features/auth/presentation/forgot_password_screen.dart';
 import 'package:healthdastaan/features/auth/presentation/login_screen.dart';
 import 'package:healthdastaan/features/auth/presentation/register_practitioner_screen.dart';
@@ -14,6 +15,8 @@ import 'package:healthdastaan/features/consent/presentation/consent_detail_scree
 import 'package:healthdastaan/features/consent/presentation/grant_consent_screen.dart';
 import 'package:healthdastaan/features/consent/presentation/my_consents_screen.dart';
 import 'package:healthdastaan/features/consent/presentation/received_consents_screen.dart';
+import 'package:healthdastaan/features/consent/presentation/shared_patient_summary_screen.dart';
+import 'package:healthdastaan/features/consent/presentation/shared_patients_screen.dart';
 import 'package:healthdastaan/features/home/presentation/book_of_life_tab_screen.dart';
 import 'package:healthdastaan/features/home/presentation/doctors_tab_screen.dart';
 import 'package:healthdastaan/features/home/presentation/home_shell_screen.dart';
@@ -24,6 +27,7 @@ import 'package:healthdastaan/features/onboarding/presentation/onboarding_screen
 import 'package:healthdastaan/features/onboarding/presentation/splash_screen.dart';
 import 'package:healthdastaan/features/phr/presentation/allergies/allergies_list_screen.dart';
 import 'package:healthdastaan/features/phr/presentation/conditions/conditions_list_screen.dart';
+import 'package:healthdastaan/features/phr/presentation/contacts/emergency_contacts_screen.dart';
 import 'package:healthdastaan/features/phr/presentation/documents/documents_list_screen.dart';
 import 'package:healthdastaan/features/phr/presentation/documents/upload_document_screen.dart';
 import 'package:healthdastaan/features/phr/presentation/medications/medications_list_screen.dart';
@@ -181,12 +185,45 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const GrantConsentScreen(),
       ),
       GoRoute(
+        path: '/phr/contacts',
+        name: 'phrContacts',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const EmergencyContactsScreen(),
+      ),
+      GoRoute(
+        path: '/shared/patients',
+        name: 'sharedPatients',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const SharedPatientsScreen(),
+      ),
+      GoRoute(
+        path: '/shared/patient-summary',
+        name: 'sharedPatientSummary',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => SharedPatientSummaryScreen(
+          patientId: state.uri.queryParameters['patientId'] ?? '',
+          patientName: state.uri.queryParameters['name'],
+        ),
+      ),
+      GoRoute(
+        path: '/auth/awaiting-approval',
+        name: 'awaitingApproval',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => AwaitingApprovalScreen(
+          message: state.uri.queryParameters['message'],
+          isRejected: state.uri.queryParameters['rejected'] == 'true',
+        ),
+      ),
+      GoRoute(
         path: '/consent/detail',
         name: 'consentDetail',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) {
-          final consent = state.extra! as ConsentModel;
-          return ConsentDetailScreen(consent: consent);
+          final extra = state.extra;
+          if (extra is ConsentModel) {
+            return ConsentDetailScreen(consent: extra);
+          }
+          return const MyConsentsScreen();
         },
       ),
       GoRoute(

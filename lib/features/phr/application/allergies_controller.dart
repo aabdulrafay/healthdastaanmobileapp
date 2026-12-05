@@ -26,6 +26,9 @@ class AllergiesController extends AsyncNotifier<PhrPaginatedList<AllergyModel>> 
     required String substanceDisplay,
     String clinicalStatus = 'active',
     String severity = 'moderate',
+    String? category,
+    String? type,
+    String? criticality,
     String? reaction,
   }) async {
     final repository = ref.read<PhrRepository>(phrRepositoryProvider);
@@ -34,6 +37,9 @@ class AllergiesController extends AsyncNotifier<PhrPaginatedList<AllergyModel>> 
       substanceDisplay: substanceDisplay,
       clinicalStatus: clinicalStatus,
       severity: severity,
+      category: category,
+      type: type,
+      criticality: criticality,
       reaction: reaction,
     );
     await refresh();

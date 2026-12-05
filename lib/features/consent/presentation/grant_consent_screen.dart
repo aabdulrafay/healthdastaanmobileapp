@@ -4,9 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
 import 'package:healthdastaan/core/error/app_exception.dart';
-import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
+import 'package:healthdastaan/core/widgets/app_design_system_components.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 import 'package:healthdastaan/features/consent/application/grant_consent_controller.dart';
+import 'package:healthdastaan/features/consent/application/shared_patients_controller.dart';
 import 'package:intl/intl.dart';
 
 /// Form screen allowing patients to grant time-bound and purpose-restricted clinical consent.
@@ -26,50 +27,12 @@ class _GrantConsentScreenState extends ConsumerState<GrantConsentScreen> {
   String? _selectedGranteeName;
 
   String _dataType = 'all';
+  String _accessType = 'read';
   String _purpose = 'treatment';
-  DateTime _periodEnd = DateTime.now().add(const Duration(days: 365));
+  DateTime _periodEnd = DateTime.now().add(const Duration(days: 7));
   final _notesController = TextEditingController();
 
   String? _errorMessage;
-
-  // Preset list of verified practitioners and facilities for instant selection
-  static const List<Map<String, String>> _presetGrantees = [
-    {
-      'id': '550e8400-e29b-41d4-a716-446655440000',
-      'type': 'practitioner',
-      'name': 'Dr. Zahid Hussain',
-      'subtitle': 'Cardiologist • PMDC-12345',
-      'initials': 'ZH',
-    },
-    {
-      'id': '612e8400-e29b-41d4-a716-446655441111',
-      'type': 'practitioner',
-      'name': 'Dr. Fatima Rehman',
-      'subtitle': 'Clinical Psychiatrist • PMDC-67890',
-      'initials': 'FR',
-    },
-    {
-      'id': '723e8400-e29b-41d4-a716-446655442222',
-      'type': 'practitioner',
-      'name': 'Dr. Ali Hassan',
-      'subtitle': 'General Physician • PMDC-54321',
-      'initials': 'AH',
-    },
-    {
-      'id': 'a8f1023c-9912-402a-9811-19d882049182',
-      'type': 'organization',
-      'name': 'General Hospital & Diagnostic Center',
-      'subtitle': 'Healthcare Facility • HOSP-001',
-      'initials': 'GH',
-    },
-    {
-      'id': 'b9f2023c-9912-402a-9811-19d882049183',
-      'type': 'organization',
-      'name': 'Shifa Clinical Care Institute',
-      'subtitle': 'Specialist Hospital • HOSP-002',
-      'initials': 'SC',
-    },
-  ];
 
   @override
   void dispose() {
@@ -92,9 +55,40 @@ class _GrantConsentScreenState extends ConsumerState<GrantConsentScreen> {
   }
 
   void _showGranteeSearchModal() {
-    final searchController = TextEditingController();
-    var filtered = List<Map<String, String>>.from(_presetGrantees.where((e) => e['type'] == _granteeType));
+    if (_granteeType == 'organization') {
+      final orgIdCtrl = TextEditingController(text: _granteeIdController.text);
+      unawaited(
+        showDialog<void>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: const Text('Enter Organization ID'),
+            content: TextField(
+              controller: orgIdCtrl,
+              decoration: const InputDecoration(
+                labelText: 'Verified Organization UUID',
+                hintText: 'e.g. 550e8400-e29b-41d4-a716-446655440000',
+              ),
+            ),
+            actions: [
+              TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Cancel')),
+              ElevatedButton(
+                onPressed: () {
+                  setState(() {
+                    _granteeIdController.text = orgIdCtrl.text.trim();
+                    _selectedGranteeName = orgIdCtrl.text.trim();
+                  });
+                  Navigator.of(ctx).pop();
+                },
+                child: const Text('Select'),
+              ),
+            ],
+          ),
+        ),
+      );
+      return;
+    }
 
+    final searchController = TextEditingController();
     unawaited(
       showModalBottomSheet<void>(
         context: context,
@@ -103,91 +97,94 @@ class _GrantConsentScreenState extends ConsumerState<GrantConsentScreen> {
           borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         ),
         builder: (modalCtx) {
-          return StatefulBuilder(
-            builder: (ctx, setModalState) {
-              return Padding(
-                padding: EdgeInsets.only(
-                  top: 20,
-                  left: 20,
-                  right: 20,
-                  bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          return Consumer(
+            builder: (ctx, modalRef, _) {
+              final dirAsync = modalRef.watch(directoryPractitionersProvider);
+              return StatefulBuilder(
+                builder: (ctx, setModalState) {
+                  return Padding(
+                    padding: EdgeInsets.only(
+                      top: 20,
+                      left: 20,
+                      right: 20,
+                      bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          _granteeType == 'practitioner' ? 'Select Doctor / Practitioner' : 'Select Facility / Hospital',
-                          style: Theme.of(ctx).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'Select Approved Doctor',
+                              style: Theme.of(ctx).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                            ),
+                            IconButton(
+                              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                              icon: const Icon(Icons.close_rounded),
+                              onPressed: () => Navigator.of(ctx).pop(),
+                            ),
+                          ],
                         ),
-                        IconButton(
-                          icon: const Icon(Icons.close_rounded),
-                          onPressed: () => Navigator.of(ctx).pop(),
+                        const SizedBox(height: 12),
+                        TextField(
+                          controller: searchController,
+                          decoration: const InputDecoration(
+                            hintText: 'Search by Doctor name or specialty...',
+                            prefixIcon: Icon(Icons.search_rounded),
+                          ),
+                          onChanged: (_) => setModalState(() {}),
+                        ),
+                        const SizedBox(height: 16),
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxHeight: 280),
+                          child: dirAsync.when(
+                            loading: () => const Center(child: CircularProgressIndicator()),
+                            error: (err, _) => AppErrorState(
+                              errorMessage: 'Could not load doctor directory: $err',
+                              onRetry: () => modalRef.invalidate(directoryPractitionersProvider),
+                            ),
+                            data: (practitioners) {
+                              final q = searchController.text.toLowerCase().trim();
+                              final filtered = practitioners.where((p) {
+                                if (q.isEmpty) return true;
+                                return p.fullName.toLowerCase().contains(q) ||
+                                    p.category.toLowerCase().contains(q);
+                              }).toList();
+                              if (filtered.isEmpty) {
+                                return const Padding(
+                                  padding: EdgeInsets.all(24),
+                                  child: Center(child: Text('No approved practitioners found.')),
+                                );
+                              }
+                              return ListView.builder(
+                                shrinkWrap: true,
+                                itemCount: filtered.length,
+                                itemBuilder: (ctx, index) {
+                                  final item = filtered[index];
+                                  return ListTile(
+                                    minVerticalPadding: 12,
+                                    title: Text(item.fullName, style: const TextStyle(fontWeight: FontWeight.w700)),
+                                    subtitle: Text('${item.category} • ${item.registrationNumber ?? 'Verified'}'),
+                                    trailing: const Icon(Icons.chevron_right_rounded),
+                                    onTap: () {
+                                      setState(() {
+                                        _granteeIdController.text = item.id;
+                                        _selectedGranteeName = item.fullName;
+                                      });
+                                      Navigator.of(ctx).pop();
+                                    },
+                                  );
+                                },
+                              );
+                            },
+                          ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: searchController,
-                      decoration: InputDecoration(
-                        hintText: _granteeType == 'practitioner' ? 'Search by Doctor name or specialty...' : 'Search by Facility name...',
-                        prefixIcon: const Icon(Icons.search_rounded),
-                      ),
-                      onChanged: (query) {
-                        setModalState(() {
-                          filtered = _presetGrantees.where((e) {
-                            final matchType = e['type'] == _granteeType;
-                            final matchQuery = e['name']!.toLowerCase().contains(query.toLowerCase()) ||
-                                e['subtitle']!.toLowerCase().contains(query.toLowerCase());
-                            return matchType && matchQuery;
-                          }).toList();
-                        });
-                      },
-                    ),
-                    const SizedBox(height: 16),
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxHeight: 280),
-                      child: filtered.isEmpty
-                          ? Padding(
-                              padding: const EdgeInsets.all(24),
-                              child: Center(
-                                child: Text(
-                                  'No matching ${_granteeType == 'practitioner' ? 'practitioners' : 'facilities'} found.',
-                                  style: Theme.of(ctx).textTheme.bodyMedium?.copyWith(
-                                        color: Theme.of(ctx).colorScheme.outline,
-                                      ),
-                                ),
-                              ),
-                            )
-                          : ListView.builder(
-                              shrinkWrap: true,
-                              itemCount: filtered.length,
-                              itemBuilder: (ctx, index) {
-                                final item = filtered[index];
-                                return ListTile(
-                                  leading: ClinicalAvatarImage(
-                                    initials: item['initials']!,
-                                    size: 40,
-                                  ),
-                                  title: Text(item['name']!, style: const TextStyle(fontWeight: FontWeight.w700)),
-                                  subtitle: Text(item['subtitle']!),
-                                  trailing: const Icon(Icons.chevron_right_rounded),
-                                  onTap: () {
-                                    setState(() {
-                                      _granteeIdController.text = item['id']!;
-                                      _selectedGranteeName = item['name'];
-                                    });
-                                    Navigator.of(ctx).pop();
-                                  },
-                                );
-                              },
-                            ),
-                    ),
-                  ],
-                ),
+                  );
+                },
               );
             },
           );
@@ -208,6 +205,7 @@ class _GrantConsentScreenState extends ConsumerState<GrantConsentScreen> {
             granteeType: _granteeType,
             granteeId: _granteeIdController.text.trim(),
             dataType: _dataType,
+            accessType: _accessType,
             purpose: _purpose,
             periodEnd: _periodEnd.toIso8601String(),
             notes: _notesController.text.trim(),
@@ -399,14 +397,33 @@ class _GrantConsentScreenState extends ConsumerState<GrantConsentScreen> {
                 items: const [
                   DropdownMenuItem(value: 'all', child: Text('All Clinical Records')),
                   DropdownMenuItem(value: 'vitals', child: Text('Vital Signs & Telemetry')),
+                  DropdownMenuItem(value: 'allergies', child: Text('Allergies & Intolerances')),
                   DropdownMenuItem(value: 'conditions', child: Text('Diagnoses & Active Conditions')),
-                  DropdownMenuItem(value: 'medications', child: Text('Prescribed Medications')),
+                  DropdownMenuItem(value: 'medications', child: Text('Medications')),
                   DropdownMenuItem(value: 'labs', child: Text('Laboratory Diagnostic Reports')),
                   DropdownMenuItem(value: 'documents', child: Text('Clinical Attachments')),
                   DropdownMenuItem(value: 'mental_health', child: Text('Mental Health Screening')),
                 ],
                 onChanged: (val) {
                   if (val != null) setState(() => _dataType = val);
+                },
+              ),
+              const SizedBox(height: 18),
+
+              // 3b. Access Type (Read vs Write)
+              DropdownButtonFormField<String>(
+                isExpanded: true,
+                initialValue: _accessType,
+                decoration: const InputDecoration(
+                  labelText: 'Access Type',
+                  prefixIcon: Icon(Icons.lock_open_outlined),
+                ),
+                items: const [
+                  DropdownMenuItem(value: 'read', child: Text('Read Only (View Records)')),
+                  DropdownMenuItem(value: 'write', child: Text('Write (Submit Clinic Records)')),
+                ],
+                onChanged: (val) {
+                  if (val != null) setState(() => _accessType = val);
                 },
               ),
               const SizedBox(height: 18),

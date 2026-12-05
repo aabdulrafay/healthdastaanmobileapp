@@ -209,6 +209,32 @@ class ProfileTabScreen extends ConsumerWidget {
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: () => context.push('/consent/access-log'),
                   ),
+                  const Divider(height: 1),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(Icons.contact_emergency_outlined, color: vitality.brandAccent),
+                    title: const Text('Emergency Contacts (ICE)', style: TextStyle(fontWeight: FontWeight.w700)),
+                    subtitle: const Text('Manage emergency contacts included in your FHIR profile'),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => context.push('/phr/contacts'),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(Icons.translate_rounded, color: vitality.brandPrimary),
+                    title: const Text('Language / زبان', style: TextStyle(fontWeight: FontWeight.w700)),
+                    subtitle: Text(ref.watch(localeProvider).languageCode == 'ur' ? 'اردو (RTL)' : 'English (LTR)'),
+                    trailing: SegmentedButton<String>(
+                      segments: const [
+                        ButtonSegment(value: 'en', label: Text('EN')),
+                        ButtonSegment(value: 'ur', label: Text('اردو')),
+                      ],
+                      selected: {ref.watch(localeProvider).languageCode},
+                      onSelectionChanged: (sel) {
+                        ref.read(localeProvider.notifier).locale = Locale(sel.first);
+                      },
+                    ),
+                  ),
                 ],
               ),
             ),

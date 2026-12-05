@@ -3,7 +3,9 @@ import 'package:healthdastaan/features/phr/data/models/allergy_model.dart';
 import 'package:healthdastaan/features/phr/data/models/condition_model.dart';
 import 'package:healthdastaan/features/phr/data/models/document_reference_model.dart';
 import 'package:healthdastaan/features/phr/data/models/medication_request_model.dart';
+import 'package:healthdastaan/features/phr/data/models/medication_statement_model.dart';
 import 'package:healthdastaan/features/phr/data/models/observation_model.dart';
+import 'package:healthdastaan/features/phr/data/models/patient_contact_model.dart';
 import 'package:healthdastaan/features/phr/data/models/patient_identifier_model.dart';
 import 'package:healthdastaan/features/phr/data/models/patient_profile_model.dart';
 import 'package:healthdastaan/features/phr/data/models/phr_meta_model.dart';
@@ -144,7 +146,15 @@ class PhrRepositoryImpl implements PhrRepository {
   }
 
   @override
-  Future<MedicationRequestModel> createMedicationRequest({
+  Future<PhrPaginatedList<MedicationStatementModel>> getMedicationStatements({
+    int page = 1,
+    int limit = 20,
+  }) {
+    return remoteDataSource.getMedicationStatements(page: page, limit: limit);
+  }
+
+  @override
+  Future<MedicationStatementModel> createMedicationStatement({
     required String code,
     required String codeDisplay,
     String? dosageText,
@@ -155,9 +165,50 @@ class PhrRepositoryImpl implements PhrRepository {
       'codeDisplay': codeDisplay,
       if (dosageText != null && dosageText.isNotEmpty) 'dosageText': dosageText,
       'status': status,
-      'authoredOn': DateTime.now().toIso8601String(),
     };
-    return remoteDataSource.createMedicationRequest(body);
+    return remoteDataSource.createMedicationStatement(body);
+  }
+
+  @override
+  Future<List<PatientContactModel>> getContacts() {
+    return remoteDataSource.getContacts();
+  }
+
+  @override
+  Future<PatientContactModel> createContact({
+    required String name,
+    required String relationship,
+    required String phone,
+  }) {
+    return remoteDataSource.createContact({
+      'name': name.trim(),
+      'relationship': relationship.trim(),
+      'phone': phone.trim(),
+    });
+  }
+
+  @override
+  Future<PatientContactModel> updateContact({
+    required String id,
+    String? name,
+    String? relationship,
+    String? phone,
+  }) {
+    return remoteDataSource.updateContact(id, {
+      if (name != null && name.trim().isNotEmpty) 'name': name.trim(),
+      if (relationship != null && relationship.trim().isNotEmpty) 'relationship': relationship.trim(),
+      if (phone != null && phone.trim().isNotEmpty) 'phone': phone.trim(),
+    });
+  }
+
+  @override
+  Future<void> deleteContact(String id) {
+    return remoteDataSource.deleteContact(id);
+  }
+
+  @override
+  Future<Map<String, dynamic>> exportFhirEverything() {
+    return remoteDataSource.exportFhirEverything();
   }
 
   @override
@@ -174,6 +225,9 @@ class PhrRepositoryImpl implements PhrRepository {
     required String substanceDisplay,
     String clinicalStatus = 'active',
     String severity = 'moderate',
+    String? category,
+    String? type,
+    String? criticality,
     String? reaction,
   }) {
     final body = <String, dynamic>{
@@ -181,6 +235,9 @@ class PhrRepositoryImpl implements PhrRepository {
       'substanceDisplay': substanceDisplay,
       'clinicalStatus': clinicalStatus,
       'severity': severity,
+      if (category != null && category.isNotEmpty) 'category': category,
+      if (type != null && type.isNotEmpty) 'type': type,
+      if (criticality != null && criticality.isNotEmpty) 'criticality': criticality,
       if (reaction != null && reaction.isNotEmpty) 'reaction': reaction,
     };
     return remoteDataSource.createAllergy(body);

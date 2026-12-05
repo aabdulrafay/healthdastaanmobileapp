@@ -15,6 +15,7 @@ class ConsentModel {
     required this.status,
     required this.periodStart,
     required this.periodEnd,
+    this.accessType = 'read',
     this.grantedAt,
     this.withdrawnAt,
     this.withdrawnReason,
@@ -37,6 +38,7 @@ class ConsentModel {
       granteeType: (json['granteeType'] ?? json['grantee_type'])?.toString() ?? 'practitioner',
       granteeId: (json['granteeId'] ?? json['grantee_id'])?.toString() ?? '',
       dataType: (json['dataType'] ?? json['data_type'])?.toString() ?? 'all',
+      accessType: (json['accessType'] ?? json['access_type'])?.toString() ?? 'read',
       purpose: json['purpose']?.toString() ?? 'treatment',
       status: json['status']?.toString() ?? 'active',
       periodStart: (json['periodStart'] ?? json['period_start'])?.toString() ?? '',
@@ -57,6 +59,7 @@ class ConsentModel {
   final String granteeType;
   final String granteeId;
   final String dataType;
+  final String accessType;
   final String purpose;
   final String status;
   final String periodStart;

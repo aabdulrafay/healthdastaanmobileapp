@@ -3,6 +3,8 @@ import 'package:healthdastaan/features/consent/data/consent_remote_data_source.d
 import 'package:healthdastaan/features/consent/data/models/access_log_model.dart';
 import 'package:healthdastaan/features/consent/data/models/consent_meta_model.dart';
 import 'package:healthdastaan/features/consent/data/models/consent_model.dart';
+import 'package:healthdastaan/features/consent/data/models/directory_practitioner_model.dart';
+import 'package:healthdastaan/features/consent/data/models/shared_patient_model.dart';
 import 'package:healthdastaan/features/consent/domain/consent_repository.dart';
 
 /// Implementation of [ConsentRepository] wiring remote APIs with domain requirements.
@@ -18,6 +20,7 @@ class ConsentRepositoryImpl implements ConsentRepository {
     required String dataType,
     required String purpose,
     required String periodEnd,
+    String accessType = 'read',
     String? periodStart,
     String? notes,
   }) {
@@ -25,6 +28,7 @@ class ConsentRepositoryImpl implements ConsentRepository {
       'granteeType': granteeType,
       'granteeId': granteeId.trim(),
       'dataType': dataType,
+      'accessType': accessType,
       'purpose': purpose,
       'periodEnd': periodEnd,
       if (periodStart?.isNotEmpty ?? false) 'periodStart': periodStart,
@@ -90,6 +94,27 @@ class ConsentRepositoryImpl implements ConsentRepository {
       page: page,
       limit: limit,
     );
+  }
+
+  @override
+  Future<List<DirectoryPractitionerModel>> getDirectoryPractitioners({
+    String? search,
+    String? category,
+  }) {
+    return _remoteDataSource.getDirectoryPractitioners(
+      search: search,
+      category: category,
+    );
+  }
+
+  @override
+  Future<List<SharedPatientModel>> getSharedPatients() {
+    return _remoteDataSource.getSharedPatients();
+  }
+
+  @override
+  Future<SharedPatientSummaryModel> getSharedPatientSummary(String patientId) {
+    return _remoteDataSource.getSharedPatientSummary(patientId);
   }
 }
 

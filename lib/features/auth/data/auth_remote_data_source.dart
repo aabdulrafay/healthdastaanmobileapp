@@ -60,25 +60,17 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     }
   }
 
+  static final _uuidRegex = RegExp(
+    r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
+  );
+
   @override
   Future<String> registerPatient(RegisterPatientRequest request) async {
     try {
-      late Response<Map<String, dynamic>> response;
-      try {
-        response = await dio.post<Map<String, dynamic>>(
-          '/auth/register/patient',
-          data: request.toJson(),
-        );
-      } on DioException catch (e) {
-        if (e.response?.statusCode == 404) {
-          response = await dio.post<Map<String, dynamic>>(
-            '/auth/register',
-            data: request.toJson(),
-          );
-        } else {
-          rethrow;
-        }
-      }
+      final response = await dio.post<Map<String, dynamic>>(
+        '/auth/register/patient',
+        data: request.toJson(),
+      );
 
       final body = response.data;
       final payloadData = (body?['data'] is Map<String, dynamic>)
@@ -111,25 +103,10 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   @override
   Future<String> registerPractitioner(RegisterPractitionerRequest request) async {
     try {
-      late Response<Map<String, dynamic>> response;
-      try {
-        response = await dio.post<Map<String, dynamic>>(
-          '/auth/register/practitioner',
-          data: request.toJson(),
-        );
-      } on DioException catch (e) {
-        if (e.response?.statusCode == 404) {
-          response = await dio.post<Map<String, dynamic>>(
-            '/auth/register',
-            data: {
-              ...request.toJson(),
-              'role': 'practitioner',
-            },
-          );
-        } else {
-          rethrow;
-        }
-      }
+      final response = await dio.post<Map<String, dynamic>>(
+        '/auth/register/practitioner',
+        data: request.toJson(),
+      );
 
       final body = response.data;
       final payloadData = (body?['data'] is Map<String, dynamic>)
@@ -166,10 +143,12 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     String purpose = 'verify_account',
   }) async {
     try {
+      final trimmed = userId.trim();
+      final isUuid = _uuidRegex.hasMatch(trimmed);
       await dio.post<Map<String, dynamic>>(
         '/auth/verify-otp',
         data: {
-          'userId': userId,
+          if (isUuid) 'userId': trimmed else 'identifier': trimmed,
           'code': code.trim(),
           'purpose': purpose,
         },
@@ -187,32 +166,17 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     String? identifier,
   }) async {
     try {
-      try {
-        await dio.post<Map<String, dynamic>>(
-          '/auth/resend-otp',
-          data: {
-            'userId': userId,
-            if (identifier != null && identifier.trim().isNotEmpty)
-              'identifier': identifier.trim(),
-          },
-        );
-      } on DioException catch (e) {
-        if (e.response?.statusCode == 404) {
-          if (identifier != null && identifier.trim().isNotEmpty) {
-            try {
-              await forgotPassword(identifier: identifier.trim());
-              return;
-            } on Object catch (_) {
-              // Fall through to informative exception below
-            }
-          }
-          throw const ApiException(
-            message: 'Verification code is valid for 10 minutes. If you did not receive it, please ensure your email/phone is correct or retry registration.',
-            statusCode: 404,
-          );
-        }
-        rethrow;
-      }
+      final targetIdentifier = (identifier != null && identifier.trim().isNotEmpty)
+          ? identifier.trim()
+          : userId.trim();
+      await dio.post<Map<String, dynamic>>(
+        '/auth/resend-otp',
+        data: {
+          if (_uuidRegex.hasMatch(userId.trim())) 'userId': userId.trim(),
+          if (targetIdentifier.isNotEmpty) 'identifier': targetIdentifier,
+          'purpose': 'verify_account',
+        },
+      );
     } on DioException catch (e) {
       throw ErrorMapper.fromDioException(e);
     } on Object catch (e) {
@@ -238,8 +202,6 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
       final userId = (payloadData?['userId'] ??
               payloadData?['id'] ??
-              payloadData?['message'] ??
-              body?['message'] ??
               body?['userId'] ??
               body?['id'])
           ?.toString();
@@ -259,8 +221,9 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     String? identifier,
   }) async {
     try {
+      final trimmedUserId = userId.trim();
       final payload = <String, dynamic>{
-        'userId': userId.trim(),
+        if (_uuidRegex.hasMatch(trimmedUserId)) 'userId': trimmedUserId,
         if (identifier != null && identifier.trim().isNotEmpty)
           'identifier': identifier.trim(),
         'code': code.trim(),

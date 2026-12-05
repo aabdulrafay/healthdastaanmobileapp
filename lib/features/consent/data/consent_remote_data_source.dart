@@ -5,6 +5,8 @@ import 'package:healthdastaan/core/network/error_mapper.dart';
 import 'package:healthdastaan/features/consent/data/models/access_log_model.dart';
 import 'package:healthdastaan/features/consent/data/models/consent_meta_model.dart';
 import 'package:healthdastaan/features/consent/data/models/consent_model.dart';
+import 'package:healthdastaan/features/consent/data/models/directory_practitioner_model.dart';
+import 'package:healthdastaan/features/consent/data/models/shared_patient_model.dart';
 
 /// Abstract remote data source for Consent Management and Access Audit Log API endpoints.
 abstract class ConsentRemoteDataSource {
@@ -29,6 +31,12 @@ abstract class ConsentRemoteDataSource {
     int page = 1,
     int limit = 20,
   });
+  Future<List<DirectoryPractitionerModel>> getDirectoryPractitioners({
+    String? search,
+    String? category,
+  });
+  Future<List<SharedPatientModel>> getSharedPatients();
+  Future<SharedPatientSummaryModel> getSharedPatientSummary(String patientId);
 }
 
 /// Concrete implementation connecting to NestJS `/v1/consents` and `/v1/access-log` endpoints.
@@ -41,7 +49,7 @@ class ConsentRemoteDataSourceImpl implements ConsentRemoteDataSource {
   Future<ConsentModel> grantConsent(Map<String, dynamic> body) async {
     try {
       final response = await _dio.post<Map<String, dynamic>>(
-        '/v1/consents',
+        '/consents',
         data: body,
       );
       final rawData = response.data?['data'] as Map<String, dynamic>? ?? {};
@@ -71,7 +79,7 @@ class ConsentRemoteDataSourceImpl implements ConsentRemoteDataSource {
       };
 
       final response = await _dio.get<Map<String, dynamic>>(
-        '/v1/consents/me',
+        '/consents/me',
         queryParameters: queryParameters,
       );
 
@@ -93,7 +101,7 @@ class ConsentRemoteDataSourceImpl implements ConsentRemoteDataSource {
   Future<ConsentModel> withdrawConsent(String id, Map<String, dynamic> body) async {
     try {
       final response = await _dio.post<Map<String, dynamic>>(
-        '/v1/consents/$id/withdraw',
+        '/consents/$id/withdraw',
         data: body,
       );
       final rawData = response.data?['data'] as Map<String, dynamic>? ?? {};
@@ -117,7 +125,7 @@ class ConsentRemoteDataSourceImpl implements ConsentRemoteDataSource {
       };
 
       final response = await _dio.get<Map<String, dynamic>>(
-        '/v1/consents/received',
+        '/consents/received',
         queryParameters: queryParameters,
       );
 
@@ -151,7 +159,7 @@ class ConsentRemoteDataSourceImpl implements ConsentRemoteDataSource {
       };
 
       final response = await _dio.get<Map<String, dynamic>>(
-        '/v1/access-log/me',
+        '/access-log/me',
         queryParameters: queryParameters,
       );
 
@@ -164,6 +172,56 @@ class ConsentRemoteDataSourceImpl implements ConsentRemoteDataSource {
       final meta = ConsentMeta.fromJson(metaJson);
 
       return ConsentPaginatedList<AccessLogModel>(items: items, meta: meta);
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDioException(e);
+    }
+  }
+
+  @override
+  Future<List<DirectoryPractitionerModel>> getDirectoryPractitioners({
+    String? search,
+    String? category,
+  }) async {
+    try {
+      final response = await _dio.get<Map<String, dynamic>>(
+        '/directory/practitioners',
+        queryParameters: {
+          if (search?.trim().isNotEmpty ?? false) 'search': search!.trim(),
+          if (category?.trim().isNotEmpty ?? false) 'category': category!.trim(),
+        },
+      );
+      final rawList = response.data?['data'] as List<dynamic>? ?? [];
+      return rawList
+          .whereType<Map<String, dynamic>>()
+          .map(DirectoryPractitionerModel.fromJson)
+          .toList();
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDioException(e);
+    }
+  }
+
+  @override
+  Future<List<SharedPatientModel>> getSharedPatients() async {
+    try {
+      final response = await _dio.get<Map<String, dynamic>>('/shared/patients');
+      final rawList = response.data?['data'] as List<dynamic>? ?? [];
+      return rawList
+          .whereType<Map<String, dynamic>>()
+          .map(SharedPatientModel.fromJson)
+          .toList();
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDioException(e);
+    }
+  }
+
+  @override
+  Future<SharedPatientSummaryModel> getSharedPatientSummary(String patientId) async {
+    try {
+      final response = await _dio.get<Map<String, dynamic>>(
+        '/shared/patients/$patientId/summary',
+      );
+      final rawData = response.data?['data'] as Map<String, dynamic>? ?? {};
+      return SharedPatientSummaryModel.fromJson(rawData);
     } on DioException catch (e) {
       throw ErrorMapper.fromDioException(e);
     }

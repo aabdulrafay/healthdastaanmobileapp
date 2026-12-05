@@ -6,6 +6,17 @@ import 'package:healthdastaan/core/network/error_mapper.dart';
 import 'package:healthdastaan/features/auth/data/auth_repository.dart';
 import 'package:healthdastaan/features/auth/domain/auth_state.dart';
 import 'package:healthdastaan/features/auth/domain/user_entity.dart';
+import 'package:healthdastaan/features/consent/application/access_log_controller.dart';
+import 'package:healthdastaan/features/consent/application/my_consents_controller.dart';
+import 'package:healthdastaan/features/consent/application/received_consents_controller.dart';
+import 'package:healthdastaan/features/consent/application/shared_patients_controller.dart';
+import 'package:healthdastaan/features/phr/application/allergies_controller.dart';
+import 'package:healthdastaan/features/phr/application/conditions_controller.dart';
+import 'package:healthdastaan/features/phr/application/contacts_controller.dart';
+import 'package:healthdastaan/features/phr/application/documents_controller.dart';
+import 'package:healthdastaan/features/phr/application/medications_controller.dart';
+import 'package:healthdastaan/features/phr/application/observations_controller.dart';
+import 'package:healthdastaan/features/phr/application/patient_profile_controller.dart';
 
 /// Application controller managing user authentication lifecycle and states.
 class AuthController extends Notifier<AuthState> {
@@ -52,6 +63,7 @@ class AuthController extends Notifier<AuthState> {
         password: password,
         fcmToken: fcmToken,
       );
+      _invalidateUserScopedProviders();
       state = Authenticated(user);
       return user;
     } on AppException catch (e) {
@@ -286,15 +298,32 @@ class AuthController extends Notifier<AuthState> {
       final repository = ref.read(authRepositoryProvider);
       await repository.logout();
     } finally {
+      _invalidateUserScopedProviders();
       state = const Unauthenticated();
     }
   }
 
   /// Callback when silent refresh detects expired/revoked session.
   void onSessionExpired() {
+    _invalidateUserScopedProviders();
     state = const Unauthenticated(
       message: 'Your session has expired. Please log in again to continue.',
     );
+  }
+
+  void _invalidateUserScopedProviders() {
+    ref
+      ..invalidate(patientProfileControllerProvider)
+      ..invalidate(observationsControllerProvider)
+      ..invalidate(conditionsControllerProvider)
+      ..invalidate(allergiesControllerProvider)
+      ..invalidate(medicationsControllerProvider)
+      ..invalidate(documentsControllerProvider)
+      ..invalidate(contactsControllerProvider)
+      ..invalidate(myConsentsControllerProvider)
+      ..invalidate(receivedConsentsControllerProvider)
+      ..invalidate(accessLogControllerProvider)
+      ..invalidate(sharedPatientsControllerProvider);
   }
 
   /// Dismisses any active error state.

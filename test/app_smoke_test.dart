@@ -5,6 +5,8 @@ import 'package:healthdastaan/app/app.dart';
 import 'package:healthdastaan/features/auth/application/auth_controller.dart';
 import 'package:healthdastaan/features/auth/domain/auth_state.dart';
 import 'package:healthdastaan/features/auth/domain/user_entity.dart';
+import 'package:healthdastaan/features/consent/application/shared_patients_controller.dart';
+import 'package:healthdastaan/features/consent/data/models/directory_practitioner_model.dart';
 import 'package:healthdastaan/features/phr/data/models/patient_profile_model.dart';
 import 'package:healthdastaan/features/phr/data/models/phr_meta_model.dart';
 import 'package:healthdastaan/features/phr/data/phr_repository_impl.dart';
@@ -78,6 +80,9 @@ void main() {
         overrides: [
           authControllerProvider.overrideWith(FakeAuthController.new),
           phrRepositoryProvider.overrideWithValue(mockPhrRepository),
+          directoryPractitionersProvider.overrideWith(
+            (ref) async => const <DirectoryPractitionerModel>[],
+          ),
         ],
         child: const HealthDastaanApp(),
       ),
@@ -115,6 +120,9 @@ void main() {
         overrides: [
           authControllerProvider.overrideWith(FakeAuthController.new),
           phrRepositoryProvider.overrideWithValue(mockPhrRepository),
+          directoryPractitionersProvider.overrideWith(
+            (ref) async => const <DirectoryPractitionerModel>[],
+          ),
         ],
         child: const HealthDastaanApp(),
       ),

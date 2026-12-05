@@ -10,6 +10,61 @@ import 'package:healthdastaan/features/phr/application/medications_controller.da
 class MedicationsListScreen extends ConsumerWidget {
   const MedicationsListScreen({super.key});
 
+  Future<void> _showAddMedicationDialog(BuildContext context, WidgetRef ref) async {
+    final formKey = GlobalKey<FormState>();
+    final nameCtrl = TextEditingController();
+    final codeCtrl = TextEditingController(text: '860975');
+    final dosageCtrl = TextEditingController();
+
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Log Self-Reported Medication'),
+        content: Form(
+          key: formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(
+                controller: nameCtrl,
+                decoration: const InputDecoration(labelText: 'Medication Name (e.g. Metformin 500mg)'),
+                validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
+              ),
+              const SizedBox(height: 10),
+              TextFormField(
+                controller: codeCtrl,
+                decoration: const InputDecoration(labelText: 'RxNorm / Medication Code'),
+                validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
+              ),
+              const SizedBox(height: 10),
+              TextFormField(
+                controller: dosageCtrl,
+                decoration: const InputDecoration(labelText: 'Dosage / Schedule (optional)'),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Cancel')),
+          ElevatedButton(
+            onPressed: () {
+              if (formKey.currentState!.validate()) Navigator.of(ctx).pop(true);
+            },
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+
+    if (saved == true) {
+      await ref.read(medicationsControllerProvider.notifier).createMedicationStatement(
+            code: codeCtrl.text.trim(),
+            codeDisplay: nameCtrl.text.trim(),
+            dosageText: dosageCtrl.text.trim().isEmpty ? null : dosageCtrl.text.trim(),
+          );
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final medicationsAsync = ref.watch(medicationsControllerProvider);
@@ -19,7 +74,12 @@ class MedicationsListScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Prescribed Medications'),
+        title: const Text('My Medications'),
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => _showAddMedicationDialog(context, ref),
+        icon: const Icon(Icons.add_rounded),
+        label: const Text('Log Medication'),
       ),
       body: RefreshIndicator(
         onRefresh: () => ref.read(medicationsControllerProvider.notifier).refresh(),

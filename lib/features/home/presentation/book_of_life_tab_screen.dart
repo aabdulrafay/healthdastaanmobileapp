@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
@@ -11,6 +13,7 @@ import 'package:healthdastaan/features/phr/application/conditions_controller.dar
 import 'package:healthdastaan/features/phr/application/documents_controller.dart';
 import 'package:healthdastaan/features/phr/application/observations_controller.dart';
 import 'package:healthdastaan/features/phr/application/patient_profile_controller.dart';
+import 'package:healthdastaan/features/phr/data/phr_repository_impl.dart';
 
 /// Main Book of Life PHR (Personal Health Record) Hub Screen.
 /// Uses Segmented Tab Sections and Quick-Action Speed Dial to eliminate UI overcrowding.
@@ -22,7 +25,56 @@ class BookOfLifeTabScreen extends ConsumerStatefulWidget {
 }
 
 class _BookOfLifeTabScreenState extends ConsumerState<BookOfLifeTabScreen> {
+  // TODO(rafay): Replace segmented PHR views with GET /v1/phr/me/timeline once implemented on backend (API_CATALOGUE).
   int _activeSegment = 0; // 0: Overview & Vitals, 1: Diagnoses & Conditions, 2: Lab Reports & Documents
+
+  Future<void> _exportFhirBundle(BuildContext context) async {
+    try {
+      final bundle = await ref.read(phrRepositoryProvider).exportFhirEverything();
+      final pretty = const JsonEncoder.withIndent('  ').convert(bundle);
+      if (!context.mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('FHIR R4 Bundle Export'),
+          content: SizedBox(
+            width: 360,
+            height: 320,
+            child: SingleChildScrollView(
+              child: SelectableText(
+                pretty,
+                style: const TextStyle(fontFamily: 'monospace', fontSize: 11),
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () async {
+                await Clipboard.setData(ClipboardData(text: pretty));
+                if (ctx.mounted) Navigator.of(ctx).pop();
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('FHIR R4 Bundle copied to clipboard.')),
+                  );
+                }
+              },
+              child: const Text('Copy JSON'),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('Close'),
+            ),
+          ],
+        ),
+      );
+    } on Object catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('FHIR export failed: $e')),
+        );
+      }
+    }
+  }
 
   void _showQuickActionSpeedDial(BuildContext context) {
     unawaited(
@@ -122,6 +174,16 @@ class _BookOfLifeTabScreenState extends ConsumerState<BookOfLifeTabScreen> {
         ),
         title: Text(l10n.tabBookOfLife),
         actions: [
+          IconButton(
+            tooltip: 'Emergency Contacts (ICE)',
+            icon: const Icon(Icons.contact_emergency_outlined),
+            onPressed: () => context.push('/phr/contacts'),
+          ),
+          IconButton(
+            tooltip: 'Export FHIR R4 Bundle',
+            icon: const Icon(Icons.download_rounded),
+            onPressed: () => _exportFhirBundle(context),
+          ),
           IconButton(
             tooltip: 'Patient Profile & Identifiers',
             icon: const Icon(Icons.person_pin_rounded),

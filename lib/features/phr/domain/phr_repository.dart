@@ -2,7 +2,9 @@ import 'package:healthdastaan/features/phr/data/models/allergy_model.dart';
 import 'package:healthdastaan/features/phr/data/models/condition_model.dart';
 import 'package:healthdastaan/features/phr/data/models/document_reference_model.dart';
 import 'package:healthdastaan/features/phr/data/models/medication_request_model.dart';
+import 'package:healthdastaan/features/phr/data/models/medication_statement_model.dart';
 import 'package:healthdastaan/features/phr/data/models/observation_model.dart';
+import 'package:healthdastaan/features/phr/data/models/patient_contact_model.dart';
 import 'package:healthdastaan/features/phr/data/models/patient_identifier_model.dart';
 import 'package:healthdastaan/features/phr/data/models/patient_profile_model.dart';
 import 'package:healthdastaan/features/phr/data/models/phr_meta_model.dart';
@@ -58,12 +60,32 @@ abstract class PhrRepository {
     int page = 1,
     int limit = 20,
   });
-  Future<MedicationRequestModel> createMedicationRequest({
+  Future<PhrPaginatedList<MedicationStatementModel>> getMedicationStatements({
+    int page = 1,
+    int limit = 20,
+  });
+  Future<MedicationStatementModel> createMedicationStatement({
     required String code,
     required String codeDisplay,
     String? dosageText,
     String status = 'active',
   });
+
+  Future<List<PatientContactModel>> getContacts();
+  Future<PatientContactModel> createContact({
+    required String name,
+    required String relationship,
+    required String phone,
+  });
+  Future<PatientContactModel> updateContact({
+    required String id,
+    String? name,
+    String? relationship,
+    String? phone,
+  });
+  Future<void> deleteContact(String id);
+
+  Future<Map<String, dynamic>> exportFhirEverything();
 
   Future<PhrPaginatedList<AllergyModel>> getAllergies({
     int page = 1,
@@ -74,6 +96,9 @@ abstract class PhrRepository {
     required String substanceDisplay,
     String clinicalStatus = 'active',
     String severity = 'moderate',
+    String? category,
+    String? type,
+    String? criticality,
     String? reaction,
   });
 

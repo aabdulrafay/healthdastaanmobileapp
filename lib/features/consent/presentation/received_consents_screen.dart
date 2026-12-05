@@ -28,6 +28,13 @@ class _ReceivedConsentsScreenState extends ConsumerState<ReceivedConsentsScreen>
     return Scaffold(
       appBar: AppBar(
         title: const Text('Received Patient Consents'),
+        actions: [
+          TextButton.icon(
+            onPressed: () => context.push('/shared/patients'),
+            icon: const Icon(Icons.people_outline_rounded),
+            label: const Text('Shared Patients'),
+          ),
+        ],
       ),
       body: Column(
         children: [

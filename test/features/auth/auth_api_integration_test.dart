@@ -119,7 +119,7 @@ void main() {
         () => mockDio.post<Map<String, dynamic>>(
           '/auth/verify-otp',
           data: {
-            'userId': 'user_pat_101',
+            'identifier': 'user_pat_101',
             'code': '123456',
             'purpose': 'verify_account',
           },
@@ -178,7 +178,10 @@ void main() {
       when(
         () => mockDio.post<Map<String, dynamic>>(
           '/auth/resend-otp',
-          data: {'userId': 'user_pat_101'},
+          data: {
+            'identifier': 'user_pat_101',
+            'purpose': 'verify_account',
+          },
         ),
       ).thenAnswer(
         (_) async => Response(
@@ -386,7 +389,7 @@ void main() {
         identifier: 'fatima.khan@example.com',
       );
 
-      expect(msg, contains('reset code'));
+      expect(msg, isEmpty);
       verify(
         () => mockDio.post<Map<String, dynamic>>(
           '/auth/forgot-password',
@@ -396,11 +399,12 @@ void main() {
     });
 
     test('resets password with 6-digit OTP successfully', () async {
+      const uid = '11111111-1111-4111-8111-111111111111';
       when(
         () => mockDio.post<Map<String, dynamic>>(
           '/auth/reset-password',
           data: {
-            'userId': 'user_pat_101',
+            'userId': uid,
             'code': '123456',
             'newPassword': 'NewClinicalPassword123!',
           },
@@ -415,7 +419,7 @@ void main() {
 
       await expectLater(
         repository.resetPassword(
-          userId: 'user_pat_101',
+          userId: uid,
           code: '123456',
           newPassword: 'NewClinicalPassword123!',
         ),

@@ -9,6 +9,9 @@ class AllergyModel {
     required this.substanceDisplay,
     this.clinicalStatus = 'active',
     this.severity = 'moderate',
+    this.category,
+    this.type,
+    this.criticality,
     this.reaction,
   });
 
@@ -19,6 +22,9 @@ class AllergyModel {
       substanceDisplay: json['substanceDisplay']?.toString() ?? 'Allergy',
       clinicalStatus: json['clinicalStatus']?.toString() ?? 'active',
       severity: json['severity']?.toString() ?? 'moderate',
+      category: json['category']?.toString(),
+      type: json['type']?.toString(),
+      criticality: json['criticality']?.toString(),
       reaction: json['reaction']?.toString(),
     );
   }
@@ -28,6 +34,9 @@ class AllergyModel {
   final String substanceDisplay;
   final String clinicalStatus;
   final String severity;
+  final String? category;
+  final String? type;
+  final String? criticality;
   final String? reaction;
 
   bool get isActive => clinicalStatus.toLowerCase() == 'active';
@@ -39,6 +48,9 @@ class AllergyModel {
         'substanceDisplay': substanceDisplay,
         'clinicalStatus': clinicalStatus,
         'severity': severity,
+        if (category != null) 'category': category,
+        if (type != null) 'type': type,
+        if (criticality != null) 'criticality': criticality,
         if (reaction != null) 'reaction': reaction,
       };
 }

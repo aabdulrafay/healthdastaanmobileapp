@@ -162,7 +162,22 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     } on ForbiddenException catch (e) {
       if (mounted) {
         final msg = e.message.toLowerCase();
-        if (msg.contains('pending verification')) {
+        if (e.errorCode == 'PRACTITIONER_NOT_APPROVED' ||
+            msg.contains('awaiting') ||
+            msg.contains('not yet approved') ||
+            msg.contains('pending administrator verification') ||
+            msg.contains('rejected')) {
+          final isRejected = msg.contains('rejected');
+          context.go(
+            Uri(
+              path: '/auth/awaiting-approval',
+              queryParameters: {
+                'message': e.message,
+                if (isRejected) 'rejected': 'true',
+              },
+            ).toString(),
+          );
+        } else if (msg.contains('pending verification')) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(e.message),

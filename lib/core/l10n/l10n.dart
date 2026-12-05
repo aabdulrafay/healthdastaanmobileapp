@@ -4,19 +4,23 @@ import 'package:healthdastaan/core/l10n/generated/app_localizations.dart';
 
 export 'package:healthdastaan/core/l10n/generated/app_localizations.dart';
 
-/// Supported language options in the app (English strictly).
+/// Supported language options in the app (English and Urdu RTL).
 enum AppLanguage {
-  english(Locale('en'), 'English');
+  english(Locale('en'), 'English'),
+  urdu(Locale('ur'), 'اردو');
 
   const AppLanguage(this.locale, this.nativeLabel);
 
   final Locale locale;
   final String nativeLabel;
 
-  bool get isRtl => false;
-  bool get usesNastaliqFont => false;
+  bool get isRtl => this == AppLanguage.urdu;
+  bool get usesNastaliqFont => this == AppLanguage.urdu;
 
   static AppLanguage fromLocale(Locale locale) {
+    if (locale.languageCode == 'ur') {
+      return AppLanguage.urdu;
+    }
     return AppLanguage.english;
   }
 }
@@ -30,12 +34,12 @@ class LocaleNotifier extends Notifier<Locale> {
 
   Locale get locale => state;
   set locale(Locale newLocale) {
-    state = const Locale('en');
+    state = newLocale.languageCode == 'ur' ? const Locale('ur') : const Locale('en');
   }
 
-  AppLanguage get language => AppLanguage.english;
+  AppLanguage get language => AppLanguage.fromLocale(state);
   set language(AppLanguage language) {
-    state = const Locale('en');
+    state = language.locale;
   }
 }
 
@@ -46,5 +50,5 @@ final localeProvider = NotifierProvider<LocaleNotifier, Locale>(LocaleNotifier.n
 extension LocalizationContext on BuildContext {
   AppLocalizations get l10n => AppLocalizations.of(this);
 
-  bool get isUrduRtl => false;
+  bool get isUrduRtl => Localizations.localeOf(this).languageCode == 'ur';
 }

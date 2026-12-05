@@ -16,6 +16,7 @@ class GrantConsentController extends Notifier<AsyncValue<ConsentModel?>> {
     required String dataType,
     required String purpose,
     required String periodEnd,
+    String accessType = 'read',
     String? periodStart,
     String? notes,
   }) async {
@@ -28,6 +29,7 @@ class GrantConsentController extends Notifier<AsyncValue<ConsentModel?>> {
         granteeType: granteeType,
         granteeId: granteeId,
         dataType: dataType,
+        accessType: accessType,
         purpose: purpose,
         periodEnd: periodEnd,
         periodStart: periodStart,

@@ -63,6 +63,7 @@ class AuthInterceptor extends QueuedInterceptor {
         path.contains('/auth/refresh') ||
         path.contains('/auth/register') ||
         path.contains('/auth/verify-otp') ||
+        path.contains('/auth/resend-otp') ||
         path.contains('/auth/forgot-password') ||
         path.contains('/auth/reset-password');
 
@@ -90,16 +91,20 @@ class AuthInterceptor extends QueuedInterceptor {
         path.contains('/auth/refresh') ||
         path.contains('/auth/register') ||
         path.contains('/auth/verify-otp') ||
+        path.contains('/auth/resend-otp') ||
         path.contains('/auth/forgot-password') ||
         path.contains('/auth/reset-password');
 
-    // Silent token refresh on 401 Unauthorized
-    if (err.response?.statusCode == 401 && !isAuthEndpoint) {
+    final alreadyRetried = err.requestOptions.extra['_retried'] == true;
+
+    // Single silent token refresh attempt on 401 Unauthorized, then logout
+    if (err.response?.statusCode == 401 && !isAuthEndpoint && !alreadyRetried) {
       final refreshed = await _attemptTokenRefresh();
       if (refreshed) {
         try {
           final newToken = await tokenStorage.getAccessToken();
           err.requestOptions.headers['Authorization'] = 'Bearer $newToken';
+          err.requestOptions.extra['_retried'] = true;
 
           final response = await _client.request<dynamic>(
             err.requestOptions.path,
@@ -110,11 +115,17 @@ class AuthInterceptor extends QueuedInterceptor {
               headers: err.requestOptions.headers,
               responseType: err.requestOptions.responseType,
               contentType: err.requestOptions.contentType,
+              extra: err.requestOptions.extra,
             ),
           );
           return handler.resolve(response);
         } on Object catch (retryError) {
           if (retryError is DioException) {
+            if (retryError.response?.statusCode == 401) {
+              await tokenStorage.clearTokens();
+              await tokenStorage.clearUserSession();
+              onSessionExpired?.call();
+            }
             return handler.next(retryError);
           }
         }

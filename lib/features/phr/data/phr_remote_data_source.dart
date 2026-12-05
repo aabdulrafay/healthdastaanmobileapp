@@ -6,7 +6,9 @@ import 'package:healthdastaan/features/phr/data/models/allergy_model.dart';
 import 'package:healthdastaan/features/phr/data/models/condition_model.dart';
 import 'package:healthdastaan/features/phr/data/models/document_reference_model.dart';
 import 'package:healthdastaan/features/phr/data/models/medication_request_model.dart';
+import 'package:healthdastaan/features/phr/data/models/medication_statement_model.dart';
 import 'package:healthdastaan/features/phr/data/models/observation_model.dart';
+import 'package:healthdastaan/features/phr/data/models/patient_contact_model.dart';
 import 'package:healthdastaan/features/phr/data/models/patient_identifier_model.dart';
 import 'package:healthdastaan/features/phr/data/models/patient_profile_model.dart';
 import 'package:healthdastaan/features/phr/data/models/phr_meta_model.dart';
@@ -38,7 +40,18 @@ abstract class PhrRemoteDataSource {
     int page = 1,
     int limit = 20,
   });
-  Future<MedicationRequestModel> createMedicationRequest(Map<String, dynamic> body);
+  Future<PhrPaginatedList<MedicationStatementModel>> getMedicationStatements({
+    int page = 1,
+    int limit = 20,
+  });
+  Future<MedicationStatementModel> createMedicationStatement(Map<String, dynamic> body);
+
+  Future<List<PatientContactModel>> getContacts();
+  Future<PatientContactModel> createContact(Map<String, dynamic> body);
+  Future<PatientContactModel> updateContact(String id, Map<String, dynamic> body);
+  Future<void> deleteContact(String id);
+
+  Future<Map<String, dynamic>> exportFhirEverything();
 
   Future<PhrPaginatedList<AllergyModel>> getAllergies({
     int page = 1,
@@ -267,11 +280,96 @@ class PhrRemoteDataSourceImpl implements PhrRemoteDataSource {
   }
 
   @override
-  Future<MedicationRequestModel> createMedicationRequest(Map<String, dynamic> body) async {
+  Future<PhrPaginatedList<MedicationStatementModel>> getMedicationStatements({
+    int page = 1,
+    int limit = 20,
+  }) async {
     try {
-      final response = await dio.post<Map<String, dynamic>>('/phr/medication-requests', data: body);
+      final query = <String, dynamic>{
+        'page': page,
+        'limit': limit,
+      };
+      final response = await dio.get<Map<String, dynamic>>('/phr/medication-statements', queryParameters: query);
+      final body = response.data ?? {};
+      final (rawList, meta) = _extractListAndMeta(body, page: page, limit: limit);
+      final items = rawList.map(MedicationStatementModel.fromJson).toList();
+      return PhrPaginatedList(items: items, meta: meta);
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDioException(e);
+    } on Object catch (e) {
+      throw ErrorMapper.fromObject(e);
+    }
+  }
+
+  @override
+  Future<MedicationStatementModel> createMedicationStatement(Map<String, dynamic> body) async {
+    try {
+      final response = await dio.post<Map<String, dynamic>>('/phr/medication-statements', data: body);
       final data = _extractEnvelopeData(response);
-      return MedicationRequestModel.fromJson(data is Map<String, dynamic> ? data : response.data ?? {});
+      return MedicationStatementModel.fromJson(data is Map<String, dynamic> ? data : response.data ?? {});
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDioException(e);
+    } on Object catch (e) {
+      throw ErrorMapper.fromObject(e);
+    }
+  }
+
+  @override
+  Future<List<PatientContactModel>> getContacts() async {
+    try {
+      final response = await dio.get<Map<String, dynamic>>('/phr/me/contacts');
+      final body = response.data ?? {};
+      final (rawList, _) = _extractListAndMeta(body, limit: 100);
+      return rawList.map(PatientContactModel.fromJson).toList();
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDioException(e);
+    } on Object catch (e) {
+      throw ErrorMapper.fromObject(e);
+    }
+  }
+
+  @override
+  Future<PatientContactModel> createContact(Map<String, dynamic> body) async {
+    try {
+      final response = await dio.post<Map<String, dynamic>>('/phr/me/contacts', data: body);
+      final data = _extractEnvelopeData(response);
+      return PatientContactModel.fromJson(data is Map<String, dynamic> ? data : response.data ?? {});
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDioException(e);
+    } on Object catch (e) {
+      throw ErrorMapper.fromObject(e);
+    }
+  }
+
+  @override
+  Future<PatientContactModel> updateContact(String id, Map<String, dynamic> body) async {
+    try {
+      final response = await dio.patch<Map<String, dynamic>>('/phr/me/contacts/$id', data: body);
+      final data = _extractEnvelopeData(response);
+      return PatientContactModel.fromJson(data is Map<String, dynamic> ? data : response.data ?? {});
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDioException(e);
+    } on Object catch (e) {
+      throw ErrorMapper.fromObject(e);
+    }
+  }
+
+  @override
+  Future<void> deleteContact(String id) async {
+    try {
+      await dio.delete<Map<String, dynamic>>('/phr/me/contacts/$id');
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDioException(e);
+    } on Object catch (e) {
+      throw ErrorMapper.fromObject(e);
+    }
+  }
+
+  @override
+  Future<Map<String, dynamic>> exportFhirEverything() async {
+    try {
+      final response = await dio.get<Map<String, dynamic>>(r'/fhir/me/$everything');
+      return response.data ?? {};
     } on DioException catch (e) {
       throw ErrorMapper.fromDioException(e);
     } on Object catch (e) {

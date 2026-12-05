@@ -160,7 +160,12 @@ class _VerifyOtpScreenState extends ConsumerState<VerifyOtpScreen> {
       }
     } on AppException catch (e) {
       if (mounted) {
-        setState(() => _errorMessage = e.message);
+        final lower = e.message.toLowerCase();
+        setState(() {
+          _errorMessage = lower.contains('expired')
+              ? 'Your verification code has expired. Please start registration again.'
+              : e.message;
+        });
       }
     } on Object catch (e) {
       if (mounted) {
@@ -198,7 +203,12 @@ class _VerifyOtpScreenState extends ConsumerState<VerifyOtpScreen> {
       }
     } on AppException catch (e) {
       if (mounted) {
-        setState(() => _errorMessage = e.message);
+        final lower = e.message.toLowerCase();
+        setState(() {
+          _errorMessage = lower.contains('expired')
+              ? 'Your verification code has expired. Please start registration again.'
+              : e.message;
+        });
       }
     } on Object catch (e) {
       if (mounted) {

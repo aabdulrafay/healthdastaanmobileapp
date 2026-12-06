@@ -7,6 +7,7 @@ import 'package:healthdastaan/app/theme/design_tokens.dart';
 import 'package:healthdastaan/core/l10n/error_message.dart';
 import 'package:healthdastaan/core/l10n/l10n.dart';
 import 'package:healthdastaan/core/utils/auth_validator.dart';
+import 'package:healthdastaan/core/utils/display_formats.dart';
 import 'package:healthdastaan/core/widgets/app_design_system_components.dart';
 import 'package:healthdastaan/core/widgets/app_form_components.dart';
 import 'package:healthdastaan/features/auth/application/auth_controller.dart';
@@ -31,10 +32,11 @@ class _VerifyOtpScreenState extends ConsumerState<VerifyOtpScreen> {
 
   String? get _maskedIdentifier {
     final identifier = widget.identifier;
+    if (identifier == null) return null;
     final cnic = RegExp(
       r'^([0-9]{5})-?[0-9]{7}-?([0-9])$',
-    ).firstMatch(identifier ?? '');
-    return cnic == null ? identifier : '${cnic[1]}-*******-${cnic[2]}';
+    ).firstMatch(identifier);
+    return cnic == null ? identifier : DisplayFormats.cnic(identifier);
   }
 
   String get _challenge => widget.userId ?? widget.identifier ?? '';

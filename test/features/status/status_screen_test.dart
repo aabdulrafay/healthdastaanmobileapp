@@ -6,6 +6,7 @@ import 'package:healthdastaan/core/config/app_config.dart';
 import 'package:healthdastaan/core/config/app_environment.dart';
 import 'package:healthdastaan/core/l10n/l10n.dart';
 import 'package:healthdastaan/core/network/dio_client.dart';
+import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
 import 'package:healthdastaan/features/status/presentation/status_screen.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -59,7 +60,7 @@ void main() {
       await tester.pumpWidget(createWidgetUnderTest());
 
       // Initially loading
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(ClinicalListShimmer), findsOneWidget);
 
       // Let async complete
       await tester.pumpAndSettle();

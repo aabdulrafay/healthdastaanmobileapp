@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
+import 'package:healthdastaan/app/theme/design_tokens.dart';
 import 'package:healthdastaan/core/constants/app_assets.dart';
+import 'package:healthdastaan/core/l10n/l10n.dart';
 import 'package:healthdastaan/core/storage/secure_storage_service.dart';
 import 'package:healthdastaan/features/auth/application/auth_controller.dart';
 import 'package:healthdastaan/features/auth/domain/auth_state.dart';
@@ -28,7 +30,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   late final Animation<Offset> _textSlide;
   late final Animation<double> _textFade;
 
-  String _statusFeedback = 'Initializing Secure Keystore...';
+  int _startupStage = 0;
 
   @override
   void initState() {
@@ -97,7 +99,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
 
     // HCI System Status Step 1
     if (mounted) {
-      setState(() => _statusFeedback = 'Verifying Encryption & Tokens...');
+      setState(() => _startupStage = 1);
     }
 
     // Check stored user session status
@@ -107,7 +109,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
 
     // HCI System Status Step 2
     if (mounted) {
-      setState(() => _statusFeedback = 'Preparing Clinical Environment...');
+      setState(() => _startupStage = 2);
     }
 
     // Enforce minimum 1.8s splash duration for smooth branding transition
@@ -138,10 +140,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final colorScheme = Theme.of(context).colorScheme;
 
-    final textColor = isDark ? Colors.white : vitality.brandPrimary;
-    final subtitleColor = isDark
-        ? Colors.white.withValues(alpha: 0.8)
-        : colorScheme.outline;
+    final textColor = colorScheme.onSurface;
+    final subtitleColor = colorScheme.onSurfaceVariant;
 
     return Scaffold(
       body: Stack(
@@ -150,13 +150,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
           Container(
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: isDark
-                    ? [const Color(0xFF0B131E), const Color(0xFF111C2A)]
-                    : [
-                        const Color(0xFFFFFFFF),
-                        const Color(0xFFF7F9FF),
-                        const Color(0xFFEDF4FF),
-                      ],
+                colors: [colorScheme.surface, colorScheme.surfaceContainerLow],
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
               ),
@@ -190,7 +184,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                     ),
                   ),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: DesignTokens.space24),
 
                 // Animated Title & Tagline
                 SlideTransition(
@@ -207,11 +201,13 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                             letterSpacing: -0.5,
                           ),
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: DesignTokens.space8),
                         Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 24),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: DesignTokens.space24,
+                          ),
                           child: Text(
-                            'Personal Health Record & Mental Health Intelligence',
+                            context.l10n.splashSubtitle,
                             style: textTheme.bodySmall?.copyWith(
                               color: subtitleColor,
                               fontWeight: FontWeight.w600,
@@ -236,12 +232,20 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: DesignTokens.space12),
                 AnimatedSwitcher(
                   duration: const Duration(milliseconds: 300),
                   child: Text(
-                    _statusFeedback,
-                    key: ValueKey<String>(_statusFeedback),
+                    switch (_startupStage) {
+                      1 => context.l10n.splashChecking,
+                      2 => context.l10n.splashPreparing,
+                      _ => context.l10n.splashInitializing,
+                    },
+                    key: ValueKey<String>(switch (_startupStage) {
+                      1 => context.l10n.splashChecking,
+                      2 => context.l10n.splashPreparing,
+                      _ => context.l10n.splashInitializing,
+                    }),
                     style: textTheme.labelSmall?.copyWith(
                       color: subtitleColor,
                       fontWeight: FontWeight.w600,
@@ -249,7 +253,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                     ),
                   ),
                 ),
-                const SizedBox(height: 48),
+                const SizedBox(height: DesignTokens.space48),
               ],
             ),
           ),

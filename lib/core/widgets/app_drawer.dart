@@ -1,8 +1,10 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
+import 'package:healthdastaan/app/theme/design_tokens.dart';
 import 'package:healthdastaan/app/theme/theme_provider.dart';
 import 'package:healthdastaan/core/constants/app_assets.dart';
 import 'package:healthdastaan/core/l10n/l10n.dart';
@@ -10,6 +12,7 @@ import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 import 'package:healthdastaan/features/auth/application/auth_controller.dart';
 import 'package:healthdastaan/features/auth/domain/auth_state.dart';
+import 'package:healthdastaan/features/auth/presentation/profile_labels.dart';
 
 /// HCI-focused Left Navigation Drawer for HealthDastaan.
 /// Implements role-based items, active item highlighting, accessibility targets (>=48dp),
@@ -21,28 +24,36 @@ class AppDrawer extends ConsumerWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogCtx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Row(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(DesignTokens.radiusXLarge),
+        ),
+        title: Row(
           children: [
-            Icon(Icons.logout_rounded, color: Color(0xFFBA1A1A)),
-            SizedBox(width: 10),
-            Text('End Session'),
+            Icon(
+              Icons.logout_rounded,
+              color: Theme.of(context).colorScheme.error,
+            ),
+            const SizedBox(width: DesignTokens.space8),
+            Text(context.l10n.drawerEndSession),
           ],
         ),
-        content: const Text(
-          'Are you sure you want to sign out? All cached encrypted session tokens will be purged.',
+        content: Text(
+          context.l10n.drawerSignOutConfirm,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogCtx).pop(false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.drawerCancel),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFBA1A1A),
+              backgroundColor: Theme.of(context).colorScheme.error,
+              foregroundColor: Theme.of(context).colorScheme.onError,
             ),
             onPressed: () => Navigator.of(dialogCtx).pop(true),
-            child: const Text('Sign Out', style: TextStyle(color: Colors.white)),
+            child: Text(
+              context.l10n.drawerSignOut,
+            ),
           ),
         ],
       ),
@@ -93,7 +104,12 @@ class AppDrawer extends ConsumerWidget {
               onTap: () => _navigateTo(context, '/profile'),
               child: Container(
                 width: double.infinity,
-                padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+                padding: const EdgeInsets.fromLTRB(
+                  DesignTokens.space20,
+                  DesignTokens.space20,
+                  DesignTokens.space20,
+                  DesignTokens.space16,
+                ),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: isDark
@@ -118,7 +134,9 @@ class AppDrawer extends ConsumerWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                user?.fullName ?? 'Guest User',
+                                user == null
+                                    ? l10n.drawerGuest
+                                    : profileName(context, user),
                                 style: textTheme.titleMedium?.copyWith(
                                   color: Colors.white,
                                   fontWeight: FontWeight.w700,
@@ -128,7 +146,9 @@ class AppDrawer extends ConsumerWidget {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                user?.email ?? user?.phoneNumber ?? 'Sign in for full access',
+                                user == null
+                                    ? l10n.drawerGuestSignIn
+                                    : profileContact(context, user),
                                 style: textTheme.bodySmall?.copyWith(
                                   color: Colors.white.withValues(alpha: 0.8),
                                 ),
@@ -140,29 +160,29 @@ class AppDrawer extends ConsumerWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: DesignTokens.space12),
                     // Role Badge
                     Wrap(
                       spacing: 6,
                       children: [
                         if (user?.isDualRole ?? false)
-                          const ClinicalStatusChip(
-                            label: 'PATIENT & DOCTOR',
+                          ClinicalStatusChip(
+                            label: context.l10n.drawerDualRole,
                             type: ClinicalChipType.review,
                           )
                         else if (user?.isPractitioner ?? false)
-                          const ClinicalStatusChip(
-                            label: 'HEALTHCARE PRACTITIONER',
+                          ClinicalStatusChip(
+                            label: context.l10n.drawerPractitioner,
                             type: ClinicalChipType.normal,
                           )
                         else if (user?.isPatient ?? false)
-                          const ClinicalStatusChip(
-                            label: 'PATIENT',
+                          ClinicalStatusChip(
+                            label: context.l10n.drawerPatient,
                             type: ClinicalChipType.normal,
                           )
                         else
-                          const ClinicalStatusChip(
-                            label: 'GUEST',
+                          ClinicalStatusChip(
+                            label: context.l10n.drawerGuest,
                             type: ClinicalChipType.review,
                           ),
                       ],
@@ -177,7 +197,10 @@ class AppDrawer extends ConsumerWidget {
             // -----------------------------------------------------------------
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: DesignTokens.space12,
+                  vertical: DesignTokens.space12,
+                ),
                 children: [
                   _SectionHeader(title: l10n.tabBookOfLife.toUpperCase()),
                   _DrawerMenuItem(
@@ -224,7 +247,7 @@ class AppDrawer extends ConsumerWidget {
                   ),
                   _DrawerMenuItem(
                     icon: Icons.shield_outlined,
-                    label: 'Consent & Privacy',
+                    label: context.l10n.drawerConsent,
                     isSelected: currentLocation.startsWith('/consent'),
                     onTap: () => _navigateTo(context, '/consent'),
                   ),
@@ -235,20 +258,20 @@ class AppDrawer extends ConsumerWidget {
                     const _SectionHeader(title: 'PRACTITIONER PORTAL'),
                     _DrawerMenuItem(
                       icon: Icons.shield_outlined,
-                      label: 'Received Patient Consents',
+                      label: context.l10n.drawerReceivedConsent,
                       isSelected: currentLocation == '/consent/received',
                       onTap: () => _navigateTo(context, '/consent/received'),
                     ),
                     _DrawerMenuItem(
                       icon: Icons.verified_user_rounded,
-                      label: 'Doctor Credentials',
+                      label: context.l10n.drawerDoctorCredentials,
                       isSelected: currentLocation == '/profile',
                       onTap: () => _navigateTo(context, '/profile'),
                     ),
                   ],
 
                   const Divider(height: 24),
-                  const _SectionHeader(title: 'PREFERENCES & SYSTEM'),
+                  _SectionHeader(title: context.l10n.drawerPreferences),
                   _DrawerMenuItem(
                     icon: Icons.person_rounded,
                     label: l10n.tabProfile,
@@ -265,15 +288,23 @@ class AppDrawer extends ConsumerWidget {
                   // Theme Mode Switch Item
                   ListTile(
                     minTileHeight: 48,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: DesignTokens.space16,
+                    ),
                     leading: Icon(
-                      isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
-                      color: isDark ? const Color(0xFFABC7FE) : vitality.brandPrimary,
+                      isDark
+                          ? Icons.light_mode_rounded
+                          : Icons.dark_mode_rounded,
+                      color: isDark
+                          ? const Color(0xFFABC7FE)
+                          : vitality.brandPrimary,
                       size: 22,
                     ),
                     title: Text(
                       isDark ? 'Light Mode' : 'Dark Mode',
-                      style: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600),
+                      style: textTheme.labelLarge?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     trailing: Switch(
                       value: isDark,
@@ -289,7 +320,7 @@ class AppDrawer extends ConsumerWidget {
                     const Divider(height: 24),
                     _DrawerMenuItem(
                       icon: Icons.logout_rounded,
-                      label: 'Sign Out',
+                      label: context.l10n.drawerSignOut,
                       iconColor: colorScheme.error,
                       textColor: colorScheme.error,
                       onTap: () => unawaited(_confirmLogout(context, ref)),
@@ -298,7 +329,7 @@ class AppDrawer extends ConsumerWidget {
                     const Divider(height: 24),
                     _DrawerMenuItem(
                       icon: Icons.login_rounded,
-                      label: 'Sign In',
+                      label: context.l10n.drawerSignIn,
                       iconColor: vitality.brandCyan,
                       textColor: vitality.brandCyan,
                       onTap: () => _navigateTo(context, '/auth/login'),
@@ -312,7 +343,7 @@ class AppDrawer extends ConsumerWidget {
             // 3. FOOTER SECTION (App Version & Branding)
             // -----------------------------------------------------------------
             Container(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(DesignTokens.space16),
               color: colorScheme.surfaceContainerLow,
               child: Row(
                 children: [
@@ -356,14 +387,19 @@ class _SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(left: 16, right: 16, top: 12, bottom: 6),
+      padding: const EdgeInsets.only(
+        left: DesignTokens.space16,
+        right: DesignTokens.space16,
+        top: DesignTokens.space12,
+        bottom: DesignTokens.space4,
+      ),
       child: Text(
         title,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: Theme.of(context).colorScheme.outline,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.1,
-            ),
+          color: Theme.of(context).colorScheme.outline,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 1.1,
+        ),
       ),
     );
   }
@@ -392,47 +428,53 @@ class _DrawerMenuItem extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
-    final effectiveIconColor = iconColor ?? (isSelected ? vitality.brandPrimary : colorScheme.onSurfaceVariant);
-    final effectiveTextColor = textColor ?? (isSelected ? vitality.brandPrimary : colorScheme.onSurface);
+    final effectiveIconColor =
+        iconColor ??
+        (isSelected ? vitality.brandPrimary : colorScheme.onSurfaceVariant);
+    final effectiveTextColor =
+        textColor ??
+        (isSelected ? vitality.brandPrimary : colorScheme.onSurface);
 
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 2),
-      child: Material(
-        color: isSelected ? colorScheme.primaryContainer.withValues(alpha: 0.6) : Colors.transparent,
-        borderRadius: BorderRadius.circular(10),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(10),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Row(
-              children: [
-                Icon(
-                  icon,
-                  size: 22,
-                  color: effectiveIconColor,
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Text(
-                    label,
-                    style: (textTheme.labelLarge ?? const TextStyle()).copyWith(
-                      color: effectiveTextColor,
-                      fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                    ),
+    return Material(
+      color: isSelected
+          ? colorScheme.primaryContainer.withValues(alpha: 0.6)
+          : Colors.transparent,
+      borderRadius: BorderRadius.circular(DesignTokens.radiusMedium),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(DesignTokens.radiusMedium),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: DesignTokens.space16,
+            vertical: DesignTokens.space12,
+          ),
+          child: Row(
+            children: [
+              Icon(
+                icon,
+                size: 22,
+                color: effectiveIconColor,
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Text(
+                  label,
+                  style: (textTheme.labelLarge ?? const TextStyle()).copyWith(
+                    color: effectiveTextColor,
+                    fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
                   ),
                 ),
-                if (isSelected)
-                  Container(
-                    width: 6,
-                    height: 6,
-                    decoration: BoxDecoration(
-                      color: vitality.brandCyan,
-                      shape: BoxShape.circle,
-                    ),
+              ),
+              if (isSelected)
+                Container(
+                  width: 6,
+                  height: 6,
+                  decoration: BoxDecoration(
+                    color: vitality.brandCyan,
+                    shape: BoxShape.circle,
                   ),
-              ],
-            ),
+                ),
+            ],
           ),
         ),
       ),

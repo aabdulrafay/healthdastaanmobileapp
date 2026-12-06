@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
+import 'package:healthdastaan/app/theme/design_tokens.dart';
 import 'package:healthdastaan/core/l10n/l10n.dart';
 import 'package:healthdastaan/core/widgets/app_design_system_components.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
@@ -24,37 +25,38 @@ class _MentalHealthTabScreenState extends State<MentalHealthTabScreen> {
   bool _isCompleted = false;
 
   // Standard PHQ-9 Clinical Questions
-  static const List<String> _phq9Questions = [
-    'Little interest or pleasure in doing things?',
-    'Feeling down, depressed, or hopeless?',
-    'Trouble falling or staying asleep, or sleeping too much?',
-    'Feeling tired or having little energy?',
-    'Poor appetite or overeating?',
-    'Feeling bad about yourself — or that you are a failure or have let yourself or your family down?',
-    'Trouble concentrating on things, such as reading the newspaper or watching television?',
-    'Moving or speaking so slowly that other people could have noticed? Or the opposite — being so fidgety or restless that you have been moving around a lot more than usual?',
-    'Thoughts that you would be better off dead, or of hurting yourself in some way?',
+  List<String> get _phq9Questions => [
+    context.l10n.assessmentPhq1,
+    context.l10n.assessmentPhq2,
+    context.l10n.assessmentPhq3,
+    context.l10n.assessmentPhq4,
+    context.l10n.assessmentPhq5,
+    context.l10n.assessmentPhq6,
+    context.l10n.assessmentPhq7,
+    context.l10n.assessmentPhq8,
+    context.l10n.assessmentPhq9,
   ];
 
   // Standard GAD-7 Clinical Questions
-  static const List<String> _gad7Questions = [
-    'Feeling nervous, anxious, or on edge?',
-    'Not being able to stop or control worrying?',
-    'Worrying too much about different things?',
-    'Trouble relaxing?',
-    'Being so restless that it is hard to sit still?',
-    'Becoming easily annoyed or irritable?',
-    'Feeling afraid, as if something awful might happen?',
+  List<String> get _gad7Questions => [
+    context.l10n.assessmentGad1,
+    context.l10n.assessmentGad2,
+    context.l10n.assessmentGad3,
+    context.l10n.assessmentGad4,
+    context.l10n.assessmentGad5,
+    context.l10n.assessmentGad6,
+    context.l10n.assessmentGad7,
   ];
 
-  static const List<String> _answerOptions = [
-    'Not at all (0)',
-    'Several days (1)',
-    'More than half the days (2)',
-    'Nearly every day (3)',
+  List<String> get _answerOptions => [
+    context.l10n.assessmentFrequency1,
+    context.l10n.assessmentFrequency2,
+    context.l10n.assessmentFrequency3,
+    context.l10n.assessmentFrequency4,
   ];
 
-  List<String> get _currentQuestions => _activeView == 1 ? _phq9Questions : _gad7Questions;
+  List<String> get _currentQuestions =>
+      _activeView == 1 ? _phq9Questions : _gad7Questions;
 
   void _startAssessment(int surveyType) {
     setState(() {
@@ -83,17 +85,17 @@ class _MentalHealthTabScreenState extends State<MentalHealthTabScreen> {
     final score = _totalScore;
     if (_activeView == 1) {
       // PHQ-9 Scoring
-      if (score <= 4) return 'Minimal Depression (0–4)';
-      if (score <= 9) return 'Mild Depression (5–9)';
-      if (score <= 14) return 'Moderate Depression (10–14)';
-      if (score <= 19) return 'Moderately Severe Depression (15–19)';
-      return 'Severe Depression (20–27)';
+      if (score <= 4) return context.l10n.mobileMinimalDepression04;
+      if (score <= 9) return context.l10n.mobileMildDepression59;
+      if (score <= 14) return context.l10n.mobileModerateDepression1014;
+      if (score <= 19) return context.l10n.mobileModeratelySevereDepression1519;
+      return context.l10n.mobileSevereDepression2027;
     } else {
       // GAD-7 Scoring
-      if (score <= 4) return 'Minimal Anxiety (0–4)';
-      if (score <= 9) return 'Mild Anxiety (5–9)';
-      if (score <= 14) return 'Moderate Anxiety (10–14)';
-      return 'Severe Anxiety (15–21)';
+      if (score <= 4) return context.l10n.mobileMinimalAnxiety04;
+      if (score <= 9) return context.l10n.mobileMildAnxiety59;
+      if (score <= 14) return context.l10n.mobileModerateAnxiety1014;
+      return context.l10n.mobileSevereAnxiety1521;
     }
   }
 
@@ -114,33 +116,42 @@ class _MentalHealthTabScreenState extends State<MentalHealthTabScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          tooltip: 'Open Menu',
+          tooltip: l10n.openNavigationMenu,
           icon: const Icon(Icons.menu_rounded),
-          onPressed: () => HomeShellScreen.scaffoldKey.currentState?.openDrawer(),
+          onPressed: () =>
+              HomeShellScreen.scaffoldKey.currentState?.openDrawer(),
         ),
         title: Text(l10n.tabMentalHealth),
       ),
       body: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(DesignTokens.space20),
         children: [
           // Always Visible Crisis Support Helpline Banner
           AppCard(
             telemetryState: ClinicalTelemetryState.monitoring,
             child: Row(
               children: [
-                Icon(Icons.phone_in_talk_rounded, color: vitality.brandPrimary, size: 24),
-                const SizedBox(width: 12),
+                Icon(
+                  Icons.phone_in_talk_rounded,
+                  color: vitality.brandPrimary,
+                  size: 24,
+                ),
+                const SizedBox(width: DesignTokens.space12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '24/7 Crisis Support Line',
-                        style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                        context.l10n.mentalCrisisLine,
+                        style: textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                       Text(
-                        'Need urgent support? Call Umang Helpline 0800-22444 or 1122.',
-                        style: textTheme.bodySmall?.copyWith(color: colorScheme.outline),
+                        context.l10n.mentalCrisisAdvice,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: colorScheme.outline,
+                        ),
                       ),
                     ],
                   ),
@@ -148,7 +159,10 @@ class _MentalHealthTabScreenState extends State<MentalHealthTabScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: DesignTokens.space16),
+
+          Semantics(liveRegion: true, child: Text(l10n.assessmentNotSaved)),
+          const SizedBox(height: DesignTokens.space8),
 
           // Overview View (When not in questionnaire mode)
           if (!_isAssessmentActive) ...[
@@ -161,48 +175,51 @@ class _MentalHealthTabScreenState extends State<MentalHealthTabScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Container(
-                        padding: const EdgeInsets.all(10),
+                        padding: const EdgeInsets.all(DesignTokens.space8),
                         decoration: BoxDecoration(
                           color: colorScheme.surfaceContainer,
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(
+                            DesignTokens.radiusMedium,
+                          ),
                         ),
-                        child: Icon(Icons.psychology_rounded, color: vitality.brandCyan, size: 28),
-                      ),
-                      const AppStatusBadge(
-                        label: 'Clinical Intelligence',
+                        child: Icon(
+                          Icons.psychology_rounded,
+                          color: vitality.brandCyan,
+                          size: 28,
+                        ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: DesignTokens.space16),
                   Text(
-                    'Affective Wellness & Clinical Screenings',
-                    style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                    context.l10n.mentalScreeningsTitle,
+                    style: textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'Standardized clinical questionnaires (PHQ-9 & GAD-7) designed to track mood trends and support early intervention.',
-                    style: textTheme.bodyMedium?.copyWith(color: colorScheme.outline),
+                    context.l10n.mentalScreeningsDescription,
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: colorScheme.outline,
+                    ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: DesignTokens.space16),
 
-            // Wellness Score Summary
-            const ClinicalVitalsTracker(
-              label: 'Affective Wellness Index',
-              value: '84',
-              unit: '/ 100',
-              progress: 0.84,
-              icon: Icons.mood_rounded,
-              statusText: 'Optimal & Stable',
+            AppEmptyState(
+              title: l10n.plannedUnavailable,
+              description: l10n.mentalHealthPersistence,
+              icon: Icons.event_note_outlined,
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: DesignTokens.space24),
 
             // Assessment Cards
-            const AppSectionHeader(
-              title: 'Clinical Assessment Tools',
-              subtitle: 'Validated psychological evaluation surveys',
+            AppSectionHeader(
+              title: context.l10n.mentalAssessmentTools,
+              subtitle: context.l10n.mentalAssessmentSubtitle,
             ),
 
             // PHQ-9 Card
@@ -213,19 +230,26 @@ class _MentalHealthTabScreenState extends State<MentalHealthTabScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('PHQ-9 Depression Scale', style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-                      const AppStatusBadge(label: '9 Questions • 2 Mins'),
+                      Text(
+                        context.l10n.mentalPhqTitle,
+                        style: textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      AppStatusBadge(label: context.l10n.mentalPhqLength),
                     ],
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'Evaluates interest, energy, sleep, and mood severity over the past 2 weeks.',
-                    style: textTheme.bodySmall?.copyWith(color: colorScheme.outline),
+                    context.l10n.mentalPhqDescription,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: colorScheme.outline,
+                    ),
                   ),
                   const SizedBox(height: 14),
                   AppPrimaryButton(
                     onPressed: () => _startAssessment(1),
-                    label: 'Start PHQ-9 Assessment',
+                    label: context.l10n.mentalPhqStart,
                     icon: Icons.play_arrow_rounded,
                     height: 44,
                   ),
@@ -242,19 +266,26 @@ class _MentalHealthTabScreenState extends State<MentalHealthTabScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('GAD-7 Anxiety Scale', style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-                      const AppStatusBadge(label: '7 Questions • 2 Mins'),
+                      Text(
+                        context.l10n.mentalGadTitle,
+                        style: textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      AppStatusBadge(label: context.l10n.mentalGadLength),
                     ],
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'Measures nervousness, worry, restlessness, and anxiety over the past 2 weeks.',
-                    style: textTheme.bodySmall?.copyWith(color: colorScheme.outline),
+                    context.l10n.mentalGadDescription,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: colorScheme.outline,
+                    ),
                   ),
                   const SizedBox(height: 14),
                   AppSecondaryButton(
                     onPressed: () => _startAssessment(2),
-                    label: 'Start GAD-7 Assessment',
+                    label: context.l10n.mentalGadStart,
                     icon: Icons.play_arrow_rounded,
                     height: 44,
                   ),
@@ -273,8 +304,12 @@ class _MentalHealthTabScreenState extends State<MentalHealthTabScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        _activeView == 1 ? 'PHQ-9 Assessment' : 'GAD-7 Assessment',
-                        style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                        _activeView == 1
+                            ? context.l10n.mentalPhqAssessment
+                            : context.l10n.mentalGadAssessment,
+                        style: textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                       IconButton(
                         icon: const Icon(Icons.close_rounded),
@@ -289,74 +324,113 @@ class _MentalHealthTabScreenState extends State<MentalHealthTabScreen> {
                     children: [
                       Expanded(
                         child: ClipRRect(
-                          borderRadius: BorderRadius.circular(4),
+                          borderRadius: BorderRadius.circular(
+                            DesignTokens.radiusSmall,
+                          ),
                           child: LinearProgressIndicator(
-                            value: (_currentQuestionIndex + 1) / _currentQuestions.length,
+                            value:
+                                (_currentQuestionIndex + 1) /
+                                _currentQuestions.length,
                             minHeight: 6,
                             backgroundColor: colorScheme.surfaceContainerHigh,
-                            valueColor: AlwaysStoppedAnimation<Color>(vitality.brandCyan),
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              vitality.brandCyan,
+                            ),
                           ),
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: DesignTokens.space12),
                       Text(
                         '${_currentQuestionIndex + 1}/${_currentQuestions.length}',
-                        style: textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700),
+                        style: textTheme.labelSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: DesignTokens.space20),
 
                   Text(
-                    'Over the last 2 weeks, how often have you been bothered by:',
-                    style: textTheme.bodySmall?.copyWith(color: colorScheme.outline),
+                    context.l10n.mentalFrequencyPrompt,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: colorScheme.outline,
+                    ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: DesignTokens.space8),
 
                   // Question Text
                   Text(
                     _currentQuestions[_currentQuestionIndex],
-                    style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, height: 1.3),
+                    style: textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      height: 1.3,
+                    ),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: DesignTokens.space20),
 
                   // Answer Options
                   Column(
                     children: List.generate(4, (index) {
-                      final isSelected = _userAnswers[_currentQuestionIndex] == index;
+                      final isSelected =
+                          _userAnswers[_currentQuestionIndex] == index;
                       return Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
+                        padding: const EdgeInsets.only(
+                          bottom: DesignTokens.space8,
+                        ),
                         child: InkWell(
                           onTap: () {
                             setState(() {
                               _userAnswers[_currentQuestionIndex] = index;
                             });
                           },
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(
+                            DesignTokens.radiusMedium,
+                          ),
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: DesignTokens.space16,
+                              vertical: DesignTokens.space12,
+                            ),
                             decoration: BoxDecoration(
-                              color: isSelected ? vitality.brandPrimary.withValues(alpha: 0.12) : colorScheme.surfaceContainerLowest,
-                              borderRadius: BorderRadius.circular(10),
+                              color: isSelected
+                                  ? vitality.brandPrimary.withValues(
+                                      alpha: 0.12,
+                                    )
+                                  : colorScheme.surfaceContainerLowest,
+                              borderRadius: BorderRadius.circular(
+                                DesignTokens.radiusMedium,
+                              ),
                               border: Border.all(
-                                color: isSelected ? vitality.brandPrimary : colorScheme.outline.withValues(alpha: 0.3),
+                                color: isSelected
+                                    ? vitality.brandPrimary
+                                    : colorScheme.outline.withValues(
+                                        alpha: 0.3,
+                                      ),
                                 width: isSelected ? 2 : 1,
                               ),
                             ),
                             child: Row(
                               children: [
                                 Icon(
-                                  isSelected ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
-                                  color: isSelected ? vitality.brandPrimary : colorScheme.outline,
+                                  isSelected
+                                      ? Icons.radio_button_checked_rounded
+                                      : Icons.radio_button_off_rounded,
+                                  color: isSelected
+                                      ? vitality.brandPrimary
+                                      : colorScheme.outline,
                                   size: 20,
                                 ),
-                                const SizedBox(width: 12),
+                                const SizedBox(width: DesignTokens.space12),
                                 Expanded(
                                   child: Text(
                                     _answerOptions[index],
                                     style: textTheme.bodyMedium?.copyWith(
-                                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,
-                                      color: isSelected ? vitality.brandPrimary : colorScheme.onSurface,
+                                      fontWeight: isSelected
+                                          ? FontWeight.w700
+                                          : FontWeight.w400,
+                                      color: isSelected
+                                          ? vitality.brandPrimary
+                                          : colorScheme.onSurface,
                                     ),
                                   ),
                                 ),
@@ -367,29 +441,33 @@ class _MentalHealthTabScreenState extends State<MentalHealthTabScreen> {
                       );
                     }),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: DesignTokens.space20),
 
                   // Navigation Controls
                   Row(
                     children: [
                       if (_currentQuestionIndex > 0)
                         OutlinedButton(
-                          onPressed: () => setState(() => _currentQuestionIndex--),
-                          child: const Text('Back'),
+                          onPressed: () =>
+                              setState(() => _currentQuestionIndex--),
+                          child: Text(context.l10n.mentalBack),
                         ),
                       const Spacer(),
                       ElevatedButton(
                         onPressed: _userAnswers[_currentQuestionIndex] == null
                             ? null
                             : () {
-                                if (_currentQuestionIndex < _currentQuestions.length - 1) {
+                                if (_currentQuestionIndex <
+                                    _currentQuestions.length - 1) {
                                   setState(() => _currentQuestionIndex++);
                                 } else {
                                   setState(() => _isCompleted = true);
                                 }
                               },
                         child: Text(
-                          _currentQuestionIndex == _currentQuestions.length - 1 ? 'Complete Assessment' : 'Continue',
+                          _currentQuestionIndex == _currentQuestions.length - 1
+                              ? context.l10n.mentalComplete
+                              : context.l10n.mentalContinue,
                           style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
                       ),
@@ -411,53 +489,72 @@ class _MentalHealthTabScreenState extends State<MentalHealthTabScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        _activeView == 1 ? 'PHQ-9 Screening Results' : 'GAD-7 Screening Results',
-                        style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                        _activeView == 1
+                            ? context.l10n.mentalPhqResults
+                            : context.l10n.mentalGadResults,
+                        style: textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                       AppStatusBadge(
-                        label: 'Total Score: $_totalScore',
+                        label: context.l10n.mentalTotalScore(_totalScore),
                         type: _severityChipType,
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: DesignTokens.space12),
                   Container(
-                    padding: const EdgeInsets.all(14),
+                    padding: const EdgeInsets.all(DesignTokens.space12),
                     decoration: BoxDecoration(
                       color: colorScheme.surfaceContainerLow,
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(
+                        DesignTokens.radiusMedium,
+                      ),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Clinical Classification:', style: textTheme.labelSmall?.copyWith(color: colorScheme.outline)),
+                        Text(
+                          context.l10n.mentalClinicalClassification,
+                          style: textTheme.labelSmall?.copyWith(
+                            color: colorScheme.outline,
+                          ),
+                        ),
                         const SizedBox(height: 2),
                         Text(
                           _scoreSeverityLabel,
-                          style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700, color: vitality.brandPrimary),
+                          style: textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: vitality.brandPrimary,
+                          ),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: DesignTokens.space16),
                   Text(
-                    'Note: This automated screening is an educational self-check and does not replace formal clinical diagnosis by a licensed psychiatrist or psychologist.',
-                    style: textTheme.bodySmall?.copyWith(color: colorScheme.outline),
+                    context.l10n.mentalEducationalNote,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: colorScheme.outline,
+                    ),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: DesignTokens.space20),
                   Row(
                     children: [
                       OutlinedButton(
                         onPressed: _resetAssessment,
-                        child: const Text('Return to Portal'),
+                        child: Text(context.l10n.mentalReturn),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: DesignTokens.space12),
                       Expanded(
                         child: ElevatedButton(
                           onPressed: () {
                             _startAssessment(_activeView);
                           },
-                          child: const Text('Retake Assessment', style: TextStyle(fontWeight: FontWeight.w700)),
+                          child: Text(
+                            context.l10n.mentalRetake,
+                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          ),
                         ),
                       ),
                     ],

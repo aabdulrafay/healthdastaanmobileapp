@@ -1,14 +1,20 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
+import 'package:healthdastaan/app/theme/design_tokens.dart';
 import 'package:healthdastaan/core/l10n/error_message.dart';
+import 'package:healthdastaan/core/l10n/l10n.dart';
+import 'package:healthdastaan/core/utils/display_formats.dart';
 import 'package:healthdastaan/core/widgets/app_design_system_components.dart';
+import 'package:healthdastaan/core/widgets/app_status_chip.dart';
 import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 import 'package:healthdastaan/features/consent/application/received_consents_controller.dart';
 import 'package:healthdastaan/features/consent/data/models/consent_model.dart';
+import 'package:healthdastaan/features/consent/presentation/consent_labels.dart';
 
 /// Screen displaying consents received by an authenticated healthcare practitioner from patients.
 class ReceivedConsentsScreen extends ConsumerStatefulWidget {
@@ -30,12 +36,12 @@ class _ReceivedConsentsScreenState
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Received Patient Consents'),
+        title: Text(context.l10n.mobileReceivedPatientConsents),
         actions: [
           TextButton.icon(
             onPressed: () => context.push('/shared/patients'),
             icon: const Icon(Icons.people_outline_rounded),
-            label: const Text('Shared Patients'),
+            label: Text(context.l10n.mobileSharedPatients),
           ),
         ],
       ),
@@ -43,14 +49,17 @@ class _ReceivedConsentsScreenState
         children: [
           // Filter Chips Bar
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            padding: const EdgeInsets.symmetric(
+              horizontal: DesignTokens.space16,
+              vertical: DesignTokens.space12,
+            ),
             color: colorScheme.surfaceContainerLow,
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: [
                   FilterChip(
-                    label: const Text('Active Consents'),
+                    label: Text(context.l10n.mobileActiveConsents),
                     selected: _selectedStatus == 'active',
                     onSelected: (_) {
                       setState(() => _selectedStatus = 'active');
@@ -61,9 +70,9 @@ class _ReceivedConsentsScreenState
                       );
                     },
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: DesignTokens.space8),
                   FilterChip(
-                    label: const Text('All Received'),
+                    label: Text(context.l10n.mobileAllReceived),
                     selected: _selectedStatus == null,
                     onSelected: (_) {
                       setState(() => _selectedStatus = null);
@@ -74,9 +83,9 @@ class _ReceivedConsentsScreenState
                       );
                     },
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: DesignTokens.space8),
                   FilterChip(
-                    label: const Text('Withdrawn'),
+                    label: Text(context.l10n.mobileWithdrawn),
                     selected: _selectedStatus == 'withdrawn',
                     onSelected: (_) {
                       setState(() => _selectedStatus = 'withdrawn');
@@ -87,9 +96,9 @@ class _ReceivedConsentsScreenState
                       );
                     },
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: DesignTokens.space8),
                   FilterChip(
-                    label: const Text('Expired'),
+                    label: Text(context.l10n.mobileExpired),
                     selected: _selectedStatus == 'expired',
                     onSelected: (_) {
                       setState(() => _selectedStatus = 'expired');
@@ -115,12 +124,13 @@ class _ReceivedConsentsScreenState
                         .read(receivedConsentsControllerProvider.notifier)
                         .refresh(),
                     child: ListView(
-                      padding: const EdgeInsets.all(20),
-                      children: const [
+                      padding: const EdgeInsets.all(DesignTokens.space20),
+                      children: [
                         AppEmptyState(
-                          title: 'No Received Consents Found',
-                          description:
-                              'Patients who authorize data access will appear here in your care portal.',
+                          title: context.l10n.mobileNoReceivedConsentsFound,
+                          description: context
+                              .l10n
+                              .mobilePatientsWhoAuthorizeDataAccessWillAppearHereInYourCarePortal,
                           icon: Icons.shield_outlined,
                         ),
                       ],
@@ -145,7 +155,7 @@ class _ReceivedConsentsScreenState
                         .read(receivedConsentsControllerProvider.notifier)
                         .refresh(),
                     child: ListView.builder(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.all(DesignTokens.space16),
                       itemCount: paginatedList.items.length,
                       itemBuilder: (context, index) {
                         final consent = paginatedList.items[index];
@@ -165,7 +175,7 @@ class _ReceivedConsentsScreenState
                     .read(receivedConsentsControllerProvider.notifier)
                     .refresh(),
                 child: ListView(
-                  padding: const EdgeInsets.all(20),
+                  padding: const EdgeInsets.all(DesignTokens.space20),
                   children: [
                     AppErrorState(
                       errorMessage: localizedError(context, err),
@@ -200,20 +210,16 @@ class _ReceivedConsentCard extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     ClinicalTelemetryState telemetryState;
-    ClinicalChipType chipType;
     if (consent.isActive) {
       telemetryState = ClinicalTelemetryState.cleared;
-      chipType = ClinicalChipType.normal;
     } else if (consent.isWithdrawn) {
       telemetryState = ClinicalTelemetryState.monitoring;
-      chipType = ClinicalChipType.review;
     } else {
       telemetryState = ClinicalTelemetryState.attention;
-      chipType = ClinicalChipType.urgent;
     }
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(bottom: DesignTokens.space12),
       child: AppCard(
         telemetryState: telemetryState,
         onTap: onTap,
@@ -226,35 +232,37 @@ class _ReceivedConsentCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     consent.grantee?.displayName ??
-                        'Patient Health Record Access',
+                        context.l10n.mobilePatientHealthRecordAccess,
                     style: textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                AppStatusBadge(
-                  label: consent.status.toUpperCase(),
-                  type: chipType,
+                AppStatusChip(
+                  domain: StatusDomain.consentStatus,
+                  value: consent.status,
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: DesignTokens.space8),
             Wrap(
               spacing: 6,
               runSpacing: 4,
               children: [
                 Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
+                    horizontal: DesignTokens.space8,
+                    vertical: DesignTokens.space4,
                   ),
                   decoration: BoxDecoration(
                     color: vitality.brandPrimary.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(
+                      DesignTokens.radiusSmall,
+                    ),
                   ),
                   child: Text(
-                    consent.granteeTypeDisplay,
+                    consentGranteeLabel(context, consent.granteeType),
                     style: textTheme.labelSmall?.copyWith(
                       color: vitality.brandPrimary,
                       fontWeight: FontWeight.w700,
@@ -263,15 +271,17 @@ class _ReceivedConsentCard extends StatelessWidget {
                 ),
                 Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
+                    horizontal: DesignTokens.space8,
+                    vertical: DesignTokens.space4,
                   ),
                   decoration: BoxDecoration(
                     color: colorScheme.surfaceContainerHigh,
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(
+                      DesignTokens.radiusSmall,
+                    ),
                   ),
                   child: Text(
-                    consent.dataTypeDisplay,
+                    consentScopeLabel(context, consent.dataType),
                     style: textTheme.labelSmall?.copyWith(
                       fontWeight: FontWeight.w600,
                     ),
@@ -279,7 +289,7 @@ class _ReceivedConsentCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: DesignTokens.space12),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -290,9 +300,9 @@ class _ReceivedConsentCard extends StatelessWidget {
                       size: 16,
                       color: colorScheme.outline,
                     ),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: DesignTokens.space4),
                     Text(
-                      consent.purposeDisplay,
+                      consentPurposeLabel(context, consent.purpose),
                       style: textTheme.bodySmall?.copyWith(
                         color: colorScheme.outline,
                       ),
@@ -306,9 +316,9 @@ class _ReceivedConsentCard extends StatelessWidget {
                       size: 16,
                       color: colorScheme.outline,
                     ),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: DesignTokens.space4),
                     Text(
-                      'Expires: ${consent.formattedPeriodEnd}',
+                      '${context.l10n.mobilePeriodEnd} ? ${DisplayFormats.date(consent.periodEnd, Localizations.localeOf(context).languageCode)}',
                       style: textTheme.bodySmall?.copyWith(
                         color: colorScheme.outline,
                         fontWeight: FontWeight.w600,

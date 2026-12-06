@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
+import 'package:healthdastaan/app/theme/design_tokens.dart';
 import 'package:healthdastaan/core/error/app_exception.dart';
 import 'package:healthdastaan/core/l10n/error_message.dart';
+import 'package:healthdastaan/core/l10n/l10n.dart';
 import 'package:healthdastaan/core/widgets/app_design_system_components.dart';
+import 'package:healthdastaan/core/widgets/app_form_components.dart';
+import 'package:healthdastaan/core/widgets/app_status_chip.dart';
 import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 import 'package:healthdastaan/features/phr/application/conditions_controller.dart';
@@ -52,10 +56,12 @@ class _ConditionsListScreenState extends ConsumerState<ConditionsListScreen> {
           _codeDisplayController.clear();
         });
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            backgroundColor: Color(0xFF00875A),
+          SnackBar(
+            backgroundColor: DesignTokens.paletteOf(context)['success'],
             behavior: SnackBarBehavior.floating,
-            content: Text('Clinical condition added successfully!'),
+            content: Text(
+              context.l10n.mobileClinicalConditionAddedSuccessfully,
+            ),
           ),
         );
       }
@@ -77,21 +83,21 @@ class _ConditionsListScreenState extends ConsumerState<ConditionsListScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Conditions & Diagnoses'),
+        title: Text(context.l10n.mobileConditionsDiagnoses),
         actions: [
           IconButton(
-            tooltip: _isAdding ? 'Close Form' : 'Add Condition',
+            tooltip: _isAdding ? context.l10n.mobileCloseForm : 'Add Condition',
             icon: Icon(_isAdding ? Icons.close_rounded : Icons.add_rounded),
             onPressed: () => setState(() => _isAdding = !_isAdding),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: DesignTokens.space8),
         ],
       ),
       body: RefreshIndicator(
         onRefresh: () =>
             ref.read(conditionsControllerProvider.notifier).refresh(),
         child: ListView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(DesignTokens.space20),
           children: [
             if (_isAdding) ...[
               AppCard(
@@ -102,12 +108,12 @@ class _ConditionsListScreenState extends ConsumerState<ConditionsListScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Record New Condition / Diagnosis',
+                        context.l10n.mobileRecordNewConditionDiagnosis,
                         style: textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: DesignTokens.space12),
                       if (_errorMessage != null) ...[
                         Text(
                           _errorMessage!,
@@ -115,43 +121,45 @@ class _ConditionsListScreenState extends ConsumerState<ConditionsListScreen> {
                             color: colorScheme.error,
                           ),
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: DesignTokens.space8),
                       ],
-                      TextFormField(
+                      AppTextField(
                         controller: _codeDisplayController,
-                        decoration: const InputDecoration(
-                          labelText: 'Condition Name / Diagnosis *',
-                          hintText:
-                              'e.g. Type 2 Diabetes Mellitus, Essential Hypertension',
-                          prefixIcon: Icon(Icons.healing_rounded),
+                        decoration: InputDecoration(
+                          labelText:
+                              context.l10n.mobileConditionNameDiagnosisRequired,
+                          hintText: context
+                              .l10n
+                              .mobileEGType2DiabetesMellitusEssentialHypertension,
+                          prefixIcon: const Icon(Icons.healing_rounded),
                         ),
                         validator: (v) {
                           if (v == null || v.trim().isEmpty) {
-                            return 'Condition name is required';
+                            return context.l10n.mobileConditionNameIsRequired;
                           }
                           return null;
                         },
                       ),
-                      const SizedBox(height: 12),
-                      TextFormField(
+                      const SizedBox(height: DesignTokens.space12),
+                      AppTextField(
                         controller: _codeController,
-                        decoration: const InputDecoration(
-                          labelText: 'SNOMED CT / ICD Code',
-                          prefixIcon: Icon(Icons.numbers_rounded),
+                        decoration: InputDecoration(
+                          labelText: context.l10n.mobileSnomedCtIcdCode,
+                          prefixIcon: const Icon(Icons.numbers_rounded),
                         ),
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: DesignTokens.space16),
                       AppPrimaryButton(
                         onPressed: _handleCreate,
                         isLoading: _isLoading,
-                        label: 'Save Diagnosis Condition',
+                        label: context.l10n.mobileSaveDiagnosisCondition,
                         icon: Icons.check_rounded,
                       ),
                     ],
                   ),
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: DesignTokens.space20),
             ],
 
             conditionsAsync.when(
@@ -164,11 +172,12 @@ class _ConditionsListScreenState extends ConsumerState<ConditionsListScreen> {
               data: (paginated) {
                 if (paginated.items.isEmpty) {
                   return AppEmptyState(
-                    title: 'No Diagnoses Recorded',
-                    description:
-                        'No active clinical conditions recorded in your health record.',
+                    title: context.l10n.mobileNoDiagnosesRecorded,
+                    description: context
+                        .l10n
+                        .mobileNoActiveClinicalConditionsRecordedInYourHealthRecord,
                     icon: Icons.healing_outlined,
-                    actionLabel: 'Add Diagnosis',
+                    actionLabel: context.l10n.mobileAddDiagnosis,
                     onActionPressed: () => setState(() => _isAdding = true),
                   );
                 }
@@ -176,7 +185,9 @@ class _ConditionsListScreenState extends ConsumerState<ConditionsListScreen> {
                 return Column(
                   children: paginated.items.map((cond) {
                     return Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
+                      padding: const EdgeInsets.only(
+                        bottom: DesignTokens.space12,
+                      ),
                       child: AppCard(
                         telemetryState: cond.isActive
                             ? ClinicalTelemetryState.attention
@@ -184,10 +195,14 @@ class _ConditionsListScreenState extends ConsumerState<ConditionsListScreen> {
                         child: Row(
                           children: [
                             Container(
-                              padding: const EdgeInsets.all(10),
+                              padding: const EdgeInsets.all(
+                                DesignTokens.space8,
+                              ),
                               decoration: BoxDecoration(
                                 color: colorScheme.surfaceContainer,
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: BorderRadius.circular(
+                                  DesignTokens.radiusMedium,
+                                ),
                               ),
                               child: Icon(
                                 cond.isActive
@@ -220,11 +235,9 @@ class _ConditionsListScreenState extends ConsumerState<ConditionsListScreen> {
                                 ],
                               ),
                             ),
-                            AppStatusBadge(
-                              label: cond.clinicalStatus.toUpperCase(),
-                              type: cond.isActive
-                                  ? ClinicalChipType.urgent
-                                  : ClinicalChipType.normal,
+                            AppStatusChip(
+                              domain: StatusDomain.recordVerification,
+                              value: cond.verificationStatus,
                             ),
                           ],
                         ),

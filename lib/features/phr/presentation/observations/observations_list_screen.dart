@@ -1,14 +1,18 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
+import 'package:healthdastaan/app/theme/design_tokens.dart';
 import 'package:healthdastaan/core/l10n/error_message.dart';
+import 'package:healthdastaan/core/l10n/l10n.dart';
+import 'package:healthdastaan/core/l10n/record_labels.dart';
+import 'package:healthdastaan/core/utils/display_formats.dart';
 import 'package:healthdastaan/core/widgets/app_design_system_components.dart';
 import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 import 'package:healthdastaan/features/phr/application/observations_controller.dart';
-import 'package:intl/intl.dart';
 
 /// Screen displaying paginated list of clinical observations (vitals & labs) with category filtering.
 class ObservationsListScreen extends ConsumerStatefulWidget {
@@ -32,28 +36,31 @@ class _ObservationsListScreenState
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Vitals & Lab Findings'),
+        title: Text(context.l10n.mobileVitalsLabFindings),
         actions: [
           IconButton(
             tooltip: 'Log Vital Sign',
             icon: const Icon(Icons.add_rounded),
             onPressed: () => context.push('/phr/observations/add'),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: DesignTokens.space8),
         ],
       ),
       body: Column(
         children: [
           // Category Filtering Bar
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            padding: const EdgeInsets.symmetric(
+              horizontal: DesignTokens.space16,
+              vertical: DesignTokens.space8,
+            ),
             color: colorScheme.surfaceContainerLow,
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: [
                   FilterChip(
-                    label: const Text('All Observations'),
+                    label: Text(context.l10n.mobileAllObservations),
                     selected: _selectedCategory == null,
                     onSelected: (_) {
                       setState(() => _selectedCategory = null);
@@ -64,9 +71,9 @@ class _ObservationsListScreenState
                       );
                     },
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: DesignTokens.space8),
                   FilterChip(
-                    label: const Text('Vital Signs'),
+                    label: Text(context.l10n.mobileVitalSigns),
                     selected: _selectedCategory == 'vital_signs',
                     onSelected: (_) {
                       setState(() => _selectedCategory = 'vital_signs');
@@ -77,9 +84,9 @@ class _ObservationsListScreenState
                       );
                     },
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: DesignTokens.space8),
                   FilterChip(
-                    label: const Text('Lab Findings'),
+                    label: Text(context.l10n.mobileLabFindings),
                     selected: _selectedCategory == 'laboratory',
                     onSelected: (_) {
                       setState(() => _selectedCategory = 'laboratory');
@@ -103,7 +110,7 @@ class _ObservationsListScreenState
               child: observationsAsync.when(
                 loading: () => const ClinicalListShimmer(),
                 error: (err, _) => ListView(
-                  padding: const EdgeInsets.all(20),
+                  padding: const EdgeInsets.all(DesignTokens.space20),
                   children: [
                     AppErrorState(
                       errorMessage: localizedError(context, err),
@@ -116,14 +123,15 @@ class _ObservationsListScreenState
                 data: (paginated) {
                   if (paginated.items.isEmpty) {
                     return ListView(
-                      padding: const EdgeInsets.all(20),
+                      padding: const EdgeInsets.all(DesignTokens.space20),
                       children: [
                         AppEmptyState(
-                          title: 'No Observations Recorded',
-                          description:
-                              'Log your first heart rate, blood pressure, or lab finding.',
+                          title: context.l10n.mobileNoObservationsRecorded,
+                          description: context
+                              .l10n
+                              .mobileLogYourFirstHeartRateBloodPressureOrLabFinding,
                           icon: Icons.speed_rounded,
-                          actionLabel: 'Log Vital Reading',
+                          actionLabel: context.l10n.mobileLogVitalReading,
                           onActionPressed: () =>
                               context.push('/phr/observations/add'),
                         ),
@@ -132,11 +140,12 @@ class _ObservationsListScreenState
                   }
 
                   return ListView.separated(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(DesignTokens.space16),
                     itemCount:
                         paginated.items.length +
                         (paginated.meta.hasNextPage ? 1 : 0),
-                    separatorBuilder: (ctx, i) => const SizedBox(height: 12),
+                    separatorBuilder: (ctx, i) =>
+                        const SizedBox(height: DesignTokens.space12),
                     itemBuilder: (ctx, index) {
                       if (index == paginated.items.length) {
                         unawaited(
@@ -146,7 +155,7 @@ class _ObservationsListScreenState
                         );
                         return const Center(
                           child: Padding(
-                            padding: EdgeInsets.all(16),
+                            padding: EdgeInsets.all(DesignTokens.space16),
                             child: CircularProgressIndicator(),
                           ),
                         );
@@ -154,10 +163,11 @@ class _ObservationsListScreenState
 
                       final obs = paginated.items[index];
                       final dateFormatted = obs.effectiveTime != null
-                          ? DateFormat(
-                              'dd MMM yyyy, HH:mm',
-                            ).format(DateTime.parse(obs.effectiveTime!))
-                          : 'Recorded recently';
+                          ? DisplayFormats.pakistanDateTime(
+                              DateTime.parse(obs.effectiveTime!),
+                              Localizations.localeOf(context).languageCode,
+                            )
+                          : context.l10n.mobileRecordedRecently;
 
                       return AppCard(
                         telemetryState: obs.category == 'vital_signs'
@@ -166,10 +176,14 @@ class _ObservationsListScreenState
                         child: Row(
                           children: [
                             Container(
-                              padding: const EdgeInsets.all(10),
+                              padding: const EdgeInsets.all(
+                                DesignTokens.space8,
+                              ),
                               decoration: BoxDecoration(
                                 color: colorScheme.surfaceContainer,
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: BorderRadius.circular(
+                                  DesignTokens.radiusMedium,
+                                ),
                               ),
                               child: Icon(
                                 obs.category == 'vital_signs'
@@ -185,7 +199,11 @@ class _ObservationsListScreenState
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    obs.codeDisplay,
+                                    observationLabel(
+                                      context,
+                                      obs.code,
+                                      obs.codeDisplay,
+                                    ),
                                     style: textTheme.titleSmall?.copyWith(
                                       fontWeight: FontWeight.w700,
                                     ),
@@ -233,9 +251,12 @@ class _ObservationsListScreenState
         backgroundColor: vitality.brandPrimary,
         onPressed: () => context.push('/phr/observations/add'),
         icon: const Icon(Icons.add_rounded, color: Colors.white),
-        label: const Text(
-          'Log Vital',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+        label: Text(
+          context.l10n.mobileLogVital,
+          style: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
     );

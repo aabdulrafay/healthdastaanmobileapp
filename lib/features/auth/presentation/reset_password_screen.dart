@@ -4,8 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
+import 'package:healthdastaan/app/theme/design_tokens.dart';
 import 'package:healthdastaan/core/error/app_exception.dart';
 import 'package:healthdastaan/core/l10n/error_message.dart';
+import 'package:healthdastaan/core/l10n/l10n.dart';
 import 'package:healthdastaan/core/utils/auth_validator.dart';
 import 'package:healthdastaan/core/widgets/app_form_components.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
@@ -86,15 +88,14 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     final code = _otpCode;
     if (!AuthValidator.isValidOtp(code)) {
       setState(() {
-        _errorMessage = 'Please enter all 6 digits of the reset code.';
+        _errorMessage = context.l10n.requiredResetCode;
       });
       return;
     }
 
     if (!_pwValidation.isValid) {
       setState(() {
-        _errorMessage =
-            'Password must meet all 5 security complexity criteria.';
+        _errorMessage = context.l10n.passwordCriteria;
       });
       return;
     }
@@ -111,15 +112,21 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            backgroundColor: Color(0xFF00875A),
+          SnackBar(
+            backgroundColor: DesignTokens.paletteOf(context)['success'],
             behavior: SnackBarBehavior.floating,
             content: Row(
               children: [
-                Icon(Icons.check_circle_rounded, color: Colors.white, size: 20),
-                SizedBox(width: 10),
+                const Icon(
+                  Icons.check_circle_rounded,
+                  color: Colors.white,
+                  size: 20,
+                ),
+                const SizedBox(width: 10),
                 Text(
-                  'Password reset successfully! Please log in with your new credentials.',
+                  context
+                      .l10n
+                      .mobilePasswordResetSuccessfullyPleaseLogInWithYourNewCredentials,
                 ),
               ],
             ),
@@ -149,11 +156,14 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('New Password'),
+        title: Text(context.l10n.mobileNewPassword),
       ),
       body: Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+          padding: const EdgeInsets.symmetric(
+            horizontal: DesignTokens.space24,
+            vertical: DesignTokens.space20,
+          ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 440),
             child: Form(
@@ -166,7 +176,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                     telemetryState: _errorMessage != null
                         ? ClinicalTelemetryState.attention
                         : ClinicalTelemetryState.monitoring,
-                    padding: const EdgeInsets.all(24),
+                    padding: const EdgeInsets.all(DesignTokens.space24),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -187,9 +197,9 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                             ),
                           ),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: DesignTokens.space16),
                         Text(
-                          'Set New Password',
+                          context.l10n.mobileSetNewPassword,
                           style: textTheme.headlineSmall?.copyWith(
                             fontWeight: FontWeight.w700,
                           ),
@@ -197,13 +207,13 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          'Enter the 6-digit reset code sent to:',
+                          context.l10n.mobileEnterThe6DigitResetCodeSentTo,
                           style: textTheme.bodySmall?.copyWith(
                             color: colorScheme.outline,
                           ),
                           textAlign: TextAlign.center,
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: DesignTokens.space4),
                         Text(
                           _displayIdentifier,
                           style: textTheme.titleMedium?.copyWith(
@@ -212,17 +222,19 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                           ),
                           textAlign: TextAlign.center,
                         ),
-                        const SizedBox(height: 20),
+                        const SizedBox(height: DesignTokens.space20),
 
                         // Error Banner
                         if (_errorMessage != null) ...[
                           Container(
-                            padding: const EdgeInsets.all(12),
+                            padding: const EdgeInsets.all(DesignTokens.space12),
                             decoration: BoxDecoration(
                               color: colorScheme.errorContainer.withValues(
                                 alpha: 0.7,
                               ),
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(
+                                DesignTokens.radiusMedium,
+                              ),
                               border: Border.all(
                                 color: colorScheme.error.withValues(alpha: 0.4),
                               ),
@@ -254,54 +266,67 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                           controller: _otpController,
                           enabled: !isLoading,
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: DesignTokens.space16),
                         AppTextField(
                           controller: _newPasswordController,
                           password: true,
                           onChanged: (_) => setState(() {}),
-                          decoration: const InputDecoration(
-                            labelText: 'New Password *',
-                            prefixIcon: Icon(Icons.lock_outline_rounded),
+                          decoration: InputDecoration(
+                            labelText: context.l10n.mobileNewPasswordRequired,
+                            prefixIcon: const Icon(Icons.lock_outline_rounded),
                           ),
-                          validator: AuthValidator.validatePasswordField,
+                          validator: (value) =>
+                              AuthValidator.validatePasswordField(
+                                value,
+                                requiredMessage:
+                                    context.l10n.passwordRequiredHint,
+                                minimumMessage:
+                                    context.l10n.passwordMinimumHint,
+                                complexityMessage:
+                                    context.l10n.passwordComplexityHint,
+                              ),
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: DesignTokens.space8),
 
                         // Password Strength Bar
                         ClipRRect(
-                          borderRadius: BorderRadius.circular(4),
+                          borderRadius: BorderRadius.circular(
+                            DesignTokens.radiusSmall,
+                          ),
                           child: LinearProgressIndicator(
                             value: pwResult.score,
+                            semanticsLabel: context.l10n.passwordStrengthLabel,
                             minHeight: 6,
                             backgroundColor:
                                 colorScheme.surfaceContainerHighest,
                             valueColor: AlwaysStoppedAnimation<Color>(
                               pwResult.score <= 0.4
-                                  ? const Color(0xFFBA1A1A)
+                                  ? DesignTokens.paletteOf(context)['danger']!
                                   : pwResult.score <= 0.8
-                                  ? Colors.amber.shade700
-                                  : const Color(0xFF00875A),
+                                  ? DesignTokens.paletteOf(context)['warning']!
+                                  : DesignTokens.paletteOf(context)['success']!,
                             ),
                           ),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: DesignTokens.space16),
 
                         // Confirm Password
                         AppTextField(
                           controller: _confirmPasswordController,
                           password: true,
-                          decoration: const InputDecoration(
-                            labelText: 'Confirm Password *',
-                            prefixIcon: Icon(Icons.lock_clock_outlined),
+                          decoration: InputDecoration(
+                            labelText:
+                                context.l10n.mobileConfirmPasswordRequired,
+                            prefixIcon: const Icon(Icons.lock_clock_outlined),
                           ),
                           validator: (val) {
                             if (val != _newPasswordController.text) {
-                              return 'Passwords do not match';
+                              return context.l10n.passwordMismatch;
                             }
                             return null;
                           },
                         ),
-                        const SizedBox(height: 24),
+                        const SizedBox(height: DesignTokens.space24),
 
                         ElevatedButton(
                           onPressed: isLoading ? null : _handleReset,
@@ -314,19 +339,21 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                                     color: Colors.white,
                                   ),
                                 )
-                              : const Text(
-                                  'Update Password',
-                                  style: TextStyle(fontWeight: FontWeight.w700),
+                              : Text(
+                                  context.l10n.mobileUpdatePassword,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: DesignTokens.space20),
                   Center(
                     child: TextButton.icon(
                       icon: const Icon(Icons.arrow_back_rounded, size: 18),
-                      label: const Text('Back to Login'),
+                      label: Text(context.l10n.mobileBackToLogin),
                       onPressed: () => context.go('/auth/login'),
                     ),
                   ),

@@ -11,6 +11,7 @@ enum StatusDomain {
   recordVerification,
   appointmentStatus,
   syncStatus,
+  clinicalRecordStatus,
 }
 
 class AppStatusChip extends StatelessWidget {
@@ -164,6 +165,54 @@ class AppStatusChip extends StatelessWidget {
       ),
       (StatusDomain.syncStatus, 'failed') => (
         l10n.statusSyncStatusFailed,
+        'danger',
+      ),
+      (StatusDomain.clinicalRecordStatus, 'active') => (
+        l10n.statusUserStatusActive,
+        'success',
+      ),
+      (StatusDomain.clinicalRecordStatus, 'inactive') => (
+        l10n.clinicalInactive,
+        'info',
+      ),
+      (StatusDomain.clinicalRecordStatus, 'resolved') => (
+        l10n.clinicalResolved,
+        'success',
+      ),
+      (StatusDomain.clinicalRecordStatus, 'remission') => (
+        l10n.clinicalRemission,
+        'info',
+      ),
+      (StatusDomain.clinicalRecordStatus, 'recurrence') => (
+        l10n.clinicalRecurrence,
+        'warning',
+      ),
+      (StatusDomain.clinicalRecordStatus, 'relapse') => (
+        l10n.clinicalRelapse,
+        'warning',
+      ),
+      (StatusDomain.clinicalRecordStatus, 'completed') => (
+        l10n.clinicalCompleted,
+        'success',
+      ),
+      (StatusDomain.clinicalRecordStatus, 'stopped') => (
+        l10n.clinicalStopped,
+        'info',
+      ),
+      (StatusDomain.clinicalRecordStatus, 'on_hold') => (
+        l10n.clinicalOnHold,
+        'warning',
+      ),
+      (StatusDomain.clinicalRecordStatus, 'draft') => (
+        l10n.clinicalDraft,
+        'info',
+      ),
+      (StatusDomain.clinicalRecordStatus, 'cancelled') => (
+        l10n.clinicalCancelled,
+        'warning',
+      ),
+      (StatusDomain.clinicalRecordStatus, 'entered_in_error') => (
+        l10n.clinicalEnteredInError,
         'danger',
       ),
       _ => (l10n.unknownStatus, 'info'),

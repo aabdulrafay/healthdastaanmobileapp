@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
+import 'package:healthdastaan/app/theme/design_tokens.dart';
 import 'package:healthdastaan/core/l10n/error_message.dart';
+import 'package:healthdastaan/core/l10n/l10n.dart';
 import 'package:healthdastaan/core/widgets/app_design_system_components.dart';
+import 'package:healthdastaan/core/widgets/app_form_components.dart';
+import 'package:healthdastaan/core/widgets/app_status_chip.dart';
 import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 import 'package:healthdastaan/features/phr/application/allergies_controller.dart';
@@ -28,26 +32,26 @@ class AllergiesListScreen extends ConsumerWidget {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setState) => AlertDialog(
-          title: const Text('Record Allergy / Intolerance'),
+          title: Text(context.l10n.mobileRecordAllergyIntolerance),
           content: SingleChildScrollView(
             child: Form(
               key: formKey,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  TextFormField(
+                  AppTextField(
                     controller: substanceCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Substance (e.g. Penicillin)',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.mobileSubstanceEGPenicillin,
                     ),
                     validator: (v) =>
                         (v == null || v.trim().isEmpty) ? 'Required' : null,
                   ),
                   const SizedBox(height: 10),
-                  TextFormField(
+                  AppTextField(
                     controller: codeCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'SNOMED / Code',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.mobileSnomedCode,
                     ),
                     validator: (v) =>
                         (v == null || v.trim().isEmpty) ? 'Required' : null,
@@ -55,20 +59,25 @@ class AllergiesListScreen extends ConsumerWidget {
                   const SizedBox(height: 10),
                   DropdownButtonFormField<String>(
                     initialValue: category,
-                    decoration: const InputDecoration(labelText: 'Category'),
-                    items: const [
+                    decoration: InputDecoration(
+                      labelText: context.l10n.mobileCategory,
+                    ),
+                    items: [
                       DropdownMenuItem(
                         value: 'medication',
-                        child: Text('Medication'),
+                        child: Text(context.l10n.mobileMedication),
                       ),
-                      DropdownMenuItem(value: 'food', child: Text('Food')),
+                      DropdownMenuItem(
+                        value: 'food',
+                        child: Text(context.l10n.mobileFood),
+                      ),
                       DropdownMenuItem(
                         value: 'environment',
-                        child: Text('Environment'),
+                        child: Text(context.l10n.mobileEnvironment),
                       ),
                       DropdownMenuItem(
                         value: 'biologic',
-                        child: Text('Biologic'),
+                        child: Text(context.l10n.mobileBiologic),
                       ),
                     ],
                     onChanged: (v) =>
@@ -77,15 +86,17 @@ class AllergiesListScreen extends ConsumerWidget {
                   const SizedBox(height: 10),
                   DropdownButtonFormField<String>(
                     initialValue: type,
-                    decoration: const InputDecoration(labelText: 'Type'),
-                    items: const [
+                    decoration: InputDecoration(
+                      labelText: context.l10n.mobileType,
+                    ),
+                    items: [
                       DropdownMenuItem(
                         value: 'allergy',
-                        child: Text('Allergy'),
+                        child: Text(context.l10n.mobileAllergy),
                       ),
                       DropdownMenuItem(
                         value: 'intolerance',
-                        child: Text('Intolerance'),
+                        child: Text(context.l10n.mobileIntolerance),
                       ),
                     ],
                     onChanged: (v) => setState(() => type = v ?? 'allergy'),
@@ -93,13 +104,21 @@ class AllergiesListScreen extends ConsumerWidget {
                   const SizedBox(height: 10),
                   DropdownButtonFormField<String>(
                     initialValue: criticality,
-                    decoration: const InputDecoration(labelText: 'Criticality'),
-                    items: const [
-                      DropdownMenuItem(value: 'high', child: Text('High')),
-                      DropdownMenuItem(value: 'low', child: Text('Low')),
+                    decoration: InputDecoration(
+                      labelText: context.l10n.mobileCriticality,
+                    ),
+                    items: [
+                      DropdownMenuItem(
+                        value: 'high',
+                        child: Text(context.l10n.mobileHigh),
+                      ),
+                      DropdownMenuItem(
+                        value: 'low',
+                        child: Text(context.l10n.mobileLow),
+                      ),
                       DropdownMenuItem(
                         value: 'unable_to_assess',
-                        child: Text('Unable to Assess'),
+                        child: Text(context.l10n.mobileUnableToAssess),
                       ),
                     ],
                     onChanged: (v) => setState(() => criticality = v ?? 'high'),
@@ -107,23 +126,31 @@ class AllergiesListScreen extends ConsumerWidget {
                   const SizedBox(height: 10),
                   DropdownButtonFormField<String>(
                     initialValue: severity,
-                    decoration: const InputDecoration(labelText: 'Severity'),
-                    items: const [
-                      DropdownMenuItem(value: 'mild', child: Text('Mild')),
+                    decoration: InputDecoration(
+                      labelText: context.l10n.mobileSeverity,
+                    ),
+                    items: [
+                      DropdownMenuItem(
+                        value: 'mild',
+                        child: Text(context.l10n.mobileMild),
+                      ),
                       DropdownMenuItem(
                         value: 'moderate',
-                        child: Text('Moderate'),
+                        child: Text(context.l10n.mobileModerate),
                       ),
-                      DropdownMenuItem(value: 'severe', child: Text('Severe')),
+                      DropdownMenuItem(
+                        value: 'severe',
+                        child: Text(context.l10n.mobileSevere),
+                      ),
                     ],
                     onChanged: (v) =>
                         setState(() => severity = v ?? 'moderate'),
                   ),
                   const SizedBox(height: 10),
-                  TextFormField(
+                  AppTextField(
                     controller: reactionCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Reaction (optional)',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.mobileReactionOptional,
                     ),
                   ),
                 ],
@@ -133,7 +160,7 @@ class AllergiesListScreen extends ConsumerWidget {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(false),
-              child: const Text('Cancel'),
+              child: Text(context.l10n.mobileCancel),
             ),
             ElevatedButton(
               onPressed: () {
@@ -141,7 +168,7 @@ class AllergiesListScreen extends ConsumerWidget {
                   Navigator.of(ctx).pop(true);
                 }
               },
-              child: const Text('Save'),
+              child: Text(context.l10n.mobileSave),
             ),
           ],
         ),
@@ -174,12 +201,12 @@ class AllergiesListScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Allergies & Intolerances'),
+        title: Text(context.l10n.mobileAllergiesIntolerances),
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showAddAllergyDialog(context, ref),
         icon: const Icon(Icons.add_rounded),
-        label: const Text('Add Allergy'),
+        label: Text(context.l10n.mobileAddAllergy),
       ),
       body: RefreshIndicator(
         onRefresh: () =>
@@ -187,7 +214,7 @@ class AllergiesListScreen extends ConsumerWidget {
         child: allergiesAsync.when(
           loading: () => const ClinicalListShimmer(),
           error: (err, _) => ListView(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(DesignTokens.space20),
             children: [
               AppErrorState(
                 errorMessage: localizedError(context, err),
@@ -199,12 +226,13 @@ class AllergiesListScreen extends ConsumerWidget {
           data: (paginated) {
             if (paginated.items.isEmpty) {
               return ListView(
-                padding: const EdgeInsets.all(20),
-                children: const [
+                padding: const EdgeInsets.all(DesignTokens.space20),
+                children: [
                   AppEmptyState(
-                    title: 'No Known Allergies',
-                    description:
-                        'No active clinical allergies or drug intolerances recorded.',
+                    title: context.l10n.mobileNoKnownAllergies,
+                    description: context
+                        .l10n
+                        .mobileNoActiveClinicalAllergiesOrDrugIntolerancesRecorded,
                     icon: Icons.check_circle_outline_rounded,
                   ),
                 ],
@@ -212,9 +240,10 @@ class AllergiesListScreen extends ConsumerWidget {
             }
 
             return ListView.separated(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(DesignTokens.space16),
               itemCount: paginated.items.length,
-              separatorBuilder: (ctx, i) => const SizedBox(height: 12),
+              separatorBuilder: (ctx, i) =>
+                  const SizedBox(height: DesignTokens.space12),
               itemBuilder: (ctx, index) {
                 final allergy = paginated.items[index];
                 return AppCard(
@@ -224,10 +253,12 @@ class AllergiesListScreen extends ConsumerWidget {
                   child: Row(
                     children: [
                       Container(
-                        padding: const EdgeInsets.all(10),
+                        padding: const EdgeInsets.all(DesignTokens.space8),
                         decoration: BoxDecoration(
                           color: colorScheme.surfaceContainer,
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(
+                            DesignTokens.radiusMedium,
+                          ),
                         ),
                         child: Icon(
                           Icons.warning_amber_rounded,
@@ -256,11 +287,9 @@ class AllergiesListScreen extends ConsumerWidget {
                           ],
                         ),
                       ),
-                      AppStatusBadge(
-                        label: allergy.clinicalStatus.toUpperCase(),
-                        type: allergy.isActive
-                            ? ClinicalChipType.urgent
-                            : ClinicalChipType.normal,
+                      AppStatusChip(
+                        domain: StatusDomain.clinicalRecordStatus,
+                        value: allergy.clinicalStatus,
                       ),
                     ],
                   ),

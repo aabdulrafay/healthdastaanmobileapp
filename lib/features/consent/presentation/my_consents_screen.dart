@@ -1,8 +1,10 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
+import 'package:healthdastaan/core/l10n/error_message.dart';
 import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 import 'package:healthdastaan/features/consent/application/my_consents_controller.dart';
@@ -40,7 +42,10 @@ class _MyConsentsScreenState extends ConsumerState<MyConsentsScreen> {
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: vitality.brandPrimary,
         icon: const Icon(Icons.add_moderator_rounded, color: Colors.white),
-        label: const Text('Grant New Access', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+        label: const Text(
+          'Grant New Access',
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+        ),
         onPressed: () => context.push('/consent/grant'),
       ),
       body: Column(
@@ -58,7 +63,11 @@ class _MyConsentsScreenState extends ConsumerState<MyConsentsScreen> {
                     isSelected: _selectedStatus == null,
                     onSelected: () {
                       setState(() => _selectedStatus = null);
-                      unawaited(ref.read(myConsentsControllerProvider.notifier).filterByStatus(null));
+                      unawaited(
+                        ref
+                            .read(myConsentsControllerProvider.notifier)
+                            .filterByStatus(null),
+                      );
                     },
                   ),
                   const SizedBox(width: 8),
@@ -67,7 +76,11 @@ class _MyConsentsScreenState extends ConsumerState<MyConsentsScreen> {
                     isSelected: _selectedStatus == 'active',
                     onSelected: () {
                       setState(() => _selectedStatus = 'active');
-                      unawaited(ref.read(myConsentsControllerProvider.notifier).filterByStatus('active'));
+                      unawaited(
+                        ref
+                            .read(myConsentsControllerProvider.notifier)
+                            .filterByStatus('active'),
+                      );
                     },
                   ),
                   const SizedBox(width: 8),
@@ -76,7 +89,11 @@ class _MyConsentsScreenState extends ConsumerState<MyConsentsScreen> {
                     isSelected: _selectedStatus == 'withdrawn',
                     onSelected: () {
                       setState(() => _selectedStatus = 'withdrawn');
-                      unawaited(ref.read(myConsentsControllerProvider.notifier).filterByStatus('withdrawn'));
+                      unawaited(
+                        ref
+                            .read(myConsentsControllerProvider.notifier)
+                            .filterByStatus('withdrawn'),
+                      );
                     },
                   ),
                   const SizedBox(width: 8),
@@ -85,7 +102,11 @@ class _MyConsentsScreenState extends ConsumerState<MyConsentsScreen> {
                     isSelected: _selectedStatus == 'expired',
                     onSelected: () {
                       setState(() => _selectedStatus = 'expired');
-                      unawaited(ref.read(myConsentsControllerProvider.notifier).filterByStatus('expired'));
+                      unawaited(
+                        ref
+                            .read(myConsentsControllerProvider.notifier)
+                            .filterByStatus('expired'),
+                      );
                     },
                   ),
                 ],
@@ -99,7 +120,9 @@ class _MyConsentsScreenState extends ConsumerState<MyConsentsScreen> {
               data: (paginatedList) {
                 if (paginatedList.items.isEmpty) {
                   return RefreshIndicator(
-                    onRefresh: () => ref.read(myConsentsControllerProvider.notifier).refresh(),
+                    onRefresh: () => ref
+                        .read(myConsentsControllerProvider.notifier)
+                        .refresh(),
                     child: ListView(
                       padding: const EdgeInsets.all(32),
                       children: [
@@ -112,13 +135,17 @@ class _MyConsentsScreenState extends ConsumerState<MyConsentsScreen> {
                         const SizedBox(height: 16),
                         Text(
                           'No Consents Granted Yet',
-                          style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                          style: textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
                           textAlign: TextAlign.center,
                         ),
                         const SizedBox(height: 8),
                         Text(
                           'You hold absolute control over your health records. Grant access to trusted doctors or healthcare facilities when you need medical care.',
-                          style: textTheme.bodyMedium?.copyWith(color: colorScheme.outline),
+                          style: textTheme.bodyMedium?.copyWith(
+                            color: colorScheme.outline,
+                          ),
                           textAlign: TextAlign.center,
                         ),
                       ],
@@ -128,13 +155,20 @@ class _MyConsentsScreenState extends ConsumerState<MyConsentsScreen> {
 
                 return NotificationListener<ScrollNotification>(
                   onNotification: (scrollInfo) {
-                    if (scrollInfo.metrics.pixels >= scrollInfo.metrics.maxScrollExtent - 200) {
-                      unawaited(ref.read(myConsentsControllerProvider.notifier).loadNextPage());
+                    if (scrollInfo.metrics.pixels >=
+                        scrollInfo.metrics.maxScrollExtent - 200) {
+                      unawaited(
+                        ref
+                            .read(myConsentsControllerProvider.notifier)
+                            .loadNextPage(),
+                      );
                     }
                     return false;
                   },
                   child: RefreshIndicator(
-                    onRefresh: () => ref.read(myConsentsControllerProvider.notifier).refresh(),
+                    onRefresh: () => ref
+                        .read(myConsentsControllerProvider.notifier)
+                        .refresh(),
                     child: ListView.builder(
                       padding: const EdgeInsets.all(16),
                       itemCount: paginatedList.items.length,
@@ -142,7 +176,8 @@ class _MyConsentsScreenState extends ConsumerState<MyConsentsScreen> {
                         final consent = paginatedList.items[index];
                         return _ConsentCard(
                           consent: consent,
-                          onTap: () => context.push('/consent/detail', extra: consent),
+                          onTap: () =>
+                              context.push('/consent/detail', extra: consent),
                         );
                       },
                     ),
@@ -151,22 +186,31 @@ class _MyConsentsScreenState extends ConsumerState<MyConsentsScreen> {
               },
               loading: () => const ClinicalListShimmer(),
               error: (err, _) => RefreshIndicator(
-                onRefresh: () => ref.read(myConsentsControllerProvider.notifier).refresh(),
+                onRefresh: () =>
+                    ref.read(myConsentsControllerProvider.notifier).refresh(),
                 child: ListView(
                   padding: const EdgeInsets.all(24),
                   children: [
                     const SizedBox(height: 60),
-                    Icon(Icons.error_outline_rounded, size: 64, color: colorScheme.error),
+                    Icon(
+                      Icons.error_outline_rounded,
+                      size: 64,
+                      color: colorScheme.error,
+                    ),
                     const SizedBox(height: 16),
                     Text(
                       'Failed to load consents',
-                      style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                      style: textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      err.toString(),
-                      style: textTheme.bodySmall?.copyWith(color: colorScheme.outline),
+                      localizedError(context, err),
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colorScheme.outline,
+                      ),
                       textAlign: TextAlign.center,
                     ),
                   ],
@@ -200,7 +244,9 @@ class _FilterChip extends StatelessWidget {
       onSelected: (_) => onSelected(),
       selectedColor: vitality.brandPrimary.withValues(alpha: 0.15),
       labelStyle: TextStyle(
-        color: isSelected ? vitality.brandPrimary : Theme.of(context).colorScheme.onSurface,
+        color: isSelected
+            ? vitality.brandPrimary
+            : Theme.of(context).colorScheme.onSurface,
         fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
       ),
     );
@@ -269,7 +315,10 @@ class _ConsentCard extends ConsumerWidget {
                 runSpacing: 4,
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: vitality.brandPrimary.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(6),
@@ -283,7 +332,10 @@ class _ConsentCard extends ConsumerWidget {
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: colorScheme.surfaceContainerHigh,
                       borderRadius: BorderRadius.circular(6),
@@ -303,17 +355,27 @@ class _ConsentCard extends ConsumerWidget {
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.health_and_safety_outlined, size: 16, color: colorScheme.outline),
+                      Icon(
+                        Icons.health_and_safety_outlined,
+                        size: 16,
+                        color: colorScheme.outline,
+                      ),
                       const SizedBox(width: 4),
                       Text(
                         consent.purposeDisplay,
-                        style: textTheme.bodySmall?.copyWith(color: colorScheme.outline),
+                        style: textTheme.bodySmall?.copyWith(
+                          color: colorScheme.outline,
+                        ),
                       ),
                     ],
                   ),
                   Row(
                     children: [
-                      Icon(Icons.calendar_month_outlined, size: 16, color: colorScheme.outline),
+                      Icon(
+                        Icons.calendar_month_outlined,
+                        size: 16,
+                        color: colorScheme.outline,
+                      ),
                       const SizedBox(width: 4),
                       Text(
                         'Ends: ${consent.formattedPeriodEnd}',
@@ -333,11 +395,17 @@ class _ConsentCard extends ConsumerWidget {
                   child: TextButton.icon(
                     style: TextButton.styleFrom(
                       foregroundColor: colorScheme.error,
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 4,
+                      ),
                       minimumSize: const Size(100, 36),
                     ),
                     icon: const Icon(Icons.block_rounded, size: 16),
-                    label: const Text('Revoke Access', style: TextStyle(fontWeight: FontWeight.w700)),
+                    label: const Text(
+                      'Revoke Access',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
                     onPressed: () => _confirmQuickRevoke(context, ref),
                   ),
                 ),
@@ -366,7 +434,9 @@ class _ConsentCard extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Are you sure you want to revoke data access from ${consent.grantee?.displayName ?? "this provider"}?'),
+            Text(
+              'Are you sure you want to revoke data access from ${consent.grantee?.displayName ?? "this provider"}?',
+            ),
             const SizedBox(height: 12),
             TextField(
               controller: reasonController,
@@ -383,19 +453,26 @@ class _ConsentCard extends ConsumerWidget {
             child: const Text('Keep Active'),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFBA1A1A)),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFBA1A1A),
+            ),
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Revoke Access', style: TextStyle(color: Colors.white)),
+            child: const Text(
+              'Revoke Access',
+              style: TextStyle(color: Colors.white),
+            ),
           ),
         ],
       ),
     );
 
     if (confirmed == true && context.mounted) {
-      await ref.read(myConsentsControllerProvider.notifier).withdrawConsent(
-        consent.id,
-        withdrawnReason: reasonController.text.trim(),
-      );
+      await ref
+          .read(myConsentsControllerProvider.notifier)
+          .withdrawConsent(
+            consent.id,
+            withdrawnReason: reasonController.text.trim(),
+          );
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(

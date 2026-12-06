@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:healthdastaan/app/theme/design_tokens.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 
 /// Standard Design System Card wrapping [ClinicalCard] with brand styling and screen reader semantics.
@@ -100,14 +101,89 @@ class AppSectionHeader extends StatelessWidget {
   }
 }
 
-/// Primary Action Button enforcing 48dp minimum touch target and screen reader semantics.
+enum AppButtonVariant { primary, secondary, outline, ghost, destructive }
+
+class AppButton extends StatelessWidget {
+  const AppButton({
+    required this.onPressed,
+    required this.label,
+    this.variant = AppButtonVariant.primary,
+    this.icon,
+    this.isLoading = false,
+    this.height = DesignTokens.touchTarget,
+    super.key,
+  });
+
+  final VoidCallback? onPressed;
+  final String label;
+  final AppButtonVariant variant;
+  final IconData? icon;
+  final bool isLoading;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final colors = theme.brightness == Brightness.dark
+        ? DesignTokens.dark
+        : DesignTokens.light;
+    final action = isLoading ? null : onPressed;
+    final child = Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (isLoading)
+          SizedBox.square(
+            dimension: DesignTokens.spacing['4'],
+            child: const CircularProgressIndicator(),
+          )
+        else if (icon case final leading?)
+          Icon(leading),
+        if (isLoading || icon != null)
+          SizedBox(width: DesignTokens.spacing['2']),
+        Flexible(child: Text(label, textAlign: TextAlign.center)),
+      ],
+    );
+    final button = switch (variant) {
+      AppButtonVariant.primary => FilledButton(onPressed: action, child: child),
+      AppButtonVariant.secondary => FilledButton(
+        onPressed: action,
+        style: FilledButton.styleFrom(
+          backgroundColor: scheme.secondary,
+          foregroundColor: scheme.onSecondary,
+        ),
+        child: child,
+      ),
+      AppButtonVariant.outline => OutlinedButton(
+        onPressed: action,
+        child: child,
+      ),
+      AppButtonVariant.ghost => TextButton(onPressed: action, child: child),
+      AppButtonVariant.destructive => FilledButton(
+        onPressed: action,
+        style: FilledButton.styleFrom(
+          backgroundColor: colors['destructive-fill'],
+          foregroundColor: colors['destructive-foreground'],
+        ),
+        child: child,
+      ),
+    };
+    return ConstrainedBox(
+      constraints: BoxConstraints(minHeight: height, minWidth: double.infinity),
+      child: button,
+    );
+  }
+}
+
+/// Compatibility wrapper for existing primary actions.
 class AppPrimaryButton extends StatelessWidget {
   const AppPrimaryButton({
     required this.onPressed,
     required this.label,
     this.icon,
     this.isLoading = false,
-    this.height = 48,
+    this.height = DesignTokens.touchTarget,
     super.key,
   });
 
@@ -118,57 +194,22 @@ class AppPrimaryButton extends StatelessWidget {
   final double height;
 
   @override
-  Widget build(BuildContext context) {
-    final buttonChild = isLoading
-        ? SizedBox(
-            width: 22,
-            height: 22,
-            child: CircularProgressIndicator(
-              strokeWidth: 2.2,
-              color: Theme.of(context).colorScheme.onPrimary,
-            ),
-          )
-        : Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon != null) ...[
-                Icon(icon, size: 20),
-                const SizedBox(width: 8),
-              ],
-              Text(
-                label,
-                style: const TextStyle(fontWeight: FontWeight.w700),
-              ),
-            ],
-          );
-
-    return Semantics(
-      button: true,
-      enabled: onPressed != null && !isLoading,
-      label: label,
-      child: SizedBox(
-        height: height,
-        width: double.infinity,
-        child: ElevatedButton(
-          onPressed: isLoading ? null : onPressed,
-          style: ElevatedButton.styleFrom(
-            minimumSize: Size(double.infinity, height),
-          ),
-          child: buttonChild,
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => AppButton(
+    onPressed: onPressed,
+    label: label,
+    icon: icon,
+    isLoading: isLoading,
+    height: height,
+  );
 }
 
-/// Secondary Outlined Action Button enforcing 48dp minimum touch target.
+/// Compatibility wrapper for existing outlined actions.
 class AppSecondaryButton extends StatelessWidget {
   const AppSecondaryButton({
     required this.onPressed,
     required this.label,
     this.icon,
-    this.height = 48,
+    this.height = DesignTokens.touchTarget,
     super.key,
   });
 
@@ -178,37 +219,13 @@ class AppSecondaryButton extends StatelessWidget {
   final double height;
 
   @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      enabled: onPressed != null,
-      label: label,
-      child: SizedBox(
-        height: height,
-        width: double.infinity,
-        child: OutlinedButton(
-          onPressed: onPressed,
-          style: OutlinedButton.styleFrom(
-            minimumSize: Size(double.infinity, height),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon != null) ...[
-                Icon(icon, size: 20),
-                const SizedBox(width: 8),
-              ],
-              Text(
-                label,
-                style: const TextStyle(fontWeight: FontWeight.w700),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => AppButton(
+    onPressed: onPressed,
+    label: label,
+    icon: icon,
+    height: height,
+    variant: AppButtonVariant.outline,
+  );
 }
 
 /// Reusable Telemetry Status Badge with accessibility semantics.
@@ -261,7 +278,11 @@ class AppEmptyState extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, size: 56, color: colorScheme.outline.withValues(alpha: 0.5)),
+          Icon(
+            icon,
+            size: 56,
+            color: colorScheme.outline.withValues(alpha: 0.5),
+          ),
           const SizedBox(height: 16),
           Text(
             title,
@@ -313,7 +334,11 @@ class AppErrorState extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.error_outline_rounded, color: colorScheme.error, size: 22),
+              Icon(
+                Icons.error_outline_rounded,
+                color: colorScheme.error,
+                size: 22,
+              ),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(

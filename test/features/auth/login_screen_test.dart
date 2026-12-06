@@ -15,7 +15,9 @@ void main() {
 
   setUp(() {
     mockAuthRepository = MockAuthRepository();
-    when(() => mockAuthRepository.getCurrentUser()).thenAnswer((_) async => null);
+    when(
+      () => mockAuthRepository.getCurrentUser(),
+    ).thenAnswer((_) async => null);
   });
 
   Widget buildTestWidget() {
@@ -32,30 +34,38 @@ void main() {
     );
   }
 
-  testWidgets('renders clinical authentication title, fields, and action buttons',
-      (tester) async {
-    await tester.pumpWidget(buildTestWidget());
-    await tester.pumpAndSettle();
+  testWidgets(
+    'renders clinical authentication title, fields, and action buttons',
+    (tester) async {
+      await tester.pumpWidget(buildTestWidget());
+      await tester.pumpAndSettle();
 
-    expect(find.text('Clinical Authentication'), findsOneWidget);
-    expect(find.text('Email or Mobile Number'), findsOneWidget);
-    expect(find.text('Password'), findsOneWidget);
-    expect(find.text('Sign In'), findsOneWidget);
-    expect(find.text('Register as Patient'), findsOneWidget);
-    expect(find.text('Register as Doctor'), findsOneWidget);
-  });
+      expect(find.text('Clinical Authentication'), findsOneWidget);
+      expect(find.text('Email, phone or CNIC'), findsOneWidget);
+      expect(find.text('Password'), findsOneWidget);
+      expect(find.text('Sign In'), findsOneWidget);
+      expect(find.text('Register as Patient'), findsOneWidget);
+      expect(find.text('Register as Doctor'), findsOneWidget);
+    },
+  );
 
-  testWidgets('validates required fields when Authenticate is clicked with empty inputs',
-      (tester) async {
-    await tester.pumpWidget(buildTestWidget());
-    await tester.pumpAndSettle();
+  testWidgets(
+    'validates required fields when Authenticate is clicked with empty inputs',
+    (tester) async {
+      await tester.pumpWidget(buildTestWidget());
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Sign In'));
-    await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Sign In'));
+      await tester.tap(find.text('Sign In'));
+      await tester.pumpAndSettle();
 
-    expect(find.text('Please enter your email or phone number'), findsOneWidget);
-    expect(find.text('Please enter your password'), findsOneWidget);
-  });
+      expect(
+        find.text('Please enter your email or phone number'),
+        findsOneWidget,
+      );
+      expect(find.text('Please enter your password'), findsOneWidget);
+    },
+  );
 
   testWidgets('submits login when valid inputs are entered', (tester) async {
     const testUser = UserEntity(
@@ -76,7 +86,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(
-      find.widgetWithText(TextFormField, 'Email or Mobile Number'),
+      find.widgetWithText(TextFormField, 'Email, phone or CNIC'),
       'fatima@example.com',
     );
     await tester.enterText(
@@ -84,6 +94,7 @@ void main() {
       'Password123!',
     );
 
+    await tester.ensureVisible(find.text('Sign In'));
     await tester.tap(find.text('Sign In'));
     await tester.pump();
 

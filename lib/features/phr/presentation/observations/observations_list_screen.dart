@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
+import 'package:healthdastaan/core/l10n/error_message.dart';
 import 'package:healthdastaan/core/widgets/app_design_system_components.dart';
 import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
@@ -14,10 +15,12 @@ class ObservationsListScreen extends ConsumerStatefulWidget {
   const ObservationsListScreen({super.key});
 
   @override
-  ConsumerState<ObservationsListScreen> createState() => _ObservationsListScreenState();
+  ConsumerState<ObservationsListScreen> createState() =>
+      _ObservationsListScreenState();
 }
 
-class _ObservationsListScreenState extends ConsumerState<ObservationsListScreen> {
+class _ObservationsListScreenState
+    extends ConsumerState<ObservationsListScreen> {
   String? _selectedCategory;
 
   @override
@@ -54,7 +57,11 @@ class _ObservationsListScreenState extends ConsumerState<ObservationsListScreen>
                     selected: _selectedCategory == null,
                     onSelected: (_) {
                       setState(() => _selectedCategory = null);
-                      unawaited(ref.read(observationsControllerProvider.notifier).filterByCategory(null));
+                      unawaited(
+                        ref
+                            .read(observationsControllerProvider.notifier)
+                            .filterByCategory(null),
+                      );
                     },
                   ),
                   const SizedBox(width: 8),
@@ -63,7 +70,11 @@ class _ObservationsListScreenState extends ConsumerState<ObservationsListScreen>
                     selected: _selectedCategory == 'vital_signs',
                     onSelected: (_) {
                       setState(() => _selectedCategory = 'vital_signs');
-                      unawaited(ref.read(observationsControllerProvider.notifier).filterByCategory('vital_signs'));
+                      unawaited(
+                        ref
+                            .read(observationsControllerProvider.notifier)
+                            .filterByCategory('vital_signs'),
+                      );
                     },
                   ),
                   const SizedBox(width: 8),
@@ -72,7 +83,11 @@ class _ObservationsListScreenState extends ConsumerState<ObservationsListScreen>
                     selected: _selectedCategory == 'laboratory',
                     onSelected: (_) {
                       setState(() => _selectedCategory = 'laboratory');
-                      unawaited(ref.read(observationsControllerProvider.notifier).filterByCategory('laboratory'));
+                      unawaited(
+                        ref
+                            .read(observationsControllerProvider.notifier)
+                            .filterByCategory('laboratory'),
+                      );
                     },
                   ),
                 ],
@@ -83,15 +98,18 @@ class _ObservationsListScreenState extends ConsumerState<ObservationsListScreen>
           // Content Area
           Expanded(
             child: RefreshIndicator(
-              onRefresh: () => ref.read(observationsControllerProvider.notifier).refresh(),
+              onRefresh: () =>
+                  ref.read(observationsControllerProvider.notifier).refresh(),
               child: observationsAsync.when(
                 loading: () => const ClinicalListShimmer(),
                 error: (err, _) => ListView(
                   padding: const EdgeInsets.all(20),
                   children: [
                     AppErrorState(
-                      errorMessage: 'Failed to load observations: $err',
-                      onRetry: () => ref.read(observationsControllerProvider.notifier).refresh(),
+                      errorMessage: localizedError(context, err),
+                      onRetry: () => ref
+                          .read(observationsControllerProvider.notifier)
+                          .refresh(),
                     ),
                   ],
                 ),
@@ -102,10 +120,12 @@ class _ObservationsListScreenState extends ConsumerState<ObservationsListScreen>
                       children: [
                         AppEmptyState(
                           title: 'No Observations Recorded',
-                          description: 'Log your first heart rate, blood pressure, or lab finding.',
+                          description:
+                              'Log your first heart rate, blood pressure, or lab finding.',
                           icon: Icons.speed_rounded,
                           actionLabel: 'Log Vital Reading',
-                          onActionPressed: () => context.push('/phr/observations/add'),
+                          onActionPressed: () =>
+                              context.push('/phr/observations/add'),
                         ),
                       ],
                     );
@@ -113,11 +133,17 @@ class _ObservationsListScreenState extends ConsumerState<ObservationsListScreen>
 
                   return ListView.separated(
                     padding: const EdgeInsets.all(16),
-                    itemCount: paginated.items.length + (paginated.meta.hasNextPage ? 1 : 0),
+                    itemCount:
+                        paginated.items.length +
+                        (paginated.meta.hasNextPage ? 1 : 0),
                     separatorBuilder: (ctx, i) => const SizedBox(height: 12),
                     itemBuilder: (ctx, index) {
                       if (index == paginated.items.length) {
-                        unawaited(ref.read(observationsControllerProvider.notifier).loadNextPage());
+                        unawaited(
+                          ref
+                              .read(observationsControllerProvider.notifier)
+                              .loadNextPage(),
+                        );
                         return const Center(
                           child: Padding(
                             padding: EdgeInsets.all(16),
@@ -128,7 +154,9 @@ class _ObservationsListScreenState extends ConsumerState<ObservationsListScreen>
 
                       final obs = paginated.items[index];
                       final dateFormatted = obs.effectiveTime != null
-                          ? DateFormat('dd MMM yyyy, HH:mm').format(DateTime.parse(obs.effectiveTime!))
+                          ? DateFormat(
+                              'dd MMM yyyy, HH:mm',
+                            ).format(DateTime.parse(obs.effectiveTime!))
                           : 'Recorded recently';
 
                       return AppCard(
@@ -144,7 +172,9 @@ class _ObservationsListScreenState extends ConsumerState<ObservationsListScreen>
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Icon(
-                                obs.category == 'vital_signs' ? Icons.monitor_heart_outlined : Icons.science_outlined,
+                                obs.category == 'vital_signs'
+                                    ? Icons.monitor_heart_outlined
+                                    : Icons.science_outlined,
                                 color: vitality.brandCyan,
                                 size: 24,
                               ),
@@ -154,9 +184,19 @@ class _ObservationsListScreenState extends ConsumerState<ObservationsListScreen>
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(obs.codeDisplay, style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                                  Text(
+                                    obs.codeDisplay,
+                                    style: textTheme.titleSmall?.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
                                   const SizedBox(height: 2),
-                                  Text(dateFormatted, style: textTheme.bodySmall?.copyWith(color: colorScheme.outline)),
+                                  Text(
+                                    dateFormatted,
+                                    style: textTheme.bodySmall?.copyWith(
+                                      color: colorScheme.outline,
+                                    ),
+                                  ),
                                 ],
                               ),
                             ),
@@ -172,7 +212,9 @@ class _ObservationsListScreenState extends ConsumerState<ObservationsListScreen>
                                 ),
                                 Text(
                                   obs.formattedUnit,
-                                  style: textTheme.labelSmall?.copyWith(color: colorScheme.outline),
+                                  style: textTheme.labelSmall?.copyWith(
+                                    color: colorScheme.outline,
+                                  ),
                                 ),
                               ],
                             ),
@@ -191,7 +233,10 @@ class _ObservationsListScreenState extends ConsumerState<ObservationsListScreen>
         backgroundColor: vitality.brandPrimary,
         onPressed: () => context.push('/phr/observations/add'),
         icon: const Icon(Icons.add_rounded, color: Colors.white),
-        label: const Text('Log Vital', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+        label: const Text(
+          'Log Vital',
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+        ),
       ),
     );
   }

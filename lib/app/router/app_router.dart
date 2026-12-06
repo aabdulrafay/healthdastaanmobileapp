@@ -209,10 +209,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/auth/awaiting-approval',
         name: 'awaitingApproval',
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => AwaitingApprovalScreen(
-          message: state.uri.queryParameters['message'],
-          isRejected: state.uri.queryParameters['rejected'] == 'true',
-        ),
+        builder: (context, state) => const AwaitingApprovalScreen(),
       ),
       GoRoute(
         path: '/consent/detail',

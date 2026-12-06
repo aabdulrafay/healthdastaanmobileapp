@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
 import 'package:healthdastaan/app/theme/theme_provider.dart';
 import 'package:healthdastaan/core/constants/app_assets.dart';
+import 'package:healthdastaan/core/l10n/error_message.dart';
 import 'package:healthdastaan/core/l10n/l10n.dart';
 import 'package:healthdastaan/core/widgets/app_design_system_components.dart';
 import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
@@ -49,7 +50,8 @@ class HomeTabScreen extends ConsumerWidget {
         leading: IconButton(
           tooltip: 'Open Menu',
           icon: const Icon(Icons.menu_rounded),
-          onPressed: () => HomeShellScreen.scaffoldKey.currentState?.openDrawer(),
+          onPressed: () =>
+              HomeShellScreen.scaffoldKey.currentState?.openDrawer(),
         ),
         title: Row(
           children: [
@@ -100,7 +102,9 @@ class HomeTabScreen extends ConsumerWidget {
               child: Row(
                 children: [
                   ClinicalAvatarImage(
-                    initials: authState is Authenticated ? authState.user.initials : 'P',
+                    initials: authState is Authenticated
+                        ? authState.user.initials
+                        : 'P',
                     size: 52,
                   ),
                   const SizedBox(width: 16),
@@ -130,7 +134,8 @@ class HomeTabScreen extends ConsumerWidget {
             const SizedBox(height: 20),
 
             // Practitioner Care Portal Banner
-            if (authState is Authenticated && authState.user.isPractitioner) ...[
+            if (authState is Authenticated &&
+                authState.user.isPractitioner) ...[
               AppCard(
                 telemetryState: ClinicalTelemetryState.monitoring,
                 child: Row(
@@ -141,7 +146,11 @@ class HomeTabScreen extends ConsumerWidget {
                         color: colorScheme.surfaceContainer,
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: Icon(Icons.shield_outlined, color: vitality.brandCyan, size: 24),
+                      child: Icon(
+                        Icons.shield_outlined,
+                        color: vitality.brandCyan,
+                        size: 24,
+                      ),
                     ),
                     const SizedBox(width: 14),
                     Expanded(
@@ -150,12 +159,16 @@ class HomeTabScreen extends ConsumerWidget {
                         children: [
                           Text(
                             'Received Patient Consents',
-                            style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                            style: textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             'Inspect records authorized by patients for care coordination',
-                            style: textTheme.bodySmall?.copyWith(color: colorScheme.outline),
+                            style: textTheme.bodySmall?.copyWith(
+                              color: colorScheme.outline,
+                            ),
                           ),
                         ],
                       ),
@@ -178,8 +191,10 @@ class HomeTabScreen extends ConsumerWidget {
             profileAsync.when(
               loading: () => const ClinicalCardShimmer(),
               error: (err, _) => AppErrorState(
-                errorMessage: 'Failed to load profile summary: $err',
-                onRetry: () => ref.read(patientProfileControllerProvider.notifier).refresh(),
+                errorMessage: localizedError(context, err),
+                onRetry: () => ref
+                    .read(patientProfileControllerProvider.notifier)
+                    .refresh(),
               ),
               data: (profile) => AppCard(
                 child: Row(
@@ -190,7 +205,9 @@ class HomeTabScreen extends ConsumerWidget {
                       children: [
                         Text(
                           'Blood Type',
-                          style: textTheme.bodySmall?.copyWith(color: colorScheme.outline),
+                          style: textTheme.bodySmall?.copyWith(
+                            color: colorScheme.outline,
+                          ),
                         ),
                         const SizedBox(height: 2),
                         Text(
@@ -208,12 +225,16 @@ class HomeTabScreen extends ConsumerWidget {
                       children: [
                         Text(
                           'Active Identifiers',
-                          style: textTheme.bodySmall?.copyWith(color: colorScheme.outline),
+                          style: textTheme.bodySmall?.copyWith(
+                            color: colorScheme.outline,
+                          ),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           '${profile.identifiers.length} Registered',
-                          style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                          style: textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ],
                     ),
@@ -282,17 +303,20 @@ class HomeTabScreen extends ConsumerWidget {
             observationsAsync.when(
               loading: () => const ClinicalListShimmer(itemCount: 2),
               error: (err, _) => AppErrorState(
-                errorMessage: 'Unable to sync recent telemetry: $err',
-                onRetry: () => ref.read(observationsControllerProvider.notifier).refresh(),
+                errorMessage: localizedError(context, err),
+                onRetry: () =>
+                    ref.read(observationsControllerProvider.notifier).refresh(),
               ),
               data: (paginated) {
                 if (paginated.items.isEmpty) {
                   return AppEmptyState(
                     title: 'No Vitals Recorded Yet',
-                    description: 'Log your heart rate, blood pressure, or SpO2 telemetry.',
+                    description:
+                        'Log your heart rate, blood pressure, or SpO2 telemetry.',
                     icon: Icons.favorite_border_rounded,
                     actionLabel: 'Log Vital Reading',
-                    onActionPressed: () => context.push('/phr/observations/add'),
+                    onActionPressed: () =>
+                        context.push('/phr/observations/add'),
                   );
                 }
 
@@ -305,9 +329,15 @@ class HomeTabScreen extends ConsumerWidget {
                         label: obs.codeDisplay,
                         value: obs.formattedValue,
                         unit: obs.formattedUnit,
-                        progress: (obs.valueNumeric != null ? (obs.valueNumeric! / 150).clamp(0.1, 1.0) : 0.75),
-                        icon: obs.category == 'vital_signs' ? Icons.favorite_rounded : Icons.science_rounded,
-                        statusText: obs.isActive ? 'Active Telemetry' : 'Archived',
+                        progress: (obs.valueNumeric != null
+                            ? (obs.valueNumeric! / 150).clamp(0.1, 1.0)
+                            : 0.75),
+                        icon: obs.category == 'vital_signs'
+                            ? Icons.favorite_rounded
+                            : Icons.science_rounded,
+                        statusText: obs.isActive
+                            ? 'Active Telemetry'
+                            : 'Archived',
                       ),
                     );
                   }).toList(),

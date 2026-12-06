@@ -1,0 +1,22 @@
+> Status: Current | Last updated: 2026-12-06
+
+# Mobile documentation
+
+| Document | Status | Last updated |
+| --- | --- | --- |
+| [Architecture](ARCHITECTURE.md) | Current | 2026-12-06 |
+| [Design implementation](DESIGN_IMPLEMENTATION.md) | Current | 2026-12-06 |
+| [Decisions](DECISIONS.md) | Current | 2026-12-05 |
+| [Security decisions](SECURITY_DECISIONS.md) | Current | 2026-12-06 |
+| [Deployment](DEPLOYMENT.md) | Current | 2026-12-06 |
+| [Local development](LOCAL_DEVELOPMENT.md) | Current | 2026-12-06 |
+| [Changelog](../CHANGELOG.md) | Current | 2026-12-06 |
+| [Archive](archive) | Historical | 2026-12-05 |
+
+[Backend documentation hub](https://github.com/aabdulrafay/healthdastaanbackend/blob/development/docs/README.md)
+
+## Archive reconciliation
+
+[Architecture](ARCHITECTURE.md), [security decisions](SECURITY_DECISIONS.md), [local development](LOCAL_DEVELOPMENT.md), [deployment](DEPLOYMENT.md) and [design implementation](DESIGN_IMPLEMENTATION.md) carry forward the verified routes, session and network behavior, diagnostics, build setup and shared components from `MobileApp_Full_Details&Current_State.md`.
+
+The [pull request checklist](../.github/pull_request_template.md) records documentation and test evidence. The [documentation workflow](../.github/workflows/docs-links.yml) checks Markdown links.

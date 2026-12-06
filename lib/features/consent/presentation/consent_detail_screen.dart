@@ -1,8 +1,10 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/core/error/app_exception.dart';
+import 'package:healthdastaan/core/l10n/error_message.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 import 'package:healthdastaan/features/consent/application/my_consents_controller.dart';
 import 'package:healthdastaan/features/consent/data/models/consent_model.dart';
@@ -17,7 +19,8 @@ class ConsentDetailScreen extends ConsumerStatefulWidget {
   final ConsentModel consent;
 
   @override
-  ConsumerState<ConsentDetailScreen> createState() => _ConsentDetailScreenState();
+  ConsumerState<ConsentDetailScreen> createState() =>
+      _ConsentDetailScreenState();
 }
 
 class _ConsentDetailScreenState extends ConsumerState<ConsentDetailScreen> {
@@ -67,9 +70,14 @@ class _ConsentDetailScreenState extends ConsumerState<ConsentDetailScreen> {
             child: const Text('Keep Active'),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFBA1A1A)),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFBA1A1A),
+            ),
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Confirm Withdrawal', style: TextStyle(color: Colors.white)),
+            child: const Text(
+              'Confirm Withdrawal',
+              style: TextStyle(color: Colors.white),
+            ),
           ),
         ],
       ),
@@ -78,7 +86,9 @@ class _ConsentDetailScreenState extends ConsumerState<ConsentDetailScreen> {
     if (confirmed == true && mounted) {
       setState(() => _isWithdrawing = true);
       try {
-        final updated = await ref.read(myConsentsControllerProvider.notifier).withdrawConsent(
+        final updated = await ref
+            .read(myConsentsControllerProvider.notifier)
+            .withdrawConsent(
               _currentConsent.id,
               withdrawnReason: reasonController.text.trim(),
             );
@@ -91,7 +101,9 @@ class _ConsentDetailScreenState extends ConsumerState<ConsentDetailScreen> {
             const SnackBar(
               backgroundColor: Color(0xFF00875A),
               behavior: SnackBarBehavior.floating,
-              content: Text('Consent policy withdrawn and vector embeddings purged.'),
+              content: Text(
+                'Consent policy withdrawn and vector embeddings purged.',
+              ),
             ),
           );
         }
@@ -99,14 +111,20 @@ class _ConsentDetailScreenState extends ConsumerState<ConsentDetailScreen> {
         if (mounted) {
           setState(() => _isWithdrawing = false);
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(e.message), backgroundColor: const Color(0xFFBA1A1A)),
+            SnackBar(
+              content: Text(localizedError(context, e)),
+              backgroundColor: const Color(0xFFBA1A1A),
+            ),
           );
         }
       } on Object catch (e) {
         if (mounted) {
           setState(() => _isWithdrawing = false);
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(e.toString()), backgroundColor: const Color(0xFFBA1A1A)),
+            SnackBar(
+              content: Text(e.toString()),
+              backgroundColor: const Color(0xFFBA1A1A),
+            ),
           );
         }
       }
@@ -150,8 +168,11 @@ class _ConsentDetailScreenState extends ConsumerState<ConsentDetailScreen> {
                   children: [
                     Expanded(
                       child: Text(
-                        _currentConsent.grantee?.displayName ?? 'Healthcare Provider',
-                        style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+                        _currentConsent.grantee?.displayName ??
+                            'Healthcare Provider',
+                        style: textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                     ),
                     ClinicalStatusChip(
@@ -163,13 +184,18 @@ class _ConsentDetailScreenState extends ConsumerState<ConsentDetailScreen> {
                 const SizedBox(height: 6),
                 Text(
                   'Grantee Type: ${_currentConsent.granteeTypeDisplay}',
-                  style: textTheme.bodySmall?.copyWith(color: colorScheme.outline),
+                  style: textTheme.bodySmall?.copyWith(
+                    color: colorScheme.outline,
+                  ),
                 ),
                 if (_currentConsent.grantee?.registrationNumber != null) ...[
                   const SizedBox(height: 2),
                   Text(
                     'Registration #: ${_currentConsent.grantee!.registrationNumber}',
-                    style: textTheme.bodySmall?.copyWith(color: colorScheme.outline, fontWeight: FontWeight.w600),
+                    style: textTheme.bodySmall?.copyWith(
+                      color: colorScheme.outline,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ],
               ],
@@ -178,7 +204,10 @@ class _ConsentDetailScreenState extends ConsumerState<ConsentDetailScreen> {
           const SizedBox(height: 20),
 
           // Policy Parameters Section
-          Text('Authorization Parameters', style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+          Text(
+            'Authorization Parameters',
+            style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+          ),
           const SizedBox(height: 10),
           ClinicalCard(
             child: Column(
@@ -218,8 +247,14 @@ class _ConsentDetailScreenState extends ConsumerState<ConsentDetailScreen> {
           const SizedBox(height: 20),
 
           // Notes & Reason Section
-          if (_currentConsent.notes != null && _currentConsent.notes!.isNotEmpty) ...[
-            Text('Authorization Notes', style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+          if (_currentConsent.notes != null &&
+              _currentConsent.notes!.isNotEmpty) ...[
+            Text(
+              'Authorization Notes',
+              style: textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
             const SizedBox(height: 8),
             ClinicalCard(
               child: Text(_currentConsent.notes!, style: textTheme.bodyMedium),
@@ -227,12 +262,22 @@ class _ConsentDetailScreenState extends ConsumerState<ConsentDetailScreen> {
             const SizedBox(height: 20),
           ],
 
-          if (_currentConsent.isWithdrawn && _currentConsent.withdrawnReason != null) ...[
-            Text('Withdrawal Reason', style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700, color: colorScheme.error)),
+          if (_currentConsent.isWithdrawn &&
+              _currentConsent.withdrawnReason != null) ...[
+            Text(
+              'Withdrawal Reason',
+              style: textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: colorScheme.error,
+              ),
+            ),
             const SizedBox(height: 8),
             ClinicalCard(
               telemetryState: ClinicalTelemetryState.attention,
-              child: Text(_currentConsent.withdrawnReason!, style: textTheme.bodyMedium?.copyWith(color: colorScheme.error)),
+              child: Text(
+                _currentConsent.withdrawnReason!,
+                style: textTheme.bodyMedium?.copyWith(color: colorScheme.error),
+              ),
             ),
             const SizedBox(height: 20),
           ],
@@ -245,17 +290,31 @@ class _ConsentDetailScreenState extends ConsumerState<ConsentDetailScreen> {
                 minimumSize: const Size(double.infinity, 50),
               ),
               icon: _isWithdrawing
-                  ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
                   : const Icon(Icons.block_rounded, color: Colors.white),
               label: Text(
-                _isWithdrawing ? 'Processing Withdrawal...' : 'Revoke & Withdraw Consent',
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+                _isWithdrawing
+                    ? 'Processing Withdrawal...'
+                    : 'Revoke & Withdraw Consent',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
               onPressed: _isWithdrawing ? null : _showWithdrawDialog,
             ),
           ] else ...[
             OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(minimumSize: const Size(double.infinity, 50)),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(double.infinity, 50),
+              ),
               icon: const Icon(Icons.arrow_back_rounded),
               label: const Text('Back to Consents List'),
               onPressed: () => context.pop(),
@@ -291,9 +350,19 @@ class _DetailRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, style: textTheme.labelSmall?.copyWith(color: colorScheme.outline)),
+              Text(
+                label,
+                style: textTheme.labelSmall?.copyWith(
+                  color: colorScheme.outline,
+                ),
+              ),
               const SizedBox(height: 2),
-              Text(value, style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
+              Text(
+                value,
+                style: textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ],
           ),
         ),

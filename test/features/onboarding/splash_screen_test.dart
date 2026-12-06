@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
+import 'package:healthdastaan/core/config/app_config.dart';
+import 'package:healthdastaan/core/config/app_environment.dart';
 import 'package:healthdastaan/core/storage/secure_storage_service.dart';
 
 import 'package:healthdastaan/features/onboarding/presentation/splash_screen.dart';
@@ -15,7 +17,9 @@ void main() {
 
   setUp(() {
     mockTokenStorage = MockTokenStorage();
-    when(() => mockTokenStorage.isOnboardingCompleted()).thenAnswer((_) async => true);
+    when(
+      () => mockTokenStorage.isOnboardingCompleted(),
+    ).thenAnswer((_) async => true);
     when(() => mockTokenStorage.getAccessToken()).thenAnswer((_) async => null);
   });
 
@@ -29,13 +33,21 @@ void main() {
         ),
         GoRoute(
           path: '/auth/login',
-          builder: (context, state) => const Scaffold(body: Text('Login Screen Test')),
+          builder: (context, state) =>
+              const Scaffold(body: Text('Login Screen Test')),
         ),
       ],
     );
 
     return ProviderScope(
       overrides: [
+        appConfigProvider.overrideWithValue(
+          const AppConfig(
+            environment: AppEnvironment.dev,
+            apiBaseUrl: 'https://test.example.test/v1',
+            appName: 'HealthDastaan',
+          ),
+        ),
         tokenStorageProvider.overrideWithValue(mockTokenStorage),
       ],
       child: MaterialApp.router(
@@ -45,11 +57,16 @@ void main() {
     );
   }
 
-  testWidgets('renders SplashScreen branding with logo and title', (tester) async {
+  testWidgets('renders SplashScreen branding with logo and title', (
+    tester,
+  ) async {
     await tester.pumpWidget(createWidgetUnderTest());
 
     expect(find.text('HealthDastaan'), findsOneWidget);
-    expect(find.text('Personal Health Record & Mental Health Intelligence'), findsOneWidget);
+    expect(
+      find.text('Personal Health Record & Mental Health Intelligence'),
+      findsOneWidget,
+    );
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
     // Fast forward splash timer

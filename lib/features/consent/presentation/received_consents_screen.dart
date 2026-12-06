@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
+import 'package:healthdastaan/core/l10n/error_message.dart';
 import 'package:healthdastaan/core/widgets/app_design_system_components.dart';
 import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
@@ -14,10 +15,12 @@ class ReceivedConsentsScreen extends ConsumerStatefulWidget {
   const ReceivedConsentsScreen({super.key});
 
   @override
-  ConsumerState<ReceivedConsentsScreen> createState() => _ReceivedConsentsScreenState();
+  ConsumerState<ReceivedConsentsScreen> createState() =>
+      _ReceivedConsentsScreenState();
 }
 
-class _ReceivedConsentsScreenState extends ConsumerState<ReceivedConsentsScreen> {
+class _ReceivedConsentsScreenState
+    extends ConsumerState<ReceivedConsentsScreen> {
   String? _selectedStatus = 'active';
 
   @override
@@ -51,7 +54,11 @@ class _ReceivedConsentsScreenState extends ConsumerState<ReceivedConsentsScreen>
                     selected: _selectedStatus == 'active',
                     onSelected: (_) {
                       setState(() => _selectedStatus = 'active');
-                      unawaited(ref.read(receivedConsentsControllerProvider.notifier).filterByStatus('active'));
+                      unawaited(
+                        ref
+                            .read(receivedConsentsControllerProvider.notifier)
+                            .filterByStatus('active'),
+                      );
                     },
                   ),
                   const SizedBox(width: 8),
@@ -60,7 +67,11 @@ class _ReceivedConsentsScreenState extends ConsumerState<ReceivedConsentsScreen>
                     selected: _selectedStatus == null,
                     onSelected: (_) {
                       setState(() => _selectedStatus = null);
-                      unawaited(ref.read(receivedConsentsControllerProvider.notifier).filterByStatus(null));
+                      unawaited(
+                        ref
+                            .read(receivedConsentsControllerProvider.notifier)
+                            .filterByStatus(null),
+                      );
                     },
                   ),
                   const SizedBox(width: 8),
@@ -69,7 +80,11 @@ class _ReceivedConsentsScreenState extends ConsumerState<ReceivedConsentsScreen>
                     selected: _selectedStatus == 'withdrawn',
                     onSelected: (_) {
                       setState(() => _selectedStatus = 'withdrawn');
-                      unawaited(ref.read(receivedConsentsControllerProvider.notifier).filterByStatus('withdrawn'));
+                      unawaited(
+                        ref
+                            .read(receivedConsentsControllerProvider.notifier)
+                            .filterByStatus('withdrawn'),
+                      );
                     },
                   ),
                   const SizedBox(width: 8),
@@ -78,7 +93,11 @@ class _ReceivedConsentsScreenState extends ConsumerState<ReceivedConsentsScreen>
                     selected: _selectedStatus == 'expired',
                     onSelected: (_) {
                       setState(() => _selectedStatus = 'expired');
-                      unawaited(ref.read(receivedConsentsControllerProvider.notifier).filterByStatus('expired'));
+                      unawaited(
+                        ref
+                            .read(receivedConsentsControllerProvider.notifier)
+                            .filterByStatus('expired'),
+                      );
                     },
                   ),
                 ],
@@ -92,13 +111,16 @@ class _ReceivedConsentsScreenState extends ConsumerState<ReceivedConsentsScreen>
               data: (paginatedList) {
                 if (paginatedList.items.isEmpty) {
                   return RefreshIndicator(
-                    onRefresh: () => ref.read(receivedConsentsControllerProvider.notifier).refresh(),
+                    onRefresh: () => ref
+                        .read(receivedConsentsControllerProvider.notifier)
+                        .refresh(),
                     child: ListView(
                       padding: const EdgeInsets.all(20),
                       children: const [
                         AppEmptyState(
                           title: 'No Received Consents Found',
-                          description: 'Patients who authorize data access will appear here in your care portal.',
+                          description:
+                              'Patients who authorize data access will appear here in your care portal.',
                           icon: Icons.shield_outlined,
                         ),
                       ],
@@ -108,13 +130,20 @@ class _ReceivedConsentsScreenState extends ConsumerState<ReceivedConsentsScreen>
 
                 return NotificationListener<ScrollNotification>(
                   onNotification: (scrollInfo) {
-                    if (scrollInfo.metrics.pixels >= scrollInfo.metrics.maxScrollExtent - 200) {
-                      unawaited(ref.read(receivedConsentsControllerProvider.notifier).loadNextPage());
+                    if (scrollInfo.metrics.pixels >=
+                        scrollInfo.metrics.maxScrollExtent - 200) {
+                      unawaited(
+                        ref
+                            .read(receivedConsentsControllerProvider.notifier)
+                            .loadNextPage(),
+                      );
                     }
                     return false;
                   },
                   child: RefreshIndicator(
-                    onRefresh: () => ref.read(receivedConsentsControllerProvider.notifier).refresh(),
+                    onRefresh: () => ref
+                        .read(receivedConsentsControllerProvider.notifier)
+                        .refresh(),
                     child: ListView.builder(
                       padding: const EdgeInsets.all(16),
                       itemCount: paginatedList.items.length,
@@ -122,7 +151,8 @@ class _ReceivedConsentsScreenState extends ConsumerState<ReceivedConsentsScreen>
                         final consent = paginatedList.items[index];
                         return _ReceivedConsentCard(
                           consent: consent,
-                          onTap: () => context.push('/consent/detail', extra: consent),
+                          onTap: () =>
+                              context.push('/consent/detail', extra: consent),
                         );
                       },
                     ),
@@ -131,13 +161,17 @@ class _ReceivedConsentsScreenState extends ConsumerState<ReceivedConsentsScreen>
               },
               loading: () => const ClinicalListShimmer(),
               error: (err, _) => RefreshIndicator(
-                onRefresh: () => ref.read(receivedConsentsControllerProvider.notifier).refresh(),
+                onRefresh: () => ref
+                    .read(receivedConsentsControllerProvider.notifier)
+                    .refresh(),
                 child: ListView(
                   padding: const EdgeInsets.all(20),
                   children: [
                     AppErrorState(
-                      errorMessage: 'Failed to load received consents: $err',
-                      onRetry: () => ref.read(receivedConsentsControllerProvider.notifier).refresh(),
+                      errorMessage: localizedError(context, err),
+                      onRetry: () => ref
+                          .read(receivedConsentsControllerProvider.notifier)
+                          .refresh(),
                     ),
                   ],
                 ),
@@ -191,7 +225,8 @@ class _ReceivedConsentCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    consent.grantee?.displayName ?? 'Patient Health Record Access',
+                    consent.grantee?.displayName ??
+                        'Patient Health Record Access',
                     style: textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -210,7 +245,10 @@ class _ReceivedConsentCard extends StatelessWidget {
               runSpacing: 4,
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: vitality.brandPrimary.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(6),
@@ -224,7 +262,10 @@ class _ReceivedConsentCard extends StatelessWidget {
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: colorScheme.surfaceContainerHigh,
                     borderRadius: BorderRadius.circular(6),
@@ -244,17 +285,27 @@ class _ReceivedConsentCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Icon(Icons.health_and_safety_outlined, size: 16, color: colorScheme.outline),
+                    Icon(
+                      Icons.health_and_safety_outlined,
+                      size: 16,
+                      color: colorScheme.outline,
+                    ),
                     const SizedBox(width: 4),
                     Text(
                       consent.purposeDisplay,
-                      style: textTheme.bodySmall?.copyWith(color: colorScheme.outline),
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colorScheme.outline,
+                      ),
                     ),
                   ],
                 ),
                 Row(
                   children: [
-                    Icon(Icons.calendar_month_outlined, size: 16, color: colorScheme.outline),
+                    Icon(
+                      Icons.calendar_month_outlined,
+                      size: 16,
+                      color: colorScheme.outline,
+                    ),
                     const SizedBox(width: 4),
                     Text(
                       'Expires: ${consent.formattedPeriodEnd}',

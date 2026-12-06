@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
+import 'package:healthdastaan/core/l10n/error_message.dart';
 import 'package:healthdastaan/core/widgets/app_design_system_components.dart';
 import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
@@ -10,7 +11,10 @@ import 'package:healthdastaan/features/phr/application/medications_controller.da
 class MedicationsListScreen extends ConsumerWidget {
   const MedicationsListScreen({super.key});
 
-  Future<void> _showAddMedicationDialog(BuildContext context, WidgetRef ref) async {
+  Future<void> _showAddMedicationDialog(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
     final formKey = GlobalKey<FormState>();
     final nameCtrl = TextEditingController();
     final codeCtrl = TextEditingController(text: '860975');
@@ -27,25 +31,36 @@ class MedicationsListScreen extends ConsumerWidget {
             children: [
               TextFormField(
                 controller: nameCtrl,
-                decoration: const InputDecoration(labelText: 'Medication Name (e.g. Metformin 500mg)'),
-                validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
+                decoration: const InputDecoration(
+                  labelText: 'Medication Name (e.g. Metformin 500mg)',
+                ),
+                validator: (v) =>
+                    (v == null || v.trim().isEmpty) ? 'Required' : null,
               ),
               const SizedBox(height: 10),
               TextFormField(
                 controller: codeCtrl,
-                decoration: const InputDecoration(labelText: 'RxNorm / Medication Code'),
-                validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
+                decoration: const InputDecoration(
+                  labelText: 'RxNorm / Medication Code',
+                ),
+                validator: (v) =>
+                    (v == null || v.trim().isEmpty) ? 'Required' : null,
               ),
               const SizedBox(height: 10),
               TextFormField(
                 controller: dosageCtrl,
-                decoration: const InputDecoration(labelText: 'Dosage / Schedule (optional)'),
+                decoration: const InputDecoration(
+                  labelText: 'Dosage / Schedule (optional)',
+                ),
               ),
             ],
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancel'),
+          ),
           ElevatedButton(
             onPressed: () {
               if (formKey.currentState!.validate()) Navigator.of(ctx).pop(true);
@@ -57,10 +72,14 @@ class MedicationsListScreen extends ConsumerWidget {
     );
 
     if (saved == true) {
-      await ref.read(medicationsControllerProvider.notifier).createMedicationStatement(
+      await ref
+          .read(medicationsControllerProvider.notifier)
+          .createMedicationStatement(
             code: codeCtrl.text.trim(),
             codeDisplay: nameCtrl.text.trim(),
-            dosageText: dosageCtrl.text.trim().isEmpty ? null : dosageCtrl.text.trim(),
+            dosageText: dosageCtrl.text.trim().isEmpty
+                ? null
+                : dosageCtrl.text.trim(),
           );
     }
   }
@@ -82,15 +101,17 @@ class MedicationsListScreen extends ConsumerWidget {
         label: const Text('Log Medication'),
       ),
       body: RefreshIndicator(
-        onRefresh: () => ref.read(medicationsControllerProvider.notifier).refresh(),
+        onRefresh: () =>
+            ref.read(medicationsControllerProvider.notifier).refresh(),
         child: medicationsAsync.when(
           loading: () => const ClinicalListShimmer(),
           error: (err, _) => ListView(
             padding: const EdgeInsets.all(20),
             children: [
               AppErrorState(
-                errorMessage: 'Failed to load medications: $err',
-                onRetry: () => ref.read(medicationsControllerProvider.notifier).refresh(),
+                errorMessage: localizedError(context, err),
+                onRetry: () =>
+                    ref.read(medicationsControllerProvider.notifier).refresh(),
               ),
             ],
           ),
@@ -101,7 +122,8 @@ class MedicationsListScreen extends ConsumerWidget {
                 children: const [
                   AppEmptyState(
                     title: 'No Active Medications',
-                    description: 'Your prescribed medication requests will be displayed here.',
+                    description:
+                        'Your prescribed medication requests will be displayed here.',
                     icon: Icons.medication_rounded,
                   ),
                 ],
@@ -137,10 +159,20 @@ class MedicationsListScreen extends ConsumerWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(med.codeDisplay, style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                            Text(
+                              med.codeDisplay,
+                              style: textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
                             if (med.dosageText != null) ...[
                               const SizedBox(height: 2),
-                              Text(med.dosageText!, style: textTheme.bodySmall?.copyWith(color: colorScheme.outline)),
+                              Text(
+                                med.dosageText!,
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: colorScheme.outline,
+                                ),
+                              ),
                             ],
                           ],
                         ),

@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
 import 'package:healthdastaan/core/error/app_exception.dart';
+import 'package:healthdastaan/core/l10n/error_message.dart';
 import 'package:healthdastaan/core/utils/auth_validator.dart';
+import 'package:healthdastaan/core/widgets/app_form_components.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 import 'package:healthdastaan/features/auth/application/auth_controller.dart';
 import 'package:healthdastaan/features/auth/domain/auth_state.dart';
@@ -15,7 +17,8 @@ class ForgotPasswordScreen extends ConsumerStatefulWidget {
   final String? initialIdentifier;
 
   @override
-  ConsumerState<ForgotPasswordScreen> createState() => _ForgotPasswordScreenState();
+  ConsumerState<ForgotPasswordScreen> createState() =>
+      _ForgotPasswordScreenState();
 }
 
 class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
@@ -26,7 +29,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   @override
   void initState() {
     super.initState();
-    _identifierController = TextEditingController(text: widget.initialIdentifier ?? '');
+    _identifierController = TextEditingController(
+      text: widget.initialIdentifier ?? '',
+    );
   }
 
   @override
@@ -50,9 +55,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     }
 
     final raw = _identifierController.text.trim();
-    final identifier = _isPhoneIdentifier
-        ? (AuthValidator.normalizePhone(raw) ?? raw)
-        : raw;
+    final identifier = AuthValidator.normalizeIdentifier(raw);
 
     try {
       final userId = await ref
@@ -64,7 +67,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           const SnackBar(
             backgroundColor: Color(0xFF00875A),
             behavior: SnackBarBehavior.floating,
-            content: Text('A 6-digit verification code has been sent to your registered account.'),
+            content: Text(
+              'If this account can be recovered, a verification code will arrive through its verified contact.',
+            ),
           ),
         );
 
@@ -80,11 +85,11 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       }
     } on AppException catch (e) {
       if (mounted) {
-        setState(() => _errorMessage = e.message);
+        setState(() => _errorMessage = localizedError(context, e));
       }
     } on Object catch (e) {
       if (mounted) {
-        setState(() => _errorMessage = e.toString());
+        setState(() => _errorMessage = localizedError(context, e));
       }
     }
   }
@@ -160,7 +165,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                           Container(
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: colorScheme.errorContainer.withValues(alpha: 0.7),
+                              color: colorScheme.errorContainer.withValues(
+                                alpha: 0.7,
+                              ),
                               borderRadius: BorderRadius.circular(10),
                               border: Border.all(
                                 color: colorScheme.error.withValues(alpha: 0.4),
@@ -190,11 +197,13 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                         ],
 
                         // Identifier field
-                        TextFormField(
+                        AppTextField(
                           controller: _identifierController,
+                          autocorrect: false,
+                          enableSuggestions: false,
                           keyboardType: TextInputType.emailAddress,
                           decoration: InputDecoration(
-                            labelText: 'Email or Mobile Number',
+                            labelText: 'Email, phone or CNIC',
                             hintText: 'patient@example.com or +923001234567',
                             prefixIcon: Icon(
                               _isPhoneIdentifier
@@ -208,14 +217,8 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                               return 'Please enter your email or phone number';
                             }
                             final trimmed = value.trim();
-                            if (_isPhoneIdentifier) {
-                              if (!AuthValidator.isValidPhone(trimmed)) {
-                                return 'Enter valid mobile number (e.g. +923001234567)';
-                              }
-                            } else {
-                              if (!AuthValidator.isValidEmail(trimmed)) {
-                                return 'Enter a valid email address';
-                              }
+                            if (!AuthValidator.isValidIdentifier(trimmed)) {
+                              return 'Enter a valid email, phone number or CNIC';
                             }
                             return null;
                           },

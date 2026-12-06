@@ -1,3 +1,5 @@
+> Status: Current | Last updated: 2026-12-06
+
 # Architecture & Security Decisions (Unified Decision Register)
 
 > **MANDATORY READING**: This document is mandatory reading for every developer and AI agent before making any change touching architecture, authentication, storage, networking, permissions, logging, dependencies, builds, file uploads, analytics, or health data.  
@@ -19,7 +21,7 @@ This document serves as the **single authoritative decision file** for the proje
 |---|---|---|---|---|---|
 | **Level 4: Mental-Health & Sensitive Health Data (Highest)** | PHQ-9 & GAD-7 screening scores, affective wellness notes, clinical teleconsultation notes, psychiatric records | Transient in-memory Riverpod state only. **NEVER** in SharedPreferences, SQLite, or plain text files. | **NEVER** (Strictly forbidden in logs, console, crash reports, breadcrumbs) | Transient in-memory cache only; destroyed immediately on logout or session expiry | **NEVER** under any circumstance. Must not be transmitted to external analytics, crash reporting, or external AI services. |
 | **Level 3: Protected Health Information (PHI) & Identifiers** | Full name, Pakistani CNIC / National ID, Phone (E.164), Email, Date of Birth, Gender, Medical council license number | Encrypted at rest via hardware Keystore / Secure Enclave (`flutter_secure_storage`). In-memory only in Web test build. | Masked only (e.g. `+92300*****67`, `42101-*******-1`). Raw values **NEVER** logged. | Cached encrypted session JSON in `flutter_secure_storage` | None. Strictly transmitted via TLS to `/v1` backend only. |
-| **Level 2: Internal Tokens & Session Credentials** | JWT Access Token (15-min lifespan), Refresh Token (UUIDv4, 7-day lifespan), Session Expiry Notifiers | `flutter_secure_storage` (`EncryptedSharedPreferences` on Android, `KeychainAccessibility.first_unlock` on iOS). In-memory fallback on web. | **NEVER**. Bearer tokens and refresh tokens must never appear in logcat, console, or error strings. | In `flutter_secure_storage` only | Transmitted strictly to `/v1/auth/*` NestJS endpoints. **NEVER** sent to external or presigned storage URLs. |
+| **Level 2: Internal Tokens & Session Credentials** | JWT Access Token (15-min lifespan), Refresh Token (UUIDv4, 7-day lifespan), Session Expiry Notifiers | `flutter_secure_storage` (explicit AES-GCM storage and Android Keystore RSA-OAEP key wrapping on Android, `KeychainAccessibility.first_unlock` on iOS). In-memory fallback on web. | **NEVER**. Bearer tokens and refresh tokens must never appear in logcat, console, or error strings. | In `flutter_secure_storage` only | Full-session credentials retain their existing `/v1/auth/*` transmission rule. Limited application bearer credentials follow the exception in section 3.1. Credentials must never go to external or presigned storage URLs. |
 | **Level 1: Internal Diagnostics & Telemetry State** | UUIDv4 `X-Request-Id`, HTTP status codes, error code enums (`BAD_REQUEST`, `UNAUTHORIZED`), connectivity flags | In-memory Riverpod state | Sanitized error codes and request IDs may be logged for debugging. | Transient in memory | May be reported in sanitized error boundaries |
 | **Level 0: Public App Configuration** | `API_BASE_URL`, `ENV_NAME` (`dev`, `staging`, `prod`), UI locale codes (`en`, `ur`, `ur_Latn`), theme modes | `AppConfig` Dart defines, SharedPreferences (for theme/locale preferences) | Yes | Yes | Publicly inspectable |
 
@@ -29,7 +31,7 @@ This document serves as the **single authoritative decision file** for the proje
 
 1. **API Boundary**: The mobile app **MUST ONLY** communicate with the trusted NestJS REST API gateway (`/v1`). It **MUST NOT** directly connect to PostgreSQL, Redis, Cloudflare R2, MinIO, or external AI services.
 2. **Secrets Zero-Tolerance**: The app **MUST NOT** contain hardcoded API keys, database credentials, encryption master keys, or passwords. All dynamic configurations are injected via `--dart-define-from-file`.
-3. **Secure Storage Only**: Access tokens, refresh tokens, and cached demographic sessions **MUST** reside exclusively in `flutter_secure_storage` with hardware-backed encryption (`EncryptedSharedPreferences` on Android, `first_unlock` Keychain accessibility on iOS).
+3. **Secure Storage Only**: Access tokens, refresh tokens, and cached demographic sessions **MUST** reside exclusively in `flutter_secure_storage` with hardware-backed encryption (explicit AES-GCM storage and Android Keystore RSA-OAEP key wrapping on Android, `first_unlock` Keychain accessibility on iOS).
 4. **Session Termination**: On explicit logout, 401 refresh failure, or account suspension/lockout, the client **MUST** wipe all tokens, session caches, and Riverpod auth states immediately.
 5. **Logging Hygiene**: Developers and agents **MUST NOT** use `print()`, `debugPrint()`, or `LogInterceptor(responseBody: true)` in code paths handling tokens, request payloads, PII, or health records.
 6. **Transport Encryption**: All network traffic outside local development/debug **MUST** use HTTPS with strict TLS 1.2+. Cleartext HTTP is allowed exclusively in `dev`/`debug` builds targeting `10.0.2.2:3000` or `localhost:3000`.
@@ -38,7 +40,23 @@ This document serves as the **single authoritative decision file** for the proje
 9. **No Client-Side Authorization Decision**: The mobile client **MUST NOT** make security or authorization decisions locally. Client roles (`patient`, `practitioner`) control UI rendering only; all privilege enforcement is executed server-side on every request.
 10. **Crisis Safety Screen Inviolability**: The mental health crisis safety screen, helpline directory, and emergency assistance mechanisms **CANNOT** be hidden, toggled off, or modified by dynamic backend configuration, feature flags, or AI outputs.
 11. **Web Build Limitation**: The Flutter web compilation is strictly for local developer testing and staging demonstration. It **MUST NOT** be distributed or deployed for live patient care due to browser local-storage security limitations.
-12. **Mobile Target Scope**: The mobile application is strictly dedicated to **Patients** and **Healthcare Practitioners (Doctors)**. Healthcare Organizations and Hospitals (`hospital_admin`, `org`) access HealthDastaan via the Web Portal at `healthdastaan.com`, while System Administrators (`admin`) access the Admin Portal at `admin.healthdastaan.com`.
+12. **Mobile Target Scope**: The mobile application is strictly dedicated to **Patients** and **Healthcare Practitioners (Doctors)**. Healthcare Organizations and Hospitals (`org_staff`) access HealthDastaan via the Web Portal at `healthdastaan.com`, while System Administrators (`admin`) access the Admin Portal at `admin.healthdastaan.com`.
+
+
+### 3.1 Limited practitioner application bearer
+
+The backend may issue a 10-minute applicationToken after practitioner registration OTP or pending or rejected sign-in. This credential allows applicants to view their own application and manage evidence before professional approval. Store it under a separate secure-storage key and keep it out of full-session refresh, routes, logs and telemetry.
+
+| Method | Exact gateway endpoint |
+| --- | --- |
+| GET | /v1/practitioners/me/application |
+| POST | /v1/practitioners/me/credentials |
+| DELETE | /v1/practitioners/me/credentials/:id, where id is a UUID |
+| POST | /v1/practitioners/me/application/resubmit |
+
+The client checks method and path before reading the credential. It binds the request to the configured trusted API origin and disables redirects on native platforms. Application credentials are not persisted or sent by the Flutter web build. Other methods, paths and absolute URL inputs are denied. The credential grants no clinical, shared-patient, dashboard, profile or refresh access. The server remains responsible for ownership, live policy and expiry. Leaving the screen through Back to sign in clears the local credential. Full-session restrictions continue to apply.
+
+Android reads selected content through a transient read-only document grant without making a file cache. iOS opens a security-scoped document in place. File buffers are size-bounded and remain in memory for validation and upload. The FHIR bundle is shown read-only with a privacy notice.
 
 ---
 
@@ -51,7 +69,7 @@ This document serves as the **single authoritative decision file** for the proje
 | **ADR-001** | Architecture | Feature-First Clean Layer Architecture (`domain`, `data`, `application`, `presentation`). | **Decided** | Ensures modular separation across PHR, Mental Health, Doctors, and Profile features. UI screens contain zero API or storage logic. | Inspect directory structure in `lib/features/`. |
 | **ADR-002** | Naming | Base App ID `com.healthdastaan.app`, flavor IDs (`.dev`, `.staging`), Dart package `healthdastaan`. | **Decided** | Provides clean flavor isolation on Android and iOS while allowing clean relative imports (`package:healthdastaan/...`). | Check `pubspec.yaml` and `android/app/build.gradle.kts`. |
 | **ADR-003** | Config | Environment handling via `--dart-define-from-file` (`env/dev.json`, `env/staging.json`, `env/prod.json`). | **Decided** | Prevents committing credentials while enabling dev emulator loopback (`10.0.2.2:3000`) and CORS web proxy. | Inspect `lib/core/config/app_config.dart`. |
-| **ADR-004** | Localization | Trilingual support: English (`en`), Urdu (`ur`, RTL with Noto Nastaliq font), Roman Urdu (`ur_Latn`). | **Decided** | Meets accessibility needs for Pakistani patients with authentic Urdu typography and automatic layout direction flipping. | Inspect `lib/core/l10n/` and `app_theme.dart`. |
+| **ADR-004** | Localization | English (`en`) and Urdu (`ur`, RTL) are implemented. Roman Urdu is planned. | **Decided** | Meets accessibility needs for Pakistani patients with automatic layout direction flipping for Urdu. | Inspect `lib/core/l10n/` and `app_theme.dart`. |
 | **ADR-005** | Error Mapping | Backend error mapping (`ErrorMapper`, `AppException`) with `X-Request-Id` tracing. | **Decided** | Converts Dio and backend JSON errors into typed domain exceptions (`ApiException`, `UnauthorizedException`) carrying tracing request IDs. | Inspect `lib/core/network/error_mapper.dart`. |
 | **ADR-006** | Cleartext HTTP | Cleartext HTTP allowed strictly in `dev` and `debug` build manifests for local testing. | **Decided** | Permits Android emulator access to local backend (`http://10.0.2.2:3000`) while enforcing HTTPS in release builds. | Check `android/app/src/dev/AndroidManifest.xml`. |
 
@@ -61,10 +79,10 @@ This document serves as the **single authoritative decision file** for the proje
 |---|---|---|---|---|---|
 | **SEC-001** | Architecture | Mobile client restricts all outbound traffic to NestJS `/v1` gateway. | **Decided** | Prevents direct data exfiltration, bypass of RBAC, and credential leakage. | Code inspection of all Dio clients in `lib/core/network/`. |
 | **SEC-002** | Storage | Use `flutter_secure_storage` for tokens & session caching. | **Decided** | Protects JWTs against physical device theft and application sandbox escape. | Verify `SecureStorage` implementation in `secure_storage_service.dart`. |
-| **SEC-003** | Storage | Android `EncryptedSharedPreferences` (`encryptedSharedPreferences: true`) & iOS Keychain `first_unlock`. | **Accepted** | Default Android ciphers without explicit options can fall back to unencrypted KeyStore preferences on older devices. | Check `AndroidOptions` in `secure_storage_service.dart`. |
+| **SEC-003** | Storage | Android AES-GCM storage with Android Keystore RSA-OAEP (SHA-256) key wrapping and iOS Keychain first_unlock. | **Decided** | flutter_secure_storage 11.2.0 removed Jetpack EncryptedSharedPreferences. Explicitly select the supported ciphers. | Inspect secure_storage_service.dart. |
 | **SEC-004** | Network | Cleartext HTTP restricted strictly to debug and dev flavors. | **Decided** | Prevents Man-in-the-Middle (MitM) attacks on live patient data while permitting emulator dev (`10.0.2.2`). | Inspect `android/app/src/main/AndroidManifest.xml` (no `usesCleartextTraffic`). |
 | **SEC-005** | Auth | Silent refresh on 401 via `QueuedInterceptor` with session wipe on refresh failure. | **Decided** | Prevents concurrent refresh races, loops, and gracefully purges revoked sessions. | `test/core/network/auth_interceptor_test.dart`. |
-| **SEC-006** | Auth | Route protection via GoRouter auth redirect guard. | **Proposed** | Currently, unauthorized users can deep-link or navigate into shell branches; guest state is only handled in Profile tab. | Inspect `lib/app/router/app_router.dart` redirect logic. |
+| **SEC-006** | Auth | Route protection via GoRouter auth redirect guard. | **Active** | AuthRouterNotifier drives the router-wide redirect and sends signed-out users to login for protected routes. | Inspect `lib/app/router/app_router.dart` redirect logic. |
 | **SEC-007** | Screen Privacy | Enable `FLAG_SECURE` on Android and screenshot shield on iOS. | **Accepted** | Prevents automated screenshot scrapers, malicious overlay apps, and OS app-switcher thumbnail leakage of psychiatric records. | Verify `MainActivity.kt` and iOS scene lifecycle window protection. |
 | **SEC-008** | Backup | Explicitly disable Android OS backups (`android:allowBackup="false"`). | **Accepted** | Default `allowBackup="true"` allows ADB extraction of application sandbox data on unencrypted user backups. | Inspect `AndroidManifest.xml` `android:allowBackup`. |
 | **SEC-009** | Build | Enable R8 code minification and Dart symbol obfuscation (`--obfuscate --split-debug-info`) in release. | **Proposed** | Thwarts reverse engineering of domain models, validation regexes, and endpoint structures. | Inspect `build.gradle.kts` and release compile flags in CI. |
@@ -80,8 +98,8 @@ This document serves as the **single authoritative decision file** for the proje
 |---|---|---|---|---|---|
 | **GAP-01** | Data Protection | **High** | Android OS backup is enabled by default (`allowBackup` not explicitly set to `false`). | `android/app/src/main/AndroidManifest.xml` line 3 | **Closed** - Set `android:allowBackup="false"` and `android:fullBackupContent="false"`. |
 | **GAP-02** | Screen Privacy | **High** | No screenshot prevention or app-switcher privacy blur (`FLAG_SECURE` missing). | `android/app/src/main/kotlin/com/healthdastaan/app/MainActivity.kt` | **Closed** - Set `FLAG_SECURE` in Android `MainActivity` and privacy blur overlay in iOS `AppDelegate`. |
-| **GAP-03** | Storage | **High** | `flutter_secure_storage` uses default options on Android without explicit `encryptedSharedPreferences: true`. | `lib/core/storage/secure_storage_service.dart:18-20` | **Closed** - Added `aOptions: AndroidOptions(encryptedSharedPreferences: true)` constructor option. |
-| **GAP-04** | Navigation | **Medium** | GoRouter lacks a global redirect guard checking authentication state and tokens. | `lib/app/router/app_router.dart:21-25` | **Open** - Implement GoRouter `redirect:` callback checking `authState is Authenticated` for private clinical routes. |
+| **GAP-03** | Storage | **High** | Android cipher selection relied on plugin defaults. | lib/core/storage/secure_storage_service.dart | **Addressed in code** - explicitly configures AES-GCM and Android Keystore RSA-OAEP. |
+| **GAP-04** | Navigation | **Medium** | GoRouter previously lacked a global auth-state redirect. | `lib/app/router/app_router.dart` and `auth_guard.dart` | **Closed** - GoRouter uses AuthRouterNotifier.redirect and refreshListenable. |
 | **GAP-05** | Error Exposure | **Medium** | `GlobalErrorBoundary` renders raw exception strings directly to the user screen. | `lib/core/utils/global_error_boundary.dart:74-82` | **Closed** - Sanitized raw exception details in non-debug release builds. |
 | **GAP-06** | Network Isolation | **Medium** | Outbound requests do not strip `Authorization` / `X-Request-Id` when targeting presigned non-API URLs. | `lib/core/network/auth_interceptor.dart:48-53` | **Closed** - Added domain whitelist check stripping credentials on non-API/presigned URLs. |
 | **GAP-07** | Keyboard Privacy | **Low** | Registration & demographics text fields do not explicitly disable autocomplete/suggestions on sensitive fields. | `lib/features/auth/presentation/register_screen.dart` | **Open** - Set `autocorrect: false` and `enableSuggestions: false` on national ID, phone, and clinical inputs. |
@@ -93,7 +111,7 @@ This document serves as the **single authoritative decision file** for the proje
 
 The mobile client operates under the strict assumption that the NestJS backend enforces the following controls:
 1. **Server-Side Authorization**: Every endpoint verifies JWT authenticity, user existence, status (`active` vs `suspended`/`blocked`), and role privileges.
-2. **Rate Limiting & Lockout**: Brute-force throttling (5 failed attempts locks account for 15 minutes) is enforced by the backend and Redis/cache layer.
+2. **Rate Limiting & Lockout**: Brute-force throttling (5 failed attempts locks account for 15 minutes) is enforced by the backend.
 3. **Audit Trail**: Every read and mutation of patient clinical records, prescriptions, and demographic data generates an immutable server-side audit log.
 4. **Data Masking**: National identifiers (CNIC) and confidential demographic fields are masked or hashed server-side prior to JSON transmission.
 5. **Feature Flag Immutability for Crisis**: Backend configuration services will never disable emergency psychological helplines or crisis safety indicators.
@@ -147,10 +165,12 @@ If a credential, token, or private key is accidentally detected in commit histor
 3. **Offline Caching Scope**: If offline access to longitudinal records is introduced in future milestones, what local encrypted database (e.g., SQLCipher via Drift) should be standardized?
 
 ### Change Log
-- **2026-11-13**: Closed high-severity mobile security gaps (GAP-01, GAP-02, GAP-03, GAP-05, GAP-06).
+- **2026-12-06**: Documented limited application bearer access, Android cipher settings, and in-memory file selection.
+- **2026-12-05**: Verified the active GoRouter auth guard and reopened GAP-03 to reflect Android plugin defaults.
+- **2026-11-13**: Closed high-severity mobile security gaps (GAP-01, GAP-02, GAP-05, GAP-06).
   - Disabled Android OS backup (`allowBackup="false"`, `fullBackupContent="false"`)
   - Enabled `FLAG_SECURE` on Android + iOS screen privacy blur overlay (`AppDelegate.swift`)
-  - Forced `encryptedSharedPreferences: true` on Android secure storage
+  - The earlier entry reported explicit Android encryptedSharedPreferences. The current constructor does not supply it.
   - Hardened AuthInterceptor against leaking tokens to presigned R2/S3 storage URLs
   - Sanitized GlobalErrorBoundary against raw stack trace leaks in release builds
 - **2026-11-01**: Consolidated ADR-001 through ADR-006 into `SECURITY_DECISIONS.md` as the single authoritative decision file. Initial security architecture baseline, data classification matrix, and threat analysis established (SEC-001 through SEC-012).

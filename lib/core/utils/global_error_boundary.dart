@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:healthdastaan/core/error/app_exception.dart';
 
@@ -44,12 +43,11 @@ class _GlobalErrorBoundaryState extends State<GlobalErrorBoundary> {
   }
 
   String _sanitizeErrorMessage(FlutterErrorDetails details) {
-    if (kDebugMode) {
-      return details.exceptionAsString();
-    }
     final exception = details.exception;
     if (exception is AppException) {
-      final reqId = exception.requestId != null ? ' (Request ID: ${exception.requestId})' : '';
+      final reqId = exception.requestId != null
+          ? ' (Request ID: ${exception.requestId})'
+          : '';
       return 'An application error occurred$reqId. Please reload the screen.';
     }
     return 'An unexpected clinical application error occurred. Please reload the screen.';

@@ -3,11 +3,15 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:healthdastaan/core/error/app_exception.dart';
-import 'package:healthdastaan/core/l10n/error_message.dart';
+import 'package:healthdastaan/app/theme/design_tokens.dart';
+import 'package:healthdastaan/core/l10n/l10n.dart';
+import 'package:healthdastaan/core/utils/display_formats.dart';
+import 'package:healthdastaan/core/widgets/app_form_components.dart';
+import 'package:healthdastaan/core/widgets/app_status_chip.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 import 'package:healthdastaan/features/consent/application/my_consents_controller.dart';
 import 'package:healthdastaan/features/consent/data/models/consent_model.dart';
+import 'package:healthdastaan/features/consent/presentation/consent_labels.dart';
 
 /// Screen inspecting full details of a specific consent policy with revocation controls.
 class ConsentDetailScreen extends ConsumerStatefulWidget {
@@ -34,100 +38,31 @@ class _ConsentDetailScreenState extends ConsumerState<ConsentDetailScreen> {
   }
 
   Future<void> _showWithdrawDialog() async {
-    final reasonController = TextEditingController();
-
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Row(
-          children: [
-            Icon(Icons.warning_amber_rounded, color: Color(0xFFBA1A1A)),
-            SizedBox(width: 10),
-            Text('Withdraw Consent Access?'),
-          ],
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Revoking this consent policy will immediately terminate practitioner access and trigger the purge of vector embeddings tied to this consent.',
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: reasonController,
-              decoration: const InputDecoration(
-                labelText: 'Reason for Withdrawal (Optional)',
-                hintText: 'e.g. Consultation completed',
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Keep Active'),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFBA1A1A),
-            ),
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text(
-              'Confirm Withdrawal',
-              style: TextStyle(color: Colors.white),
-            ),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed == true && mounted) {
-      setState(() => _isWithdrawing = true);
-      try {
-        final updated = await ref
+    setState(() => _isWithdrawing = true);
+    ConsentModel? updated;
+    final confirmed = await showAppConfirmDialog(
+      context,
+      title: context.l10n.mobileWithdrawConsentAccessQuestion,
+      consequence: context
+          .l10n
+          .mobileRevokingThisConsentPolicyWillImmediatelyTerminatePractitionerAccessAndTriggerThePurgeOfVectorEmbeddingsTiedToThisConsent,
+      action: context.l10n.mobileConfirmWithdrawal,
+      requiresReason: true,
+      onConfirmed: (reason) async {
+        updated = await ref
             .read(myConsentsControllerProvider.notifier)
-            .withdrawConsent(
-              _currentConsent.id,
-              withdrawnReason: reasonController.text.trim(),
-            );
-        if (mounted) {
-          setState(() {
-            _currentConsent = updated;
-            _isWithdrawing = false;
-          });
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              backgroundColor: Color(0xFF00875A),
-              behavior: SnackBarBehavior.floating,
-              content: Text(
-                'Consent policy withdrawn and vector embeddings purged.',
-              ),
-            ),
-          );
-        }
-      } on AppException catch (e) {
-        if (mounted) {
-          setState(() => _isWithdrawing = false);
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(localizedError(context, e)),
-              backgroundColor: const Color(0xFFBA1A1A),
-            ),
-          );
-        }
-      } on Object catch (e) {
-        if (mounted) {
-          setState(() => _isWithdrawing = false);
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(e.toString()),
-              backgroundColor: const Color(0xFFBA1A1A),
-            ),
-          );
-        }
-      }
+            .withdrawConsent(_currentConsent.id, withdrawnReason: reason);
+      },
+    );
+    if (!mounted) return;
+    setState(() {
+      _isWithdrawing = false;
+      if (updated case final result?) _currentConsent = result;
+    });
+    if (confirmed != null && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.mobileAccessConsentRevoked)),
+      );
     }
   }
 
@@ -137,29 +72,25 @@ class _ConsentDetailScreenState extends ConsumerState<ConsentDetailScreen> {
     final colorScheme = Theme.of(context).colorScheme;
 
     ClinicalTelemetryState telemetryState;
-    ClinicalChipType chipType;
     if (_currentConsent.isActive) {
       telemetryState = ClinicalTelemetryState.cleared;
-      chipType = ClinicalChipType.normal;
     } else if (_currentConsent.isWithdrawn) {
       telemetryState = ClinicalTelemetryState.monitoring;
-      chipType = ClinicalChipType.review;
     } else {
       telemetryState = ClinicalTelemetryState.attention;
-      chipType = ClinicalChipType.urgent;
     }
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Consent Policy Detail'),
+        title: Text(context.l10n.mobileConsentPolicyDetail),
       ),
       body: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(DesignTokens.space20),
         children: [
           // Header Policy Card
           ClinicalCard(
             telemetryState: telemetryState,
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(DesignTokens.space20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -169,21 +100,21 @@ class _ConsentDetailScreenState extends ConsumerState<ConsentDetailScreen> {
                     Expanded(
                       child: Text(
                         _currentConsent.grantee?.displayName ??
-                            'Healthcare Provider',
+                            context.l10n.mobileHealthcareProvider,
                         style: textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.w800,
                         ),
                       ),
                     ),
-                    ClinicalStatusChip(
-                      label: _currentConsent.status.toUpperCase(),
-                      type: chipType,
+                    AppStatusChip(
+                      domain: StatusDomain.consentStatus,
+                      value: _currentConsent.status,
                     ),
                   ],
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Grantee Type: ${_currentConsent.granteeTypeDisplay}',
+                  consentGranteeLabel(context, _currentConsent.granteeType),
                   style: textTheme.bodySmall?.copyWith(
                     color: colorScheme.outline,
                   ),
@@ -201,11 +132,11 @@ class _ConsentDetailScreenState extends ConsumerState<ConsentDetailScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: DesignTokens.space20),
 
           // Policy Parameters Section
           Text(
-            'Authorization Parameters',
+            context.l10n.mobileAuthorizationParameters,
             style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 10),
@@ -214,64 +145,73 @@ class _ConsentDetailScreenState extends ConsumerState<ConsentDetailScreen> {
               children: [
                 _DetailRow(
                   icon: Icons.folder_special_outlined,
-                  label: 'Clinical Data Scope',
-                  value: _currentConsent.dataTypeDisplay,
+                  label: context.l10n.mobileClinicalDataScope,
+                  value: consentScopeLabel(context, _currentConsent.dataType),
                 ),
                 const Divider(height: 24),
                 _DetailRow(
                   icon: Icons.verified_outlined,
-                  label: 'Medical Purpose',
-                  value: _currentConsent.purposeDisplay,
+                  label: context.l10n.mobileMedicalPurpose,
+                  value: consentPurposeLabel(context, _currentConsent.purpose),
                 ),
                 const Divider(height: 24),
                 _DetailRow(
                   icon: Icons.event_available_outlined,
-                  label: 'Period Start',
-                  value: _currentConsent.formattedPeriodStart,
+                  label: context.l10n.mobilePeriodStart,
+                  value: DisplayFormats.date(
+                    _currentConsent.periodStart,
+                    Localizations.localeOf(context).languageCode,
+                  ),
                 ),
                 const Divider(height: 24),
                 _DetailRow(
                   icon: Icons.event_busy_outlined,
-                  label: 'Period End',
-                  value: _currentConsent.formattedPeriodEnd,
+                  label: context.l10n.mobilePeriodEnd,
+                  value: DisplayFormats.date(
+                    _currentConsent.periodEnd,
+                    Localizations.localeOf(context).languageCode,
+                  ),
                 ),
                 const Divider(height: 24),
                 _DetailRow(
                   icon: Icons.access_time_outlined,
-                  label: 'Granted At',
-                  value: _currentConsent.formattedGrantedAt,
+                  label: context.l10n.mobileGrantedAt,
+                  value: DisplayFormats.date(
+                    _currentConsent.grantedAt,
+                    Localizations.localeOf(context).languageCode,
+                  ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: DesignTokens.space20),
 
           // Notes & Reason Section
           if (_currentConsent.notes != null &&
               _currentConsent.notes!.isNotEmpty) ...[
             Text(
-              'Authorization Notes',
+              context.l10n.mobileAuthorizationNotes,
               style: textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: DesignTokens.space8),
             ClinicalCard(
               child: Text(_currentConsent.notes!, style: textTheme.bodyMedium),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: DesignTokens.space20),
           ],
 
           if (_currentConsent.isWithdrawn &&
               _currentConsent.withdrawnReason != null) ...[
             Text(
-              'Withdrawal Reason',
+              context.l10n.mobileWithdrawalReason,
               style: textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.w700,
                 color: colorScheme.error,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: DesignTokens.space8),
             ClinicalCard(
               telemetryState: ClinicalTelemetryState.attention,
               child: Text(
@@ -279,14 +219,14 @@ class _ConsentDetailScreenState extends ConsumerState<ConsentDetailScreen> {
                 style: textTheme.bodyMedium?.copyWith(color: colorScheme.error),
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: DesignTokens.space20),
           ],
 
           // Action Button (Withdraw if Active)
           if (_currentConsent.isActive) ...[
             ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFBA1A1A),
+                backgroundColor: DesignTokens.paletteOf(context)['danger'],
                 minimumSize: const Size(double.infinity, 50),
               ),
               icon: _isWithdrawing
@@ -301,8 +241,8 @@ class _ConsentDetailScreenState extends ConsumerState<ConsentDetailScreen> {
                   : const Icon(Icons.block_rounded, color: Colors.white),
               label: Text(
                 _isWithdrawing
-                    ? 'Processing Withdrawal...'
-                    : 'Revoke & Withdraw Consent',
+                    ? context.l10n.mobileProcessingWithdrawal
+                    : context.l10n.mobileRevokeWithdrawConsent,
                 style: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.w700,
@@ -316,7 +256,7 @@ class _ConsentDetailScreenState extends ConsumerState<ConsentDetailScreen> {
                 minimumSize: const Size(double.infinity, 50),
               ),
               icon: const Icon(Icons.arrow_back_rounded),
-              label: const Text('Back to Consents List'),
+              label: Text(context.l10n.mobileBackToConsentsList),
               onPressed: () => context.pop(),
             ),
           ],

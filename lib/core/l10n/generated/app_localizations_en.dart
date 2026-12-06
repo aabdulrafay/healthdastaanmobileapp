@@ -457,4 +457,1782 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get wrongPortalMobile =>
       'Use the organization portal at healthdastaan.com or the admin portal at admin.healthdastaan.com, as appropriate for your account.';
+
+  @override
+  String get plannedUnavailable => 'Planned – not available yet';
+
+  @override
+  String get assessmentNotSaved => 'Not saved';
+
+  @override
+  String get mentalHealthPersistence => 'Saving mental health assessments';
+
+  @override
+  String get systemNotice => 'System notice';
+
+  @override
+  String get loadingContent => 'Loading content';
+
+  @override
+  String get switchToLightMode => 'Switch to light theme';
+
+  @override
+  String get switchToDarkMode => 'Switch to dark theme';
+
+  @override
+  String get openNavigationMenu => 'Open navigation menu';
+
+  @override
+  String get assessmentPhq1 => 'Little interest or pleasure in doing things?';
+
+  @override
+  String get assessmentPhq2 => 'Feeling down, depressed, or hopeless?';
+
+  @override
+  String get assessmentPhq3 =>
+      'Trouble falling or staying asleep, or sleeping too much?';
+
+  @override
+  String get assessmentPhq4 => 'Feeling tired or having little energy?';
+
+  @override
+  String get assessmentPhq5 => 'Poor appetite or overeating?';
+
+  @override
+  String get assessmentPhq6 =>
+      'Feeling bad about yourself — or that you are a failure or have let yourself or your family down?';
+
+  @override
+  String get assessmentPhq7 =>
+      'Trouble concentrating on things, such as reading the newspaper or watching television?';
+
+  @override
+  String get assessmentPhq8 =>
+      'Moving or speaking so slowly that other people could have noticed? Or the opposite — being so fidgety or restless that you have been moving around a lot more than usual?';
+
+  @override
+  String get assessmentPhq9 =>
+      'Thoughts that you would be better off dead, or of hurting yourself in some way?';
+
+  @override
+  String get assessmentGad1 => 'Feeling nervous, anxious, or on edge?';
+
+  @override
+  String get assessmentGad2 => 'Not being able to stop or control worrying?';
+
+  @override
+  String get assessmentGad3 => 'Worrying too much about different things?';
+
+  @override
+  String get assessmentGad4 => 'Trouble relaxing?';
+
+  @override
+  String get assessmentGad5 =>
+      'Being so restless that it is hard to sit still?';
+
+  @override
+  String get assessmentGad6 => 'Becoming easily annoyed or irritable?';
+
+  @override
+  String get assessmentGad7 =>
+      'Feeling afraid, as if something awful might happen?';
+
+  @override
+  String get assessmentFrequency1 => 'Not at all (0)';
+
+  @override
+  String get assessmentFrequency2 => 'Several days (1)';
+
+  @override
+  String get assessmentFrequency3 => 'More than half the days (2)';
+
+  @override
+  String get assessmentFrequency4 => 'Nearly every day (3)';
+
+  @override
+  String get mentalCrisisLine => '24/7 Crisis Support Line';
+
+  @override
+  String get mentalCrisisAdvice =>
+      'Need urgent support? Call Umang Helpline 0800-22444 or 1122.';
+
+  @override
+  String get mentalScreeningsTitle =>
+      'Affective Wellness & Clinical Screenings';
+
+  @override
+  String get mentalScreeningsDescription =>
+      'Standardized clinical questionnaires (PHQ-9 & GAD-7) designed to track mood trends and support early intervention.';
+
+  @override
+  String get mentalAssessmentTools => 'Clinical Assessment Tools';
+
+  @override
+  String get mentalAssessmentSubtitle =>
+      'Validated psychological evaluation surveys';
+
+  @override
+  String get mentalPhqTitle => 'PHQ-9 Depression Scale';
+
+  @override
+  String get mentalGadTitle => 'GAD-7 Anxiety Scale';
+
+  @override
+  String get mentalPhqDescription =>
+      'Evaluates interest, energy, sleep, and mood severity over the past 2 weeks.';
+
+  @override
+  String get mentalGadDescription =>
+      'Measures nervousness, worry, restlessness, and anxiety over the past 2 weeks.';
+
+  @override
+  String get mentalPhqStart => 'Start PHQ-9 Assessment';
+
+  @override
+  String get mentalGadStart => 'Start GAD-7 Assessment';
+
+  @override
+  String get mentalPhqAssessment => 'PHQ-9 Assessment';
+
+  @override
+  String get mentalGadAssessment => 'GAD-7 Assessment';
+
+  @override
+  String get mentalFrequencyPrompt =>
+      'Over the last 2 weeks, how often have you been bothered by:';
+
+  @override
+  String get mentalBack => 'Back';
+
+  @override
+  String get mentalComplete => 'Complete Assessment';
+
+  @override
+  String get mentalContinue => 'Continue';
+
+  @override
+  String get mentalPhqResults => 'PHQ-9 Screening Results';
+
+  @override
+  String get mentalGadResults => 'GAD-7 Screening Results';
+
+  @override
+  String get mentalClinicalClassification => 'Clinical Classification:';
+
+  @override
+  String get mentalEducationalNote =>
+      'Note: This automated screening is an educational self-check and does not replace formal clinical diagnosis by a licensed psychiatrist or psychologist.';
+
+  @override
+  String get mentalReturn => 'Return to Portal';
+
+  @override
+  String get mentalRetake => 'Retake Assessment';
+
+  @override
+  String mentalTotalScore(int score) {
+    return 'Total score: $score';
+  }
+
+  @override
+  String get onboardingRecordTitle => 'Your Health Record, Always With You';
+
+  @override
+  String get onboardingRecordDescription =>
+      'Keep all your medical history, vitals, and diagnostic lab reports in one secure place.';
+
+  @override
+  String get onboardingRecordBadge => 'UNIFIED PHR';
+
+  @override
+  String get onboardingConsentTitle => 'Share With Consent';
+
+  @override
+  String get onboardingConsentDescription =>
+      'Choose who can access your personal health record.';
+
+  @override
+  String get onboardingConsentBadge => 'PRIVACY';
+
+  @override
+  String get onboardingMentalTitle => 'Mental Health Support';
+
+  @override
+  String get onboardingMentalDescription =>
+      'Use the available self-assessments. Saving results is planned.';
+
+  @override
+  String get onboardingMentalBadge => 'MENTAL HEALTH';
+
+  @override
+  String get onboardingSkip => 'Skip';
+
+  @override
+  String get onboardingNext => 'Next';
+
+  @override
+  String get onboardingStart => 'Get Started';
+
+  @override
+  String get splashInitializing => 'Initializing Secure Keystore...';
+
+  @override
+  String get splashChecking => 'Verifying Encryption & Tokens...';
+
+  @override
+  String get splashPreparing => 'Preparing Clinical Environment...';
+
+  @override
+  String get splashSubtitle => 'Personal health record and mental health';
+
+  @override
+  String get auditTitle => 'Access Audit Trail';
+
+  @override
+  String get auditAll => 'All Activity';
+
+  @override
+  String get auditGranted => 'Granted';
+
+  @override
+  String get auditDenied => 'Denied';
+
+  @override
+  String get auditEmpty => 'No access activity yet';
+
+  @override
+  String get auditEmptyHint =>
+      'Access activity will appear here when available.';
+
+  @override
+  String get auditConsentGranted => 'Consent granted';
+
+  @override
+  String get auditConsentWithdrawn => 'Consent withdrawn';
+
+  @override
+  String get auditAccessChecked => 'Access checked';
+
+  @override
+  String get auditRecordRead => 'Health record accessed';
+
+  @override
+  String get auditOther => 'Access activity';
+
+  @override
+  String auditPakistanTime(String date) {
+    return '$date PKT';
+  }
+
+  @override
+  String get drawerEndSession => 'End Session';
+
+  @override
+  String get drawerCancel => 'Cancel';
+
+  @override
+  String get drawerSignOut => 'Sign Out';
+
+  @override
+  String get drawerSignIn => 'Sign In';
+
+  @override
+  String get drawerSignOutConfirm =>
+      'Are you sure you want to sign out? All cached encrypted session tokens will be purged.';
+
+  @override
+  String get drawerGuest => 'GUEST';
+
+  @override
+  String get drawerDualRole => 'PATIENT & DOCTOR';
+
+  @override
+  String get drawerPractitioner => 'HEALTHCARE PRACTITIONER';
+
+  @override
+  String get drawerPatient => 'PATIENT';
+
+  @override
+  String get drawerGuestSignIn => 'Sign in for full access';
+
+  @override
+  String get drawerConsent => 'Consent & Privacy';
+
+  @override
+  String get drawerReceivedConsent => 'Received Patient Consents';
+
+  @override
+  String get drawerDoctorCredentials => 'Doctor Credentials';
+
+  @override
+  String get drawerPreferences => 'PREFERENCES & SYSTEM';
+
+  @override
+  String get mentalPhqLength => '9 Questions • 2 Mins';
+
+  @override
+  String get mentalGadLength => '7 Questions • 2 Mins';
+
+  @override
+  String get unrecordedBloodType => 'Not recorded';
+
+  @override
+  String get healthOverview => 'Health Overview';
+
+  @override
+  String get bloodTypeLabel => 'Blood Type';
+
+  @override
+  String get activeIdentifiers => 'Active Identifiers';
+
+  @override
+  String get recentVitalsEmpty => 'No vitals recorded yet';
+
+  @override
+  String get recentVitalsHint => 'Log a vital sign to see it here.';
+
+  @override
+  String get homeMorning => 'Good Morning';
+
+  @override
+  String get homeAfternoon => 'Good Afternoon';
+
+  @override
+  String get homeEvening => 'Good Evening';
+
+  @override
+  String get homePatient => 'Patient';
+
+  @override
+  String get homePatientProfile => 'Patient Profile';
+
+  @override
+  String get homeSubtitle => 'Your health summary & daily wellness portal';
+
+  @override
+  String get homeConsentHint =>
+      'Inspect records authorized by patients for care coordination';
+
+  @override
+  String get viewAll => 'View All';
+
+  @override
+  String get homeQuickActions => 'Quick Actions';
+
+  @override
+  String get homeQuickActionsHint => 'Key healthcare services & record access';
+
+  @override
+  String get homeFindDoctors => 'Find doctors';
+
+  @override
+  String get homeWellness => 'Wellness portal';
+
+  @override
+  String get homeRecords => 'Health Records';
+
+  @override
+  String get homeMyConsent => 'My Consent';
+
+  @override
+  String get homePrivacySharing => 'Privacy & Sharing';
+
+  @override
+  String get homeRecentActivity => 'Recent Activity';
+
+  @override
+  String get homeLatestVitals => 'Latest physiological readings';
+
+  @override
+  String get bookFhirTitle => 'FHIR R4 Bundle Export';
+
+  @override
+  String get bookClose => 'Close';
+
+  @override
+  String get bookAddRecord => 'Add Clinical Record';
+
+  @override
+  String get bookVitalExamples =>
+      'Heart rate, Blood Pressure, SpO2, Temperature, Glucose';
+
+  @override
+  String get bookUploadReport => 'Upload Medical Report';
+
+  @override
+  String get bookUploadHint =>
+      'Upload lab test PDF, JPEG scan, or clinical report attachment';
+
+  @override
+  String get bookRecordDiagnosis => 'Record Diagnosis / Condition';
+
+  @override
+  String get bookDiagnosisHint =>
+      'View or add diagnostic conditions and clinical status';
+
+  @override
+  String get bookEmergencyContacts => 'Emergency Contacts (ICE)';
+
+  @override
+  String get bookFhirAction => 'Export FHIR R4 Bundle';
+
+  @override
+  String get bookProfileDetails => 'Patient Profile & Identifiers';
+
+  @override
+  String get bookOverview => 'Overview';
+
+  @override
+  String get bookDiagnoses => 'Diagnoses';
+
+  @override
+  String get bookReports => 'Reports';
+
+  @override
+  String get bookFullList => 'Full List';
+
+  @override
+  String get bookEmptyConditions =>
+      'No active conditions or diagnoses recorded.';
+
+  @override
+  String get bookFullLibrary => 'Full Library';
+
+  @override
+  String get bookEmptyDocuments => 'No clinical documents uploaded yet.';
+
+  @override
+  String homeGreeting(String greeting, String name) {
+    return '$greeting, $name';
+  }
+
+  @override
+  String homeIdentifierCount(int count) {
+    return '$count Registered';
+  }
+
+  @override
+  String bookBloodAndIds(String bloodType, int count) {
+    return 'Blood type: $bloodType • Identifiers: $count';
+  }
+
+  @override
+  String get mobileResetAccountPassword => 'Reset Account Password';
+
+  @override
+  String get mobileEmailPhoneOrCnic => 'Email, phone or CNIC';
+
+  @override
+  String get mobileSendVerificationCode => 'Send Verification Code';
+
+  @override
+  String get mobileBackToLogin => 'Back to Login';
+
+  @override
+  String get mobileAccountRestricted => 'Account Restricted';
+
+  @override
+  String get mobileDismiss => 'Dismiss';
+
+  @override
+  String get mobileContactSupport => 'Contact Support';
+
+  @override
+  String get mobileWebPortalAccessRequired => 'Web Portal Access Required';
+
+  @override
+  String get mobileUnderstood => 'Understood';
+
+  @override
+  String get mobileVerifyOtp => 'Verify OTP';
+
+  @override
+  String get mobilePassword => 'Password';
+
+  @override
+  String get mobileSignIn => 'Sign In';
+
+  @override
+  String get mobilePractitionerRegistration => 'Practitioner Registration';
+
+  @override
+  String get mobileLicense => 'License';
+
+  @override
+  String get mobileProfile => 'Profile';
+
+  @override
+  String get mobileSecurity => 'Security';
+
+  @override
+  String get mobileCouncilRegistrationNumberRequired =>
+      'Council Registration Number *';
+
+  @override
+  String get mobilePractitionerSpecialtyRequired => 'Practitioner Specialty *';
+
+  @override
+  String get mobileAuthority => 'Authority';
+
+  @override
+  String get mobileCountry => 'Country';
+
+  @override
+  String get mobileNextPractitionerProfile => 'Next: Practitioner Profile';
+
+  @override
+  String get mobileFirstNameRequired => 'First Name *';
+
+  @override
+  String get mobileLastNameRequired => 'Last Name *';
+
+  @override
+  String get mobileQualificationsOptional => 'Qualifications (Optional)';
+
+  @override
+  String get mobileEGMbbsFcpsCardiology => 'e.g. MBBS, FCPS Cardiology';
+
+  @override
+  String get mobileClinicalBioOptional => 'Clinical Bio (Optional)';
+
+  @override
+  String get mobileBriefSummaryOfClinicalExpertise =>
+      'Brief summary of clinical expertise';
+
+  @override
+  String get mobileBack => 'Back';
+
+  @override
+  String get mobileNextAccountSecurity => 'Next: Account Security';
+
+  @override
+  String get mobileMobilePhone => 'Mobile Phone';
+
+  @override
+  String get mobileEmailAddress => 'Email Address';
+
+  @override
+  String get mobilePasswordRequired => 'Password *';
+
+  @override
+  String get mobileEnterPasswordForYourAccount =>
+      'Enter password for your account';
+
+  @override
+  String get mobileConfirmPasswordRequired => 'Confirm Password *';
+
+  @override
+  String get mobileSubmitDoctorCredentialing => 'Submit Doctor Credentialing';
+
+  @override
+  String get mobilePatientRegistration => 'Patient Registration';
+
+  @override
+  String get mobilePersonal => 'Personal';
+
+  @override
+  String get mobileContact => 'Contact';
+
+  @override
+  String get mobileDateOfBirthRequired => 'Date of Birth *';
+
+  @override
+  String get mobileGenderRequired => 'Gender *';
+
+  @override
+  String get mobileNextContactIdentity => 'Next: Contact & Identity';
+
+  @override
+  String get mobileNationalityRequired => 'Nationality *';
+
+  @override
+  String get mobileMobilePhoneNumber => 'Mobile Phone Number';
+
+  @override
+  String get mobileNextSecurityTerms => 'Next: Security & Terms';
+
+  @override
+  String get mobileEnterAccountPassword => 'Enter account password';
+
+  @override
+  String get mobileCreatePatientAccount => 'Create Patient Account';
+
+  @override
+  String get mobileNewPassword => 'New Password';
+
+  @override
+  String get mobileNewPasswordRequired => 'New Password *';
+
+  @override
+  String get mobileUpdatePassword => 'Update Password';
+
+  @override
+  String
+  get mobileRevokingThisConsentPolicyWillImmediatelyTerminatePractitionerAccessAndTriggerThePurgeOfVectorEmbeddingsTiedToThisConsent =>
+      'Revoking this consent policy will immediately terminate practitioner access and trigger the purge of vector embeddings tied to this consent.';
+
+  @override
+  String get mobileReasonForWithdrawalOptional =>
+      'Reason for Withdrawal (Optional)';
+
+  @override
+  String get mobileEGConsultationCompleted => 'e.g. Consultation completed';
+
+  @override
+  String get mobileKeepActive => 'Keep Active';
+
+  @override
+  String get mobileConfirmWithdrawal => 'Confirm Withdrawal';
+
+  @override
+  String get mobileConsentPolicyDetail => 'Consent Policy Detail';
+
+  @override
+  String get mobileClinicalDataScope => 'Clinical Data Scope';
+
+  @override
+  String get mobileMedicalPurpose => 'Medical Purpose';
+
+  @override
+  String get mobilePeriodStart => 'Period Start';
+
+  @override
+  String get mobilePeriodEnd => 'Period End';
+
+  @override
+  String get mobileGrantedAt => 'Granted At';
+
+  @override
+  String get mobileBackToConsentsList => 'Back to Consents List';
+
+  @override
+  String get mobileEnterOrganizationId => 'Enter Organization ID';
+
+  @override
+  String get mobileVerifiedOrganizationUuid => 'Verified Organization UUID';
+
+  @override
+  String get mobileCancel => 'Cancel';
+
+  @override
+  String get mobileSelect => 'Select';
+
+  @override
+  String get mobileSearchByDoctorNameOrSpecialty =>
+      'Search by Doctor name or specialty...';
+
+  @override
+  String get mobileGrantNewAccessConsent => 'Grant New Access Consent';
+
+  @override
+  String get mobileAccessType => 'Access Type';
+
+  @override
+  String get mobileAuthorizedPurpose => 'Authorized Purpose';
+
+  @override
+  String get mobileConsentExpiryDate => 'Consent Expiry Date';
+
+  @override
+  String get mobileConsentAuthorizationNotesOptional =>
+      'Consent Authorization Notes (Optional)';
+
+  @override
+  String get mobileEGConsentGrantedForOngoingCardiologyConsultation =>
+      'e.g. Consent granted for ongoing cardiology consultation.';
+
+  @override
+  String get mobileAuthorizeGrantConsent => 'Authorize & Grant Consent';
+
+  @override
+  String get mobileConsentPrivacyGovernance => 'Consent & Privacy Governance';
+
+  @override
+  String get mobileViewAccessAuditLog => 'View Access Audit Log';
+
+  @override
+  String get mobileGrantNewAccess => 'Grant New Access';
+
+  @override
+  String get mobileAllConsents => 'All Consents';
+
+  @override
+  String get mobileActive => 'Active';
+
+  @override
+  String get mobileWithdrawn => 'Withdrawn';
+
+  @override
+  String get mobileExpired => 'Expired';
+
+  @override
+  String get mobileRevokeAccess => 'Revoke Access';
+
+  @override
+  String get mobileEGCareCompleted => 'e.g. Care completed';
+
+  @override
+  String get mobileReceivedPatientConsents => 'Received Patient Consents';
+
+  @override
+  String get mobileSharedPatients => 'Shared Patients';
+
+  @override
+  String get mobileActiveConsents => 'Active Consents';
+
+  @override
+  String get mobileAllReceived => 'All Received';
+
+  @override
+  String get mobileNoReceivedConsentsFound => 'No Received Consents Found';
+
+  @override
+  String
+  get mobilePatientsWhoAuthorizeDataAccessWillAppearHereInYourCarePortal =>
+      'Patients who authorize data access will appear here in your care portal.';
+
+  @override
+  String get mobileNoSharedPatients => 'No Shared Patients';
+
+  @override
+  String get mobilePatientsWhoGrantYouActiveClinicalConsentWillAppearHere =>
+      'Patients who grant you active clinical consent will appear here.';
+
+  @override
+  String get mobileNoConsentedRecords => 'No Consented Records';
+
+  @override
+  String get mobileNoClinicalRecordsAreAvailableWithinTheConsentedDataTypes =>
+      'No clinical records are available within the consented data types.';
+
+  @override
+  String get mobileSearchVerifiedDoctorsByNameOrSpecialty =>
+      'Search verified doctors by name or specialty...';
+
+  @override
+  String get mobileNoVerifiedDoctorsFound => 'No Verified Doctors Found';
+
+  @override
+  String get mobileApprovedPractitionersWillAppearHereOnceVerified =>
+      'Approved practitioners will appear here once verified.';
+
+  @override
+  String get mobileGrantConsent => 'Grant Consent';
+
+  @override
+  String
+  get mobileAreYouSureYouWantToEndYourCurrentSessionAllEncryptedTokensWillBeClearedFromThisDevice =>
+      'Are you sure you want to end your current session? All encrypted tokens will be cleared from this device.';
+
+  @override
+  String get mobileSignOut => 'Sign Out';
+
+  @override
+  String get mobilePatientDemographicsCnic => 'Patient Demographics & CNIC';
+
+  @override
+  String get mobileManageFullNameBloodTypeAndPakistaniCnicCredentials =>
+      'Manage full name, blood type, and Pakistani CNIC credentials';
+
+  @override
+  String get mobileManageDataSharingConsentsGivenToDoctorsAndInstitutions =>
+      'Manage data sharing consents given to doctors and institutions';
+
+  @override
+  String get mobileInspectForensicTransparencyLogOfWhoAccessedYourRecords =>
+      'Inspect forensic transparency log of who accessed your records';
+
+  @override
+  String get mobileManageEmergencyContactsIncludedInYourFhirProfile =>
+      'Manage emergency contacts included in your FHIR profile';
+
+  @override
+  String get mobileEndClinicalSessionSignOut =>
+      'End Clinical Session (Sign Out)';
+
+  @override
+  String get mobileRecordAllergyIntolerance => 'Record Allergy / Intolerance';
+
+  @override
+  String get mobileSubstanceEGPenicillin => 'Substance (e.g. Penicillin)';
+
+  @override
+  String get mobileSnomedCode => 'SNOMED / Code';
+
+  @override
+  String get mobileCategory => 'Category';
+
+  @override
+  String get mobileType => 'Type';
+
+  @override
+  String get mobileCriticality => 'Criticality';
+
+  @override
+  String get mobileSeverity => 'Severity';
+
+  @override
+  String get mobileReactionOptional => 'Reaction (optional)';
+
+  @override
+  String get mobileSave => 'Save';
+
+  @override
+  String get mobileAllergiesIntolerances => 'Allergies & Intolerances';
+
+  @override
+  String get mobileAddAllergy => 'Add Allergy';
+
+  @override
+  String get mobileNoKnownAllergies => 'No Known Allergies';
+
+  @override
+  String get mobileNoActiveClinicalAllergiesOrDrugIntolerancesRecorded =>
+      'No active clinical allergies or drug intolerances recorded.';
+
+  @override
+  String get mobileConditionsDiagnoses => 'Conditions & Diagnoses';
+
+  @override
+  String get mobileConditionNameDiagnosisRequired =>
+      'Condition Name / Diagnosis *';
+
+  @override
+  String get mobileEGType2DiabetesMellitusEssentialHypertension =>
+      'e.g. Type 2 Diabetes Mellitus, Essential Hypertension';
+
+  @override
+  String get mobileSnomedCtIcdCode => 'SNOMED CT / ICD Code';
+
+  @override
+  String get mobileSaveDiagnosisCondition => 'Save Diagnosis Condition';
+
+  @override
+  String get mobileNoDiagnosesRecorded => 'No Diagnoses Recorded';
+
+  @override
+  String get mobileNoActiveClinicalConditionsRecordedInYourHealthRecord =>
+      'No active clinical conditions recorded in your health record.';
+
+  @override
+  String get mobileAddDiagnosis => 'Add Diagnosis';
+
+  @override
+  String get mobileFullName => 'Full Name';
+
+  @override
+  String get mobileRelationshipEGSpouseParent =>
+      'Relationship (e.g. spouse, parent)';
+
+  @override
+  String get mobilePhone923001234567 => 'Phone (+923001234567)';
+
+  @override
+  String get mobileRemoveEmergencyContact => 'Remove Emergency Contact';
+
+  @override
+  String get mobileRemove => 'Remove';
+
+  @override
+  String get mobileAddContact => 'Add Contact';
+
+  @override
+  String get mobileNoEmergencyContacts => 'No Emergency Contacts';
+
+  @override
+  String
+  get mobileAddATrustedFamilyMemberOrEmergencyContactForYourIceFhirProfile =>
+      'Add a trusted family member or emergency contact for your ICE & FHIR profile.';
+
+  @override
+  String get mobileEditContact => 'Edit contact';
+
+  @override
+  String get mobileRemoveContact => 'Remove contact';
+
+  @override
+  String get mobileMedicalDocumentsReports => 'Medical Documents & Reports';
+
+  @override
+  String get mobileNoDocumentsUploaded => 'No Documents Uploaded';
+
+  @override
+  String get mobileUploadLabTestPdfsJpegScansOrDischargeSummaries =>
+      'Upload lab test PDFs, JPEG scans, or discharge summaries.';
+
+  @override
+  String get mobileUploadReport => 'Upload Report';
+
+  @override
+  String get mobileDocumentTypeRequired => 'Document Type *';
+
+  @override
+  String get mobileDescriptionNotesOptional => 'Description / Notes (Optional)';
+
+  @override
+  String get mobileEGCompleteBloodCountCbcFromDiagnosticLab =>
+      'e.g. Complete Blood Count (CBC) from Diagnostic Lab';
+
+  @override
+  String get mobileUploadDocumentToCloudStorage =>
+      'Upload Document to Cloud Storage';
+
+  @override
+  String get mobileLogSelfReportedMedication => 'Log Self-Reported Medication';
+
+  @override
+  String get mobileMedicationNameEGMetformin500mg =>
+      'Medication Name (e.g. Metformin 500mg)';
+
+  @override
+  String get mobileRxnormMedicationCode => 'RxNorm / Medication Code';
+
+  @override
+  String get mobileDosageScheduleOptional => 'Dosage / Schedule (optional)';
+
+  @override
+  String get mobileMyMedications => 'My Medications';
+
+  @override
+  String get mobileLogMedication => 'Log Medication';
+
+  @override
+  String get mobileNoActiveMedications => 'No Active Medications';
+
+  @override
+  String get mobileYourPrescribedMedicationRequestsWillBeDisplayedHere =>
+      'Your prescribed medication requests will be displayed here.';
+
+  @override
+  String get mobileSystolicRequired => 'Systolic *';
+
+  @override
+  String get mobileDiastolicRequired => 'Diastolic *';
+
+  @override
+  String get mobileMeasurementValueRequired => 'Measurement Value *';
+
+  @override
+  String get mobileSaveVitalReading => 'Save Vital Reading';
+
+  @override
+  String get mobileVitalsLabFindings => 'Vitals & Lab Findings';
+
+  @override
+  String get mobileAllObservations => 'All Observations';
+
+  @override
+  String get mobileVitalSigns => 'Vital Signs';
+
+  @override
+  String get mobileLabFindings => 'Lab Findings';
+
+  @override
+  String get mobileNoObservationsRecorded => 'No Observations Recorded';
+
+  @override
+  String get mobileLogYourFirstHeartRateBloodPressureOrLabFinding =>
+      'Log your first heart rate, blood pressure, or lab finding.';
+
+  @override
+  String get mobileLogVitalReading => 'Log Vital Reading';
+
+  @override
+  String get mobileLogVital => 'Log Vital';
+
+  @override
+  String get mobilePatientDemographics => 'Patient Demographics';
+
+  @override
+  String get mobileFirstName => 'First Name';
+
+  @override
+  String get mobileLastName => 'Last Name';
+
+  @override
+  String
+  get mobileMobileNumberIsTiedToYourAccountLoginAndCannotBeAlteredFromDemographicRecords =>
+      'Mobile number is tied to your account login and cannot be altered from demographic records.';
+
+  @override
+  String get mobileGender => 'Gender';
+
+  @override
+  String get mobileCnicVerified => 'CNIC Verified';
+
+  @override
+  String get mobileSaveProfileChanges => 'Save Profile Changes';
+
+  @override
+  String
+  get mobileIfThisAccountCanBeRecoveredAVerificationCodeWillArriveThroughItsVerifiedContact =>
+      'If this account can be recovered, a verification code will arrive through its verified contact.';
+
+  @override
+  String get mobileForgotPassword => 'Forgot Password';
+
+  @override
+  String
+  get mobileEnterYourRegisteredEmailAddressOrMobileNumberWeWillSendYouA6DigitVerificationCode =>
+      'Enter your registered email address or mobile number. We will send you a 6-digit verification code.';
+
+  @override
+  String get mobilePleaseContactSupportAtSupportHealthdastaanCom =>
+      'Please contact support at support@healthdastaan.com';
+
+  @override
+  String get mobileAuthenticationVerifiedWelcomeToHealthdastaan =>
+      'Authentication verified. Welcome to HealthDastaan!';
+
+  @override
+  String get mobileClinicalAuthentication => 'Clinical Authentication';
+
+  @override
+  String get mobileSecureAccessForPatientsAndHealthcarePractitioners =>
+      'Secure access for Patients and Healthcare Practitioners.';
+
+  @override
+  String get mobileForgotPasswordQuestion => 'Forgot Password?';
+
+  @override
+  String get mobile5ConsecutiveFailedAttemptsLockAccountFor15Minutes =>
+      '5 consecutive failed attempts lock account for 15 minutes.';
+
+  @override
+  String get mobileRegisterAsPatient => 'Register as Patient';
+
+  @override
+  String get mobileRegisterAsDoctor => 'Register as Doctor';
+
+  @override
+  String get mobileMedicalLicenseSpecialty => 'Medical License & Specialty';
+
+  @override
+  String get mobilePakistan => 'Pakistan';
+
+  @override
+  String get mobileUae => 'UAE';
+
+  @override
+  String get mobileSaudiArabia => 'Saudi Arabia';
+
+  @override
+  String get mobileUk => 'UK';
+
+  @override
+  String get mobileUsa => 'USA';
+
+  @override
+  String get mobilePersonalProfileQualifications =>
+      'Personal Profile & Qualifications';
+
+  @override
+  String get mobileSecurityCredentialsTerms => 'Security Credentials & Terms';
+
+  @override
+  String
+  get mobileICertifyThatMyMedicalRegistrationCredentialsAreActiveAndAccurateUnderPmdcRegulations =>
+      'I certify that my medical registration credentials are active and accurate under PMDC regulations.';
+
+  @override
+  String get mobilePersonalDetails => 'Personal Details';
+
+  @override
+  String get mobileMale => 'Male';
+
+  @override
+  String get mobileFemale => 'Female';
+
+  @override
+  String get mobileOther => 'Other';
+
+  @override
+  String get mobileContactNationalIdentity => 'Contact & National Identity';
+
+  @override
+  String
+  get mobileIfYouAlreadyHaveAHealthdastaanAccountEnterYourRegisteredEmailPhoneHere =>
+      'If you already have a HealthDastaan account, enter your registered Email/Phone here.';
+
+  @override
+  String get mobilePakistanPk => 'Pakistan (PK)';
+
+  @override
+  String get mobileUnitedArabEmiratesAe => 'United Arab Emirates (AE)';
+
+  @override
+  String get mobileSaudiArabiaSa => 'Saudi Arabia (SA)';
+
+  @override
+  String get mobileUnitedKingdomGb => 'United Kingdom (GB)';
+
+  @override
+  String get mobileUnitedStatesUs => 'United States (US)';
+
+  @override
+  String get mobileSecurityConsent => 'Security & Consent';
+
+  @override
+  String
+  get mobileEnterYourPasswordOrExistingAccountPasswordIfLinkingAnExistingAccount =>
+      'Enter your password (or existing account password if linking an existing account).';
+
+  @override
+  String
+  get mobileIAcknowledgeDataPrivacyTermsAndGrantHealthdastaanPermissionToManageMyClinicalHealthRecord =>
+      'I acknowledge data privacy terms and grant HealthDastaan permission to manage my clinical health record.';
+
+  @override
+  String get mobilePasswordResetSuccessfullyPleaseLogInWithYourNewCredentials =>
+      'Password reset successfully! Please log in with your new credentials.';
+
+  @override
+  String get mobileSetNewPassword => 'Set New Password';
+
+  @override
+  String get mobileEnterThe6DigitResetCodeSentTo =>
+      'Enter the 6-digit reset code sent to:';
+
+  @override
+  String get mobileWithdrawConsentAccessQuestion => 'Withdraw Consent Access?';
+
+  @override
+  String get mobileConsentPolicyWithdrawnAndVectorEmbeddingsPurged =>
+      'Consent policy withdrawn and vector embeddings purged.';
+
+  @override
+  String get mobileAuthorizationParameters => 'Authorization Parameters';
+
+  @override
+  String get mobileAuthorizationNotes => 'Authorization Notes';
+
+  @override
+  String get mobileWithdrawalReason => 'Withdrawal Reason';
+
+  @override
+  String get mobileSelectApprovedDoctor => 'Select Approved Doctor';
+
+  @override
+  String get mobileNoApprovedPractitionersFound =>
+      'No approved practitioners found.';
+
+  @override
+  String get mobileConsentPolicyGrantedSuccessfully =>
+      'Consent policy granted successfully.';
+
+  @override
+  String get mobilePatientPrivacyAuthorization =>
+      'Patient Privacy Authorization';
+
+  @override
+  String get mobileServerEnforcedAccessBoundaryWithCryptographicAuditing =>
+      'Server-enforced access boundary with cryptographic auditing';
+
+  @override
+  String get mobileTargetGranteeType => 'Target Grantee Type';
+
+  @override
+  String get mobilePractitioner => 'Practitioner';
+
+  @override
+  String get mobileInstitutionFacility => 'Institution / Facility';
+
+  @override
+  String get mobileAllClinicalRecords => 'All Clinical Records';
+
+  @override
+  String get mobileVitalSignsTelemetry => 'Vital Signs & Telemetry';
+
+  @override
+  String get mobileDiagnosesActiveConditions => 'Diagnoses & Active Conditions';
+
+  @override
+  String get mobileMedications => 'Medications';
+
+  @override
+  String get mobileLaboratoryDiagnosticReports =>
+      'Laboratory Diagnostic Reports';
+
+  @override
+  String get mobileClinicalAttachments => 'Clinical Attachments';
+
+  @override
+  String get mobileMentalHealthScreening => 'Mental Health Screening';
+
+  @override
+  String get mobileReadOnlyViewRecords => 'Read Only (View Records)';
+
+  @override
+  String get mobileWriteSubmitClinicRecords => 'Write (Submit Clinic Records)';
+
+  @override
+  String get mobileMedicalTreatment => 'Medical Treatment';
+
+  @override
+  String get mobileCareTeamCoordination => 'Care Team Coordination';
+
+  @override
+  String get mobileAiDiagnosticRecommendation => 'AI Diagnostic Recommendation';
+
+  @override
+  String get mobileEmergencyAccess => 'Emergency Access';
+
+  @override
+  String get mobileNoConsentsGrantedYet => 'No Consents Granted Yet';
+
+  @override
+  String
+  get mobileYouHoldAbsoluteControlOverYourHealthRecordsGrantAccessToTrustedDoctorsOrHealthcareFacilitiesWhenYouNeedMedicalCare =>
+      'You hold absolute control over your health records. Grant access to trusted doctors or healthcare facilities when you need medical care.';
+
+  @override
+  String get mobileFailedToLoadConsents => 'Failed to load consents';
+
+  @override
+  String get mobileRevokeAccessConsentQuestion => 'Revoke Access Consent?';
+
+  @override
+  String get mobileAccessConsentRevoked => 'Access consent revoked.';
+
+  @override
+  String get mobileLatestVitals => 'Latest Vitals';
+
+  @override
+  String get mobileAllergies => 'Allergies';
+
+  @override
+  String get mobileActiveConditions => 'Active Conditions';
+
+  @override
+  String get mobileNationalIdCnic => 'National ID (CNIC)';
+
+  @override
+  String get mobilePractitionerClinicalPortal => 'Practitioner Clinical Portal';
+
+  @override
+  String get mobileActivePrivileges => 'Active Privileges';
+
+  @override
+  String
+  get mobileAccessLongitudinalPatientRecordsElectronicPrescriptionsAndTeleconsultationSessions =>
+      'Access longitudinal patient records, electronic prescriptions, and teleconsultation sessions.';
+
+  @override
+  String get mobileAreYouAHealthcareProviderQuestion =>
+      'Are you a Healthcare Provider?';
+
+  @override
+  String
+  get mobileLinkYourMedicalLicenseToUnlockDoctorToolsOnYourUnifiedLogin =>
+      'Link your medical license to unlock Doctor tools on your unified login.';
+
+  @override
+  String get mobileGuestUnauthenticated => 'Guest / Unauthenticated';
+
+  @override
+  String get mobileSignInToSyncMedicalRecordsTelemetry =>
+      'Sign in to sync medical records & telemetry.';
+
+  @override
+  String get mobileThemeAppearance => 'Theme Appearance';
+
+  @override
+  String get mobileSelectClinicalVitalityAppearanceMode =>
+      'Select Clinical Vitality appearance mode';
+
+  @override
+  String get mobileLight => 'Light';
+
+  @override
+  String get mobileDark => 'Dark';
+
+  @override
+  String get mobileSystem => 'System';
+
+  @override
+  String get mobileMedication => 'Medication';
+
+  @override
+  String get mobileFood => 'Food';
+
+  @override
+  String get mobileEnvironment => 'Environment';
+
+  @override
+  String get mobileBiologic => 'Biologic';
+
+  @override
+  String get mobileAllergy => 'Allergy';
+
+  @override
+  String get mobileIntolerance => 'Intolerance';
+
+  @override
+  String get mobileHigh => 'High';
+
+  @override
+  String get mobileLow => 'Low';
+
+  @override
+  String get mobileUnableToAssess => 'Unable to Assess';
+
+  @override
+  String get mobileMild => 'Mild';
+
+  @override
+  String get mobileModerate => 'Moderate';
+
+  @override
+  String get mobileSevere => 'Severe';
+
+  @override
+  String get mobileClinicalConditionAddedSuccessfully =>
+      'Clinical condition added successfully!';
+
+  @override
+  String get mobileRecordNewConditionDiagnosis =>
+      'Record New Condition / Diagnosis';
+
+  @override
+  String get mobileDocumentUploadedSuccessfullyToCloudflareR2Storage =>
+      'Document uploaded successfully to Cloudflare R2 storage!';
+
+  @override
+  String get mobileClinicalFileUpload => 'Clinical File Upload';
+
+  @override
+  String
+  get mobileMaxFileSize5mbSupportedFormatsPdfPdfJpegPngBinaryMagicBytesAndSha256IntegrityChecksEnforced =>
+      'Max file size: 5MB. Supported formats: PDF (%PDF), JPEG, PNG. Binary magic bytes and SHA-256 integrity checks enforced.';
+
+  @override
+  String get mobileDocumentInformation => 'Document Information';
+
+  @override
+  String get mobileLabReport => 'Lab Report';
+
+  @override
+  String get mobilePrescriptionOrder => 'Prescription / Order';
+
+  @override
+  String get mobileImagingRadiology => 'Imaging / Radiology';
+
+  @override
+  String get mobileDischargeSummary => 'Discharge Summary';
+
+  @override
+  String get mobileReferralLetter => 'Referral Letter';
+
+  @override
+  String get mobileClinicalNote => 'Clinical Note';
+
+  @override
+  String get mobileVaccinationRecord => 'Vaccination Record';
+
+  @override
+  String get mobileOtherClinicalRecord => 'Other Clinical Record';
+
+  @override
+  String get mobileVitalSignReadingRecordedSuccessfully =>
+      'Vital sign reading recorded successfully!';
+
+  @override
+  String get mobileSelectVitalSignType => 'Select Vital Sign Type';
+
+  @override
+  String get mobileHeartRateBpm => 'Heart Rate (bpm)';
+
+  @override
+  String get mobileBloodPressureMmhg => 'Blood Pressure (mmHg)';
+
+  @override
+  String get mobileOxygenSaturationSpo2 => 'Oxygen Saturation SpO2 (%)';
+
+  @override
+  String get mobileBodyTemperatureC => 'Body Temperature (°C)';
+
+  @override
+  String get mobileBloodGlucoseMgDl => 'Blood Glucose (mg/dL)';
+
+  @override
+  String get mobileWeightKg => 'Weight (kg)';
+
+  @override
+  String get mobileHeightCm => 'Height (cm)';
+
+  @override
+  String get mobileMeasurementInput => 'Measurement Input';
+
+  @override
+  String get mobileNoChangesDetectedInDemographics =>
+      'No changes detected in demographics.';
+
+  @override
+  String get mobilePatientProfileUpdatedSuccessfully =>
+      'Patient profile updated successfully!';
+
+  @override
+  String get mobileClinicalDemographics => 'Clinical Demographics';
+
+  @override
+  String get mobileNationalIdentifiersCnic => 'National Identifiers (CNIC)';
+
+  @override
+  String get mobilePakistaniCnic => 'PAKISTANI CNIC';
+
+  @override
+  String get clinicalInactive => 'Inactive';
+
+  @override
+  String get clinicalResolved => 'Resolved';
+
+  @override
+  String get clinicalRemission => 'In remission';
+
+  @override
+  String get clinicalRecurrence => 'Recurrence';
+
+  @override
+  String get clinicalRelapse => 'Relapse';
+
+  @override
+  String get clinicalCompleted => 'Completed';
+
+  @override
+  String get clinicalStopped => 'Stopped';
+
+  @override
+  String get clinicalOnHold => 'On hold';
+
+  @override
+  String get clinicalDraft => 'Draft';
+
+  @override
+  String get clinicalCancelled => 'Cancelled';
+
+  @override
+  String get clinicalEnteredInError => 'Entered in error';
+
+  @override
+  String get serviceDevelopment => 'Development';
+
+  @override
+  String get serviceStaging => 'Staging';
+
+  @override
+  String get serviceProduction => 'Production';
+
+  @override
+  String get statusRefreshed => 'System status refreshed.';
+
+  @override
+  String get recordPatientSummary => 'Patient Summary';
+
+  @override
+  String get recordClearSearch => 'Clear search';
+
+  @override
+  String get recordSearchNoResults => 'No results match your search.';
+
+  @override
+  String get requiredIdentifier => 'Please enter your email or phone number';
+
+  @override
+  String get invalidIdentifier => 'Enter a valid email, phone number or CNIC';
+
+  @override
+  String get enterPassword => 'Please enter your password';
+
+  @override
+  String get requiredName => 'Please enter both First Name and Last Name.';
+
+  @override
+  String get requiredBirthDate => 'Please select your Date of Birth.';
+
+  @override
+  String get requiredEmailOrMobile =>
+      'Please provide at least an Email address or Mobile number.';
+
+  @override
+  String get invalidPakistaniMobile =>
+      'Please enter a valid Pakistani mobile number (e.g. 03001234567).';
+
+  @override
+  String get invalidEmailAddress => 'Please enter a valid Email address.';
+
+  @override
+  String get agreePrivacyTerms =>
+      'Please acknowledge clinical data consent and privacy terms to continue.';
+
+  @override
+  String get agreeCredentialTerms =>
+      'Please acknowledge practitioner credentialing terms to continue.';
+
+  @override
+  String get passwordMismatchSentence => 'Passwords do not match.';
+
+  @override
+  String get passwordMismatch => 'Passwords do not match';
+
+  @override
+  String get passwordCriteria =>
+      'Password must meet all 5 security complexity criteria.';
+
+  @override
+  String get requiredResetCode =>
+      'Please enter all 6 digits of the reset code.';
+
+  @override
+  String get requiredCouncilNumber =>
+      'Please enter your Medical Council Registration Number.';
+
+  @override
+  String get invalidNumericValue => 'Enter a valid numeric value';
+
+  @override
+  String get invalidContactPhone => 'Enter 7 to 15 digits (optional leading +)';
+
+  @override
+  String get invalidGrantee => 'Please select a valid grantee';
+
+  @override
+  String get mobileYourAccountHasBeenRestrictedByAnAdministrator =>
+      'Your account has been restricted by an administrator.';
+
+  @override
+  String get mobileSystemAdministrator => 'System Administrator';
+
+  @override
+  String get mobileWebPortal => 'Web Portal';
+
+  @override
+  String get mobilePasswordMustBeAtLeast8Characters =>
+      'Password must be at least 8 characters';
+
+  @override
+  String get mobileSelectDob => 'Select DOB';
+
+  @override
+  String get mobileNationalIdentityCnic => 'National Identity (CNIC)';
+
+  @override
+  String get mobilePassportNumber => 'Passport Number';
+
+  @override
+  String get mobilePassportOrIdNumber => 'Passport or ID number';
+
+  @override
+  String get mobileHealthcareProvider => 'Healthcare Provider';
+
+  @override
+  String get mobileProcessingWithdrawal => 'Processing Withdrawal...';
+
+  @override
+  String get mobileRevokeWithdrawConsent => 'Revoke & Withdraw Consent';
+
+  @override
+  String get mobileSelectDoctorPractitioner => 'Select Doctor / Practitioner *';
+
+  @override
+  String get mobileSelectFacilityInstitution =>
+      'Select Facility / Institution *';
+
+  @override
+  String get mobilePatientHealthRecordAccess => 'Patient Health Record Access';
+
+  @override
+  String get mobileMinimalDepression04 => 'Minimal Depression (0–4)';
+
+  @override
+  String get mobileMildDepression59 => 'Mild Depression (5–9)';
+
+  @override
+  String get mobileModerateDepression1014 => 'Moderate Depression (10–14)';
+
+  @override
+  String get mobileModeratelySevereDepression1519 =>
+      'Moderately Severe Depression (15–19)';
+
+  @override
+  String get mobileSevereDepression2027 => 'Severe Depression (20–27)';
+
+  @override
+  String get mobileMinimalAnxiety04 => 'Minimal Anxiety (0–4)';
+
+  @override
+  String get mobileMildAnxiety59 => 'Mild Anxiety (5–9)';
+
+  @override
+  String get mobileModerateAnxiety1014 => 'Moderate Anxiety (10–14)';
+
+  @override
+  String get mobileSevereAnxiety1521 => 'Severe Anxiety (15–21)';
+
+  @override
+  String get mobileCloseForm => 'Close Form';
+
+  @override
+  String get mobileConditionNameIsRequired => 'Condition name is required';
+
+  @override
+  String get mobileAddEmergencyContact => 'Add Emergency Contact';
+
+  @override
+  String get mobileEditEmergencyContact => 'Edit Emergency Contact';
+
+  @override
+  String get mobileEnterContactName => 'Enter contact name';
+
+  @override
+  String get mobileEnterRelationship => 'Enter relationship';
+
+  @override
+  String get mobileUploadedRecently => 'Uploaded recently';
+
+  @override
+  String get mobileRecordedRecently => 'Recorded recently';
+
+  @override
+  String get mobileMeasurementValueIsRequired =>
+      'Measurement value is required';
+
+  @override
+  String get mobileEditProfile => 'Edit Profile';
+
+  @override
+  String get mobileFirstNameIsRequired => 'First Name is required';
+
+  @override
+  String get mobileLastNameIsRequired => 'Last Name is required';
+
+  @override
+  String identifierExample(String email, String phone) {
+    return '$email or $phone';
+  }
+
+  @override
+  String exampleIdentifier(String value) {
+    return 'e.g. $value';
+  }
+
+  @override
+  String profileAccountReference(String id) {
+    return 'ID: $id';
+  }
+
+  @override
+  String get profilePrivateAccount => 'Signed-in account';
+
+  @override
+  String get sharedPatientScope => 'Consent scope';
+
+  @override
+  String sharedPatientAge(int years) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: '$years years old',
+      one: '$years year old',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordUnknownDescriptor => 'Record details unavailable';
+
+  @override
+  String get recordInsuranceCard => 'Insurance card';
+
+  @override
+  String get recordHeartRate => 'Heart rate';
+
+  @override
+  String get recordBloodPressure => 'Blood pressure';
+
+  @override
+  String get recordOxygenSaturation => 'Oxygen saturation (SpO2)';
+
+  @override
+  String get recordTemperature => 'Body temperature';
+
+  @override
+  String get recordWeight => 'Weight';
+
+  @override
+  String get recordHeight => 'Height';
+
+  @override
+  String get recordBloodGlucose => 'Blood glucose';
+
+  @override
+  String get referenceHeartRate => 'Normal resting range: 60–100 bpm';
+
+  @override
+  String get referenceBloodPressure => 'Normal range: below 120 / 80 mmHg';
+
+  @override
+  String get referenceOxygen => 'Normal range: 95–100%';
+
+  @override
+  String get referenceTemperature => 'Normal range: 36.1–37.2 °C';
+
+  @override
+  String get referenceBloodGlucose => 'Reference varies with meal timing';
+
+  @override
+  String get auditActorUser => 'User';
+
+  @override
+  String get auditActorService => 'System service';
+
+  @override
+  String get auditActorOrganization => 'Organization';
+
+  @override
+  String auditActorWithRole(String name, String role) {
+    return '$name ($role)';
+  }
+
+  @override
+  String get auditOtherResource => 'Other resource';
+
+  @override
+  String get auditResourceIdentifier => 'Patient identifier';
+
+  @override
+  String get auditResourceContact => 'Emergency contact';
+
+  @override
+  String get auditRecordUpdated => 'Health record updated';
+
+  @override
+  String get auditRecordCreated => 'Health record created';
+
+  @override
+  String get auditRecordDeleted => 'Health record deleted';
+
+  @override
+  String profileFhirReference(String id) {
+    return 'FHIR patient ID: $id';
+  }
+
+  @override
+  String get auditActorApiClient => 'API client';
+
+  @override
+  String get conditionStatusActive => 'Active condition';
+
+  @override
+  String get passwordStrengthLabel => 'Password strength';
+
+  @override
+  String get passwordRequiredHint => 'Password is required';
+
+  @override
+  String get passwordMinimumHint =>
+      'Password must be at least 8 characters long';
+
+  @override
+  String get passwordComplexityHint =>
+      'Password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, one number, and one special character';
 }

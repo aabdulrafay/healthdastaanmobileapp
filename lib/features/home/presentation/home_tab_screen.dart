@@ -2,15 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
+import 'package:healthdastaan/app/theme/design_tokens.dart';
 import 'package:healthdastaan/app/theme/theme_provider.dart';
 import 'package:healthdastaan/core/constants/app_assets.dart';
 import 'package:healthdastaan/core/l10n/error_message.dart';
 import 'package:healthdastaan/core/l10n/l10n.dart';
+import 'package:healthdastaan/core/l10n/record_labels.dart';
 import 'package:healthdastaan/core/widgets/app_design_system_components.dart';
 import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 import 'package:healthdastaan/features/auth/application/auth_controller.dart';
 import 'package:healthdastaan/features/auth/domain/auth_state.dart';
+import 'package:healthdastaan/features/auth/presentation/profile_labels.dart';
 import 'package:healthdastaan/features/home/presentation/home_shell_screen.dart';
 import 'package:healthdastaan/features/phr/application/observations_controller.dart';
 import 'package:healthdastaan/features/phr/application/patient_profile_controller.dart';
@@ -21,11 +24,11 @@ import 'package:healthdastaan/features/phr/application/patient_profile_controlle
 class HomeTabScreen extends ConsumerWidget {
   const HomeTabScreen({super.key});
 
-  String _getGreeting() {
+  String _getGreeting(BuildContext context) {
     final hour = DateTime.now().hour;
-    if (hour < 12) return 'Good Morning';
-    if (hour < 17) return 'Good Afternoon';
-    return 'Good Evening';
+    if (hour < 12) return context.l10n.homeMorning;
+    if (hour < 17) return context.l10n.homeAfternoon;
+    return context.l10n.homeEvening;
   }
 
   @override
@@ -42,13 +45,13 @@ class HomeTabScreen extends ConsumerWidget {
     final observationsAsync = ref.watch(observationsControllerProvider);
 
     final patientName = authState is Authenticated
-        ? authState.user.givenName ?? authState.user.fullName
-        : 'Patient';
+        ? authState.user.givenName ?? profileName(context, authState.user)
+        : context.l10n.homePatient;
 
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          tooltip: 'Open Menu',
+          tooltip: context.l10n.openNavigationMenu,
           icon: const Icon(Icons.menu_rounded),
           onPressed: () =>
               HomeShellScreen.scaffoldKey.currentState?.openDrawer(),
@@ -56,7 +59,7 @@ class HomeTabScreen extends ConsumerWidget {
         title: Row(
           children: [
             AppAssets.logoWidget(isDark: isDark, height: 26),
-            const SizedBox(width: 8),
+            const SizedBox(width: DesignTokens.space8),
             Text(
               l10n.appTitle,
               style: textTheme.titleLarge?.copyWith(
@@ -68,21 +71,25 @@ class HomeTabScreen extends ConsumerWidget {
         ),
         actions: [
           IconButton(
-            tooltip: isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode',
+            tooltip: isDark
+                ? context.l10n.switchToLightMode
+                : context.l10n.switchToDarkMode,
             icon: Icon(
               isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
-              color: isDark ? const Color(0xFFABC7FE) : vitality.brandPrimary,
+              color: isDark
+                  ? DesignTokens.paletteOf(context)['info']!
+                  : vitality.brandPrimary,
             ),
             onPressed: () {
               ref.read(themeModeProvider.notifier).toggleTheme();
             },
           ),
           IconButton(
-            tooltip: 'Patient Profile',
+            tooltip: context.l10n.homePatientProfile,
             icon: const Icon(Icons.person_pin_rounded),
             onPressed: () => context.push('/profile'),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: DesignTokens.space8),
         ],
       ),
       body: RefreshIndicator(
@@ -93,12 +100,15 @@ class HomeTabScreen extends ConsumerWidget {
           ]);
         },
         child: ListView(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          padding: const EdgeInsets.symmetric(
+            horizontal: DesignTokens.space20,
+            vertical: DesignTokens.space16,
+          ),
           children: [
             // A. HEADER: Personalized Greeting Banner
             AppCard(
               telemetryState: ClinicalTelemetryState.cleared,
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.all(DesignTokens.space20),
               child: Row(
                 children: [
                   ClinicalAvatarImage(
@@ -107,20 +117,23 @@ class HomeTabScreen extends ConsumerWidget {
                         : 'P',
                     size: 52,
                   ),
-                  const SizedBox(width: 16),
+                  const SizedBox(width: DesignTokens.space16),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '${_getGreeting()}, $patientName',
+                          context.l10n.homeGreeting(
+                            _getGreeting(context),
+                            patientName,
+                          ),
                           style: textTheme.titleLarge?.copyWith(
                             fontWeight: FontWeight.w800,
                           ),
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Your health summary & daily wellness portal',
+                          context.l10n.homeSubtitle,
                           style: textTheme.bodySmall?.copyWith(
                             color: colorScheme.outline,
                           ),
@@ -131,7 +144,7 @@ class HomeTabScreen extends ConsumerWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: DesignTokens.space20),
 
             // Practitioner Care Portal Banner
             if (authState is Authenticated &&
@@ -141,10 +154,12 @@ class HomeTabScreen extends ConsumerWidget {
                 child: Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.all(10),
+                      padding: const EdgeInsets.all(DesignTokens.space8),
                       decoration: BoxDecoration(
                         color: colorScheme.surfaceContainer,
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(
+                          DesignTokens.radiusMedium,
+                        ),
                       ),
                       child: Icon(
                         Icons.shield_outlined,
@@ -158,14 +173,14 @@ class HomeTabScreen extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Received Patient Consents',
+                            context.l10n.drawerReceivedConsent,
                             style: textTheme.titleSmall?.copyWith(
                               fontWeight: FontWeight.w700,
                             ),
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            'Inspect records authorized by patients for care coordination',
+                            context.l10n.homeConsentHint,
                             style: textTheme.bodySmall?.copyWith(
                               color: colorScheme.outline,
                             ),
@@ -175,19 +190,16 @@ class HomeTabScreen extends ConsumerWidget {
                     ),
                     TextButton(
                       onPressed: () => context.push('/consent/received'),
-                      child: const Text('View All'),
+                      child: Text(context.l10n.viewAll),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: DesignTokens.space20),
             ],
 
             // B. HEALTH OVERVIEW: Concise Patient Profile & Latest Vitals Summary
-            const AppSectionHeader(
-              title: 'Health Overview',
-              subtitle: 'Active record status & latest telemetry',
-            ),
+            AppSectionHeader(title: context.l10n.healthOverview),
             profileAsync.when(
               loading: () => const ClinicalCardShimmer(),
               error: (err, _) => AppErrorState(
@@ -204,14 +216,14 @@ class HomeTabScreen extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Blood Type',
+                          context.l10n.bloodTypeLabel,
                           style: textTheme.bodySmall?.copyWith(
                             color: colorScheme.outline,
                           ),
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          profile.bloodType ?? 'O+',
+                          profile.bloodType ?? context.l10n.unrecordedBloodType,
                           style: textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w800,
                             color: vitality.brandPrimary,
@@ -224,34 +236,32 @@ class HomeTabScreen extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Active Identifiers',
+                          context.l10n.activeIdentifiers,
                           style: textTheme.bodySmall?.copyWith(
                             color: colorScheme.outline,
                           ),
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          '${profile.identifiers.length} Registered',
+                          context.l10n.homeIdentifierCount(
+                            profile.identifiers.length,
+                          ),
                           style: textTheme.titleSmall?.copyWith(
                             fontWeight: FontWeight.w700,
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 24, child: VerticalDivider()),
-                    const AppStatusBadge(
-                      label: 'Verified Active',
-                    ),
                   ],
                 ),
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: DesignTokens.space24),
 
             // C. QUICK ACTIONS: Exactly 4 Prioritized Action Cards
-            const AppSectionHeader(
-              title: 'Quick Actions',
-              subtitle: 'Key healthcare services & record access',
+            AppSectionHeader(
+              title: context.l10n.homeQuickActions,
+              subtitle: context.l10n.homeQuickActionsHint,
             ),
             GridView.count(
               crossAxisCount: 2,
@@ -264,40 +274,40 @@ class HomeTabScreen extends ConsumerWidget {
                 _QuickActionCard(
                   icon: Icons.calendar_month_rounded,
                   iconColor: vitality.brandPrimary,
-                  title: 'Book Appointment',
-                  subtitle: 'Find doctor',
+                  title: context.l10n.homeFindDoctors,
+                  subtitle: context.l10n.plannedUnavailable,
                   onTap: () => context.push('/doctors'),
                 ),
                 _QuickActionCard(
                   icon: Icons.psychology_rounded,
                   iconColor: vitality.brandCyan,
-                  title: 'Mental Health',
-                  subtitle: 'Wellness portal',
+                  title: context.l10n.tabMentalHealth,
+                  subtitle: context.l10n.homeWellness,
                   onTap: () => context.push('/mental-health'),
                 ),
                 _QuickActionCard(
                   icon: Icons.folder_shared_rounded,
                   iconColor: vitality.brandEmerald,
-                  title: 'Health Records',
-                  subtitle: 'Book of Life',
+                  title: context.l10n.homeRecords,
+                  subtitle: context.l10n.tabBookOfLife,
                   onTap: () => context.push('/book-of-life'),
                 ),
                 _QuickActionCard(
                   icon: Icons.shield_rounded,
                   iconColor: vitality.brandAccent,
-                  title: 'My Consent',
-                  subtitle: 'Privacy & Sharing',
+                  title: context.l10n.homeMyConsent,
+                  subtitle: context.l10n.homePrivacySharing,
                   onTap: () => context.push('/consent'),
                 ),
               ],
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: DesignTokens.space24),
 
             // D. RECENT ACTIVITY: Max 2 Recent Vitals / Observations
             AppSectionHeader(
-              title: 'Recent Activity',
-              subtitle: 'Latest physiological readings',
-              actionLabel: 'View All',
+              title: context.l10n.homeRecentActivity,
+              subtitle: context.l10n.homeLatestVitals,
+              actionLabel: context.l10n.viewAll,
               onActionPressed: () => context.push('/phr/observations'),
             ),
             observationsAsync.when(
@@ -310,11 +320,10 @@ class HomeTabScreen extends ConsumerWidget {
               data: (paginated) {
                 if (paginated.items.isEmpty) {
                   return AppEmptyState(
-                    title: 'No Vitals Recorded Yet',
-                    description:
-                        'Log your heart rate, blood pressure, or SpO2 telemetry.',
+                    title: context.l10n.recentVitalsEmpty,
+                    description: context.l10n.recentVitalsHint,
                     icon: Icons.favorite_border_rounded,
-                    actionLabel: 'Log Vital Reading',
+                    actionLabel: context.l10n.addVital,
                     onActionPressed: () =>
                         context.push('/phr/observations/add'),
                   );
@@ -324,27 +333,32 @@ class HomeTabScreen extends ConsumerWidget {
                 return Column(
                   children: recentItems.map((obs) {
                     return Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: ClinicalVitalsTracker(
-                        label: obs.codeDisplay,
-                        value: obs.formattedValue,
-                        unit: obs.formattedUnit,
-                        progress: (obs.valueNumeric != null
-                            ? (obs.valueNumeric! / 150).clamp(0.1, 1.0)
-                            : 0.75),
-                        icon: obs.category == 'vital_signs'
-                            ? Icons.favorite_rounded
-                            : Icons.science_rounded,
-                        statusText: obs.isActive
-                            ? 'Active Telemetry'
-                            : 'Archived',
+                      padding: const EdgeInsets.only(
+                        bottom: DesignTokens.space8,
+                      ),
+                      child: AppCard(
+                        child: ListTile(
+                          title: Text(
+                            observationLabel(
+                              context,
+                              obs.code,
+                              obs.codeDisplay,
+                            ),
+                          ),
+                          subtitle: Text(
+                            [
+                              obs.formattedValue,
+                              obs.formattedUnit,
+                            ].where((value) => value.isNotEmpty).join(' '),
+                          ),
+                        ),
                       ),
                     );
                   }).toList(),
                 );
               },
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: DesignTokens.space24),
           ],
         ),
       ),
@@ -373,17 +387,17 @@ class _QuickActionCard extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     return AppCard(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(DesignTokens.space12),
       onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Container(
-            padding: const EdgeInsets.all(8),
+            padding: const EdgeInsets.all(DesignTokens.space8),
             decoration: BoxDecoration(
               color: iconColor.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(DesignTokens.radiusMedium),
             ),
             child: Icon(icon, color: iconColor, size: 22),
           ),
@@ -401,7 +415,7 @@ class _QuickActionCard extends StatelessWidget {
             subtitle,
             style: textTheme.bodySmall?.copyWith(
               color: colorScheme.outline,
-              fontSize: 11,
+              fontSize: DesignTokens.captionSize,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,

@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
+import 'package:healthdastaan/app/theme/design_tokens.dart';
 import 'package:healthdastaan/core/error/app_exception.dart';
 import 'package:healthdastaan/core/l10n/error_message.dart';
+import 'package:healthdastaan/core/l10n/l10n.dart';
 import 'package:healthdastaan/core/utils/auth_validator.dart';
 import 'package:healthdastaan/core/widgets/app_form_components.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
@@ -64,11 +66,13 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            backgroundColor: Color(0xFF00875A),
+          SnackBar(
+            backgroundColor: DesignTokens.paletteOf(context)['success'],
             behavior: SnackBarBehavior.floating,
             content: Text(
-              'If this account can be recovered, a verification code will arrive through its verified contact.',
+              context
+                  .l10n
+                  .mobileIfThisAccountCanBeRecoveredAVerificationCodeWillArriveThroughItsVerifiedContact,
             ),
           ),
         );
@@ -104,11 +108,14 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Reset Account Password'),
+        title: Text(context.l10n.mobileResetAccountPassword),
       ),
       body: Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+          padding: const EdgeInsets.symmetric(
+            horizontal: DesignTokens.space24,
+            vertical: DesignTokens.space20,
+          ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 440),
             child: Form(
@@ -121,7 +128,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                     telemetryState: _errorMessage != null
                         ? ClinicalTelemetryState.attention
                         : ClinicalTelemetryState.monitoring,
-                    padding: const EdgeInsets.all(24),
+                    padding: const EdgeInsets.all(DesignTokens.space24),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -142,9 +149,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                             ),
                           ),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: DesignTokens.space16),
                         Text(
-                          'Forgot Password',
+                          context.l10n.mobileForgotPassword,
                           style: textTheme.headlineSmall?.copyWith(
                             fontWeight: FontWeight.w700,
                           ),
@@ -152,23 +159,27 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          'Enter your registered email address or mobile number. We will send you a 6-digit verification code.',
+                          context
+                              .l10n
+                              .mobileEnterYourRegisteredEmailAddressOrMobileNumberWeWillSendYouA6DigitVerificationCode,
                           style: textTheme.bodyMedium?.copyWith(
                             color: colorScheme.outline,
                           ),
                           textAlign: TextAlign.center,
                         ),
-                        const SizedBox(height: 20),
+                        const SizedBox(height: DesignTokens.space20),
 
                         // Error Banner
                         if (_errorMessage != null) ...[
                           Container(
-                            padding: const EdgeInsets.all(12),
+                            padding: const EdgeInsets.all(DesignTokens.space12),
                             decoration: BoxDecoration(
                               color: colorScheme.errorContainer.withValues(
                                 alpha: 0.7,
                               ),
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(
+                                DesignTokens.radiusMedium,
+                              ),
                               border: Border.all(
                                 color: colorScheme.error.withValues(alpha: 0.4),
                               ),
@@ -203,8 +214,11 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                           enableSuggestions: false,
                           keyboardType: TextInputType.emailAddress,
                           decoration: InputDecoration(
-                            labelText: 'Email, phone or CNIC',
-                            hintText: 'patient@example.com or +923001234567',
+                            labelText: context.l10n.mobileEmailPhoneOrCnic,
+                            hintText: context.l10n.identifierExample(
+                              '\u2066patient@example.com\u2069',
+                              '\u2066+923001234567\u2069',
+                            ),
                             prefixIcon: Icon(
                               _isPhoneIdentifier
                                   ? Icons.phone_android_rounded
@@ -214,16 +228,16 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                           ),
                           validator: (value) {
                             if (value == null || value.trim().isEmpty) {
-                              return 'Please enter your email or phone number';
+                              return context.l10n.requiredIdentifier;
                             }
                             final trimmed = value.trim();
                             if (!AuthValidator.isValidIdentifier(trimmed)) {
-                              return 'Enter a valid email, phone number or CNIC';
+                              return context.l10n.invalidIdentifier;
                             }
                             return null;
                           },
                         ),
-                        const SizedBox(height: 24),
+                        const SizedBox(height: DesignTokens.space24),
 
                         ElevatedButton(
                           onPressed: isLoading ? null : _handleRequestReset,
@@ -236,19 +250,21 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                                     color: Colors.white,
                                   ),
                                 )
-                              : const Text(
-                                  'Send Verification Code',
-                                  style: TextStyle(fontWeight: FontWeight.w700),
+                              : Text(
+                                  context.l10n.mobileSendVerificationCode,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: DesignTokens.space20),
                   Center(
                     child: TextButton.icon(
                       icon: const Icon(Icons.arrow_back_rounded, size: 18),
-                      label: const Text('Back to Login'),
+                      label: Text(context.l10n.mobileBackToLogin),
                       onPressed: () => context.pop(),
                     ),
                   ),

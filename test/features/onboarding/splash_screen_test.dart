@@ -5,8 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
 import 'package:healthdastaan/core/config/app_config.dart';
 import 'package:healthdastaan/core/config/app_environment.dart';
+import 'package:healthdastaan/core/l10n/l10n.dart';
 import 'package:healthdastaan/core/storage/secure_storage_service.dart';
-
 import 'package:healthdastaan/features/onboarding/presentation/splash_screen.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -52,6 +52,8 @@ void main() {
       ],
       child: MaterialApp.router(
         theme: AppTheme.lightTheme(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         routerConfig: router,
       ),
     );
@@ -64,7 +66,7 @@ void main() {
 
     expect(find.text('HealthDastaan'), findsOneWidget);
     expect(
-      find.text('Personal Health Record & Mental Health Intelligence'),
+      find.text('Personal health record and mental health'),
       findsOneWidget,
     );
     expect(find.byType(CircularProgressIndicator), findsOneWidget);

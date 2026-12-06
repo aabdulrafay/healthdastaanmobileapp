@@ -2,11 +2,16 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:healthdastaan/app/theme/design_tokens.dart';
 import 'package:healthdastaan/core/l10n/error_message.dart';
+import 'package:healthdastaan/core/l10n/l10n.dart';
+import 'package:healthdastaan/core/utils/display_formats.dart';
+import 'package:healthdastaan/core/widgets/app_design_system_components.dart';
 import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 import 'package:healthdastaan/features/consent/application/access_log_controller.dart';
 import 'package:healthdastaan/features/consent/data/models/access_log_model.dart';
+import 'package:healthdastaan/features/consent/presentation/audit_labels.dart';
 
 /// Screen displaying the patient's append-only forensic access audit log.
 class AccessLogScreen extends ConsumerStatefulWidget {
@@ -21,24 +26,28 @@ class _AccessLogScreenState extends ConsumerState<AccessLogScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     final colorScheme = Theme.of(context).colorScheme;
     final logsAsync = ref.watch(accessLogControllerProvider);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Access Audit Trail'),
+        title: Text(l10n.auditTitle),
       ),
       body: Column(
         children: [
           // Filter Header
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            padding: const EdgeInsets.symmetric(
+              horizontal: DesignTokens.space16,
+              vertical: DesignTokens.space12,
+            ),
             color: colorScheme.surfaceContainerLow,
-            child: Row(
+            child: Wrap(
+              spacing: DesignTokens.space8,
               children: [
                 FilterChip(
-                  label: const Text('All Activity'),
+                  label: Text(l10n.auditAll),
                   selected: _selectedOutcome == null,
                   onSelected: (_) {
                     setState(() => _selectedOutcome = null);
@@ -49,9 +58,8 @@ class _AccessLogScreenState extends ConsumerState<AccessLogScreen> {
                     );
                   },
                 ),
-                const SizedBox(width: 8),
                 FilterChip(
-                  label: const Text('Granted'),
+                  label: Text(l10n.auditGranted),
                   selected: _selectedOutcome == 'granted',
                   onSelected: (_) {
                     setState(() => _selectedOutcome = 'granted');
@@ -62,9 +70,8 @@ class _AccessLogScreenState extends ConsumerState<AccessLogScreen> {
                     );
                   },
                 ),
-                const SizedBox(width: 8),
                 FilterChip(
-                  label: const Text('Denied'),
+                  label: Text(l10n.auditDenied),
                   selected: _selectedOutcome == 'denied',
                   onSelected: (_) {
                     setState(() => _selectedOutcome = 'denied');
@@ -89,29 +96,12 @@ class _AccessLogScreenState extends ConsumerState<AccessLogScreen> {
                         .read(accessLogControllerProvider.notifier)
                         .refresh(),
                     child: ListView(
-                      padding: const EdgeInsets.all(32),
+                      padding: const EdgeInsets.all(DesignTokens.space32),
                       children: [
-                        const SizedBox(height: 60),
-                        Icon(
-                          Icons.rule_folder_outlined,
-                          size: 72,
-                          color: colorScheme.outline.withValues(alpha: 0.5),
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          'No Access Activity Logged Yet',
-                          style: textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Every evaluation, read, and consent mutation is immutably recorded in the forensic audit trail.',
-                          style: textTheme.bodyMedium?.copyWith(
-                            color: colorScheme.outline,
-                          ),
-                          textAlign: TextAlign.center,
+                        AppEmptyState(
+                          title: l10n.auditEmpty,
+                          description: l10n.auditEmptyHint,
+                          icon: Icons.rule_folder_outlined,
                         ),
                       ],
                     ),
@@ -135,7 +125,7 @@ class _AccessLogScreenState extends ConsumerState<AccessLogScreen> {
                         .read(accessLogControllerProvider.notifier)
                         .refresh(),
                     child: ListView.builder(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.all(DesignTokens.space16),
                       itemCount: paginatedList.items.length,
                       itemBuilder: (context, index) {
                         final log = paginatedList.items[index];
@@ -146,36 +136,16 @@ class _AccessLogScreenState extends ConsumerState<AccessLogScreen> {
                 );
               },
               loading: () => const ClinicalListShimmer(),
-              error: (err, _) => RefreshIndicator(
-                onRefresh: () =>
-                    ref.read(accessLogControllerProvider.notifier).refresh(),
-                child: ListView(
-                  padding: const EdgeInsets.all(24),
-                  children: [
-                    const SizedBox(height: 60),
-                    Icon(
-                      Icons.error_outline_rounded,
-                      size: 64,
-                      color: colorScheme.error,
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      'Failed to load access audit log',
-                      style: textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      localizedError(context, err),
-                      style: textTheme.bodySmall?.copyWith(
-                        color: colorScheme.outline,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
-                ),
+              error: (err, _) => ListView(
+                padding: const EdgeInsets.all(DesignTokens.space16),
+                children: [
+                  AppErrorState(
+                    errorMessage: localizedError(context, err),
+                    onRetry: () => ref
+                        .read(accessLogControllerProvider.notifier)
+                        .refresh(),
+                  ),
+                ],
               ),
             ),
           ),
@@ -192,8 +162,10 @@ class _AccessLogCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
+    final time = DateTime.tryParse(log.recordedAt);
+    final title = auditActionLabel(context, log.actionCode);
 
     final isGranted = log.isGranted;
     final chipType = isGranted
@@ -204,7 +176,7 @@ class _AccessLogCard extends StatelessWidget {
         : ClinicalTelemetryState.attention;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(bottom: DesignTokens.space12),
       child: ClinicalCard(
         telemetryState: telemetryState,
         child: Column(
@@ -215,7 +187,7 @@ class _AccessLogCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    log.actionCodeDisplay,
+                    title,
                     style: textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -223,54 +195,31 @@ class _AccessLogCard extends StatelessWidget {
                   ),
                 ),
                 ClinicalStatusChip(
-                  label: log.outcome.toUpperCase(),
+                  label: isGranted
+                      ? l10n.auditGranted
+                      : log.isDenied
+                      ? l10n.auditDenied
+                      : l10n.statusUnknown,
                   type: chipType,
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: DesignTokens.space8),
             Text(
-              log.humanDescription,
-              style: textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+              auditActorLabel(context, log),
+              style: textTheme.bodySmall,
             ),
-            const SizedBox(height: 4),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  children: [
-                    Icon(
-                      Icons.category_outlined,
-                      size: 16,
-                      color: colorScheme.outline,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      'Resource: ${log.resourceType}',
-                      style: textTheme.bodySmall?.copyWith(
-                        color: colorScheme.outline,
-                      ),
-                    ),
-                  ],
+            const SizedBox(height: DesignTokens.space4),
+            Text(auditResourceLabel(context, log.resourceType)),
+            if (time != null)
+              Text(
+                l10n.auditPakistanTime(
+                  DisplayFormats.pakistanDateTime(
+                    time,
+                    Localizations.localeOf(context).languageCode,
+                  ),
                 ),
-                Row(
-                  children: [
-                    Icon(
-                      Icons.access_time_rounded,
-                      size: 16,
-                      color: colorScheme.outline,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      log.formattedRecordedAt,
-                      style: textTheme.labelSmall?.copyWith(
-                        color: colorScheme.outline,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+              ),
           ],
         ),
       ),

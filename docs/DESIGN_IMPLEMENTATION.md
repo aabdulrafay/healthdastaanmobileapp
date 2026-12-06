@@ -1,4 +1,4 @@
-> Status: Current | Last updated: 2026-12-06
+> Status: Current | Last updated: 2026-12-07
 
 # Mobile design implementation
 
@@ -13,3 +13,34 @@ Reuse [shared widgets](../lib/core/widgets/app_design_system_components.dart) fo
 ## S2-3 mobile components
 
 `design_tokens.dart` holds shared palette, typography, spacing, radius and shadow values. The themes use bundled Plus Jakarta Sans and Noto Nastaliq Urdu. `app_form_components.dart` supplies shared fields, OTP, file upload, page headings, loading feedback and confirmations. Status chips use canonical status values by domain. API errors resolve through the error catalogue in both ARB files.
+
+## U2 mobile design pass
+
+Presentation spacing and corner radii now reuse named design tokens across authentication, onboarding, home, PHR, consent, profile and system status. The shared skeleton follows the active palette and honours reduced motion. Inline retry errors announce failure through a live region. Consent details and sent consent rows use catalogue labels.
+
+Splash, onboarding, mental health, audit activity and drawer navigation use the English and Urdu catalogues for the migrated copy. Mental health screening stays in memory and shows a not-saved label. The overview identifies persistence as planned and omits the sample score. The dashboard shows recorded vital values and leaves unrecorded blood types unspecified.
+
+### U2 continuation
+
+Auth, consent, practitioner directory, profile and PHR forms now use shared labelled fields for their form inputs. The paired ARBs include the migrated workflow labels, field validation, filter options and status copy. Consent rows use the catalogue chip for state and localized labels for access scopes, purposes and grantee types. Conditions display record verification, and medication and allergy rows use the shared chip for clinical status. Sent and received consent dates use the common presentation formatter. Date-only values retain their calendar date, while instant-based overview and audit values are displayed for Pakistan workflows.
+
+The shared destructive dialog requires a nonblank withdrawal reason. If submission fails, it keeps the reason and displays a localized inline error. Confirmed withdrawals and explicit status refreshes display localized feedback.
+
+### Final label mappings
+
+- Authentication examples use localized sentence templates with left-to-right email, phone and registration identifiers. Password-strength announcements and reset validation use the active locale.
+- Profile names still prefer the user's supplied name. Name and contact fallbacks use localized role labels, mask phone numbers and label identifiers consistently across Home, the profile tab and the drawer.
+- Document kinds and supported observation codes resolve to localized clinical labels. Unknown observations retain their server-provided descriptions or codes. Recorded values, units and request fields keep their existing meanings.
+- Shared patients show localized age, gender, consent scope and access. Shared result cards resolve known observation codes, allergy severity and condition statuses. They leave undocumented severity and condition statuses unspecified.
+- Audit rows resolve known actions, resources and actor roles to localized labels. Names supplied by the server remain visible. Timestamps continue to show Pakistan time.
+
+### Device verification pending for S2-6 and U4
+
+| Follow-up | Pending verification |
+| --- | --- |
+| S2-6 | Run the debug build on an Android device and verify sign-in, the drawer and representative data and consent screens with TalkBack. Check focus order, announcements and touch targets. |
+| U4 | Review English and Urdu screens with the bundled fonts at 130 percent text scaling in both themes. Check reflow, signed-off contrast pairs, directional navigation and device accessibility, including VoiceOver on iOS. |
+
+Existing goldens and widget tests cover shared styling, localized rendering and retry behaviour. Device-dependent checks remain pending.
+
+The final label pass verified 684 paired English and Urdu messages. Flutter analysis reported zero issues, all 103 tests passed, and the emulator-targeted dev debug APK built successfully. The widget suite includes Urdu mapping tests for auth examples, clinical descriptors, shared-patient age, profile masking and audit actions and actors.

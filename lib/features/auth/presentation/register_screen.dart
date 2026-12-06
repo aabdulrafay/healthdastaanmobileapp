@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
+import 'package:healthdastaan/app/theme/design_tokens.dart';
 import 'package:healthdastaan/app/theme/theme_provider.dart';
 import 'package:healthdastaan/core/constants/app_assets.dart';
 import 'package:healthdastaan/core/error/app_exception.dart';
 import 'package:healthdastaan/core/l10n/error_message.dart';
+import 'package:healthdastaan/core/l10n/l10n.dart';
 import 'package:healthdastaan/core/utils/auth_validator.dart';
 import 'package:healthdastaan/core/utils/cnic_input_formatter.dart';
 import 'package:healthdastaan/core/widgets/app_form_components.dart';
@@ -80,12 +82,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       if (_givenNameController.text.trim().isEmpty ||
           _familyNameController.text.trim().isEmpty) {
         setState(
-          () => _errorMessage = 'Please enter both First Name and Last Name.',
+          () => _errorMessage = context.l10n.requiredName,
         );
         return;
       }
       if (_selectedDob == null) {
-        setState(() => _errorMessage = 'Please select your Date of Birth.');
+        setState(() => _errorMessage = context.l10n.requiredBirthDate);
         return;
       }
       setState(() => _currentStep = 1);
@@ -94,8 +96,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       final rawPhone = _phoneController.text.trim();
       if (rawEmail.isEmpty && rawPhone.isEmpty) {
         setState(
-          () => _errorMessage =
-              'Please provide at least an Email address or Mobile number.',
+          () => _errorMessage = context.l10n.requiredEmailOrMobile,
         );
         return;
       }
@@ -103,13 +104,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           _nationalityCode == 'PK' &&
           !AuthValidator.isValidPhone(rawPhone)) {
         setState(
-          () => _errorMessage =
-              'Please enter a valid Pakistani mobile number (e.g. 03001234567).',
+          () => _errorMessage = context.l10n.invalidPakistaniMobile,
         );
         return;
       }
       if (rawEmail.isNotEmpty && !AuthValidator.isValidEmail(rawEmail)) {
-        setState(() => _errorMessage = 'Please enter a valid Email address.');
+        setState(() => _errorMessage = context.l10n.invalidEmailAddress);
         return;
       }
       setState(() => _currentStep = 2);
@@ -121,23 +121,21 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
     if (!_consentAgreed) {
       setState(() {
-        _errorMessage =
-            'Please acknowledge clinical data consent and privacy terms to continue.';
+        _errorMessage = context.l10n.agreePrivacyTerms;
       });
       return;
     }
 
     if (_passwordController.text != _confirmPasswordController.text) {
       setState(() {
-        _errorMessage = 'Passwords do not match.';
+        _errorMessage = context.l10n.passwordMismatchSentence;
       });
       return;
     }
 
     if (!_pwValidation.isValid) {
       setState(() {
-        _errorMessage =
-            'Password must meet all 5 security complexity criteria.';
+        _errorMessage = context.l10n.passwordCriteria;
       });
       return;
     }
@@ -207,11 +205,14 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Patient Registration'),
+        title: Text(context.l10n.mobilePatientRegistration),
       ),
       body: Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+          padding: const EdgeInsets.symmetric(
+            horizontal: DesignTokens.space20,
+            vertical: DesignTokens.space20,
+          ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 520),
             child: Form(
@@ -221,7 +222,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 children: [
                   Center(
                     child: Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
+                      padding: const EdgeInsets.only(
+                        bottom: DesignTokens.space8,
+                      ),
                       child: AppAssets.logoWidget(
                         isDark: isDark,
                         height: 44,
@@ -231,51 +234,53 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
                   // Step Progress Indicator Bar
                   ClinicalCard(
-                    padding: const EdgeInsets.all(14),
+                    padding: const EdgeInsets.all(DesignTokens.space12),
                     child: Row(
                       children: [
                         _StepIndicator(
                           stepNumber: 1,
-                          title: 'Personal',
+                          title: context.l10n.mobilePersonal,
                           isActive: _currentStep >= 0,
                           isCurrent: _currentStep == 0,
                         ),
                         const Expanded(child: Divider(indent: 8, endIndent: 8)),
                         _StepIndicator(
                           stepNumber: 2,
-                          title: 'Contact',
+                          title: context.l10n.mobileContact,
                           isActive: _currentStep >= 1,
                           isCurrent: _currentStep == 1,
                         ),
                         const Expanded(child: Divider(indent: 8, endIndent: 8)),
                         _StepIndicator(
                           stepNumber: 3,
-                          title: 'Security',
+                          title: context.l10n.mobileSecurity,
                           isActive: _currentStep >= 2,
                           isCurrent: _currentStep == 2,
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: DesignTokens.space16),
 
                   ClinicalCard(
                     telemetryState: _errorMessage != null
                         ? ClinicalTelemetryState.attention
                         : ClinicalTelemetryState.cleared,
-                    padding: const EdgeInsets.all(20),
+                    padding: const EdgeInsets.all(DesignTokens.space20),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         // Error Alert Banner
                         if (_errorMessage != null) ...[
                           Container(
-                            padding: const EdgeInsets.all(12),
+                            padding: const EdgeInsets.all(DesignTokens.space12),
                             decoration: BoxDecoration(
                               color: colorScheme.errorContainer.withValues(
                                 alpha: 0.7,
                               ),
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(
+                                DesignTokens.radiusMedium,
+                              ),
                               border: Border.all(
                                 color: colorScheme.error.withValues(alpha: 0.4),
                               ),
@@ -287,7 +292,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                   color: colorScheme.error,
                                   size: 20,
                                 ),
-                                const SizedBox(width: 8),
+                                const SizedBox(width: DesignTokens.space8),
                                 Expanded(
                                   child: Text(
                                     _errorMessage!,
@@ -300,53 +305,59 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               ],
                             ),
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: DesignTokens.space16),
                         ],
 
                         // STEP 0: Personal Details
                         if (_currentStep == 0) ...[
                           Text(
-                            'Personal Details',
+                            context.l10n.mobilePersonalDetails,
                             style: textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w700,
                             ),
                           ),
-                          const SizedBox(height: 12),
+                          const SizedBox(height: DesignTokens.space12),
                           Row(
                             children: [
                               Expanded(
                                 child: AppTextField(
                                   controller: _givenNameController,
-                                  decoration: const InputDecoration(
-                                    labelText: 'First Name *',
-                                    prefixIcon: Icon(
+                                  decoration: InputDecoration(
+                                    labelText:
+                                        context.l10n.mobileFirstNameRequired,
+                                    prefixIcon: const Icon(
                                       Icons.person_outline_rounded,
                                     ),
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: 12),
+                              const SizedBox(width: DesignTokens.space12),
                               Expanded(
                                 child: AppTextField(
                                   controller: _familyNameController,
-                                  decoration: const InputDecoration(
-                                    labelText: 'Last Name *',
+                                  decoration: InputDecoration(
+                                    labelText:
+                                        context.l10n.mobileLastNameRequired,
                                   ),
                                 ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 12),
+                          const SizedBox(height: DesignTokens.space12),
                           Row(
                             children: [
                               Expanded(
                                 child: InkWell(
                                   onTap: _pickDob,
-                                  borderRadius: BorderRadius.circular(8),
+                                  borderRadius: BorderRadius.circular(
+                                    DesignTokens.radiusMedium,
+                                  ),
                                   child: InputDecorator(
-                                    decoration: const InputDecoration(
-                                      labelText: 'Date of Birth *',
-                                      prefixIcon: Icon(
+                                    decoration: InputDecoration(
+                                      labelText: context
+                                          .l10n
+                                          .mobileDateOfBirthRequired,
+                                      prefixIcon: const Icon(
                                         Icons.calendar_month_outlined,
                                       ),
                                     ),
@@ -355,7 +366,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                           ? DateFormat(
                                               'dd MMM yyyy',
                                             ).format(_selectedDob!)
-                                          : 'Select DOB',
+                                          : context.l10n.mobileSelectDob,
                                       style: textTheme.bodyMedium?.copyWith(
                                         color: _selectedDob != null
                                             ? colorScheme.onSurface
@@ -365,27 +376,30 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: 12),
+                              const SizedBox(width: DesignTokens.space12),
                               Expanded(
                                 child: DropdownButtonFormField<String>(
                                   isExpanded: true,
                                   initialValue: _selectedGender,
-                                  decoration: const InputDecoration(
-                                    labelText: 'Gender *',
-                                    prefixIcon: Icon(Icons.transgender_rounded),
+                                  decoration: InputDecoration(
+                                    labelText:
+                                        context.l10n.mobileGenderRequired,
+                                    prefixIcon: const Icon(
+                                      Icons.transgender_rounded,
+                                    ),
                                   ),
-                                  items: const [
+                                  items: [
                                     DropdownMenuItem(
                                       value: 'male',
-                                      child: Text('Male'),
+                                      child: Text(context.l10n.mobileMale),
                                     ),
                                     DropdownMenuItem(
                                       value: 'female',
-                                      child: Text('Female'),
+                                      child: Text(context.l10n.mobileFemale),
                                     ),
                                     DropdownMenuItem(
                                       value: 'other',
-                                      child: Text('Other'),
+                                      child: Text(context.l10n.mobileOther),
                                     ),
                                   ],
                                   onChanged: (val) {
@@ -397,12 +411,14 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               ),
                             ],
                           ),
-                          const SizedBox(height: 20),
+                          const SizedBox(height: DesignTokens.space20),
                           ElevatedButton(
                             onPressed: _validateStepAndProceed,
-                            child: const Text(
-                              'Next: Contact & Identity',
-                              style: TextStyle(fontWeight: FontWeight.w700),
+                            child: Text(
+                              context.l10n.mobileNextContactIdentity,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
                         ],
@@ -410,46 +426,50 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         // STEP 1: Contact & Identity Credentials
                         if (_currentStep == 1) ...[
                           Text(
-                            'Contact & National Identity',
+                            context.l10n.mobileContactNationalIdentity,
                             style: textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w700,
                             ),
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            'If you already have a HealthDastaan account, enter your registered Email/Phone here.',
+                            context
+                                .l10n
+                                .mobileIfYouAlreadyHaveAHealthdastaanAccountEnterYourRegisteredEmailPhoneHere,
                             style: textTheme.bodySmall?.copyWith(
                               color: colorScheme.outline,
                             ),
                           ),
-                          const SizedBox(height: 12),
+                          const SizedBox(height: DesignTokens.space12),
                           DropdownButtonFormField<String>(
                             isExpanded: true,
                             initialValue: _nationalityCode,
-                            decoration: const InputDecoration(
-                              labelText: 'Nationality *',
-                              prefixIcon: Icon(Icons.flag_outlined),
+                            decoration: InputDecoration(
+                              labelText: context.l10n.mobileNationalityRequired,
+                              prefixIcon: const Icon(Icons.flag_outlined),
                             ),
-                            items: const [
+                            items: [
                               DropdownMenuItem(
                                 value: 'PK',
-                                child: Text('Pakistan (PK)'),
+                                child: Text(context.l10n.mobilePakistanPk),
                               ),
                               DropdownMenuItem(
                                 value: 'AE',
-                                child: Text('United Arab Emirates (AE)'),
+                                child: Text(
+                                  context.l10n.mobileUnitedArabEmiratesAe,
+                                ),
                               ),
                               DropdownMenuItem(
                                 value: 'SA',
-                                child: Text('Saudi Arabia (SA)'),
+                                child: Text(context.l10n.mobileSaudiArabiaSa),
                               ),
                               DropdownMenuItem(
                                 value: 'GB',
-                                child: Text('United Kingdom (GB)'),
+                                child: Text(context.l10n.mobileUnitedKingdomGb),
                               ),
                               DropdownMenuItem(
                                 value: 'US',
-                                child: Text('United States (US)'),
+                                child: Text(context.l10n.mobileUnitedStatesUs),
                               ),
                             ],
                             onChanged: (val) {
@@ -458,14 +478,14 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               }
                             },
                           ),
-                          const SizedBox(height: 12),
+                          const SizedBox(height: DesignTokens.space12),
                           AppTextField(
                             controller: _phoneController,
                             autocorrect: false,
                             enableSuggestions: false,
                             keyboardType: TextInputType.phone,
                             decoration: InputDecoration(
-                              labelText: 'Mobile Phone Number',
+                              labelText: context.l10n.mobileMobilePhoneNumber,
                               hintText: _nationalityCode == 'PK'
                                   ? '03001234567'
                                   : '+923001234567',
@@ -475,14 +495,14 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               ),
                             ),
                           ),
-                          const SizedBox(height: 12),
+                          const SizedBox(height: DesignTokens.space12),
                           AppTextField(
                             controller: _emailController,
                             autocorrect: false,
                             enableSuggestions: false,
                             keyboardType: TextInputType.emailAddress,
                             decoration: InputDecoration(
-                              labelText: 'Email Address',
+                              labelText: context.l10n.mobileEmailAddress,
                               hintText: 'patient@example.com',
                               prefixIcon: Icon(
                                 Icons.alternate_email_rounded,
@@ -490,7 +510,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               ),
                             ),
                           ),
-                          const SizedBox(height: 12),
+                          const SizedBox(height: DesignTokens.space12),
                           AppTextField(
                             controller: _cnicController,
                             autocorrect: false,
@@ -503,32 +523,32 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                 : [],
                             decoration: InputDecoration(
                               labelText: _nationalityCode == 'PK'
-                                  ? 'National Identity (CNIC)'
-                                  : 'Passport Number',
+                                  ? context.l10n.mobileNationalIdentityCnic
+                                  : context.l10n.mobilePassportNumber,
                               hintText: _nationalityCode == 'PK'
                                   ? '42101-1234567-1'
-                                  : 'Passport or ID number',
+                                  : context.l10n.mobilePassportOrIdNumber,
                               prefixIcon: const Icon(Icons.badge_outlined),
                             ),
                           ),
-                          const SizedBox(height: 20),
+                          const SizedBox(height: DesignTokens.space20),
                           Row(
                             children: [
                               Expanded(
                                 child: OutlinedButton(
                                   onPressed: () =>
                                       setState(() => _currentStep = 0),
-                                  child: const Text('Back'),
+                                  child: Text(context.l10n.mobileBack),
                                 ),
                               ),
-                              const SizedBox(width: 12),
+                              const SizedBox(width: DesignTokens.space12),
                               Expanded(
                                 flex: 2,
                                 child: ElevatedButton(
                                   onPressed: _validateStepAndProceed,
-                                  child: const Text(
-                                    'Next: Security & Terms',
-                                    style: TextStyle(
+                                  child: Text(
+                                    context.l10n.mobileNextSecurityTerms,
+                                    style: const TextStyle(
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
@@ -541,26 +561,28 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         // STEP 2: Password, Strength, & Terms
                         if (_currentStep == 2) ...[
                           Text(
-                            'Security & Consent',
+                            context.l10n.mobileSecurityConsent,
                             style: textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w700,
                             ),
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            'Enter your password (or existing account password if linking an existing account).',
+                            context
+                                .l10n
+                                .mobileEnterYourPasswordOrExistingAccountPasswordIfLinkingAnExistingAccount,
                             style: textTheme.bodySmall?.copyWith(
                               color: colorScheme.outline,
                             ),
                           ),
-                          const SizedBox(height: 12),
+                          const SizedBox(height: DesignTokens.space12),
                           AppTextField(
                             controller: _passwordController,
                             password: true,
                             onChanged: (_) => setState(() {}),
                             decoration: InputDecoration(
-                              labelText: 'Password *',
-                              hintText: 'Enter account password',
+                              labelText: context.l10n.mobilePasswordRequired,
+                              hintText: context.l10n.mobileEnterAccountPassword,
                               prefixIcon: Icon(
                                 Icons.lock_outline_rounded,
                                 color: vitality.brandCyan,
@@ -569,29 +591,38 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           ),
                           const SizedBox(height: 10),
                           ClipRRect(
-                            borderRadius: BorderRadius.circular(4),
+                            borderRadius: BorderRadius.circular(
+                              DesignTokens.radiusSmall,
+                            ),
                             child: LinearProgressIndicator(
                               value: pwResult.score,
+                              semanticsLabel:
+                                  context.l10n.passwordStrengthLabel,
                               minHeight: 6,
                               backgroundColor:
                                   colorScheme.surfaceContainerHighest,
                               valueColor: AlwaysStoppedAnimation<Color>(
                                 pwResult.score <= 0.4
-                                    ? const Color(0xFFBA1A1A)
+                                    ? DesignTokens.paletteOf(context)['danger']!
                                     : pwResult.score <= 0.8
-                                    ? Colors.amber.shade700
-                                    : const Color(0xFF00875A),
+                                    ? DesignTokens.paletteOf(
+                                        context,
+                                      )['warning']!
+                                    : DesignTokens.paletteOf(
+                                        context,
+                                      )['success']!,
                               ),
                             ),
                           ),
-                          const SizedBox(height: 12),
+                          const SizedBox(height: DesignTokens.space12),
 
                           // Confirm Password Field
                           AppTextField(
                             controller: _confirmPasswordController,
                             password: true,
                             decoration: InputDecoration(
-                              labelText: 'Confirm Password *',
+                              labelText:
+                                  context.l10n.mobileConfirmPasswordRequired,
                               prefixIcon: Icon(
                                 Icons.lock_clock_outlined,
                                 color: vitality.brandCyan,
@@ -599,12 +630,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             ),
                             validator: (val) {
                               if (val != _passwordController.text) {
-                                return 'Passwords do not match';
+                                return context.l10n.passwordMismatch;
                               }
                               return null;
                             },
                           ),
-                          const SizedBox(height: 12),
+                          const SizedBox(height: DesignTokens.space12),
 
                           CheckboxListTile(
                             contentPadding: EdgeInsets.zero,
@@ -612,22 +643,24 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             onChanged: (val) =>
                                 setState(() => _consentAgreed = val ?? false),
                             title: Text(
-                              'I acknowledge data privacy terms and grant HealthDastaan permission to manage my clinical health record.',
+                              context
+                                  .l10n
+                                  .mobileIAcknowledgeDataPrivacyTermsAndGrantHealthdastaanPermissionToManageMyClinicalHealthRecord,
                               style: textTheme.bodySmall,
                             ),
                             controlAffinity: ListTileControlAffinity.leading,
                           ),
-                          const SizedBox(height: 20),
+                          const SizedBox(height: DesignTokens.space20),
                           Row(
                             children: [
                               Expanded(
                                 child: OutlinedButton(
                                   onPressed: () =>
                                       setState(() => _currentStep = 1),
-                                  child: const Text('Back'),
+                                  child: Text(context.l10n.mobileBack),
                                 ),
                               ),
-                              const SizedBox(width: 12),
+                              const SizedBox(width: DesignTokens.space12),
                               Expanded(
                                 flex: 2,
                                 child: ElevatedButton(
@@ -641,9 +674,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                             color: Colors.white,
                                           ),
                                         )
-                                      : const Text(
-                                          'Create Patient Account',
-                                          style: TextStyle(
+                                      : Text(
+                                          context
+                                              .l10n
+                                              .mobileCreatePatientAccount,
+                                          style: const TextStyle(
                                             fontWeight: FontWeight.w700,
                                           ),
                                         ),
@@ -697,7 +732,7 @@ class _StepIndicator extends StatelessWidget {
           child: Text(
             '$stepNumber',
             style: const TextStyle(
-              fontSize: 12,
+              fontSize: DesignTokens.captionSize,
               color: Colors.white,
               fontWeight: FontWeight.bold,
             ),
@@ -707,7 +742,7 @@ class _StepIndicator extends StatelessWidget {
         Text(
           title,
           style: TextStyle(
-            fontSize: 12,
+            fontSize: DesignTokens.captionSize,
             color: color,
             fontWeight: isCurrent ? FontWeight.w800 : FontWeight.w500,
           ),

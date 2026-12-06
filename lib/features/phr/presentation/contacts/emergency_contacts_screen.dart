@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:healthdastaan/app/theme/design_tokens.dart';
 import 'package:healthdastaan/core/l10n/error_message.dart';
+import 'package:healthdastaan/core/l10n/l10n.dart';
 import 'package:healthdastaan/core/widgets/app_design_system_components.dart';
+import 'package:healthdastaan/core/widgets/app_form_components.dart';
 import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
 import 'package:healthdastaan/features/phr/application/contacts_controller.dart';
 import 'package:healthdastaan/features/phr/data/models/patient_contact_model.dart';
@@ -26,43 +29,47 @@ class EmergencyContactsScreen extends ConsumerWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(
-          existing == null ? 'Add Emergency Contact' : 'Edit Emergency Contact',
+          existing == null
+              ? context.l10n.mobileAddEmergencyContact
+              : context.l10n.mobileEditEmergencyContact,
         ),
         content: Form(
           key: formKey,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              TextFormField(
+              AppTextField(
                 controller: nameCtrl,
-                decoration: const InputDecoration(labelText: 'Full Name'),
+                decoration: InputDecoration(
+                  labelText: context.l10n.mobileFullName,
+                ),
                 validator: (v) => (v == null || v.trim().length < 2)
-                    ? 'Enter contact name'
+                    ? context.l10n.mobileEnterContactName
                     : null,
               ),
-              const SizedBox(height: 12),
-              TextFormField(
+              const SizedBox(height: DesignTokens.space12),
+              AppTextField(
                 controller: relCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Relationship (e.g. spouse, parent)',
+                decoration: InputDecoration(
+                  labelText: context.l10n.mobileRelationshipEGSpouseParent,
                 ),
                 validator: (v) => (v == null || v.trim().isEmpty)
-                    ? 'Enter relationship'
+                    ? context.l10n.mobileEnterRelationship
                     : null,
               ),
-              const SizedBox(height: 12),
-              TextFormField(
+              const SizedBox(height: DesignTokens.space12),
+              AppTextField(
                 controller: phoneCtrl,
                 keyboardType: TextInputType.phone,
                 autocorrect: false,
                 enableSuggestions: false,
-                decoration: const InputDecoration(
-                  labelText: 'Phone (+923001234567)',
+                decoration: InputDecoration(
+                  labelText: context.l10n.mobilePhone923001234567,
                 ),
                 validator: (v) {
                   final raw = v?.trim() ?? '';
                   if (!_phoneRegex.hasMatch(raw)) {
-                    return 'Enter 7 to 15 digits (optional leading +)';
+                    return context.l10n.invalidContactPhone;
                   }
                   return null;
                 },
@@ -73,7 +80,7 @@ class EmergencyContactsScreen extends ConsumerWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.mobileCancel),
           ),
           ElevatedButton(
             onPressed: () {
@@ -81,7 +88,7 @@ class EmergencyContactsScreen extends ConsumerWidget {
                 Navigator.of(ctx).pop(true);
               }
             },
-            child: const Text('Save'),
+            child: Text(context.l10n.mobileSave),
           ),
         ],
       ),
@@ -125,19 +132,19 @@ class EmergencyContactsScreen extends ConsumerWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Remove Emergency Contact'),
+        title: Text(context.l10n.mobileRemoveEmergencyContact),
         content: Text('Remove ${contact.name} from your emergency contacts?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.mobileCancel),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: Theme.of(ctx).colorScheme.error,
             ),
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Remove'),
+            child: Text(context.l10n.mobileRemove),
           ),
         ],
       ),
@@ -158,7 +165,7 @@ class EmergencyContactsScreen extends ConsumerWidget {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showContactDialog(context, ref),
         icon: const Icon(Icons.person_add_alt_1_rounded),
-        label: const Text('Add Contact'),
+        label: Text(context.l10n.mobileAddContact),
       ),
       body: RefreshIndicator(
         onRefresh: () =>
@@ -166,7 +173,7 @@ class EmergencyContactsScreen extends ConsumerWidget {
         child: contactsAsync.when(
           loading: () => const ClinicalListShimmer(),
           error: (err, _) => ListView(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(DesignTokens.space20),
             children: [
               AppErrorState(
                 errorMessage: localizedError(context, err),
@@ -178,28 +185,30 @@ class EmergencyContactsScreen extends ConsumerWidget {
           data: (contacts) {
             if (contacts.isEmpty) {
               return ListView(
-                padding: const EdgeInsets.all(20),
-                children: const [
+                padding: const EdgeInsets.all(DesignTokens.space20),
+                children: [
                   AppEmptyState(
-                    title: 'No Emergency Contacts',
-                    description:
-                        'Add a trusted family member or emergency contact for your ICE & FHIR profile.',
+                    title: context.l10n.mobileNoEmergencyContacts,
+                    description: context
+                        .l10n
+                        .mobileAddATrustedFamilyMemberOrEmergencyContactForYourIceFhirProfile,
                     icon: Icons.contact_emergency_outlined,
                   ),
                 ],
               );
             }
             return ListView.separated(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(DesignTokens.space16),
               itemCount: contacts.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 12),
+              separatorBuilder: (_, _) =>
+                  const SizedBox(height: DesignTokens.space12),
               itemBuilder: (ctx, idx) {
                 final c = contacts[idx];
                 return AppCard(
                   child: Row(
                     children: [
                       const Icon(Icons.contact_phone_rounded, size: 28),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: DesignTokens.space12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -222,7 +231,7 @@ class EmergencyContactsScreen extends ConsumerWidget {
                           minHeight: 48,
                         ),
                         icon: const Icon(Icons.edit_outlined),
-                        tooltip: 'Edit contact',
+                        tooltip: context.l10n.mobileEditContact,
                         onPressed: () =>
                             _showContactDialog(context, ref, existing: c),
                       ),
@@ -235,7 +244,7 @@ class EmergencyContactsScreen extends ConsumerWidget {
                           Icons.delete_outline,
                           color: Theme.of(ctx).colorScheme.error,
                         ),
-                        tooltip: 'Remove contact',
+                        tooltip: context.l10n.mobileRemoveContact,
                         onPressed: () => _confirmDelete(context, ref, c),
                       ),
                     ],

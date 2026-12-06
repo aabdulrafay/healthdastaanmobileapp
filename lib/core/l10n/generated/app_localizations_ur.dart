@@ -463,4 +463,1763 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get wrongPortalMobile =>
       'اپنے اکاؤنٹ کے مطابق ادارے کے لیے healthdastaan.com یا منتظم کے لیے admin.healthdastaan.com استعمال کریں۔';
+
+  @override
+  String get plannedUnavailable => 'منصوبے میں شامل ہے، ابھی دستیاب نہیں';
+
+  @override
+  String get assessmentNotSaved => 'محفوظ نہیں کیا گیا';
+
+  @override
+  String get mentalHealthPersistence => 'ذہنی صحت کے جائزے محفوظ کرنا';
+
+  @override
+  String get systemNotice => 'نظام کا نوٹس';
+
+  @override
+  String get loadingContent => 'مواد لوڈ ہو رہا ہے';
+
+  @override
+  String get switchToLightMode => 'روشن تھیم منتخب کریں';
+
+  @override
+  String get switchToDarkMode => 'تاریک تھیم منتخب کریں';
+
+  @override
+  String get openNavigationMenu => 'نیویگیشن مینو کھولیں';
+
+  @override
+  String get assessmentPhq1 => 'کاموں میں دلچسپی یا لطف کم محسوس ہوا؟';
+
+  @override
+  String get assessmentPhq2 => 'اداسی، افسردگی یا ناامیدی محسوس ہوئی؟';
+
+  @override
+  String get assessmentPhq3 =>
+      'نیند آنے یا برقرار رہنے میں مشکل ہوئی، یا بہت زیادہ نیند آئی؟';
+
+  @override
+  String get assessmentPhq4 => 'تھکاوٹ یا توانائی کی کمی محسوس ہوئی؟';
+
+  @override
+  String get assessmentPhq5 => 'بھوک کم رہی یا بہت زیادہ کھایا؟';
+
+  @override
+  String get assessmentPhq6 =>
+      'اپنے بارے میں برا محسوس کیا، یا لگا کہ آپ ناکام ہیں یا آپ نے خود کو یا اپنے خاندان کو مایوس کیا ہے؟';
+
+  @override
+  String get assessmentPhq7 =>
+      'اخبار پڑھنے یا ٹیلی ویژن دیکھنے جیسے کاموں پر توجہ مرکوز کرنے میں دشواری ہوئی؟';
+
+  @override
+  String get assessmentPhq8 =>
+      'کیا آپ اتنا آہستہ چلے یا بولے کہ دوسروں نے محسوس کیا ہو؟ یا اس کے برعکس معمول سے زیادہ بے چین رہے یا حرکت کرتے رہے؟';
+
+  @override
+  String get assessmentPhq9 =>
+      'خیال آیا کہ مر جانا بہتر ہوگا، یا کسی طرح خود کو نقصان پہنچانے کا خیال آیا؟';
+
+  @override
+  String get assessmentGad1 => 'گھبراہٹ، بے چینی یا تناؤ محسوس ہوا؟';
+
+  @override
+  String get assessmentGad2 => 'فکر کو روکنے یا قابو کرنے میں مشکل ہوئی؟';
+
+  @override
+  String get assessmentGad3 => 'مختلف باتوں کی بہت زیادہ فکر ہوئی؟';
+
+  @override
+  String get assessmentGad4 => 'آرام کرنے میں دشواری ہوئی؟';
+
+  @override
+  String get assessmentGad5 => 'اتنی بے چینی رہی کہ بیٹھنا مشکل ہو گیا؟';
+
+  @override
+  String get assessmentGad6 => 'آسانی سے جھنجھلاہٹ یا چڑچڑاپن محسوس ہوا؟';
+
+  @override
+  String get assessmentGad7 => 'ڈر لگا کہ کوئی بہت بری بات ہونے والی ہے؟';
+
+  @override
+  String get assessmentFrequency1 => 'بالکل نہیں (0)';
+
+  @override
+  String get assessmentFrequency2 => 'کئی دن (1)';
+
+  @override
+  String get assessmentFrequency3 => 'آدھے سے زیادہ دن (2)';
+
+  @override
+  String get assessmentFrequency4 => 'تقریباً ہر روز (3)';
+
+  @override
+  String get mentalCrisisLine => '24/7 بحرانی مدد کی ہیلپ لائن';
+
+  @override
+  String get mentalCrisisAdvice =>
+      'فوری مدد چاہیے؟ امنگ ہیلپ لائن 0800-22444 یا 1122 پر کال کریں۔';
+
+  @override
+  String get mentalScreeningsTitle => 'جذباتی صحت اور ابتدائی جائزے';
+
+  @override
+  String get mentalScreeningsDescription =>
+      'موڈ کی تبدیلیوں کا جائزہ لینے کے لیے معیاری سوالنامے (PHQ-9 اور GAD-7)۔';
+
+  @override
+  String get mentalAssessmentTools => 'صحت کے جائزے کے ذرائع';
+
+  @override
+  String get mentalAssessmentSubtitle => 'توثیق شدہ نفسیاتی سوالنامے';
+
+  @override
+  String get mentalPhqTitle => 'افسردگی کا پیمانہ PHQ-9';
+
+  @override
+  String get mentalGadTitle => 'بے چینی کا پیمانہ GAD-7';
+
+  @override
+  String get mentalPhqDescription =>
+      'گزشتہ 2 ہفتوں میں دلچسپی، توانائی، نیند اور موڈ کا جائزہ۔';
+
+  @override
+  String get mentalGadDescription =>
+      'گزشتہ 2 ہفتوں میں گھبراہٹ، فکر اور بے چینی کا جائزہ۔';
+
+  @override
+  String get mentalPhqStart => 'PHQ-9 کا جائزہ شروع کریں';
+
+  @override
+  String get mentalGadStart => 'GAD-7 کا جائزہ شروع کریں';
+
+  @override
+  String get mentalPhqAssessment => 'PHQ-9 کا جائزہ';
+
+  @override
+  String get mentalGadAssessment => 'GAD-7 کا جائزہ';
+
+  @override
+  String get mentalFrequencyPrompt =>
+      'گزشتہ 2 ہفتوں میں درج ذیل بات نے آپ کو کتنی بار پریشان کیا؟';
+
+  @override
+  String get mentalBack => 'واپس';
+
+  @override
+  String get mentalComplete => 'جائزہ مکمل کریں';
+
+  @override
+  String get mentalContinue => 'آگے بڑھیں';
+
+  @override
+  String get mentalPhqResults => 'PHQ-9 کے نتائج';
+
+  @override
+  String get mentalGadResults => 'GAD-7 کے نتائج';
+
+  @override
+  String get mentalClinicalClassification => 'طبی درجہ بندی';
+
+  @override
+  String get mentalEducationalNote =>
+      'یہ خود جائزہ تعلیمی مقصد کے لیے ہے۔ باضابطہ طبی تشخیص کے لیے مستند ماہرِ نفسیات سے رابطہ کریں۔';
+
+  @override
+  String get mentalReturn => 'پورٹل پر واپس جائیں';
+
+  @override
+  String get mentalRetake => 'دوبارہ جائزہ لیں';
+
+  @override
+  String mentalTotalScore(int score) {
+    return 'کل اسکور: $score';
+  }
+
+  @override
+  String get onboardingRecordTitle => 'آپ کا طبی ریکارڈ ہمیشہ آپ کے ساتھ';
+
+  @override
+  String get onboardingRecordDescription =>
+      'اپنی طبی تاریخ، جسمانی پیمائشیں اور لیب رپورٹس ایک محفوظ جگہ رکھیں۔';
+
+  @override
+  String get onboardingRecordBadge => 'جامع ذاتی طبی ریکارڈ';
+
+  @override
+  String get onboardingConsentTitle => 'رضامندی کے ساتھ شیئر کریں';
+
+  @override
+  String get onboardingConsentDescription =>
+      'فیصلہ کریں کہ آپ کا ذاتی طبی ریکارڈ کون دیکھ سکتا ہے۔';
+
+  @override
+  String get onboardingConsentBadge => 'رازداری';
+
+  @override
+  String get onboardingMentalTitle => 'ذہنی صحت کی معاونت';
+
+  @override
+  String get onboardingMentalDescription =>
+      'دستیاب خود جائزے استعمال کریں۔ جائزے محفوظ کرنا ابھی دستیاب نہیں۔';
+
+  @override
+  String get onboardingMentalBadge => 'ذہنی صحت';
+
+  @override
+  String get onboardingSkip => 'چھوڑیں';
+
+  @override
+  String get onboardingNext => 'اگلا';
+
+  @override
+  String get onboardingStart => 'شروع کریں';
+
+  @override
+  String get splashInitializing => 'محفوظ ذخیرہ تیار ہو رہا ہے…';
+
+  @override
+  String get splashChecking => 'محفوظ سیشن کی جانچ ہو رہی ہے…';
+
+  @override
+  String get splashPreparing => 'ایپ تیار ہو رہی ہے…';
+
+  @override
+  String get splashSubtitle => 'ذاتی طبی ریکارڈ اور ذہنی صحت';
+
+  @override
+  String get auditTitle => 'رسائی کا آڈٹ ریکارڈ';
+
+  @override
+  String get auditAll => 'تمام سرگرمیاں';
+
+  @override
+  String get auditGranted => 'اجازت دی گئی';
+
+  @override
+  String get auditDenied => 'اجازت نہیں دی گئی';
+
+  @override
+  String get auditEmpty => 'رسائی کی کوئی سرگرمی درج نہیں';
+
+  @override
+  String get auditEmptyHint =>
+      'رسائی کی سرگرمیاں دستیاب ہونے پر یہاں دکھائی دیں گی۔';
+
+  @override
+  String get auditConsentGranted => 'رضامندی دی گئی';
+
+  @override
+  String get auditConsentWithdrawn => 'رضامندی واپس لی گئی';
+
+  @override
+  String get auditAccessChecked => 'رسائی کی جانچ کی گئی';
+
+  @override
+  String get auditRecordRead => 'طبی ریکارڈ دیکھا گیا';
+
+  @override
+  String get auditOther => 'رسائی کی سرگرمی';
+
+  @override
+  String auditPakistanTime(String date) {
+    return '$date پاکستانی وقت';
+  }
+
+  @override
+  String get drawerEndSession => 'سیشن ختم کریں';
+
+  @override
+  String get drawerCancel => 'منسوخ کریں';
+
+  @override
+  String get drawerSignOut => 'سائن آؤٹ';
+
+  @override
+  String get drawerSignIn => 'سائن اِن';
+
+  @override
+  String get drawerSignOutConfirm =>
+      'سائن آؤٹ کرنے سے اس ڈیوائس پر محفوظ سیشن ختم ہو جائے گا۔';
+
+  @override
+  String get drawerGuest => 'مہمان';
+
+  @override
+  String get drawerDualRole => 'مریض اور ڈاکٹر';
+
+  @override
+  String get drawerPractitioner => 'معالج';
+
+  @override
+  String get drawerPatient => 'مریض';
+
+  @override
+  String get drawerGuestSignIn => 'مکمل رسائی کے لیے سائن اِن کریں';
+
+  @override
+  String get drawerConsent => 'رضامندی اور رازداری';
+
+  @override
+  String get drawerReceivedConsent => 'مریضوں سے موصولہ رضامندی';
+
+  @override
+  String get drawerDoctorCredentials => 'ڈاکٹر کی اسناد';
+
+  @override
+  String get drawerPreferences => 'ترجیحات اور نظام';
+
+  @override
+  String get mentalPhqLength => '9 سوالات، 2 منٹ';
+
+  @override
+  String get mentalGadLength => '7 سوالات، 2 منٹ';
+
+  @override
+  String get unrecordedBloodType => 'درج نہیں کیا گیا';
+
+  @override
+  String get healthOverview => 'صحت کا خلاصہ';
+
+  @override
+  String get bloodTypeLabel => 'خون کا گروپ';
+
+  @override
+  String get activeIdentifiers => 'فعال شناختی تفصیلات';
+
+  @override
+  String get recentVitalsEmpty => 'ابھی کوئی جسمانی پیمائش درج نہیں ہے';
+
+  @override
+  String get recentVitalsHint => 'یہاں دکھانے کے لیے جسمانی پیمائش درج کریں۔';
+
+  @override
+  String get homeMorning => 'صبح بخیر';
+
+  @override
+  String get homeAfternoon => 'دوپہر بخیر';
+
+  @override
+  String get homeEvening => 'شام بخیر';
+
+  @override
+  String get homePatient => 'مریض';
+
+  @override
+  String get homePatientProfile => 'مریض کی پروفائل';
+
+  @override
+  String get homeSubtitle => 'آپ کی صحت کا خلاصہ اور روزمرہ صحت کی معلومات';
+
+  @override
+  String get homeConsentHint =>
+      'مریضوں کی اجازت سے شیئر کیے گئے ریکارڈ دیکھیں۔';
+
+  @override
+  String get viewAll => 'سب دیکھیں';
+
+  @override
+  String get homeQuickActions => 'فوری اقدامات';
+
+  @override
+  String get homeQuickActionsHint => 'اہم طبی خدمات اور ریکارڈ تک رسائی';
+
+  @override
+  String get homeFindDoctors => 'ڈاکٹر تلاش کریں';
+
+  @override
+  String get homeWellness => 'صحت و تندرستی کی معلومات';
+
+  @override
+  String get homeRecords => 'طبی ریکارڈ';
+
+  @override
+  String get homeMyConsent => 'میری رضامندی';
+
+  @override
+  String get homePrivacySharing => 'رازداری اور اشتراک';
+
+  @override
+  String get homeRecentActivity => 'حالیہ سرگرمی';
+
+  @override
+  String get homeLatestVitals => 'حالیہ جسمانی پیمائشیں';
+
+  @override
+  String get bookFhirTitle => 'FHIR R4 بنڈل';
+
+  @override
+  String get bookClose => 'بند کریں';
+
+  @override
+  String get bookAddRecord => 'طبی ریکارڈ شامل کریں';
+
+  @override
+  String get bookVitalExamples =>
+      'دل کی دھڑکن، بلڈ پریشر، آکسیجن، درجہ حرارت اور گلوکوز';
+
+  @override
+  String get bookUploadReport => 'طبی رپورٹ اپ لوڈ کریں';
+
+  @override
+  String get bookUploadHint =>
+      'لیب رپورٹ کی PDF، JPEG اسکین یا طبی دستاویز اپ لوڈ کریں۔';
+
+  @override
+  String get bookRecordDiagnosis => 'تشخیص یا حالت درج کریں';
+
+  @override
+  String get bookDiagnosisHint => 'تشخیص اور طبی حالت دیکھیں یا شامل کریں۔';
+
+  @override
+  String get bookEmergencyContacts => 'ہنگامی رابطے';
+
+  @override
+  String get bookFhirAction => 'FHIR R4 بنڈل دیکھیں';
+
+  @override
+  String get bookProfileDetails => 'مریض کی پروفائل اور شناختی تفصیلات';
+
+  @override
+  String get bookOverview => 'خلاصہ';
+
+  @override
+  String get bookDiagnoses => 'تشخیصیں';
+
+  @override
+  String get bookReports => 'رپورٹس';
+
+  @override
+  String get bookFullList => 'مکمل فہرست';
+
+  @override
+  String get bookEmptyConditions => 'کوئی فعال بیماری یا تشخیص درج نہیں ہے۔';
+
+  @override
+  String get bookFullLibrary => 'مکمل ذخیرہ';
+
+  @override
+  String get bookEmptyDocuments => 'ابھی کوئی طبی دستاویز اپ لوڈ نہیں کی گئی۔';
+
+  @override
+  String homeGreeting(String greeting, String name) {
+    return '$greeting، $name';
+  }
+
+  @override
+  String homeIdentifierCount(int count) {
+    return '$count درج ہیں';
+  }
+
+  @override
+  String bookBloodAndIds(String bloodType, int count) {
+    return 'خون کا گروپ: $bloodType، شناختی تفصیلات: $count';
+  }
+
+  @override
+  String get mobileResetAccountPassword => 'اکاؤنٹ کا پاس ورڈ تبدیل کریں';
+
+  @override
+  String get mobileEmailPhoneOrCnic => 'ای میل، فون یا شناختی کارڈ نمبر';
+
+  @override
+  String get mobileSendVerificationCode => 'تصدیقی کوڈ بھیجیں';
+
+  @override
+  String get mobileBackToLogin => 'سائن اِن پر واپس جائیں';
+
+  @override
+  String get mobileAccountRestricted => 'اکاؤنٹ محدود ہے';
+
+  @override
+  String get mobileDismiss => 'بند کریں';
+
+  @override
+  String get mobileContactSupport => 'مدد سے رابطہ کریں';
+
+  @override
+  String get mobileWebPortalAccessRequired => 'ویب پورٹل تک رسائی درکار ہے';
+
+  @override
+  String get mobileUnderstood => 'سمجھ گیا';
+
+  @override
+  String get mobileVerifyOtp => 'تصدیقی کوڈ چیک کریں';
+
+  @override
+  String get mobilePassword => 'پاس ورڈ';
+
+  @override
+  String get mobileSignIn => 'سائن اِن';
+
+  @override
+  String get mobilePractitionerRegistration => 'معالج کی رجسٹریشن';
+
+  @override
+  String get mobileLicense => 'لائسنس';
+
+  @override
+  String get mobileProfile => 'پروفائل';
+
+  @override
+  String get mobileSecurity => 'سیکیورٹی';
+
+  @override
+  String get mobileCouncilRegistrationNumberRequired => 'کونسل رجسٹریشن نمبر *';
+
+  @override
+  String get mobilePractitionerSpecialtyRequired => 'معالج کا تخصص *';
+
+  @override
+  String get mobileAuthority => 'متعلقہ ادارہ';
+
+  @override
+  String get mobileCountry => 'ملک';
+
+  @override
+  String get mobileNextPractitionerProfile => 'اگلا: معالج کی پروفائل';
+
+  @override
+  String get mobileFirstNameRequired => 'پہلا نام *';
+
+  @override
+  String get mobileLastNameRequired => 'خاندانی نام *';
+
+  @override
+  String get mobileQualificationsOptional => 'قابلیت (اختیاری)';
+
+  @override
+  String get mobileEGMbbsFcpsCardiology => 'مثلاً MBBS، FCPS کارڈیالوجی';
+
+  @override
+  String get mobileClinicalBioOptional => 'طبی تعارف (اختیاری)';
+
+  @override
+  String get mobileBriefSummaryOfClinicalExpertise =>
+      'طبی مہارت کا مختصر تعارف';
+
+  @override
+  String get mobileBack => 'واپس';
+
+  @override
+  String get mobileNextAccountSecurity => 'اگلا: اکاؤنٹ کی سیکیورٹی';
+
+  @override
+  String get mobileMobilePhone => 'موبائل نمبر';
+
+  @override
+  String get mobileEmailAddress => 'ای میل پتہ';
+
+  @override
+  String get mobilePasswordRequired => 'پاس ورڈ *';
+
+  @override
+  String get mobileEnterPasswordForYourAccount =>
+      'اپنے اکاؤنٹ کا پاس ورڈ درج کریں';
+
+  @override
+  String get mobileConfirmPasswordRequired => 'پاس ورڈ کی تصدیق *';
+
+  @override
+  String get mobileSubmitDoctorCredentialing => 'معالج کی اسناد جمع کریں';
+
+  @override
+  String get mobilePatientRegistration => 'مریض کی رجسٹریشن';
+
+  @override
+  String get mobilePersonal => 'ذاتی معلومات';
+
+  @override
+  String get mobileContact => 'رابطہ';
+
+  @override
+  String get mobileDateOfBirthRequired => 'تاریخ پیدائش *';
+
+  @override
+  String get mobileGenderRequired => 'جنس *';
+
+  @override
+  String get mobileNextContactIdentity => 'اگلا: رابطہ اور شناخت';
+
+  @override
+  String get mobileNationalityRequired => 'قومیت *';
+
+  @override
+  String get mobileMobilePhoneNumber => 'موبائل نمبر';
+
+  @override
+  String get mobileNextSecurityTerms => 'اگلا: سیکیورٹی اور شرائط';
+
+  @override
+  String get mobileEnterAccountPassword => 'اکاؤنٹ کا پاس ورڈ درج کریں';
+
+  @override
+  String get mobileCreatePatientAccount => 'مریض کا اکاؤنٹ بنائیں';
+
+  @override
+  String get mobileNewPassword => 'نیا پاس ورڈ';
+
+  @override
+  String get mobileNewPasswordRequired => 'نیا پاس ورڈ *';
+
+  @override
+  String get mobileUpdatePassword => 'پاس ورڈ تبدیل کریں';
+
+  @override
+  String
+  get mobileRevokingThisConsentPolicyWillImmediatelyTerminatePractitionerAccessAndTriggerThePurgeOfVectorEmbeddingsTiedToThisConsent =>
+      'رضامندی واپس لینے سے معالج کی رسائی فوری ختم ہو جائے گی۔';
+
+  @override
+  String get mobileReasonForWithdrawalOptional => 'واپسی کی وجہ (اختیاری)';
+
+  @override
+  String get mobileEGConsultationCompleted => 'مثلاً مشاورت مکمل ہو گئی';
+
+  @override
+  String get mobileKeepActive => 'فعال رکھیں';
+
+  @override
+  String get mobileConfirmWithdrawal => 'واپسی کی تصدیق کریں';
+
+  @override
+  String get mobileConsentPolicyDetail => 'رضامندی کی تفصیلات';
+
+  @override
+  String get mobileClinicalDataScope => 'طبی ڈیٹا کا دائرہ';
+
+  @override
+  String get mobileMedicalPurpose => 'طبی مقصد';
+
+  @override
+  String get mobilePeriodStart => 'آغاز';
+
+  @override
+  String get mobilePeriodEnd => 'اختتام';
+
+  @override
+  String get mobileGrantedAt => 'اجازت دینے کا وقت';
+
+  @override
+  String get mobileBackToConsentsList => 'رضامندیوں کی فہرست پر واپس جائیں';
+
+  @override
+  String get mobileEnterOrganizationId => 'ادارے کی شناخت درج کریں';
+
+  @override
+  String get mobileVerifiedOrganizationUuid => 'تصدیق شدہ ادارے کا UUID';
+
+  @override
+  String get mobileCancel => 'منسوخ کریں';
+
+  @override
+  String get mobileSelect => 'منتخب کریں';
+
+  @override
+  String get mobileSearchByDoctorNameOrSpecialty =>
+      'ڈاکٹر کا نام یا تخصص تلاش کریں…';
+
+  @override
+  String get mobileGrantNewAccessConsent => 'نئی رسائی کی اجازت دیں';
+
+  @override
+  String get mobileAccessType => 'رسائی کی قسم';
+
+  @override
+  String get mobileAuthorizedPurpose => 'منظور شدہ مقصد';
+
+  @override
+  String get mobileConsentExpiryDate => 'رضامندی ختم ہونے کی تاریخ';
+
+  @override
+  String get mobileConsentAuthorizationNotesOptional =>
+      'رضامندی کے نوٹس (اختیاری)';
+
+  @override
+  String get mobileEGConsentGrantedForOngoingCardiologyConsultation =>
+      'مثلاً دل کے جاری علاج کی مشاورت کے لیے اجازت۔';
+
+  @override
+  String get mobileAuthorizeGrantConsent => 'رضامندی دیں';
+
+  @override
+  String get mobileConsentPrivacyGovernance => 'رضامندی اور رازداری';
+
+  @override
+  String get mobileViewAccessAuditLog => 'رسائی کا آڈٹ ریکارڈ دیکھیں';
+
+  @override
+  String get mobileGrantNewAccess => 'نئی رسائی کی اجازت دیں';
+
+  @override
+  String get mobileAllConsents => 'تمام رضامندیاں';
+
+  @override
+  String get mobileActive => 'فعال';
+
+  @override
+  String get mobileWithdrawn => 'واپس لی گئی';
+
+  @override
+  String get mobileExpired => 'مدت ختم';
+
+  @override
+  String get mobileRevokeAccess => 'رسائی واپس لیں';
+
+  @override
+  String get mobileEGCareCompleted => 'مثلاً علاج مکمل ہو گیا';
+
+  @override
+  String get mobileReceivedPatientConsents => 'مریضوں سے موصولہ رضامندی';
+
+  @override
+  String get mobileSharedPatients => 'شیئر کیے گئے مریض';
+
+  @override
+  String get mobileActiveConsents => 'فعال رضامندیاں';
+
+  @override
+  String get mobileAllReceived => 'تمام موصولہ رضامندیاں';
+
+  @override
+  String get mobileNoReceivedConsentsFound => 'کوئی رضامندی موصول نہیں ہوئی';
+
+  @override
+  String
+  get mobilePatientsWhoAuthorizeDataAccessWillAppearHereInYourCarePortal =>
+      'مریض رسائی کی اجازت دیں گے تو یہاں نظر آئیں گے۔';
+
+  @override
+  String get mobileNoSharedPatients => 'کوئی مریض شیئر نہیں کیا گیا';
+
+  @override
+  String get mobilePatientsWhoGrantYouActiveClinicalConsentWillAppearHere =>
+      'مریض آپ کو طبی ریکارڈ تک رسائی دیں گے تو یہاں نظر آئیں گے۔';
+
+  @override
+  String get mobileNoConsentedRecords => 'اجازت یافتہ ریکارڈ دستیاب نہیں';
+
+  @override
+  String get mobileNoClinicalRecordsAreAvailableWithinTheConsentedDataTypes =>
+      'اجازت یافتہ اقسام میں کوئی طبی ریکارڈ دستیاب نہیں ہے۔';
+
+  @override
+  String get mobileSearchVerifiedDoctorsByNameOrSpecialty =>
+      'تصدیق شدہ ڈاکٹر کا نام یا تخصص تلاش کریں…';
+
+  @override
+  String get mobileNoVerifiedDoctorsFound => 'کوئی تصدیق شدہ ڈاکٹر نہیں ملا';
+
+  @override
+  String get mobileApprovedPractitionersWillAppearHereOnceVerified =>
+      'معالجین تصدیق کے بعد یہاں دکھائی دیں گے۔';
+
+  @override
+  String get mobileGrantConsent => 'رضامندی دیں';
+
+  @override
+  String
+  get mobileAreYouSureYouWantToEndYourCurrentSessionAllEncryptedTokensWillBeClearedFromThisDevice =>
+      'سائن آؤٹ کرنے پر اس ڈیوائس سے محفوظ سیشن ہٹا دیا جائے گا۔';
+
+  @override
+  String get mobileSignOut => 'سائن آؤٹ';
+
+  @override
+  String get mobilePatientDemographicsCnic =>
+      'مریض کی ذاتی معلومات اور شناختی کارڈ';
+
+  @override
+  String get mobileManageFullNameBloodTypeAndPakistaniCnicCredentials =>
+      'نام، خون کا گروپ اور شناختی معلومات دیکھیں۔';
+
+  @override
+  String get mobileManageDataSharingConsentsGivenToDoctorsAndInstitutions =>
+      'معالجین اور اداروں کو دی گئی رضامندیاں منظم کریں۔';
+
+  @override
+  String get mobileInspectForensicTransparencyLogOfWhoAccessedYourRecords =>
+      'دیکھیں کہ آپ کے ریکارڈ تک کس نے رسائی حاصل کی۔';
+
+  @override
+  String get mobileManageEmergencyContactsIncludedInYourFhirProfile =>
+      'اپنے ہنگامی رابطے منظم کریں۔';
+
+  @override
+  String get mobileEndClinicalSessionSignOut => 'سیشن ختم کریں (سائن آؤٹ)';
+
+  @override
+  String get mobileRecordAllergyIntolerance => 'الرجی یا عدم برداشت درج کریں';
+
+  @override
+  String get mobileSubstanceEGPenicillin => 'مادہ (مثلاً پینسلین)';
+
+  @override
+  String get mobileSnomedCode => 'SNOMED یا کوڈ';
+
+  @override
+  String get mobileCategory => 'قسم';
+
+  @override
+  String get mobileType => 'نوعیت';
+
+  @override
+  String get mobileCriticality => 'خطرے کی سطح';
+
+  @override
+  String get mobileSeverity => 'شدت';
+
+  @override
+  String get mobileReactionOptional => 'ردعمل (اختیاری)';
+
+  @override
+  String get mobileSave => 'محفوظ کریں';
+
+  @override
+  String get mobileAllergiesIntolerances => 'الرجیاں اور عدم برداشت';
+
+  @override
+  String get mobileAddAllergy => 'الرجی شامل کریں';
+
+  @override
+  String get mobileNoKnownAllergies => 'کوئی معلوم الرجی نہیں';
+
+  @override
+  String get mobileNoActiveClinicalAllergiesOrDrugIntolerancesRecorded =>
+      'کوئی فعال الرجی یا دوا سے عدم برداشت درج نہیں ہے۔';
+
+  @override
+  String get mobileConditionsDiagnoses => 'طبی حالتیں اور تشخیصیں';
+
+  @override
+  String get mobileConditionNameDiagnosisRequired =>
+      'طبی حالت یا تشخیص کا نام *';
+
+  @override
+  String get mobileEGType2DiabetesMellitusEssentialHypertension =>
+      'مثلاً ٹائپ 2 ذیابیطس یا بلند فشار خون';
+
+  @override
+  String get mobileSnomedCtIcdCode => 'SNOMED CT یا ICD کوڈ';
+
+  @override
+  String get mobileSaveDiagnosisCondition => 'تشخیص محفوظ کریں';
+
+  @override
+  String get mobileNoDiagnosesRecorded => 'کوئی تشخیص درج نہیں';
+
+  @override
+  String get mobileNoActiveClinicalConditionsRecordedInYourHealthRecord =>
+      'آپ کے ریکارڈ میں کوئی فعال طبی حالت درج نہیں ہے۔';
+
+  @override
+  String get mobileAddDiagnosis => 'تشخیص شامل کریں';
+
+  @override
+  String get mobileFullName => 'پورا نام';
+
+  @override
+  String get mobileRelationshipEGSpouseParent =>
+      'رشتہ (مثلاً شریک حیات، والد یا والدہ)';
+
+  @override
+  String get mobilePhone923001234567 => 'فون (+923001234567)';
+
+  @override
+  String get mobileRemoveEmergencyContact => 'ہنگامی رابطہ ہٹائیں';
+
+  @override
+  String get mobileRemove => 'ہٹائیں';
+
+  @override
+  String get mobileAddContact => 'رابطہ شامل کریں';
+
+  @override
+  String get mobileNoEmergencyContacts => 'کوئی ہنگامی رابطہ نہیں';
+
+  @override
+  String
+  get mobileAddATrustedFamilyMemberOrEmergencyContactForYourIceFhirProfile =>
+      'کسی قابل اعتماد فرد کو اپنے ہنگامی رابطے کے طور پر شامل کریں۔';
+
+  @override
+  String get mobileEditContact => 'رابطہ تبدیل کریں';
+
+  @override
+  String get mobileRemoveContact => 'رابطہ ہٹائیں';
+
+  @override
+  String get mobileMedicalDocumentsReports => 'طبی دستاویزات اور رپورٹس';
+
+  @override
+  String get mobileNoDocumentsUploaded => 'کوئی دستاویز اپ لوڈ نہیں ہوئی';
+
+  @override
+  String get mobileUploadLabTestPdfsJpegScansOrDischargeSummaries =>
+      'لیب رپورٹ کی PDF، JPEG اسکین یا ڈسچارج رپورٹ اپ لوڈ کریں۔';
+
+  @override
+  String get mobileUploadReport => 'رپورٹ اپ لوڈ کریں';
+
+  @override
+  String get mobileDocumentTypeRequired => 'دستاویز کی قسم *';
+
+  @override
+  String get mobileDescriptionNotesOptional => 'تفصیل یا نوٹس (اختیاری)';
+
+  @override
+  String get mobileEGCompleteBloodCountCbcFromDiagnosticLab =>
+      'مثلاً لیب سے خون کی مکمل جانچ (CBC)';
+
+  @override
+  String get mobileUploadDocumentToCloudStorage => 'دستاویز اپ لوڈ کریں';
+
+  @override
+  String get mobileLogSelfReportedMedication =>
+      'اپنی استعمال کردہ دوا درج کریں';
+
+  @override
+  String get mobileMedicationNameEGMetformin500mg =>
+      'دوا کا نام (مثلاً میٹفارمن 500 mg)';
+
+  @override
+  String get mobileRxnormMedicationCode => 'RxNorm یا دوا کا کوڈ';
+
+  @override
+  String get mobileDosageScheduleOptional => 'خوراک یا اوقات (اختیاری)';
+
+  @override
+  String get mobileMyMedications => 'میری ادویات';
+
+  @override
+  String get mobileLogMedication => 'دوا درج کریں';
+
+  @override
+  String get mobileNoActiveMedications => 'کوئی فعال دوا نہیں';
+
+  @override
+  String get mobileYourPrescribedMedicationRequestsWillBeDisplayedHere =>
+      'نسخے میں تجویز کردہ ادویات یہاں دکھائی دیں گی۔';
+
+  @override
+  String get mobileSystolicRequired => 'اوپر کا بلڈ پریشر *';
+
+  @override
+  String get mobileDiastolicRequired => 'نیچے کا بلڈ پریشر *';
+
+  @override
+  String get mobileMeasurementValueRequired => 'پیمائش کی قدر *';
+
+  @override
+  String get mobileSaveVitalReading => 'پیمائش محفوظ کریں';
+
+  @override
+  String get mobileVitalsLabFindings => 'جسمانی پیمائشیں اور لیب نتائج';
+
+  @override
+  String get mobileAllObservations => 'تمام مشاہدات';
+
+  @override
+  String get mobileVitalSigns => 'جسمانی پیمائشیں';
+
+  @override
+  String get mobileLabFindings => 'لیب نتائج';
+
+  @override
+  String get mobileNoObservationsRecorded => 'کوئی مشاہدہ درج نہیں';
+
+  @override
+  String get mobileLogYourFirstHeartRateBloodPressureOrLabFinding =>
+      'دل کی دھڑکن، بلڈ پریشر یا لیب کا نتیجہ درج کریں۔';
+
+  @override
+  String get mobileLogVitalReading => 'جسمانی پیمائش درج کریں';
+
+  @override
+  String get mobileLogVital => 'پیمائش درج کریں';
+
+  @override
+  String get mobilePatientDemographics => 'مریض کی ذاتی معلومات';
+
+  @override
+  String get mobileFirstName => 'پہلا نام';
+
+  @override
+  String get mobileLastName => 'خاندانی نام';
+
+  @override
+  String
+  get mobileMobileNumberIsTiedToYourAccountLoginAndCannotBeAlteredFromDemographicRecords =>
+      'موبائل نمبر سائن اِن سے منسلک ہے۔ اسے یہاں تبدیل نہیں کیا جا سکتا۔';
+
+  @override
+  String get mobileGender => 'جنس';
+
+  @override
+  String get mobileCnicVerified => 'شناختی کارڈ تصدیق شدہ';
+
+  @override
+  String get mobileSaveProfileChanges => 'پروفائل کی تبدیلیاں محفوظ کریں';
+
+  @override
+  String
+  get mobileIfThisAccountCanBeRecoveredAVerificationCodeWillArriveThroughItsVerifiedContact =>
+      'اگر یہ اکاؤنٹ بحال ہو سکتا ہے تو تصدیق شدہ رابطے پر کوڈ بھیجا جائے گا۔';
+
+  @override
+  String get mobileForgotPassword => 'پاس ورڈ بھول گئے';
+
+  @override
+  String
+  get mobileEnterYourRegisteredEmailAddressOrMobileNumberWeWillSendYouA6DigitVerificationCode =>
+      'اپنا رجسٹرڈ ای میل یا موبائل نمبر درج کریں۔ ہم 6 ہندسوں کا کوڈ بھیجیں گے۔';
+
+  @override
+  String get mobilePleaseContactSupportAtSupportHealthdastaanCom =>
+      'مدد کے لیے support@healthdastaan.com پر رابطہ کریں۔';
+
+  @override
+  String get mobileAuthenticationVerifiedWelcomeToHealthdastaan =>
+      'تصدیق مکمل ہو گئی۔ صحت داستان میں خوش آمدید!';
+
+  @override
+  String get mobileClinicalAuthentication => 'اکاؤنٹ میں سائن اِن کریں';
+
+  @override
+  String get mobileSecureAccessForPatientsAndHealthcarePractitioners =>
+      'مریضوں اور معالجین کے لیے محفوظ رسائی۔';
+
+  @override
+  String get mobileForgotPasswordQuestion => 'پاس ورڈ بھول گئے؟';
+
+  @override
+  String get mobile5ConsecutiveFailedAttemptsLockAccountFor15Minutes =>
+      'مسلسل 5 ناکام کوششوں کے بعد اکاؤنٹ 15 منٹ کے لیے بند ہو جائے گا۔';
+
+  @override
+  String get mobileRegisterAsPatient => 'مریض کے طور پر رجسٹر کریں';
+
+  @override
+  String get mobileRegisterAsDoctor => 'ڈاکٹر کے طور پر رجسٹر کریں';
+
+  @override
+  String get mobileMedicalLicenseSpecialty => 'طبی لائسنس اور تخصص';
+
+  @override
+  String get mobilePakistan => 'پاکستان';
+
+  @override
+  String get mobileUae => 'متحدہ عرب امارات';
+
+  @override
+  String get mobileSaudiArabia => 'سعودی عرب';
+
+  @override
+  String get mobileUk => 'برطانیہ';
+
+  @override
+  String get mobileUsa => 'ریاست ہائے متحدہ';
+
+  @override
+  String get mobilePersonalProfileQualifications => 'ذاتی پروفائل اور قابلیت';
+
+  @override
+  String get mobileSecurityCredentialsTerms => 'سیکیورٹی کی تفصیلات اور شرائط';
+
+  @override
+  String
+  get mobileICertifyThatMyMedicalRegistrationCredentialsAreActiveAndAccurateUnderPmdcRegulations =>
+      'میں تصدیق کرتا ہوں کہ میری طبی رجسٹریشن PMDC کے ضوابط کے مطابق فعال اور درست ہے۔';
+
+  @override
+  String get mobilePersonalDetails => 'ذاتی تفصیلات';
+
+  @override
+  String get mobileMale => 'مرد';
+
+  @override
+  String get mobileFemale => 'عورت';
+
+  @override
+  String get mobileOther => 'دیگر';
+
+  @override
+  String get mobileContactNationalIdentity => 'رابطہ اور قومی شناخت';
+
+  @override
+  String
+  get mobileIfYouAlreadyHaveAHealthdastaanAccountEnterYourRegisteredEmailPhoneHere =>
+      'اگر آپ کا اکاؤنٹ پہلے سے ہے تو رجسٹرڈ ای میل یا فون درج کریں۔';
+
+  @override
+  String get mobilePakistanPk => 'پاکستان (PK)';
+
+  @override
+  String get mobileUnitedArabEmiratesAe => 'متحدہ عرب امارات (AE)';
+
+  @override
+  String get mobileSaudiArabiaSa => 'سعودی عرب (SA)';
+
+  @override
+  String get mobileUnitedKingdomGb => 'برطانیہ (GB)';
+
+  @override
+  String get mobileUnitedStatesUs => 'ریاست ہائے متحدہ (US)';
+
+  @override
+  String get mobileSecurityConsent => 'سیکیورٹی اور رضامندی';
+
+  @override
+  String
+  get mobileEnterYourPasswordOrExistingAccountPasswordIfLinkingAnExistingAccount =>
+      'اپنا پاس ورڈ درج کریں۔ موجودہ اکاؤنٹ جوڑتے وقت اسی کا پاس ورڈ استعمال کریں۔';
+
+  @override
+  String
+  get mobileIAcknowledgeDataPrivacyTermsAndGrantHealthdastaanPermissionToManageMyClinicalHealthRecord =>
+      'میں رازداری کی شرائط تسلیم کرتا ہوں اور صحت داستان کو اپنا طبی ریکارڈ منظم کرنے کی اجازت دیتا ہوں۔';
+
+  @override
+  String get mobilePasswordResetSuccessfullyPleaseLogInWithYourNewCredentials =>
+      'پاس ورڈ تبدیل ہو گیا۔ نئے پاس ورڈ سے سائن اِن کریں۔';
+
+  @override
+  String get mobileSetNewPassword => 'نیا پاس ورڈ مقرر کریں';
+
+  @override
+  String get mobileEnterThe6DigitResetCodeSentTo =>
+      'درج ذیل رابطے پر بھیجا گیا 6 ہندسوں کا کوڈ درج کریں:';
+
+  @override
+  String get mobileWithdrawConsentAccessQuestion => 'رسائی کی اجازت واپس لیں؟';
+
+  @override
+  String get mobileConsentPolicyWithdrawnAndVectorEmbeddingsPurged =>
+      'رضامندی واپس لے لی گئی۔';
+
+  @override
+  String get mobileAuthorizationParameters => 'رسائی کی تفصیلات';
+
+  @override
+  String get mobileAuthorizationNotes => 'اجازت سے متعلق نوٹس';
+
+  @override
+  String get mobileWithdrawalReason => 'واپسی کی وجہ';
+
+  @override
+  String get mobileSelectApprovedDoctor => 'منظور شدہ ڈاکٹر منتخب کریں';
+
+  @override
+  String get mobileNoApprovedPractitionersFound =>
+      'کوئی منظور شدہ معالج نہیں ملا۔';
+
+  @override
+  String get mobileConsentPolicyGrantedSuccessfully => 'رضامندی دے دی گئی۔';
+
+  @override
+  String get mobilePatientPrivacyAuthorization => 'مریض کی رازداری کی اجازت';
+
+  @override
+  String get mobileServerEnforcedAccessBoundaryWithCryptographicAuditing =>
+      'رسائی کی حدود اور سرگرمیوں کا آڈٹ';
+
+  @override
+  String get mobileTargetGranteeType => 'اجازت وصول کرنے والے کی قسم';
+
+  @override
+  String get mobilePractitioner => 'معالج';
+
+  @override
+  String get mobileInstitutionFacility => 'طبی ادارہ';
+
+  @override
+  String get mobileAllClinicalRecords => 'تمام طبی ریکارڈ';
+
+  @override
+  String get mobileVitalSignsTelemetry => 'جسمانی پیمائشیں';
+
+  @override
+  String get mobileDiagnosesActiveConditions => 'تشخیصیں اور فعال طبی حالتیں';
+
+  @override
+  String get mobileMedications => 'ادویات';
+
+  @override
+  String get mobileLaboratoryDiagnosticReports => 'لیبارٹری تشخیصی رپورٹس';
+
+  @override
+  String get mobileClinicalAttachments => 'طبی دستاویزات';
+
+  @override
+  String get mobileMentalHealthScreening => 'ذہنی صحت کا جائزہ';
+
+  @override
+  String get mobileReadOnlyViewRecords => 'صرف پڑھنے کی اجازت';
+
+  @override
+  String get mobileWriteSubmitClinicRecords => 'ریکارڈ جمع کرنے کی اجازت';
+
+  @override
+  String get mobileMedicalTreatment => 'طبی علاج';
+
+  @override
+  String get mobileCareTeamCoordination => 'علاج کی ٹیم میں رابطہ';
+
+  @override
+  String get mobileAiDiagnosticRecommendation => 'اے آئی کی تشخیصی سفارش';
+
+  @override
+  String get mobileEmergencyAccess => 'ہنگامی رسائی';
+
+  @override
+  String get mobileNoConsentsGrantedYet => 'ابھی کوئی رضامندی نہیں دی گئی';
+
+  @override
+  String
+  get mobileYouHoldAbsoluteControlOverYourHealthRecordsGrantAccessToTrustedDoctorsOrHealthcareFacilitiesWhenYouNeedMedicalCare =>
+      'ضرورت کے وقت قابل اعتماد معالج یا طبی ادارے کو اپنے ریکارڈ تک رسائی دیں۔';
+
+  @override
+  String get mobileFailedToLoadConsents => 'رضامندیاں لوڈ نہیں ہو سکیں';
+
+  @override
+  String get mobileRevokeAccessConsentQuestion => 'رسائی کی رضامندی واپس لیں؟';
+
+  @override
+  String get mobileAccessConsentRevoked => 'رسائی کی رضامندی واپس لے لی گئی۔';
+
+  @override
+  String get mobileLatestVitals => 'حالیہ جسمانی پیمائشیں';
+
+  @override
+  String get mobileAllergies => 'الرجیاں';
+
+  @override
+  String get mobileActiveConditions => 'فعال طبی حالتیں';
+
+  @override
+  String get mobileNationalIdCnic => 'قومی شناختی کارڈ';
+
+  @override
+  String get mobilePractitionerClinicalPortal => 'معالج کا طبی پورٹل';
+
+  @override
+  String get mobileActivePrivileges => 'فعال اختیارات';
+
+  @override
+  String
+  get mobileAccessLongitudinalPatientRecordsElectronicPrescriptionsAndTeleconsultationSessions =>
+      'اجازت یافتہ مریضوں کے طبی ریکارڈ دیکھیں۔';
+
+  @override
+  String get mobileAreYouAHealthcareProviderQuestion => 'کیا آپ طبی معالج ہیں؟';
+
+  @override
+  String
+  get mobileLinkYourMedicalLicenseToUnlockDoctorToolsOnYourUnifiedLogin =>
+      'معالج کے ذرائع استعمال کرنے کے لیے اپنا طبی لائسنس جوڑیں۔';
+
+  @override
+  String get mobileGuestUnauthenticated => 'مہمان';
+
+  @override
+  String get mobileSignInToSyncMedicalRecordsTelemetry =>
+      'طبی ریکارڈ دیکھنے کے لیے سائن اِن کریں۔';
+
+  @override
+  String get mobileThemeAppearance => 'تھیم';
+
+  @override
+  String get mobileSelectClinicalVitalityAppearanceMode =>
+      'ظاہری تھیم منتخب کریں۔';
+
+  @override
+  String get mobileLight => 'روشن';
+
+  @override
+  String get mobileDark => 'تاریک';
+
+  @override
+  String get mobileSystem => 'سسٹم';
+
+  @override
+  String get mobileMedication => 'دوا';
+
+  @override
+  String get mobileFood => 'غذا';
+
+  @override
+  String get mobileEnvironment => 'ماحول';
+
+  @override
+  String get mobileBiologic => 'حیاتیاتی مادہ';
+
+  @override
+  String get mobileAllergy => 'الرجی';
+
+  @override
+  String get mobileIntolerance => 'عدم برداشت';
+
+  @override
+  String get mobileHigh => 'زیادہ';
+
+  @override
+  String get mobileLow => 'کم';
+
+  @override
+  String get mobileUnableToAssess => 'جائزہ لینا ممکن نہیں';
+
+  @override
+  String get mobileMild => 'معمولی';
+
+  @override
+  String get mobileModerate => 'درمیانی';
+
+  @override
+  String get mobileSevere => 'شدید';
+
+  @override
+  String get mobileClinicalConditionAddedSuccessfully => 'طبی حالت درج ہو گئی۔';
+
+  @override
+  String get mobileRecordNewConditionDiagnosis =>
+      'نئی طبی حالت یا تشخیص درج کریں';
+
+  @override
+  String get mobileDocumentUploadedSuccessfullyToCloudflareR2Storage =>
+      'دستاویز اپ لوڈ ہو گئی۔';
+
+  @override
+  String get mobileClinicalFileUpload => 'طبی فائل اپ لوڈ کریں';
+
+  @override
+  String
+  get mobileMaxFileSize5mbSupportedFormatsPdfPdfJpegPngBinaryMagicBytesAndSha256IntegrityChecksEnforced =>
+      'زیادہ سے زیادہ سائز 5 MB ہے۔ PDF، JPEG اور PNG فائلیں استعمال کریں۔';
+
+  @override
+  String get mobileDocumentInformation => 'دستاویز کی معلومات';
+
+  @override
+  String get mobileLabReport => 'لیب رپورٹ';
+
+  @override
+  String get mobilePrescriptionOrder => 'نسخہ یا آرڈر';
+
+  @override
+  String get mobileImagingRadiology => 'امیجنگ یا ریڈیالوجی';
+
+  @override
+  String get mobileDischargeSummary => 'ڈسچارج خلاصہ';
+
+  @override
+  String get mobileReferralLetter => 'حوالہ نامہ';
+
+  @override
+  String get mobileClinicalNote => 'طبی نوٹ';
+
+  @override
+  String get mobileVaccinationRecord => 'ویکسین کا ریکارڈ';
+
+  @override
+  String get mobileOtherClinicalRecord => 'دیگر طبی ریکارڈ';
+
+  @override
+  String get mobileVitalSignReadingRecordedSuccessfully =>
+      'جسمانی پیمائش درج ہو گئی۔';
+
+  @override
+  String get mobileSelectVitalSignType => 'جسمانی پیمائش کی قسم منتخب کریں';
+
+  @override
+  String get mobileHeartRateBpm => 'دل کی دھڑکن (bpm)';
+
+  @override
+  String get mobileBloodPressureMmhg => 'بلڈ پریشر (mmHg)';
+
+  @override
+  String get mobileOxygenSaturationSpo2 => 'آکسیجن کی سطح SpO2 (%)';
+
+  @override
+  String get mobileBodyTemperatureC => 'درجہ حرارت (°C)';
+
+  @override
+  String get mobileBloodGlucoseMgDl => 'خون میں شکر (mg/dL)';
+
+  @override
+  String get mobileWeightKg => 'وزن (kg)';
+
+  @override
+  String get mobileHeightCm => 'قد (cm)';
+
+  @override
+  String get mobileMeasurementInput => 'پیمائش درج کریں';
+
+  @override
+  String get mobileNoChangesDetectedInDemographics =>
+      'ذاتی معلومات میں کوئی تبدیلی نہیں ہوئی۔';
+
+  @override
+  String get mobilePatientProfileUpdatedSuccessfully =>
+      'مریض کی پروفائل اپ ڈیٹ ہو گئی۔';
+
+  @override
+  String get mobileClinicalDemographics => 'ذاتی طبی معلومات';
+
+  @override
+  String get mobileNationalIdentifiersCnic => 'قومی شناختی معلومات';
+
+  @override
+  String get mobilePakistaniCnic => 'پاکستانی شناختی کارڈ';
+
+  @override
+  String get clinicalInactive => 'غیر فعال';
+
+  @override
+  String get clinicalResolved => 'حل ہو گئی';
+
+  @override
+  String get clinicalRemission => 'علامات کم ہو گئی ہیں';
+
+  @override
+  String get clinicalRecurrence => 'دوبارہ ظاہر ہوئی';
+
+  @override
+  String get clinicalRelapse => 'حالت دوبارہ بگڑ گئی';
+
+  @override
+  String get clinicalCompleted => 'مکمل';
+
+  @override
+  String get clinicalStopped => 'روک دی گئی';
+
+  @override
+  String get clinicalOnHold => 'عارضی طور پر روکی گئی';
+
+  @override
+  String get clinicalDraft => 'مسودہ';
+
+  @override
+  String get clinicalCancelled => 'منسوخ';
+
+  @override
+  String get clinicalEnteredInError => 'غلطی سے درج ہوا';
+
+  @override
+  String get serviceDevelopment => 'ڈیولپمنٹ';
+
+  @override
+  String get serviceStaging => 'اسٹیجنگ';
+
+  @override
+  String get serviceProduction => 'پروڈکشن';
+
+  @override
+  String get statusRefreshed => 'نظام کی حالت تازہ ہو گئی۔';
+
+  @override
+  String get recordPatientSummary => 'مریض کا خلاصہ';
+
+  @override
+  String get recordClearSearch => 'تلاش صاف کریں';
+
+  @override
+  String get recordSearchNoResults => 'آپ کی تلاش سے کوئی نتیجہ نہیں ملا۔';
+
+  @override
+  String get requiredIdentifier => 'اپنا ای میل یا فون نمبر درج کریں';
+
+  @override
+  String get invalidIdentifier =>
+      'درست ای میل، فون یا شناختی کارڈ نمبر درج کریں';
+
+  @override
+  String get enterPassword => 'اپنا پاس ورڈ درج کریں';
+
+  @override
+  String get requiredName => 'پہلا اور خاندانی نام دونوں درج کریں۔';
+
+  @override
+  String get requiredBirthDate => 'اپنی تاریخ پیدائش منتخب کریں۔';
+
+  @override
+  String get requiredEmailOrMobile =>
+      'کم از کم ایک ای میل پتہ یا موبائل نمبر درج کریں۔';
+
+  @override
+  String get invalidPakistaniMobile =>
+      'درست پاکستانی موبائل نمبر درج کریں (مثلاً 03001234567)۔';
+
+  @override
+  String get invalidEmailAddress => 'درست ای میل پتہ درج کریں۔';
+
+  @override
+  String get agreePrivacyTerms =>
+      'آگے بڑھنے کے لیے طبی ڈیٹا کی رضامندی اور رازداری کی شرائط تسلیم کریں۔';
+
+  @override
+  String get agreeCredentialTerms =>
+      'آگے بڑھنے کے لیے معالج کی اسناد کی شرائط قبول کریں۔';
+
+  @override
+  String get passwordMismatchSentence => 'پاس ورڈ ایک جیسے نہیں ہیں۔';
+
+  @override
+  String get passwordMismatch => 'پاس ورڈ ایک جیسے نہیں ہیں';
+
+  @override
+  String get passwordCriteria =>
+      'پاس ورڈ میں درج تمام 5 شرائط پوری ہونی چاہییں۔';
+
+  @override
+  String get requiredResetCode => 'تصدیقی کوڈ کے تمام 6 ہندسے درج کریں۔';
+
+  @override
+  String get requiredCouncilNumber =>
+      'میڈیکل کونسل کا اپنا رجسٹریشن نمبر درج کریں۔';
+
+  @override
+  String get invalidNumericValue => 'درست عدد درج کریں';
+
+  @override
+  String get invalidContactPhone =>
+      '7 سے 15 ہندسے درج کریں (شروع میں + اختیاری ہے)';
+
+  @override
+  String get invalidGrantee =>
+      'اجازت وصول کرنے والا درست فرد یا ادارہ منتخب کریں';
+
+  @override
+  String get mobileYourAccountHasBeenRestrictedByAnAdministrator =>
+      'منتظم نے آپ کے اکاؤنٹ تک رسائی محدود کر دی ہے۔';
+
+  @override
+  String get mobileSystemAdministrator => 'نظام کا منتظم';
+
+  @override
+  String get mobileWebPortal => 'ویب پورٹل';
+
+  @override
+  String get mobilePasswordMustBeAtLeast8Characters =>
+      'پاس ورڈ کم از کم 8 حروف کا ہونا چاہیے';
+
+  @override
+  String get mobileSelectDob => 'تاریخ پیدائش منتخب کریں';
+
+  @override
+  String get mobileNationalIdentityCnic => 'قومی شناختی کارڈ';
+
+  @override
+  String get mobilePassportNumber => 'پاسپورٹ نمبر';
+
+  @override
+  String get mobilePassportOrIdNumber => 'پاسپورٹ یا شناختی نمبر';
+
+  @override
+  String get mobileHealthcareProvider => 'طبی خدمت فراہم کرنے والا';
+
+  @override
+  String get mobileProcessingWithdrawal => 'رضامندی واپس لی جا رہی ہے…';
+
+  @override
+  String get mobileRevokeWithdrawConsent => 'رضامندی واپس لیں';
+
+  @override
+  String get mobileSelectDoctorPractitioner => 'ڈاکٹر یا معالج منتخب کریں *';
+
+  @override
+  String get mobileSelectFacilityInstitution => 'طبی ادارہ منتخب کریں *';
+
+  @override
+  String get mobilePatientHealthRecordAccess => 'مریض کے طبی ریکارڈ تک رسائی';
+
+  @override
+  String get mobileMinimalDepression04 => 'نہ ہونے کے برابر افسردگی (0–4)';
+
+  @override
+  String get mobileMildDepression59 => 'ہلکی افسردگی (5–9)';
+
+  @override
+  String get mobileModerateDepression1014 => 'درمیانی افسردگی (10–14)';
+
+  @override
+  String get mobileModeratelySevereDepression1519 =>
+      'درمیانے سے زیادہ شدید افسردگی (15–19)';
+
+  @override
+  String get mobileSevereDepression2027 => 'شدید افسردگی (20–27)';
+
+  @override
+  String get mobileMinimalAnxiety04 => 'نہ ہونے کے برابر بے چینی (0–4)';
+
+  @override
+  String get mobileMildAnxiety59 => 'ہلکی بے چینی (5–9)';
+
+  @override
+  String get mobileModerateAnxiety1014 => 'درمیانی بے چینی (10–14)';
+
+  @override
+  String get mobileSevereAnxiety1521 => 'شدید بے چینی (15–21)';
+
+  @override
+  String get mobileCloseForm => 'فارم بند کریں';
+
+  @override
+  String get mobileConditionNameIsRequired => 'طبی حالت کا نام درکار ہے';
+
+  @override
+  String get mobileAddEmergencyContact => 'ہنگامی رابطہ شامل کریں';
+
+  @override
+  String get mobileEditEmergencyContact => 'ہنگامی رابطہ تبدیل کریں';
+
+  @override
+  String get mobileEnterContactName => 'رابطے کا نام درج کریں';
+
+  @override
+  String get mobileEnterRelationship => 'رشتہ درج کریں';
+
+  @override
+  String get mobileUploadedRecently => 'حال ہی میں اپ لوڈ کیا گیا';
+
+  @override
+  String get mobileRecordedRecently => 'حال ہی میں درج کیا گیا';
+
+  @override
+  String get mobileMeasurementValueIsRequired =>
+      'جسمانی پیمائش کی قدر درکار ہے';
+
+  @override
+  String get mobileEditProfile => 'پروفائل تبدیل کریں';
+
+  @override
+  String get mobileFirstNameIsRequired => 'پہلا نام درکار ہے';
+
+  @override
+  String get mobileLastNameIsRequired => 'خاندانی نام درکار ہے';
+
+  @override
+  String identifierExample(String email, String phone) {
+    return '$email یا $phone';
+  }
+
+  @override
+  String exampleIdentifier(String value) {
+    return 'مثلاً $value';
+  }
+
+  @override
+  String profileAccountReference(String id) {
+    return 'شناخت: $id';
+  }
+
+  @override
+  String get profilePrivateAccount => 'سائن اِن شدہ اکاؤنٹ';
+
+  @override
+  String get sharedPatientScope => 'رضامندی کا دائرہ';
+
+  @override
+  String sharedPatientAge(int years) {
+    return 'عمر $years سال';
+  }
+
+  @override
+  String get recordUnknownDescriptor => 'ریکارڈ کی تفصیلات دستیاب نہیں';
+
+  @override
+  String get recordInsuranceCard => 'انشورنس کارڈ';
+
+  @override
+  String get recordHeartRate => 'دل کی دھڑکن';
+
+  @override
+  String get recordBloodPressure => 'بلڈ پریشر';
+
+  @override
+  String get recordOxygenSaturation => 'آکسیجن کی سطح (SpO2)';
+
+  @override
+  String get recordTemperature => 'جسمانی درجہ حرارت';
+
+  @override
+  String get recordWeight => 'وزن';
+
+  @override
+  String get recordHeight => 'قد';
+
+  @override
+  String get recordBloodGlucose => 'خون میں شکر';
+
+  @override
+  String get referenceHeartRate => 'آرام کی حالت میں معمول کی حد: 60–100 bpm';
+
+  @override
+  String get referenceBloodPressure => 'معمول کی حد: 120 / 80 mmHg سے کم';
+
+  @override
+  String get referenceOxygen => 'معمول کی حد: 95–100%';
+
+  @override
+  String get referenceTemperature => 'معمول کی حد: 36.1–37.2 °C';
+
+  @override
+  String get referenceBloodGlucose =>
+      'معمول کی حد کھانے کے وقت کے مطابق بدلتی ہے';
+
+  @override
+  String get auditActorUser => 'صارف';
+
+  @override
+  String get auditActorService => 'نظام کی سروس';
+
+  @override
+  String get auditActorOrganization => 'ادارہ';
+
+  @override
+  String auditActorWithRole(String name, String role) {
+    return '$name ($role)';
+  }
+
+  @override
+  String get auditOtherResource => 'دیگر ریکارڈ';
+
+  @override
+  String get auditResourceIdentifier => 'مریض کی شناخت';
+
+  @override
+  String get auditResourceContact => 'ہنگامی رابطہ';
+
+  @override
+  String get auditRecordUpdated => 'طبی ریکارڈ تبدیل کیا گیا';
+
+  @override
+  String get auditRecordCreated => 'طبی ریکارڈ درج کیا گیا';
+
+  @override
+  String get auditRecordDeleted => 'طبی ریکارڈ حذف کیا گیا';
+
+  @override
+  String profileFhirReference(String id) {
+    return 'FHIR مریض کی شناخت: $id';
+  }
+
+  @override
+  String get auditActorApiClient => 'API کلائنٹ';
+
+  @override
+  String get conditionStatusActive => 'فعال طبی حالت';
+
+  @override
+  String get passwordStrengthLabel => 'پاس ورڈ کی مضبوطی';
+
+  @override
+  String get passwordRequiredHint => 'پاس ورڈ درکار ہے';
+
+  @override
+  String get passwordMinimumHint => 'پاس ورڈ کم از کم 8 حروف کا ہونا چاہیے';
+
+  @override
+  String get passwordComplexityHint =>
+      'پاس ورڈ میں کم از کم 8 حروف، ایک بڑا حرف، ایک چھوٹا حرف، ایک عدد اور ایک خاص علامت شامل کریں۔';
 }

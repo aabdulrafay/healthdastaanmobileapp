@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:healthdastaan/app/theme/design_tokens.dart';
 import 'package:healthdastaan/core/l10n/error_message.dart';
 import 'package:healthdastaan/core/l10n/l10n.dart';
 import 'package:healthdastaan/core/widgets/app_design_system_components.dart';
@@ -38,7 +39,7 @@ class _DoctorsTabScreenState extends ConsumerState<DoctorsTabScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          tooltip: 'Open Menu',
+          tooltip: context.l10n.openNavigationMenu,
           icon: const Icon(Icons.menu_rounded),
           onPressed: () =>
               HomeShellScreen.scaffoldKey.currentState?.openDrawer(),
@@ -49,19 +50,25 @@ class _DoctorsTabScreenState extends ConsumerState<DoctorsTabScreen> {
             TextButton.icon(
               onPressed: () => context.push('/shared/patients'),
               icon: const Icon(Icons.people_alt_outlined),
-              label: const Text('Shared Patients'),
+              label: Text(context.l10n.mobileSharedPatients),
             ),
         ],
       ),
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            padding: const EdgeInsets.fromLTRB(
+              DesignTokens.space16,
+              DesignTokens.space12,
+              DesignTokens.space16,
+              DesignTokens.space8,
+            ),
             child: TextField(
               controller: _searchController,
-              decoration: const InputDecoration(
-                hintText: 'Search verified doctors by name or specialty...',
-                prefixIcon: Icon(Icons.search_rounded),
+              decoration: InputDecoration(
+                hintText:
+                    context.l10n.mobileSearchVerifiedDoctorsByNameOrSpecialty,
+                prefixIcon: const Icon(Icons.search_rounded),
               ),
               onChanged: (_) => setState(() {}),
             ),
@@ -73,7 +80,7 @@ class _DoctorsTabScreenState extends ConsumerState<DoctorsTabScreen> {
               child: dirAsync.when(
                 loading: () => const ClinicalListShimmer(),
                 error: (err, _) => ListView(
-                  padding: const EdgeInsets.all(20),
+                  padding: const EdgeInsets.all(DesignTokens.space20),
                   children: [
                     AppErrorState(
                       errorMessage: localizedError(context, err),
@@ -92,22 +99,30 @@ class _DoctorsTabScreenState extends ConsumerState<DoctorsTabScreen> {
 
                   if (filtered.isEmpty) {
                     return ListView(
-                      padding: const EdgeInsets.all(20),
-                      children: const [
+                      padding: const EdgeInsets.all(DesignTokens.space20),
+                      children: [
                         AppEmptyState(
-                          title: 'No Verified Doctors Found',
-                          description:
-                              'Approved practitioners will appear here once verified.',
+                          title: context.l10n.mobileNoVerifiedDoctorsFound,
+                          description: context
+                              .l10n
+                              .mobileApprovedPractitionersWillAppearHereOnceVerified,
                           icon: Icons.medical_services_outlined,
+                          actionLabel: q.isEmpty
+                              ? null
+                              : context.l10n.recordClearSearch,
+                          onActionPressed: q.isEmpty
+                              ? null
+                              : () => setState(_searchController.clear),
                         ),
                       ],
                     );
                   }
 
                   return ListView.separated(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(DesignTokens.space16),
                     itemCount: filtered.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 12),
+                    separatorBuilder: (_, _) =>
+                        const SizedBox(height: DesignTokens.space12),
                     itemBuilder: (ctx, idx) {
                       final doc = filtered[idx];
                       return AppCard(
@@ -116,9 +131,11 @@ class _DoctorsTabScreenState extends ConsumerState<DoctorsTabScreen> {
                           children: [
                             Row(
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.verified_user_rounded,
-                                  color: Color(0xFF00875A),
+                                  color: DesignTokens.paletteOf(
+                                    context,
+                                  )['success'],
                                 ),
                                 const SizedBox(width: 10),
                                 Expanded(
@@ -136,7 +153,7 @@ class _DoctorsTabScreenState extends ConsumerState<DoctorsTabScreen> {
                                             ),
                                       ),
                                       Text(
-                                        '${doc.category} • ${doc.registrationNumber ?? 'Verified'}',
+                                        '${doc.category} • ${doc.registrationNumber ?? context.l10n.statusClinicHospitalStatusVerified}',
                                         style: Theme.of(
                                           ctx,
                                         ).textTheme.bodySmall,
@@ -147,20 +164,20 @@ class _DoctorsTabScreenState extends ConsumerState<DoctorsTabScreen> {
                               ],
                             ),
                             if (doc.bio != null && doc.bio!.isNotEmpty) ...[
-                              const SizedBox(height: 8),
+                              const SizedBox(height: DesignTokens.space8),
                               Text(
                                 doc.bio!,
                                 style: Theme.of(ctx).textTheme.bodySmall,
                               ),
                             ],
-                            const SizedBox(height: 12),
+                            const SizedBox(height: DesignTokens.space12),
                             SizedBox(
                               height: 48,
                               width: double.infinity,
                               child: OutlinedButton.icon(
                                 onPressed: () => context.push('/consent/grant'),
                                 icon: const Icon(Icons.shield_outlined),
-                                label: const Text('Grant Consent'),
+                                label: Text(context.l10n.mobileGrantConsent),
                               ),
                             ),
                           ],

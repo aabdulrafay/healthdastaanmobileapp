@@ -169,6 +169,32 @@ abstract final class DesignTokens {
       blurRadius: 32,
     ),
   };
+  static const space0 = 0.0;
+  static const space4 = 4.0;
+  static const space8 = 8.0;
+  static const space12 = 12.0;
+  static const space16 = 16.0;
+  static const space20 = 20.0;
+  static const space24 = 24.0;
+  static const space28 = 28.0;
+  static const space32 = 32.0;
+  static const space40 = 40.0;
+  static const space48 = 48.0;
+  static const space56 = 56.0;
+  static const space64 = 64.0;
+  static const radiusNone = 0.0;
+  static const radiusSmall = 4.0;
+  static const radiusMedium = 8.0;
+  static const radiusLarge = 12.0;
+  static const radiusXLarge = 16.0;
+  static const radiusPill = 9999.0;
+
+  static const bodySize = 16.0;
+  static const captionSize = 12.0;
+
+  static Map<String, Color> paletteOf(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? dark : light;
+
   static const focusWidth = 2.0;
   static const touchTarget = 48.0;
 }

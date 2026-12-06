@@ -2,13 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
+import 'package:healthdastaan/app/theme/design_tokens.dart';
 import 'package:healthdastaan/app/theme/theme_provider.dart';
 import 'package:healthdastaan/core/config/app_config.dart';
 import 'package:healthdastaan/core/l10n/l10n.dart';
+import 'package:healthdastaan/core/utils/display_formats.dart';
 import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 import 'package:healthdastaan/features/auth/application/auth_controller.dart';
 import 'package:healthdastaan/features/auth/domain/auth_state.dart';
+import 'package:healthdastaan/features/auth/presentation/profile_labels.dart';
 import 'package:healthdastaan/features/home/presentation/home_shell_screen.dart';
 
 /// Consolidated Profile Hub displaying clinical account details, CNIC identity credentials,
@@ -20,28 +23,38 @@ class ProfileTabScreen extends ConsumerWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogCtx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Row(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(DesignTokens.radiusXLarge),
+        ),
+        title: Row(
           children: [
-            Icon(Icons.logout_rounded, color: Color(0xFFBA1A1A)),
-            SizedBox(width: 10),
-            Text('Sign Out'),
+            Icon(
+              Icons.logout_rounded,
+              color: DesignTokens.paletteOf(context)['danger'],
+            ),
+            const SizedBox(width: 10),
+            Text(context.l10n.mobileSignOut),
           ],
         ),
-        content: const Text(
-          'Are you sure you want to end your current session? All encrypted tokens will be cleared from this device.',
+        content: Text(
+          context
+              .l10n
+              .mobileAreYouSureYouWantToEndYourCurrentSessionAllEncryptedTokensWillBeClearedFromThisDevice,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogCtx).pop(false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.mobileCancel),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFBA1A1A),
+              backgroundColor: DesignTokens.paletteOf(context)['danger'],
             ),
             onPressed: () => Navigator.of(dialogCtx).pop(true),
-            child: const Text('Sign Out', style: TextStyle(color: Colors.white)),
+            child: Text(
+              context.l10n.mobileSignOut,
+              style: const TextStyle(color: Colors.white),
+            ),
           ),
         ],
       ),
@@ -69,27 +82,35 @@ class ProfileTabScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          tooltip: 'Open Menu',
+          tooltip: context.l10n.openNavigationMenu,
           icon: const Icon(Icons.menu_rounded),
-          onPressed: () => HomeShellScreen.scaffoldKey.currentState?.openDrawer(),
+          onPressed: () =>
+              HomeShellScreen.scaffoldKey.currentState?.openDrawer(),
         ),
         title: Text(l10n.tabProfile),
         actions: [
           IconButton(
-            tooltip: isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode',
+            tooltip: isDark
+                ? context.l10n.switchToLightMode
+                : context.l10n.switchToDarkMode,
             icon: Icon(
               isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
-              color: isDark ? const Color(0xFFABC7FE) : vitality.brandPrimary,
+              color: isDark
+                  ? DesignTokens.paletteOf(context)['info']!
+                  : vitality.brandPrimary,
             ),
             onPressed: () {
               ref.read(themeModeProvider.notifier).toggleTheme();
             },
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: DesignTokens.space8),
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        padding: const EdgeInsets.symmetric(
+          horizontal: DesignTokens.space20,
+          vertical: DesignTokens.space16,
+        ),
         children: [
           // Profile Hero Card
           if (authState is Authenticated) ...[
@@ -105,20 +126,20 @@ class ProfileTabScreen extends ConsumerWidget {
                         initials: authState.user.initials,
                         size: 60,
                       ),
-                      const SizedBox(width: 16),
+                      const SizedBox(width: DesignTokens.space16),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              authState.user.fullName,
+                              profileName(context, authState.user),
                               style: textTheme.titleMedium?.copyWith(
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              authState.user.email ?? authState.user.phoneNumber ?? 'ID: ${authState.user.id}',
+                              profileContact(context, authState.user),
                               style: textTheme.bodySmall?.copyWith(
                                 color: colorScheme.outline,
                               ),
@@ -129,18 +150,18 @@ class ProfileTabScreen extends ConsumerWidget {
                               runSpacing: 4,
                               children: [
                                 if (authState.user.isDualRole) ...[
-                                  const ClinicalStatusChip(
-                                    label: 'PATIENT & DOCTOR',
+                                  ClinicalStatusChip(
+                                    label: context.l10n.drawerDualRole,
                                     type: ClinicalChipType.review,
                                   ),
                                 ] else if (authState.user.isPractitioner) ...[
-                                  const ClinicalStatusChip(
-                                    label: 'HEALTHCARE PRACTITIONER',
+                                  ClinicalStatusChip(
+                                    label: context.l10n.drawerPractitioner,
                                     type: ClinicalChipType.normal,
                                   ),
                                 ] else ...[
-                                  const ClinicalStatusChip(
-                                    label: 'PATIENT',
+                                  ClinicalStatusChip(
+                                    label: context.l10n.drawerPatient,
                                     type: ClinicalChipType.normal,
                                   ),
                                 ],
@@ -159,13 +180,13 @@ class ProfileTabScreen extends ConsumerWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'National ID (CNIC)',
+                          context.l10n.mobileNationalIdCnic,
                           style: textTheme.bodySmall?.copyWith(
                             color: colorScheme.outline,
                           ),
                         ),
                         Text(
-                          authState.user.formattedCnic ?? authState.user.cnic!,
+                          DisplayFormats.cnic(authState.user.cnic!),
                           style: textTheme.bodyMedium?.copyWith(
                             fontWeight: FontWeight.w700,
                             letterSpacing: 0.5,
@@ -185,45 +206,95 @@ class ProfileTabScreen extends ConsumerWidget {
                 children: [
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.person_pin_rounded, color: vitality.brandCyan),
-                    title: const Text('Patient Demographics & CNIC', style: TextStyle(fontWeight: FontWeight.w700)),
-                    subtitle: const Text('Manage full name, blood type, and Pakistani CNIC credentials'),
+                    leading: Icon(
+                      Icons.person_pin_rounded,
+                      color: vitality.brandCyan,
+                    ),
+                    title: Text(
+                      context.l10n.mobilePatientDemographicsCnic,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    subtitle: Text(
+                      context
+                          .l10n
+                          .mobileManageFullNameBloodTypeAndPakistaniCnicCredentials,
+                    ),
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: () => context.push('/phr/profile'),
                   ),
                   const Divider(height: 1),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.shield_outlined, color: vitality.brandEmerald),
-                    title: const Text('Consent & Privacy Governance', style: TextStyle(fontWeight: FontWeight.w700)),
-                    subtitle: const Text('Manage data sharing consents given to doctors and institutions'),
+                    leading: Icon(
+                      Icons.shield_outlined,
+                      color: vitality.brandEmerald,
+                    ),
+                    title: Text(
+                      context.l10n.mobileConsentPrivacyGovernance,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    subtitle: Text(
+                      context
+                          .l10n
+                          .mobileManageDataSharingConsentsGivenToDoctorsAndInstitutions,
+                    ),
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: () => context.push('/consent'),
                   ),
                   const Divider(height: 1),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.history_rounded, color: vitality.brandPrimary),
-                    title: const Text('Access Audit Trail', style: TextStyle(fontWeight: FontWeight.w700)),
-                    subtitle: const Text('Inspect forensic transparency log of who accessed your records'),
+                    leading: Icon(
+                      Icons.history_rounded,
+                      color: vitality.brandPrimary,
+                    ),
+                    title: const Text(
+                      'Access Audit Trail',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    subtitle: Text(
+                      context
+                          .l10n
+                          .mobileInspectForensicTransparencyLogOfWhoAccessedYourRecords,
+                    ),
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: () => context.push('/consent/access-log'),
                   ),
                   const Divider(height: 1),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.contact_emergency_outlined, color: vitality.brandAccent),
-                    title: const Text('Emergency Contacts (ICE)', style: TextStyle(fontWeight: FontWeight.w700)),
-                    subtitle: const Text('Manage emergency contacts included in your FHIR profile'),
+                    leading: Icon(
+                      Icons.contact_emergency_outlined,
+                      color: vitality.brandAccent,
+                    ),
+                    title: const Text(
+                      'Emergency Contacts (ICE)',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    subtitle: Text(
+                      context
+                          .l10n
+                          .mobileManageEmergencyContactsIncludedInYourFhirProfile,
+                    ),
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: () => context.push('/phr/contacts'),
                   ),
                   const Divider(height: 1),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.translate_rounded, color: vitality.brandPrimary),
-                    title: const Text('Language / زبان', style: TextStyle(fontWeight: FontWeight.w700)),
-                    subtitle: Text(ref.watch(localeProvider).languageCode == 'ur' ? 'اردو (RTL)' : 'English (LTR)'),
+                    leading: Icon(
+                      Icons.translate_rounded,
+                      color: vitality.brandPrimary,
+                    ),
+                    title: const Text(
+                      'Language / زبان',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    subtitle: Text(
+                      ref.watch(localeProvider).languageCode == 'ur'
+                          ? 'اردو (RTL)'
+                          : 'English (LTR)',
+                    ),
                     trailing: SegmentedButton<String>(
                       segments: const [
                         ButtonSegment(value: 'en', label: Text('EN')),
@@ -231,7 +302,9 @@ class ProfileTabScreen extends ConsumerWidget {
                       ],
                       selected: {ref.watch(localeProvider).languageCode},
                       onSelectionChanged: (sel) {
-                        ref.read(localeProvider.notifier).locale = Locale(sel.first);
+                        ref.read(localeProvider.notifier).locale = Locale(
+                          sel.first,
+                        );
                       },
                     ),
                   ),
@@ -256,7 +329,7 @@ class ProfileTabScreen extends ConsumerWidget {
                         ),
                         const SizedBox(width: 10),
                         Text(
-                          'Practitioner Clinical Portal',
+                          context.l10n.mobilePractitionerClinicalPortal,
                           style: textTheme.titleSmall?.copyWith(
                             fontWeight: FontWeight.w700,
                           ),
@@ -264,17 +337,19 @@ class ProfileTabScreen extends ConsumerWidget {
                         const Spacer(),
                         Container(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3,
+                            horizontal: DesignTokens.space8,
+                            vertical: DesignTokens.space4,
                           ),
                           decoration: BoxDecoration(
                             color: vitality.brandEmerald.withAlpha(30),
-                            borderRadius: BorderRadius.circular(6),
+                            borderRadius: BorderRadius.circular(
+                              DesignTokens.radiusSmall,
+                            ),
                           ),
                           child: Text(
-                            'Active Privileges',
+                            context.l10n.mobileActivePrivileges,
                             style: TextStyle(
-                              fontSize: 11,
+                              fontSize: DesignTokens.captionSize,
                               fontWeight: FontWeight.w700,
                               color: vitality.brandEmerald,
                             ),
@@ -282,9 +357,11 @@ class ProfileTabScreen extends ConsumerWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: DesignTokens.space8),
                     Text(
-                      'Access longitudinal patient records, electronic prescriptions, and teleconsultation sessions.',
+                      context
+                          .l10n
+                          .mobileAccessLongitudinalPatientRecordsElectronicPrescriptionsAndTeleconsultationSessions,
                       style: textTheme.bodySmall?.copyWith(
                         color: colorScheme.outline,
                       ),
@@ -299,10 +376,12 @@ class ProfileTabScreen extends ConsumerWidget {
                 child: Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.all(10),
+                      padding: const EdgeInsets.all(DesignTokens.space8),
                       decoration: BoxDecoration(
                         color: vitality.brandPrimary.withAlpha(25),
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(
+                          DesignTokens.radiusMedium,
+                        ),
                       ),
                       child: Icon(
                         Icons.medical_services_outlined,
@@ -316,13 +395,17 @@ class ProfileTabScreen extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Are you a Healthcare Provider?',
+                            context
+                                .l10n
+                                .mobileAreYouAHealthcareProviderQuestion,
                             style: textTheme.titleSmall?.copyWith(
                               fontWeight: FontWeight.w700,
                             ),
                           ),
                           Text(
-                            'Link your medical license to unlock Doctor tools on your unified login.',
+                            context
+                                .l10n
+                                .mobileLinkYourMedicalLicenseToUnlockDoctorToolsOnYourUnifiedLogin,
                             style: textTheme.bodySmall?.copyWith(
                               color: colorScheme.outline,
                             ),
@@ -353,20 +436,22 @@ class ProfileTabScreen extends ConsumerWidget {
                       color: colorScheme.outline,
                     ),
                   ),
-                  const SizedBox(width: 16),
+                  const SizedBox(width: DesignTokens.space16),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Guest / Unauthenticated',
+                          context.l10n.mobileGuestUnauthenticated,
                           style: textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w700,
                           ),
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Sign in to sync medical records & telemetry.',
+                          context
+                              .l10n
+                              .mobileSignInToSyncMedicalRecordsTelemetry,
                           style: textTheme.bodySmall?.copyWith(
                             color: colorScheme.outline,
                           ),
@@ -376,17 +461,20 @@ class ProfileTabScreen extends ConsumerWidget {
                   ),
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: DesignTokens.space16,
+                        vertical: DesignTokens.space8,
+                      ),
                       minimumSize: const Size(80, 36),
                     ),
                     onPressed: () => context.push('/auth/login'),
-                    child: const Text('Sign In'),
+                    child: Text(context.l10n.mobileSignIn),
                   ),
                 ],
               ),
             ),
           ],
-          const SizedBox(height: 16),
+          const SizedBox(height: DesignTokens.space16),
 
           // Theme Mode Selector Card
           ClinicalCard(
@@ -394,42 +482,48 @@ class ProfileTabScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Theme Appearance',
-                  style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                  context.l10n.mobileThemeAppearance,
+                  style: textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: DesignTokens.space4),
                 Text(
-                  'Select Clinical Vitality appearance mode',
-                  style: textTheme.bodySmall?.copyWith(color: colorScheme.outline),
+                  context.l10n.mobileSelectClinicalVitalityAppearanceMode,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: colorScheme.outline,
+                  ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: DesignTokens.space12),
                 SegmentedButton<ThemeMode>(
-                  segments: const [
+                  segments: [
                     ButtonSegment(
                       value: ThemeMode.light,
-                      label: Text('Light'),
-                      icon: Icon(Icons.light_mode_outlined, size: 18),
+                      label: Text(context.l10n.mobileLight),
+                      icon: const Icon(Icons.light_mode_outlined, size: 18),
                     ),
                     ButtonSegment(
                       value: ThemeMode.dark,
-                      label: Text('Dark'),
-                      icon: Icon(Icons.dark_mode_outlined, size: 18),
+                      label: Text(context.l10n.mobileDark),
+                      icon: const Icon(Icons.dark_mode_outlined, size: 18),
                     ),
                     ButtonSegment(
                       value: ThemeMode.system,
-                      label: Text('System'),
-                      icon: Icon(Icons.auto_mode_rounded, size: 18),
+                      label: Text(context.l10n.mobileSystem),
+                      icon: const Icon(Icons.auto_mode_rounded, size: 18),
                     ),
                   ],
                   selected: {themeMode},
                   onSelectionChanged: (selectedSet) {
-                    ref.read(themeModeProvider.notifier).setTheme(selectedSet.first);
+                    ref
+                        .read(themeModeProvider.notifier)
+                        .setTheme(selectedSet.first);
                   },
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: DesignTokens.space16),
 
           // System Status & Gateway Telemetry
           ClinicalCard(
@@ -438,12 +532,18 @@ class ProfileTabScreen extends ConsumerWidget {
             child: Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.all(10),
+                  padding: const EdgeInsets.all(DesignTokens.space8),
                   decoration: BoxDecoration(
                     color: colorScheme.surfaceContainer,
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(
+                      DesignTokens.radiusMedium,
+                    ),
                   ),
-                  child: Icon(Icons.monitor_heart_outlined, color: vitality.brandCyan, size: 24),
+                  child: Icon(
+                    Icons.monitor_heart_outlined,
+                    color: vitality.brandCyan,
+                    size: 24,
+                  ),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -452,11 +552,15 @@ class ProfileTabScreen extends ConsumerWidget {
                     children: [
                       Text(
                         l10n.systemStatusTitle,
-                        style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                        style: textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                       Text(
                         '${config.environment.displayName} • ${config.apiBaseUrl}',
-                        style: textTheme.bodySmall?.copyWith(color: colorScheme.outline),
+                        style: textTheme.bodySmall?.copyWith(
+                          color: colorScheme.outline,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -470,17 +574,19 @@ class ProfileTabScreen extends ConsumerWidget {
 
           // Logout Button if Authenticated
           if (authState is Authenticated) ...[
-            const SizedBox(height: 24),
+            const SizedBox(height: DesignTokens.space24),
             OutlinedButton.icon(
               style: OutlinedButton.styleFrom(
                 foregroundColor: colorScheme.error,
                 side: BorderSide(color: colorScheme.error.withAlpha(128)),
-                padding: const EdgeInsets.symmetric(vertical: 14),
+                padding: const EdgeInsets.symmetric(
+                  vertical: DesignTokens.space12,
+                ),
               ),
               icon: const Icon(Icons.logout_rounded),
-              label: const Text(
-                'End Clinical Session (Sign Out)',
-                style: TextStyle(fontWeight: FontWeight.w700),
+              label: Text(
+                context.l10n.mobileEndClinicalSessionSignOut,
+                style: const TextStyle(fontWeight: FontWeight.w700),
               ),
               onPressed: () => _confirmLogout(context, ref),
             ),

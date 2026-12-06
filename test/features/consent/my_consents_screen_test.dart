@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
+import 'package:healthdastaan/core/l10n/l10n.dart';
+import 'package:healthdastaan/core/widgets/app_status_chip.dart';
 import 'package:healthdastaan/features/auth/application/auth_controller.dart';
 import 'package:healthdastaan/features/auth/domain/auth_state.dart';
 import 'package:healthdastaan/features/auth/domain/user_entity.dart';
@@ -18,13 +20,13 @@ class MockConsentRepository extends Mock implements ConsentRepository {}
 class FakeAuthController extends AuthController {
   @override
   AuthState build() => const Authenticated(
-        UserEntity(
-          id: 'u-1',
-          email: 'patient@example.com',
-          givenName: 'Faiza',
-          familyName: 'Rehman',
-        ),
-      );
+    UserEntity(
+      id: 'u-1',
+      email: 'patient@example.com',
+      givenName: 'Faiza',
+      familyName: 'Rehman',
+    ),
+  );
 }
 
 void main() {
@@ -32,14 +34,16 @@ void main() {
 
   setUp(() {
     mockConsentRepository = MockConsentRepository();
-    when(() => mockConsentRepository.getMyConsents(
-          status: any(named: 'status'),
-          granteeType: any(named: 'granteeType'),
-          dataType: any(named: 'dataType'),
-          purpose: any(named: 'purpose'),
-          page: any(named: 'page'),
-          limit: any(named: 'limit'),
-        )).thenAnswer(
+    when(
+      () => mockConsentRepository.getMyConsents(
+        status: any(named: 'status'),
+        granteeType: any(named: 'granteeType'),
+        dataType: any(named: 'dataType'),
+        purpose: any(named: 'purpose'),
+        page: any(named: 'page'),
+        limit: any(named: 'limit'),
+      ),
+    ).thenAnswer(
       (_) async => const ConsentPaginatedList<ConsentModel>(
         items: [
           ConsentModel(
@@ -77,17 +81,27 @@ void main() {
       ],
       child: MaterialApp.router(
         theme: AppTheme.lightTheme(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         routerConfig: router,
       ),
     );
   }
 
-  testWidgets('renders MyConsentsScreen with active consents list and FAB', (tester) async {
+  testWidgets('renders MyConsentsScreen with active consents list and FAB', (
+    tester,
+  ) async {
     await tester.pumpWidget(createWidgetUnderTest());
     await tester.pumpAndSettle();
 
     expect(find.text('Consent & Privacy Governance'), findsOneWidget);
-    expect(find.text('ACTIVE'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(AppStatusChip),
+        matching: find.text('Active'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Grant New Access'), findsOneWidget);
   });
 }

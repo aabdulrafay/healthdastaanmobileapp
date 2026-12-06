@@ -1,4 +1,4 @@
-> Status: Current | Last updated: 2026-12-06
+> Status: Current | Last updated: 2026-12-07
 
 # Mobile architecture
 
@@ -59,3 +59,11 @@ Startup checks session and onboarding status during the branded splash, which ru
 ## Practitioner application and record forms
 
 Backend development at `50f4488` documents application access on practitioner OTP and pending or rejected login responses. The awaiting-approval route uses the separate, restricted client in [Security decisions](SECURITY_DECISIONS.md) to read status and manage evidence. The PHR client uses picked clinical documents, allergy category, type and criticality, and LOINC/UCUM vital presets.
+
+## U2 presentation conventions
+
+Shared widgets consume design tokens and expose live semantics for loading and errors. Use the localized catalogue for remote errors and status labels. Presentation-only formatting masks CNICs before rendering and formats selected timestamps for Pakistan workflows. Keep these display values out of request bodies. Local mental health questionnaires have no persistence, and the UI labels this limitation.
+
+Consent scope, purpose and grantee labels are resolved in the presentation layer. The shared confirmation dialog keeps input in memory through a failed mutation attempt and routes its error through the localized error mapper. These changes preserve existing endpoint paths and request fields.
+
+U2 keeps authentication examples, profile fallbacks, known clinical-code labels and audit vocabulary in the presentation layer. Record labels preserve server-provided descriptions for unrecognized observations. The request models continue to carry their existing codes, values and units.

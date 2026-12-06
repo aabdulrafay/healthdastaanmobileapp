@@ -266,15 +266,21 @@ class AuthValidator {
   }
 
   /// Comprehensive password field validator returning exact backend requirement message.
-  static String? validatePasswordField(String? value) {
+  static String? validatePasswordField(
+    String? value, {
+    String requiredMessage = 'Password is required',
+    String minimumMessage = 'Password must be at least 8 characters long',
+    String complexityMessage =
+        'Password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, one number, and one special character',
+  }) {
     if (value == null || value.isEmpty) {
-      return 'Password is required';
+      return requiredMessage;
     }
     if (value.length < 8) {
-      return 'Password must be at least 8 characters long';
+      return minimumMessage;
     }
     if (!validatePassword(value).isValid) {
-      return 'Password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, one number, and one special character';
+      return complexityMessage;
     }
     return null;
   }

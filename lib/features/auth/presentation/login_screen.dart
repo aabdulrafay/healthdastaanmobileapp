@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
+import 'package:healthdastaan/app/theme/design_tokens.dart';
 import 'package:healthdastaan/app/theme/theme_provider.dart';
 import 'package:healthdastaan/core/constants/app_assets.dart';
 import 'package:healthdastaan/core/error/app_exception.dart';
@@ -48,34 +49,38 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       barrierDismissible: false,
       builder: (ctx) {
         return AlertDialog(
-          icon: const Icon(
+          icon: Icon(
             Icons.block_rounded,
-            color: Color(0xFFBA1A1A),
+            color: DesignTokens.paletteOf(context)['danger'],
             size: 36,
           ),
-          title: const Text('Account Restricted'),
+          title: Text(context.l10n.mobileAccountRestricted),
           content: Text(
             message.isNotEmpty
                 ? message
-                : 'Your account has been restricted by an administrator.',
+                : context
+                      .l10n
+                      .mobileYourAccountHasBeenRestrictedByAnAdministrator,
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('Dismiss'),
+              child: Text(context.l10n.mobileDismiss),
             ),
             ElevatedButton(
               onPressed: () {
                 Navigator.of(ctx).pop();
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
+                  SnackBar(
                     content: Text(
-                      'Please contact support at support@healthdastaan.com',
+                      context
+                          .l10n
+                          .mobilePleaseContactSupportAtSupportHealthdastaanCom,
                     ),
                   ),
                 );
               },
-              child: const Text('Contact Support'),
+              child: Text(context.l10n.mobileContactSupport),
             ),
           ],
         );
@@ -92,19 +97,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       barrierDismissible: false,
       builder: (ctx) {
         return AlertDialog(
-          icon: const Icon(
+          icon: Icon(
             Icons.language_rounded,
-            color: Color(0xFF0B3C78),
+            color: DesignTokens.paletteOf(context)['info'],
             size: 36,
           ),
-          title: const Text('Web Portal Access Required'),
+          title: Text(context.l10n.mobileWebPortalAccessRequired),
           content: Text(
             '$roleLabel accounts access HealthDastaan via the dedicated Web Portal. Please sign in or request access at $portalUrl',
           ),
           actions: [
             ElevatedButton(
               onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('Understood'),
+              child: Text(context.l10n.mobileUnderstood),
             ),
           ],
         );
@@ -139,7 +144,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
         if (!user.isMobileAllowed) {
           final isAdmin = user.isAdmin;
-          final roleLabel = isAdmin ? 'System Administrator' : 'Web Portal';
+          final roleLabel = isAdmin
+              ? context.l10n.mobileSystemAdministrator
+              : context.l10n.mobileWebPortal;
           final portalUrl = isAdmin
               ? 'admin.healthdastaan.com'
               : 'healthdastaan.com';
@@ -155,14 +162,22 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         }
 
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            backgroundColor: Color(0xFF00875A),
+          SnackBar(
+            backgroundColor: DesignTokens.paletteOf(context)['success'],
             behavior: SnackBarBehavior.floating,
             content: Row(
               children: [
-                Icon(Icons.check_circle_rounded, color: Colors.white, size: 20),
-                SizedBox(width: 10),
-                Text('Authentication verified. Welcome to HealthDastaan!'),
+                const Icon(
+                  Icons.check_circle_rounded,
+                  color: Colors.white,
+                  size: 20,
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  context
+                      .l10n
+                      .mobileAuthenticationVerifiedWelcomeToHealthdastaan,
+                ),
               ],
             ),
           ),
@@ -193,7 +208,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             SnackBar(
               content: Text(localizedError(context, e)),
               action: SnackBarAction(
-                label: 'Verify OTP',
+                label: context.l10n.mobileVerifyOtp,
                 onPressed: () => context.push(
                   Uri(
                     path: '/auth/verify-otp',
@@ -266,7 +281,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         title: Text(l10n.appTitle),
         actions: [
           IconButton(
-            tooltip: isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode',
+            tooltip: isDark
+                ? context.l10n.switchToLightMode
+                : context.l10n.switchToDarkMode,
             icon: Icon(
               isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
             ),
@@ -274,12 +291,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               ref.read(themeModeProvider.notifier).toggleTheme();
             },
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: DesignTokens.space8),
         ],
       ),
       body: Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+          padding: const EdgeInsets.symmetric(
+            horizontal: DesignTokens.space24,
+            vertical: DesignTokens.space20,
+          ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 440),
             child: Form(
@@ -295,14 +315,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               ? ClinicalTelemetryState.attention
                               : ClinicalTelemetryState.cleared)
                         : ClinicalTelemetryState.monitoring,
-                    padding: const EdgeInsets.all(24),
+                    padding: const EdgeInsets.all(DesignTokens.space24),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         // Brand Logo
                         Center(
                           child: Padding(
-                            padding: const EdgeInsets.only(bottom: 8),
+                            padding: const EdgeInsets.only(
+                              bottom: DesignTokens.space8,
+                            ),
                             child: AppAssets.logoWidget(
                               isDark: isDark,
                               height: 56,
@@ -311,7 +333,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                         const SizedBox(height: 18),
                         Text(
-                          'Clinical Authentication',
+                          context.l10n.mobileClinicalAuthentication,
                           style: textTheme.headlineSmall?.copyWith(
                             fontWeight: FontWeight.w700,
                           ),
@@ -319,23 +341,27 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          'Secure access for Patients and Healthcare Practitioners.',
+                          context
+                              .l10n
+                              .mobileSecureAccessForPatientsAndHealthcarePractitioners,
                           style: textTheme.bodyMedium?.copyWith(
                             color: colorScheme.outline,
                           ),
                           textAlign: TextAlign.center,
                         ),
-                        const SizedBox(height: 20),
+                        const SizedBox(height: DesignTokens.space20),
 
                         // Error / Status Alert Banner
                         if (bannerMessage != null) ...[
                           Container(
-                            padding: const EdgeInsets.all(12),
+                            padding: const EdgeInsets.all(DesignTokens.space12),
                             decoration: BoxDecoration(
                               color: isErrorBanner
                                   ? colorScheme.errorContainer.withAlpha(180)
                                   : vitality.statusClearedBg,
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(
+                                DesignTokens.radiusMedium,
+                              ),
                               border: Border.all(
                                 color: isErrorBanner
                                     ? colorScheme.error.withAlpha(100)
@@ -374,27 +400,37 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         // Warning for failed attempts
                         if (_failedAttempts >= 3) ...[
                           Container(
-                            padding: const EdgeInsets.all(10),
+                            padding: const EdgeInsets.all(DesignTokens.space8),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFBA1A1A).withAlpha(25),
-                              borderRadius: BorderRadius.circular(8),
+                              color: DesignTokens.paletteOf(
+                                context,
+                              )['danger']!.withAlpha(25),
+                              borderRadius: BorderRadius.circular(
+                                DesignTokens.radiusMedium,
+                              ),
                               border: Border.all(
-                                color: const Color(0xFFBA1A1A).withAlpha(75),
+                                color: DesignTokens.paletteOf(
+                                  context,
+                                )['danger']!.withAlpha(75),
                               ),
                             ),
                             child: Row(
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.warning_amber_rounded,
                                   size: 18,
-                                  color: Color(0xFFBA1A1A),
+                                  color: DesignTokens.paletteOf(
+                                    context,
+                                  )['danger'],
                                 ),
-                                const SizedBox(width: 8),
+                                const SizedBox(width: DesignTokens.space8),
                                 Expanded(
                                   child: Text(
                                     'Security Warning: $_failedAttempts failed attempt(s). Account locks after 5 failed attempts.',
                                     style: textTheme.labelSmall?.copyWith(
-                                      color: const Color(0xFFBA1A1A),
+                                      color: DesignTokens.paletteOf(
+                                        context,
+                                      )['danger'],
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
@@ -402,7 +438,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               ],
                             ),
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: DesignTokens.space16),
                         ],
 
                         // Identifier Field (Email or Phone)
@@ -418,8 +454,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           ],
                           onChanged: (_) => setState(() {}),
                           decoration: InputDecoration(
-                            labelText: 'Email, phone or CNIC',
-                            hintText: 'user@example.com or +923001234567',
+                            labelText: context.l10n.mobileEmailPhoneOrCnic,
+                            hintText: context.l10n.identifierExample(
+                              '\u2066user@example.com\u2069',
+                              '\u2066+923001234567\u2069',
+                            ),
                             prefixIcon: Icon(
                               _isPhoneIdentifier
                                   ? Icons.phone_android_rounded
@@ -441,16 +480,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           ),
                           validator: (value) {
                             if (value == null || value.trim().isEmpty) {
-                              return 'Please enter your email or phone number';
+                              return context.l10n.requiredIdentifier;
                             }
                             final trimmed = value.trim();
                             if (!AuthValidator.isValidIdentifier(trimmed)) {
-                              return 'Enter a valid email, phone number or CNIC';
+                              return context.l10n.invalidIdentifier;
                             }
                             return null;
                           },
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: DesignTokens.space16),
 
                         // Password Field
                         AppTextField(
@@ -458,7 +497,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           password: true,
                           autofillHints: const [AutofillHints.password],
                           decoration: InputDecoration(
-                            labelText: 'Password',
+                            labelText: context.l10n.mobilePassword,
                             prefixIcon: Icon(
                               Icons.key_outlined,
                               color: vitality.brandCyan,
@@ -466,19 +505,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           ),
                           validator: (value) {
                             if (value == null || value.isEmpty) {
-                              return 'Please enter your password';
+                              return context.l10n.enterPassword;
                             }
                             if (value.length < 8) {
-                              return 'Password must be at least 8 characters';
+                              return context
+                                  .l10n
+                                  .mobilePasswordMustBeAtLeast8Characters;
                             }
                             return null;
                           },
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: DesignTokens.space8),
 
                         // Forgot password button
                         Align(
-                          alignment: Alignment.centerRight,
+                          alignment: AlignmentDirectional.centerEnd,
                           child: TextButton(
                             onPressed: () async {
                               final raw = _identifierController.text.trim();
@@ -492,7 +533,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               );
                             },
                             child: Text(
-                              'Forgot Password?',
+                              context.l10n.mobileForgotPasswordQuestion,
                               style: TextStyle(
                                 color: vitality.brandCyan,
                                 fontWeight: FontWeight.w600,
@@ -500,7 +541,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             ),
                           ),
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: DesignTokens.space8),
 
                         // Lockout info note
                         Row(
@@ -513,7 +554,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             const SizedBox(width: 6),
                             Expanded(
                               child: Text(
-                                '5 consecutive failed attempts lock account for 15 minutes.',
+                                context
+                                    .l10n
+                                    .mobile5ConsecutiveFailedAttemptsLockAccountFor15Minutes,
                                 style: textTheme.labelSmall?.copyWith(
                                   color: colorScheme.outline,
                                   fontWeight: FontWeight.w400,
@@ -522,17 +565,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 20),
+                        const SizedBox(height: DesignTokens.space20),
 
                         AppPrimaryButton(
                           onPressed: isLoading ? null : _handleLogin,
                           isLoading: isLoading,
-                          label: 'Sign In',
+                          label: context.l10n.mobileSignIn,
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: DesignTokens.space20),
 
                   // Navigation Links: Patient & Doctor Registration
                   Wrap(
@@ -548,7 +591,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       TextButton(
                         onPressed: () => context.push('/auth/register'),
                         child: Text(
-                          'Register as Patient',
+                          context.l10n.mobileRegisterAsPatient,
                           style: TextStyle(
                             color: vitality.brandCyan,
                             fontWeight: FontWeight.w700,
@@ -563,7 +606,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         onPressed: () =>
                             context.push('/auth/register-practitioner'),
                         child: Text(
-                          'Register as Doctor',
+                          context.l10n.mobileRegisterAsDoctor,
                           style: TextStyle(
                             color: vitality.brandPrimary,
                             fontWeight: FontWeight.w700,

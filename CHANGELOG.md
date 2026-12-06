@@ -1,8 +1,19 @@
-> Status: Current | Last updated: 2026-12-06
+> Status: Current | Last updated: 2026-12-07
 
 # Mobile changelog
 
+## 2026-12-07
+
+- Completed the remaining auth, profile, record, shared-patient and audit label mappings. Recorded device accessibility checks for S2-6 and U4.
+
+- Continued the U2 pass across auth, PHR, consent, status and profile with paired Urdu and English copy, shared form fields and catalogue statuses.
+- Added retryable consent confirmations with required reasons, localized consent dates and additional RTL widget coverage.
+
 ## 2026-12-06
+
+- Applied shared spacing and radius tokens, accessible retry and loading states, and catalogue consent statuses.
+- Localized onboarding, mental health screening and audit copy, and added light and dark component goldens.
+- Masked displayed identifiers and removed sample health figures from overview cards.
 
 - Wired restricted practitioner application sessions and evidence upload.
 - Added shared theme tokens, bundled fonts and localized API error messages.

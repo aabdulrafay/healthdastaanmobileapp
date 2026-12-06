@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:healthdastaan/app/theme/design_tokens.dart';
+import 'package:healthdastaan/core/l10n/error_message.dart';
 import 'package:healthdastaan/core/l10n/l10n.dart';
 
 class AppTextField extends StatefulWidget {
   const AppTextField({
-    required this.decoration,
+    this.decoration = const InputDecoration(),
     super.key,
     this.controller,
     this.validator,
@@ -218,45 +219,90 @@ Future<String?> showAppConfirmDialog(
   required String consequence,
   required String action,
   bool requiresReason = false,
+  Future<void> Function(String reason)? onConfirmed,
 }) async {
   final form = GlobalKey<FormState>();
   var reason = '';
+  var busy = false;
+  String? failure;
   return showDialog<String>(
     context: context,
-    builder: (context) => AlertDialog(
-      title: Text(title),
-      content: Form(
-        key: form,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(consequence),
-            if (requiresReason)
-              AppTextField(
-                decoration: InputDecoration(
-                  labelText: context.l10n.confirmReason,
+    barrierDismissible: onConfirmed == null,
+    builder: (context) => StatefulBuilder(
+      builder: (context, setDialogState) => AlertDialog(
+        scrollable: true,
+        title: Text(title),
+        content: Form(
+          key: form,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(consequence),
+              if (requiresReason) ...[
+                const SizedBox(height: DesignTokens.space12),
+                AppTextField(
+                  decoration: InputDecoration(
+                    labelText: context.l10n.confirmReason,
+                  ),
+                  enabled: !busy,
+                  onChanged: (value) => reason = value.trim(),
+                  validator: (value) => value?.trim().isNotEmpty == true
+                      ? null
+                      : context.l10n.errorRejectionReasonRequired,
                 ),
-                onChanged: (value) => reason = value.trim(),
-                validator: (value) => value?.trim().isNotEmpty == true
-                    ? null
-                    : context.l10n.errorRejectionReasonRequired,
-              ),
-          ],
+              ],
+              if (failure case final message?)
+                Semantics(liveRegion: true, child: Text(message)),
+              if (busy)
+                LinearProgressIndicator(
+                  semanticsLabel: context.l10n.loadingContent,
+                ),
+            ],
+          ),
         ),
+        actions: [
+          TextButton(
+            autofocus: true,
+            onPressed: busy ? null : () => Navigator.pop(context),
+            child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: DesignTokens.paletteOf(
+                context,
+              )['destructive-fill'],
+              foregroundColor: DesignTokens.paletteOf(
+                context,
+              )['destructive-foreground'],
+            ),
+            onPressed: busy
+                ? null
+                : () async {
+                    if (!form.currentState!.validate()) return;
+                    if (onConfirmed == null) {
+                      Navigator.pop(context, reason);
+                      return;
+                    }
+                    setDialogState(() {
+                      busy = true;
+                      failure = null;
+                    });
+                    try {
+                      await onConfirmed(reason);
+                      if (context.mounted) Navigator.pop(context, reason);
+                    } on Object catch (error) {
+                      if (context.mounted) {
+                        setDialogState(() {
+                          busy = false;
+                          failure = localizedError(context, error);
+                        });
+                      }
+                    }
+                  },
+            child: Text(action),
+          ),
+        ],
       ),
-      actions: [
-        TextButton(
-          autofocus: true,
-          onPressed: () => Navigator.pop(context),
-          child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
-        ),
-        FilledButton(
-          onPressed: () {
-            if (form.currentState!.validate()) Navigator.pop(context, reason);
-          },
-          child: Text(action),
-        ),
-      ],
     ),
   );
 }

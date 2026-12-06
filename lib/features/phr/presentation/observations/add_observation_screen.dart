@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
+import 'package:healthdastaan/app/theme/design_tokens.dart';
 import 'package:healthdastaan/core/error/app_exception.dart';
 import 'package:healthdastaan/core/l10n/error_message.dart';
+import 'package:healthdastaan/core/l10n/l10n.dart';
+import 'package:healthdastaan/core/widgets/app_form_components.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 import 'package:healthdastaan/features/phr/application/observations_controller.dart';
 
@@ -33,8 +36,7 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
       'category': 'vital_signs',
       'unit': 'bpm',
       'unitCode': '/min',
-      'hint': 'e.g. 72',
-      'referenceRange': 'Normal Resting: 60 - 100 bpm',
+      'example': '72',
     },
     'blood_pressure': {
       'code': '85354-9',
@@ -42,8 +44,6 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
       'category': 'vital_signs',
       'unit': 'mmHg',
       'unitCode': 'mm[Hg]',
-      'hint': 'Systolic / Diastolic',
-      'referenceRange': 'Normal Range: <120 / <80 mmHg',
     },
     'spo2': {
       'code': '59408-5',
@@ -51,8 +51,7 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
       'category': 'vital_signs',
       'unit': '%',
       'unitCode': '%',
-      'hint': 'e.g. 98',
-      'referenceRange': 'Normal Range: 95% - 100%',
+      'example': '98',
     },
     'body_temp': {
       'code': '8310-5',
@@ -60,8 +59,7 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
       'category': 'vital_signs',
       'unit': '°C',
       'unitCode': 'Cel',
-      'hint': 'e.g. 37.0',
-      'referenceRange': 'Normal Range: 36.1°C - 37.2°C',
+      'example': '37.0',
     },
     'weight': {
       'code': '29463-7',
@@ -69,8 +67,7 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
       'category': 'vital_signs',
       'unit': 'kg',
       'unitCode': 'kg',
-      'hint': 'e.g. 70',
-      'referenceRange': '',
+      'example': '70',
     },
     'height': {
       'code': '8302-2',
@@ -78,8 +75,7 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
       'category': 'vital_signs',
       'unit': 'cm',
       'unitCode': 'cm',
-      'hint': 'e.g. 170',
-      'referenceRange': '',
+      'example': '170',
     },
     'blood_glucose': {
       'code': '2339-0',
@@ -87,8 +83,7 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
       'category': 'laboratory',
       'unit': 'mg/dL',
       'unitCode': 'mg/dL',
-      'hint': 'e.g. 95',
-      'referenceRange': 'Reference varies with meal timing',
+      'example': '95',
     },
   };
 
@@ -162,10 +157,12 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            backgroundColor: Color(0xFF00875A),
+          SnackBar(
+            backgroundColor: DesignTokens.paletteOf(context)['success'],
             behavior: SnackBarBehavior.floating,
-            content: Text('Vital sign reading recorded successfully!'),
+            content: Text(
+              context.l10n.mobileVitalSignReadingRecordedSuccessfully,
+            ),
           ),
         );
         context.pop();
@@ -181,6 +178,15 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final reference = switch (_selectedVitalType) {
+      'heart_rate' => l10n.referenceHeartRate,
+      'blood_pressure' => l10n.referenceBloodPressure,
+      'spo2' => l10n.referenceOxygen,
+      'body_temp' => l10n.referenceTemperature,
+      'blood_glucose' => l10n.referenceBloodGlucose,
+      _ => null,
+    };
     final vitality = context.vitality;
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
@@ -191,7 +197,7 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
         title: const Text('Log Vital Sign'),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(DesignTokens.space20),
         child: Form(
           key: _formKey,
           child: Column(
@@ -199,17 +205,17 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
             children: [
               ClinicalCard(
                 telemetryState: ClinicalTelemetryState.monitoring,
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.all(DesignTokens.space20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Select Vital Sign Type',
+                      context.l10n.mobileSelectVitalSignType,
                       style: textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: DesignTokens.space12),
                     DropdownButtonFormField<String>(
                       isExpanded: true,
                       initialValue: _selectedVitalType,
@@ -219,34 +225,34 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
                           color: vitality.brandCyan,
                         ),
                       ),
-                      items: const [
+                      items: [
                         DropdownMenuItem(
                           value: 'heart_rate',
-                          child: Text('Heart Rate (bpm)'),
+                          child: Text(context.l10n.mobileHeartRateBpm),
                         ),
                         DropdownMenuItem(
                           value: 'blood_pressure',
-                          child: Text('Blood Pressure (mmHg)'),
+                          child: Text(context.l10n.mobileBloodPressureMmhg),
                         ),
                         DropdownMenuItem(
                           value: 'spo2',
-                          child: Text('Oxygen Saturation SpO2 (%)'),
+                          child: Text(context.l10n.mobileOxygenSaturationSpo2),
                         ),
                         DropdownMenuItem(
                           value: 'body_temp',
-                          child: Text('Body Temperature (°C)'),
+                          child: Text(context.l10n.mobileBodyTemperatureC),
                         ),
                         DropdownMenuItem(
                           value: 'blood_glucose',
-                          child: Text('Blood Glucose (mg/dL)'),
+                          child: Text(context.l10n.mobileBloodGlucoseMgDl),
                         ),
                         DropdownMenuItem(
                           value: 'weight',
-                          child: Text('Weight (kg)'),
+                          child: Text(context.l10n.mobileWeightKg),
                         ),
                         DropdownMenuItem(
                           value: 'height',
-                          child: Text('Height (cm)'),
+                          child: Text(context.l10n.mobileHeightCm),
                         ),
                       ],
                       onChanged: (val) {
@@ -258,14 +264,16 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: DesignTokens.space16),
 
               if (_errorMessage != null) ...[
                 Container(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(DesignTokens.space12),
                   decoration: BoxDecoration(
                     color: colorScheme.errorContainer.withValues(alpha: 0.7),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(
+                      DesignTokens.radiusMedium,
+                    ),
                   ),
                   child: Text(
                     _errorMessage!,
@@ -274,7 +282,7 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: DesignTokens.space16),
               ],
 
               ClinicalCard(
@@ -285,7 +293,7 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'Measurement Input',
+                          context.l10n.mobileMeasurementInput,
                           style: textTheme.titleSmall?.copyWith(
                             fontWeight: FontWeight.w700,
                           ),
@@ -297,28 +305,28 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
                       ],
                     ),
                     const SizedBox(height: 6),
-                    if (spec['referenceRange']!.isNotEmpty)
+                    if (reference != null)
                       Text(
-                        spec['referenceRange']!,
+                        reference,
                         style: textTheme.bodySmall?.copyWith(
                           color: vitality.brandCyan,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: DesignTokens.space16),
 
                     if (_selectedVitalType == 'blood_pressure') ...[
                       Row(
                         children: [
                           Expanded(
-                            child: TextFormField(
+                            child: AppTextField(
                               controller: _systolicController,
                               keyboardType:
                                   const TextInputType.numberWithOptions(
                                     decimal: true,
                                   ),
-                              decoration: const InputDecoration(
-                                labelText: 'Systolic *',
+                              decoration: InputDecoration(
+                                labelText: context.l10n.mobileSystolicRequired,
                                 hintText: '120',
                                 suffixText: 'mmHg',
                               ),
@@ -334,16 +342,16 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
                               },
                             ),
                           ),
-                          const SizedBox(width: 12),
+                          const SizedBox(width: DesignTokens.space12),
                           Expanded(
-                            child: TextFormField(
+                            child: AppTextField(
                               controller: _diastolicController,
                               keyboardType:
                                   const TextInputType.numberWithOptions(
                                     decimal: true,
                                   ),
-                              decoration: const InputDecoration(
-                                labelText: 'Diastolic *',
+                              decoration: InputDecoration(
+                                labelText: context.l10n.mobileDiastolicRequired,
                                 hintText: '80',
                                 suffixText: 'mmHg',
                               ),
@@ -362,23 +370,33 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
                         ],
                       ),
                     ] else ...[
-                      TextFormField(
+                      AppTextField(
                         controller: _valueNumericController,
                         keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
                         ),
                         decoration: InputDecoration(
-                          labelText: 'Measurement Value *',
-                          hintText: spec['hint'],
+                          labelText:
+                              context.l10n.mobileMeasurementValueRequired,
+                          hintText: switch (spec['example']) {
+                            final String example => l10n.exampleIdentifier(
+                              example,
+                            ),
+                            _ => null,
+                          },
                           suffixText: spec['unit'],
                           prefixIcon: const Icon(Icons.speed_rounded),
                         ),
                         validator: (v) {
                           if (v == null || v.trim().isEmpty) {
-                            return 'Measurement value is required';
+                            return context
+                                .l10n
+                                .mobileMeasurementValueIsRequired;
                           }
                           final n = double.tryParse(v.trim());
-                          if (n == null) return 'Enter a valid numeric value';
+                          if (n == null) {
+                            return context.l10n.invalidNumericValue;
+                          }
                           return null;
                         },
                       ),
@@ -386,7 +404,7 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: DesignTokens.space24),
               ElevatedButton.icon(
                 onPressed: _isLoading ? null : _handleSave,
                 icon: const Icon(Icons.save_rounded),
@@ -399,9 +417,9 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
                           color: Colors.white,
                         ),
                       )
-                    : const Text(
-                        'Save Vital Reading',
-                        style: TextStyle(fontWeight: FontWeight.w700),
+                    : Text(
+                        context.l10n.mobileSaveVitalReading,
+                        style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
               ),
             ],

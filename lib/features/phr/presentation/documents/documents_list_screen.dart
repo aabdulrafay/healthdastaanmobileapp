@@ -2,12 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
+import 'package:healthdastaan/app/theme/design_tokens.dart';
 import 'package:healthdastaan/core/l10n/error_message.dart';
+import 'package:healthdastaan/core/l10n/l10n.dart';
+import 'package:healthdastaan/core/l10n/record_labels.dart';
+import 'package:healthdastaan/core/utils/display_formats.dart';
 import 'package:healthdastaan/core/widgets/app_design_system_components.dart';
 import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 import 'package:healthdastaan/features/phr/application/documents_controller.dart';
-import 'package:intl/intl.dart';
 
 /// Screen displaying list of uploaded clinical document references (lab reports, discharge summaries, etc.).
 class DocumentsListScreen extends ConsumerWidget {
@@ -22,14 +25,14 @@ class DocumentsListScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Medical Documents & Reports'),
+        title: Text(context.l10n.mobileMedicalDocumentsReports),
         actions: [
           IconButton(
             tooltip: 'Upload Document',
             icon: const Icon(Icons.cloud_upload_outlined),
             onPressed: () => context.push('/phr/documents/upload'),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: DesignTokens.space8),
         ],
       ),
       body: RefreshIndicator(
@@ -38,7 +41,7 @@ class DocumentsListScreen extends ConsumerWidget {
         child: documentsAsync.when(
           loading: () => const ClinicalListShimmer(),
           error: (err, _) => ListView(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(DesignTokens.space20),
             children: [
               AppErrorState(
                 errorMessage: localizedError(context, err),
@@ -50,14 +53,15 @@ class DocumentsListScreen extends ConsumerWidget {
           data: (paginated) {
             if (paginated.items.isEmpty) {
               return ListView(
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.all(DesignTokens.space20),
                 children: [
                   AppEmptyState(
-                    title: 'No Documents Uploaded',
-                    description:
-                        'Upload lab test PDFs, JPEG scans, or discharge summaries.',
+                    title: context.l10n.mobileNoDocumentsUploaded,
+                    description: context
+                        .l10n
+                        .mobileUploadLabTestPdfsJpegScansOrDischargeSummaries,
                     icon: Icons.folder_open_rounded,
-                    actionLabel: 'Upload Report',
+                    actionLabel: context.l10n.mobileUploadReport,
                     onActionPressed: () =>
                         context.push('/phr/documents/upload'),
                   ),
@@ -66,26 +70,30 @@ class DocumentsListScreen extends ConsumerWidget {
             }
 
             return ListView.separated(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(DesignTokens.space16),
               itemCount: paginated.items.length,
-              separatorBuilder: (ctx, i) => const SizedBox(height: 12),
+              separatorBuilder: (ctx, i) =>
+                  const SizedBox(height: DesignTokens.space12),
               itemBuilder: (ctx, index) {
                 final doc = paginated.items[index];
                 final dateFormatted = doc.uploadedAt != null
-                    ? DateFormat(
-                        'dd MMM yyyy, HH:mm',
-                      ).format(DateTime.parse(doc.uploadedAt!))
-                    : 'Uploaded recently';
+                    ? DisplayFormats.pakistanDateTime(
+                        DateTime.parse(doc.uploadedAt!),
+                        Localizations.localeOf(ctx).languageCode,
+                      )
+                    : context.l10n.mobileUploadedRecently;
 
                 return AppCard(
                   telemetryState: ClinicalTelemetryState.cleared,
                   child: Row(
                     children: [
                       Container(
-                        padding: const EdgeInsets.all(10),
+                        padding: const EdgeInsets.all(DesignTokens.space8),
                         decoration: BoxDecoration(
                           color: colorScheme.surfaceContainer,
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(
+                            DesignTokens.radiusMedium,
+                          ),
                         ),
                         child: Icon(
                           doc.isPdf
@@ -110,7 +118,7 @@ class DocumentsListScreen extends ConsumerWidget {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              '${doc.docTypeDisplay} • ${doc.formattedSize}',
+                              '${documentLabel(context, doc.docType)} • ${doc.formattedSize}',
                               style: textTheme.bodySmall?.copyWith(
                                 color: colorScheme.outline,
                               ),
@@ -139,9 +147,12 @@ class DocumentsListScreen extends ConsumerWidget {
         backgroundColor: vitality.brandPrimary,
         onPressed: () => context.push('/phr/documents/upload'),
         icon: const Icon(Icons.cloud_upload_rounded, color: Colors.white),
-        label: const Text(
-          'Upload Report',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+        label: Text(
+          context.l10n.mobileUploadReport,
+          style: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
     );

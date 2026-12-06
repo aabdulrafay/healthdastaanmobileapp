@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:healthdastaan/app/theme/design_tokens.dart';
+import 'package:healthdastaan/core/l10n/l10n.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 
 /// Standard Design System Card wrapping [ClinicalCard] with brand styling and screen reader semantics.
 class AppCard extends StatelessWidget {
   const AppCard({
     required this.child,
-    this.padding = const EdgeInsets.all(16),
+    this.padding = const EdgeInsets.all(DesignTokens.space16),
     this.telemetryState,
     this.onTap,
     super.key,
@@ -55,7 +56,7 @@ class AppSectionHeader extends StatelessWidget {
     return Semantics(
       header: true,
       child: Padding(
-        padding: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.only(bottom: DesignTokens.space8),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -87,8 +88,10 @@ class AppSectionHeader extends StatelessWidget {
                 label: actionLabel,
                 child: TextButton(
                   style: TextButton.styleFrom(
-                    minimumSize: const Size(48, 36),
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    minimumSize: const Size.square(DesignTokens.touchTarget),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: DesignTokens.space12,
+                    ),
                   ),
                   onPressed: onActionPressed,
                   child: Text(actionLabel!),
@@ -274,7 +277,7 @@ class AppEmptyState extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Padding(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(DesignTokens.space24),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -283,7 +286,7 @@ class AppEmptyState extends StatelessWidget {
             size: 56,
             color: colorScheme.outline.withValues(alpha: 0.5),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: DesignTokens.space16),
           Text(
             title,
             style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
@@ -327,47 +330,52 @@ class AppErrorState extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
 
-    return AppCard(
-      telemetryState: ClinicalTelemetryState.attention,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                Icons.error_outline_rounded,
-                color: colorScheme.error,
-                size: 22,
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  'System Notice',
-                  style: textTheme.titleSmall?.copyWith(
-                    color: colorScheme.error,
-                    fontWeight: FontWeight.w700,
+    return Semantics(
+      liveRegion: true,
+      child: AppCard(
+        telemetryState: ClinicalTelemetryState.attention,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.error_outline_rounded,
+                  color: colorScheme.error,
+                  size: 22,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    context.l10n.systemNotice,
+                    style: textTheme.titleSmall?.copyWith(
+                      color: colorScheme.error,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
+                ),
+              ],
+            ),
+            const SizedBox(height: DesignTokens.space8),
+            Text(
+              errorMessage,
+              style: textTheme.bodySmall?.copyWith(
+                color: colorScheme.onSurface,
+              ),
+            ),
+            if (onRetry != null) ...[
+              const SizedBox(height: DesignTokens.space12),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: TextButton.icon(
+                  icon: const Icon(Icons.refresh_rounded, size: 18),
+                  label: Text(context.l10n.retry),
+                  onPressed: onRetry,
                 ),
               ),
             ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            errorMessage,
-            style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurface),
-          ),
-          if (onRetry != null) ...[
-            const SizedBox(height: 12),
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton.icon(
-                icon: const Icon(Icons.refresh_rounded, size: 18),
-                label: const Text('Retry'),
-                onPressed: onRetry,
-              ),
-            ),
           ],
-        ],
+        ),
       ),
     );
   }
@@ -386,7 +394,9 @@ class AppBottomSheet {
       context: context,
       isScrollControlled: isScrollControlled,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(DesignTokens.radiusXLarge),
+        ),
       ),
       builder: (ctx) => Padding(
         padding: EdgeInsets.only(

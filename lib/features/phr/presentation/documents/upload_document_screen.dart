@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
+import 'package:healthdastaan/app/theme/design_tokens.dart';
 import 'package:healthdastaan/core/error/app_exception.dart';
 import 'package:healthdastaan/core/l10n/error_message.dart';
 import 'package:healthdastaan/core/l10n/l10n.dart';
@@ -61,11 +62,13 @@ class _UploadDocumentScreenState extends ConsumerState<UploadDocumentScreen> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            backgroundColor: Color(0xFF00875A),
+          SnackBar(
+            backgroundColor: DesignTokens.paletteOf(context)['success'],
             behavior: SnackBarBehavior.floating,
             content: Text(
-              'Document uploaded successfully to Cloudflare R2 storage!',
+              context
+                  .l10n
+                  .mobileDocumentUploadedSuccessfullyToCloudflareR2Storage,
             ),
           ),
         );
@@ -110,7 +113,7 @@ class _UploadDocumentScreenState extends ConsumerState<UploadDocumentScreen> {
         title: const Text('Upload Medical Report'),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(DesignTokens.space20),
         child: Form(
           key: _formKey,
           child: Column(
@@ -118,7 +121,7 @@ class _UploadDocumentScreenState extends ConsumerState<UploadDocumentScreen> {
             children: [
               AppCard(
                 telemetryState: ClinicalTelemetryState.monitoring,
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.all(DesignTokens.space20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -129,9 +132,9 @@ class _UploadDocumentScreenState extends ConsumerState<UploadDocumentScreen> {
                           color: vitality.brandCyan,
                           size: 28,
                         ),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: DesignTokens.space12),
                         Text(
-                          'Clinical File Upload',
+                          context.l10n.mobileClinicalFileUpload,
                           style: textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w700,
                           ),
@@ -140,7 +143,9 @@ class _UploadDocumentScreenState extends ConsumerState<UploadDocumentScreen> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Max file size: 5MB. Supported formats: PDF (%PDF), JPEG, PNG. Binary magic bytes and SHA-256 integrity checks enforced.',
+                      context
+                          .l10n
+                          .mobileMaxFileSize5mbSupportedFormatsPdfPdfJpegPngBinaryMagicBytesAndSha256IntegrityChecksEnforced,
                       style: textTheme.bodySmall?.copyWith(
                         color: colorScheme.outline,
                       ),
@@ -148,14 +153,14 @@ class _UploadDocumentScreenState extends ConsumerState<UploadDocumentScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: DesignTokens.space16),
 
               if (_errorMessage != null) ...[
                 AppErrorState(
                   errorMessage: _errorMessage!,
                   onRetry: () => setState(() => _errorMessage = null),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: DesignTokens.space16),
               ],
 
               AppCard(
@@ -163,52 +168,52 @@ class _UploadDocumentScreenState extends ConsumerState<UploadDocumentScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Document Information',
+                      context.l10n.mobileDocumentInformation,
                       style: textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: DesignTokens.space16),
 
                     DropdownButtonFormField<String>(
                       initialValue: _selectedDocType,
                       isExpanded: true,
-                      decoration: const InputDecoration(
-                        labelText: 'Document Type *',
-                        prefixIcon: Icon(Icons.folder_open_rounded),
+                      decoration: InputDecoration(
+                        labelText: context.l10n.mobileDocumentTypeRequired,
+                        prefixIcon: const Icon(Icons.folder_open_rounded),
                       ),
-                      items: const [
+                      items: [
                         DropdownMenuItem(
                           value: 'lab_report',
-                          child: Text('Lab Report'),
+                          child: Text(context.l10n.mobileLabReport),
                         ),
                         DropdownMenuItem(
                           value: 'prescription',
-                          child: Text('Prescription / Order'),
+                          child: Text(context.l10n.mobilePrescriptionOrder),
                         ),
                         DropdownMenuItem(
                           value: 'imaging_report',
-                          child: Text('Imaging / Radiology'),
+                          child: Text(context.l10n.mobileImagingRadiology),
                         ),
                         DropdownMenuItem(
                           value: 'discharge_summary',
-                          child: Text('Discharge Summary'),
+                          child: Text(context.l10n.mobileDischargeSummary),
                         ),
                         DropdownMenuItem(
                           value: 'referral_letter',
-                          child: Text('Referral Letter'),
+                          child: Text(context.l10n.mobileReferralLetter),
                         ),
                         DropdownMenuItem(
                           value: 'clinical_note',
-                          child: Text('Clinical Note'),
+                          child: Text(context.l10n.mobileClinicalNote),
                         ),
                         DropdownMenuItem(
                           value: 'vaccination_card',
-                          child: Text('Vaccination Record'),
+                          child: Text(context.l10n.mobileVaccinationRecord),
                         ),
                         DropdownMenuItem(
                           value: 'other',
-                          child: Text('Other Clinical Record'),
+                          child: Text(context.l10n.mobileOtherClinicalRecord),
                         ),
                       ],
                       onChanged: (val) {
@@ -228,24 +233,25 @@ class _UploadDocumentScreenState extends ConsumerState<UploadDocumentScreen> {
                     ),
                     const SizedBox(height: 14),
 
-                    TextFormField(
+                    AppTextField(
                       controller: _descriptionController,
                       maxLines: 2,
-                      decoration: const InputDecoration(
-                        labelText: 'Description / Notes (Optional)',
-                        hintText:
-                            'e.g. Complete Blood Count (CBC) from Diagnostic Lab',
-                        prefixIcon: Icon(Icons.notes_rounded),
+                      decoration: InputDecoration(
+                        labelText: context.l10n.mobileDescriptionNotesOptional,
+                        hintText: context
+                            .l10n
+                            .mobileEGCompleteBloodCountCbcFromDiagnosticLab,
+                        prefixIcon: const Icon(Icons.notes_rounded),
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: DesignTokens.space24),
               AppPrimaryButton(
                 onPressed: _isLoading ? null : _handleUpload,
                 isLoading: _isLoading,
-                label: 'Upload Document to Cloud Storage',
+                label: context.l10n.mobileUploadDocumentToCloudStorage,
                 icon: Icons.cloud_upload_rounded,
               ),
             ],

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
+import 'package:healthdastaan/core/l10n/l10n.dart';
 import 'package:healthdastaan/features/auth/data/auth_repository_impl.dart';
 import 'package:healthdastaan/features/auth/domain/auth_repository.dart';
 import 'package:healthdastaan/features/auth/presentation/register_screen.dart';
@@ -14,7 +15,9 @@ void main() {
 
   setUp(() {
     mockAuthRepository = MockAuthRepository();
-    when(() => mockAuthRepository.getCurrentUser()).thenAnswer((_) async => null);
+    when(
+      () => mockAuthRepository.getCurrentUser(),
+    ).thenAnswer((_) async => null);
   });
 
   Widget buildTestWidget() {
@@ -24,12 +27,16 @@ void main() {
       ],
       child: MaterialApp(
         theme: AppTheme.lightTheme(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: const RegisterScreen(),
       ),
     );
   }
 
-  testWidgets('renders patient registration title and step 1 fields', (tester) async {
+  testWidgets('renders patient registration title and step 1 fields', (
+    tester,
+  ) async {
     await tester.pumpWidget(buildTestWidget());
     await tester.pumpAndSettle();
 
@@ -40,7 +47,9 @@ void main() {
     expect(find.text('Next: Contact & Identity'), findsOneWidget);
   });
 
-  testWidgets('validates required fields on step 1 next submit', (tester) async {
+  testWidgets('validates required fields on step 1 next submit', (
+    tester,
+  ) async {
     await tester.pumpWidget(buildTestWidget());
     await tester.pumpAndSettle();
 
@@ -49,6 +58,9 @@ void main() {
     await tester.tap(nextButton);
     await tester.pumpAndSettle();
 
-    expect(find.text('Please enter both First Name and Last Name.'), findsOneWidget);
+    expect(
+      find.text('Please enter both First Name and Last Name.'),
+      findsOneWidget,
+    );
   });
 }

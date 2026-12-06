@@ -1,6 +1,8 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
+import 'package:healthdastaan/app/theme/design_tokens.dart';
+import 'package:healthdastaan/core/l10n/l10n.dart';
 import 'package:shimmer/shimmer.dart';
 
 /// Shimmer placeholder loading skeleton for clinical card items.
@@ -15,21 +17,26 @@ class ClinicalCardShimmer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final baseColor = isDark ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0);
-    final highlightColor = isDark ? const Color(0xFF334155) : const Color(0xFFF1F5F9);
-
-    return Shimmer.fromColors(
-      baseColor: baseColor,
-      highlightColor: highlightColor,
-      child: Container(
-        height: height,
-        margin: const EdgeInsets.only(bottom: 12),
-        decoration: BoxDecoration(
-          color: baseColor,
-          borderRadius: BorderRadius.circular(16),
-        ),
+    final scheme = Theme.of(context).colorScheme;
+    final base = scheme.surfaceContainerHighest;
+    final skeleton = Container(
+      height: height,
+      margin: const EdgeInsets.only(bottom: DesignTokens.space12),
+      decoration: BoxDecoration(
+        color: base,
+        borderRadius: BorderRadius.circular(DesignTokens.radiusXLarge),
       ),
+    );
+    return Semantics(
+      liveRegion: true,
+      label: context.l10n.loadingContent,
+      child: MediaQuery.disableAnimationsOf(context)
+          ? skeleton
+          : Shimmer.fromColors(
+              baseColor: base,
+              highlightColor: scheme.surface,
+              child: skeleton,
+            ),
     );
   }
 }
@@ -48,7 +55,7 @@ class ClinicalListShimmer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView.builder(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(DesignTokens.space16),
       physics: const NeverScrollableScrollPhysics(),
       shrinkWrap: true,
       itemCount: itemCount,

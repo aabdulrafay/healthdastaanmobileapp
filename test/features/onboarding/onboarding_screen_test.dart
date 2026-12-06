@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
+import 'package:healthdastaan/core/l10n/l10n.dart';
 import 'package:healthdastaan/core/storage/secure_storage_service.dart';
 import 'package:healthdastaan/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:mocktail/mocktail.dart';
@@ -14,10 +15,15 @@ void main() {
 
   setUp(() {
     mockTokenStorage = MockTokenStorage();
-    when(() => mockTokenStorage.setOnboardingCompleted()).thenAnswer((_) async {});
+    when(
+      () => mockTokenStorage.setOnboardingCompleted(),
+    ).thenAnswer((_) async {});
   });
 
-  Widget createWidgetUnderTest() {
+  Widget createWidgetUnderTest({
+    Locale locale = const Locale('en'),
+    double textScale = 1,
+  }) {
     final router = GoRouter(
       initialLocation: '/onboarding',
       routes: [
@@ -27,7 +33,8 @@ void main() {
         ),
         GoRoute(
           path: '/auth/login',
-          builder: (context, state) => const Scaffold(body: Text('Login Screen Target')),
+          builder: (context, state) =>
+              const Scaffold(body: Text('Login Screen Target')),
         ),
       ],
     );
@@ -37,13 +44,24 @@ void main() {
         tokenStorageProvider.overrideWithValue(mockTokenStorage),
       ],
       child: MaterialApp.router(
-        theme: AppTheme.lightTheme(),
+        theme: AppTheme.lightTheme(locale: locale),
+        locale: locale,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: TextScaler.linear(textScale)),
+          child: child!,
+        ),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         routerConfig: router,
       ),
     );
   }
 
-  testWidgets('renders OnboardingScreen page 1 and allows page navigation', (tester) async {
+  testWidgets('renders OnboardingScreen page 1 and allows page navigation', (
+    tester,
+  ) async {
     await tester.pumpWidget(createWidgetUnderTest());
 
     expect(find.text('Your Health Record, Always With You'), findsOneWidget);
@@ -60,7 +78,7 @@ void main() {
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Smart Mental Health Support'), findsOneWidget);
+    expect(find.text('Mental Health Support'), findsOneWidget);
     expect(find.text('Get Started'), findsOneWidget);
 
     // Tap Get Started button
@@ -69,5 +87,23 @@ void main() {
 
     verify(() => mockTokenStorage.setOnboardingCompleted()).called(1);
     expect(find.text('Login Screen Target'), findsOneWidget);
+  });
+
+  testWidgets('onboarding is RTL and keeps controls visible at 130 percent', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(360, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      createWidgetUnderTest(locale: const Locale('ur'), textScale: 1.3),
+    );
+    await tester.pumpAndSettle();
+    final context = tester.element(find.byType(OnboardingScreen));
+    expect(Directionality.of(context), TextDirection.rtl);
+    expect(
+      find.text(AppLocalizations.of(context).onboardingNext),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
   });
 }

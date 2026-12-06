@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
+import 'package:healthdastaan/app/theme/design_tokens.dart';
 
 enum ClinicalTelemetryState {
   cleared,
@@ -19,7 +20,7 @@ class ClinicalCard extends StatelessWidget {
     required this.child,
     super.key,
     this.telemetryState,
-    this.padding = const EdgeInsets.all(16),
+    this.padding = const EdgeInsets.all(DesignTokens.space16),
     this.onTap,
   });
 
@@ -48,7 +49,7 @@ class ClinicalCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(DesignTokens.radiusXLarge),
         border: Border.all(color: vitality.cardBorder),
         boxShadow: [
           BoxShadow(
@@ -125,10 +126,15 @@ class ClinicalStatusChip extends StatelessWidget {
     }
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(
+        horizontal: DesignTokens.space8,
+        vertical: DesignTokens.space4,
+      ),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(9999), // full pill
+        borderRadius: BorderRadius.circular(
+          DesignTokens.radiusPill,
+        ), // full pill
         border: border != Colors.transparent ? Border.all(color: border) : null,
       ),
       child: Row(
@@ -136,7 +142,7 @@ class ClinicalStatusChip extends StatelessWidget {
         children: [
           if (icon != null) ...[
             Icon(icon, size: 14, color: text),
-            const SizedBox(width: 4),
+            const SizedBox(width: DesignTokens.space4),
           ],
           Flexible(
             child: Text(
@@ -187,8 +193,8 @@ class ClinicalVitalsTracker extends StatelessWidget {
       telemetryState: chipType == ClinicalChipType.urgent
           ? ClinicalTelemetryState.attention
           : chipType == ClinicalChipType.review
-              ? ClinicalTelemetryState.monitoring
-              : ClinicalTelemetryState.cleared,
+          ? ClinicalTelemetryState.monitoring
+          : ClinicalTelemetryState.cleared,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -196,14 +202,16 @@ class ClinicalVitalsTracker extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Container(
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(DesignTokens.space8),
                 decoration: BoxDecoration(
                   color: colorScheme.surfaceContainer,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(
+                    DesignTokens.radiusMedium,
+                  ),
                 ),
                 child: Icon(icon, size: 18, color: vitality.brandCyan),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: DesignTokens.space8),
               Flexible(
                 child: ClinicalStatusChip(
                   label: statusText,
@@ -237,7 +245,7 @@ class ClinicalVitalsTracker extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              const SizedBox(width: 4),
+              const SizedBox(width: DesignTokens.space4),
               Text(
                 unit,
                 style: textTheme.labelSmall?.copyWith(
@@ -254,15 +262,15 @@ class ClinicalVitalsTracker extends StatelessWidget {
             width: double.infinity,
             decoration: BoxDecoration(
               color: vitality.vitalsTrackBg,
-              borderRadius: BorderRadius.circular(9999),
+              borderRadius: BorderRadius.circular(DesignTokens.radiusPill),
             ),
             child: FractionallySizedBox(
-              alignment: Alignment.centerLeft,
+              alignment: AlignmentDirectional.centerStart,
               widthFactor: progress.clamp(0.0, 1.0),
               child: Container(
                 decoration: BoxDecoration(
                   gradient: vitality.brandGradient,
-                  borderRadius: BorderRadius.circular(9999),
+                  borderRadius: BorderRadius.circular(DesignTokens.radiusPill),
                 ),
               ),
             ),

@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
+import 'package:healthdastaan/app/theme/design_tokens.dart';
 import 'package:healthdastaan/core/l10n/error_message.dart';
+import 'package:healthdastaan/core/l10n/l10n.dart';
 import 'package:healthdastaan/core/widgets/app_design_system_components.dart';
+import 'package:healthdastaan/core/widgets/app_form_components.dart';
+import 'package:healthdastaan/core/widgets/app_status_chip.dart';
 import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 import 'package:healthdastaan/features/phr/application/medications_controller.dart';
@@ -23,34 +27,34 @@ class MedicationsListScreen extends ConsumerWidget {
     final saved = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Log Self-Reported Medication'),
+        title: Text(context.l10n.mobileLogSelfReportedMedication),
         content: Form(
           key: formKey,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              TextFormField(
+              AppTextField(
                 controller: nameCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Medication Name (e.g. Metformin 500mg)',
+                decoration: InputDecoration(
+                  labelText: context.l10n.mobileMedicationNameEGMetformin500mg,
                 ),
                 validator: (v) =>
                     (v == null || v.trim().isEmpty) ? 'Required' : null,
               ),
               const SizedBox(height: 10),
-              TextFormField(
+              AppTextField(
                 controller: codeCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'RxNorm / Medication Code',
+                decoration: InputDecoration(
+                  labelText: context.l10n.mobileRxnormMedicationCode,
                 ),
                 validator: (v) =>
                     (v == null || v.trim().isEmpty) ? 'Required' : null,
               ),
               const SizedBox(height: 10),
-              TextFormField(
+              AppTextField(
                 controller: dosageCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Dosage / Schedule (optional)',
+                decoration: InputDecoration(
+                  labelText: context.l10n.mobileDosageScheduleOptional,
                 ),
               ),
             ],
@@ -59,13 +63,13 @@ class MedicationsListScreen extends ConsumerWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.mobileCancel),
           ),
           ElevatedButton(
             onPressed: () {
               if (formKey.currentState!.validate()) Navigator.of(ctx).pop(true);
             },
-            child: const Text('Save'),
+            child: Text(context.l10n.mobileSave),
           ),
         ],
       ),
@@ -93,12 +97,12 @@ class MedicationsListScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('My Medications'),
+        title: Text(context.l10n.mobileMyMedications),
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showAddMedicationDialog(context, ref),
         icon: const Icon(Icons.add_rounded),
-        label: const Text('Log Medication'),
+        label: Text(context.l10n.mobileLogMedication),
       ),
       body: RefreshIndicator(
         onRefresh: () =>
@@ -106,7 +110,7 @@ class MedicationsListScreen extends ConsumerWidget {
         child: medicationsAsync.when(
           loading: () => const ClinicalListShimmer(),
           error: (err, _) => ListView(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(DesignTokens.space20),
             children: [
               AppErrorState(
                 errorMessage: localizedError(context, err),
@@ -118,12 +122,13 @@ class MedicationsListScreen extends ConsumerWidget {
           data: (paginated) {
             if (paginated.items.isEmpty) {
               return ListView(
-                padding: const EdgeInsets.all(20),
-                children: const [
+                padding: const EdgeInsets.all(DesignTokens.space20),
+                children: [
                   AppEmptyState(
-                    title: 'No Active Medications',
-                    description:
-                        'Your prescribed medication requests will be displayed here.',
+                    title: context.l10n.mobileNoActiveMedications,
+                    description: context
+                        .l10n
+                        .mobileYourPrescribedMedicationRequestsWillBeDisplayedHere,
                     icon: Icons.medication_rounded,
                   ),
                 ],
@@ -131,9 +136,10 @@ class MedicationsListScreen extends ConsumerWidget {
             }
 
             return ListView.separated(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(DesignTokens.space16),
               itemCount: paginated.items.length,
-              separatorBuilder: (ctx, i) => const SizedBox(height: 12),
+              separatorBuilder: (ctx, i) =>
+                  const SizedBox(height: DesignTokens.space12),
               itemBuilder: (ctx, index) {
                 final med = paginated.items[index];
                 return AppCard(
@@ -143,10 +149,12 @@ class MedicationsListScreen extends ConsumerWidget {
                   child: Row(
                     children: [
                       Container(
-                        padding: const EdgeInsets.all(10),
+                        padding: const EdgeInsets.all(DesignTokens.space8),
                         decoration: BoxDecoration(
                           color: colorScheme.surfaceContainer,
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(
+                            DesignTokens.radiusMedium,
+                          ),
                         ),
                         child: Icon(
                           Icons.medication_liquid_rounded,
@@ -177,8 +185,9 @@ class MedicationsListScreen extends ConsumerWidget {
                           ],
                         ),
                       ),
-                      AppStatusBadge(
-                        label: med.status.toUpperCase(),
+                      AppStatusChip(
+                        domain: StatusDomain.clinicalRecordStatus,
+                        value: med.status,
                       ),
                     ],
                   ),

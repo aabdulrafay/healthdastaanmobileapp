@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:healthdastaan/core/l10n/error_message.dart';
 import 'package:healthdastaan/core/widgets/app_design_system_components.dart';
 import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
 import 'package:healthdastaan/features/consent/application/shared_patients_controller.dart';
@@ -16,15 +17,18 @@ class SharedPatientsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Shared Patients')),
       body: RefreshIndicator(
-        onRefresh: () => ref.read(sharedPatientsControllerProvider.notifier).refresh(),
+        onRefresh: () =>
+            ref.read(sharedPatientsControllerProvider.notifier).refresh(),
         child: sharedAsync.when(
           loading: () => const ClinicalListShimmer(),
           error: (err, _) => ListView(
             padding: const EdgeInsets.all(20),
             children: [
               AppErrorState(
-                errorMessage: 'Failed to load shared patients: $err',
-                onRetry: () => ref.read(sharedPatientsControllerProvider.notifier).refresh(),
+                errorMessage: localizedError(context, err),
+                onRetry: () => ref
+                    .read(sharedPatientsControllerProvider.notifier)
+                    .refresh(),
               ),
             ],
           ),
@@ -35,7 +39,8 @@ class SharedPatientsScreen extends ConsumerWidget {
                 children: const [
                   AppEmptyState(
                     title: 'No Shared Patients',
-                    description: 'Patients who grant you active clinical consent will appear here.',
+                    description:
+                        'Patients who grant you active clinical consent will appear here.',
                     icon: Icons.people_outline_rounded,
                   ),
                 ],
@@ -73,11 +78,14 @@ class SharedPatientsScreen extends ConsumerWidget {
                               children: [
                                 Text(
                                   patient.displayName,
-                                  style: Theme.of(ctx).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                                  style: Theme.of(ctx).textTheme.titleSmall
+                                      ?.copyWith(fontWeight: FontWeight.w700),
                                 ),
-                                if (patient.gender != null || patient.age != null)
+                                if (patient.gender != null ||
+                                    patient.age != null)
                                   Text(
-                                    '${patient.gender ?? ''} ${patient.age != null ? '• ${patient.age} yrs' : ''}'.trim(),
+                                    '${patient.gender ?? ''} ${patient.age != null ? '• ${patient.age} yrs' : ''}'
+                                        .trim(),
                                     style: Theme.of(ctx).textTheme.bodySmall,
                                   ),
                               ],
@@ -91,8 +99,8 @@ class SharedPatientsScreen extends ConsumerWidget {
                         Text(
                           'Consent Scope: $scopes',
                           style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
-                                color: Theme.of(ctx).colorScheme.primary,
-                              ),
+                            color: Theme.of(ctx).colorScheme.primary,
+                          ),
                         ),
                       ],
                     ],

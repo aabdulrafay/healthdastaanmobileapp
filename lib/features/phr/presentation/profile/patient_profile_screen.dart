@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
 import 'package:healthdastaan/core/error/app_exception.dart';
+import 'package:healthdastaan/core/l10n/error_message.dart';
 import 'package:healthdastaan/core/utils/auth_validator.dart';
 import 'package:healthdastaan/core/widgets/app_design_system_components.dart';
 import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
@@ -16,7 +17,8 @@ class PatientProfileScreen extends ConsumerStatefulWidget {
   const PatientProfileScreen({super.key});
 
   @override
-  ConsumerState<PatientProfileScreen> createState() => _PatientProfileScreenState();
+  ConsumerState<PatientProfileScreen> createState() =>
+      _PatientProfileScreenState();
 }
 
 class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
@@ -53,14 +55,20 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
 
   void _populateFields(PatientProfileModel profile) {
     final authState = ref.read(authControllerProvider);
-    final userCnic = authState is Authenticated ? authState.user.formattedCnic : null;
+    final userCnic = authState is Authenticated
+        ? authState.user.formattedCnic
+        : null;
 
     if (_cnicDisplayValue == null || _cnicDisplayValue!.isEmpty) {
       if (userCnic != null && userCnic.isNotEmpty) {
         _cnicDisplayValue = userCnic;
       } else {
-        final cnicItem = profile.identifiers.where((id) => id.isCnic).firstOrNull;
-        if (cnicItem != null && cnicItem.displayValue.isNotEmpty && !cnicItem.displayValue.startsWith('v1:')) {
+        final cnicItem = profile.identifiers
+            .where((id) => id.isCnic)
+            .firstOrNull;
+        if (cnicItem != null &&
+            cnicItem.displayValue.isNotEmpty &&
+            !cnicItem.displayValue.startsWith('v1:')) {
           _cnicDisplayValue = cnicItem.displayValue;
         }
       }
@@ -93,7 +101,10 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
     if (profile != null) {
       final currentGiven = profile.givenName ?? '';
       final currentFamily = profile.familyName ?? '';
-      final currentBlood = (profile.bloodType != null && profile.bloodType!.isNotEmpty) ? profile.bloodType! : 'Unknown';
+      final currentBlood =
+          (profile.bloodType != null && profile.bloodType!.isNotEmpty)
+          ? profile.bloodType!
+          : 'Unknown';
       final currentGender = profile.gender ?? 'female';
 
       final newGiven = _givenNameController.text.trim();
@@ -118,10 +129,14 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
     }
 
     try {
-      await ref.read(patientProfileControllerProvider.notifier).updateDemographics(
+      await ref
+          .read(patientProfileControllerProvider.notifier)
+          .updateDemographics(
             givenName: _givenNameController.text.trim(),
             familyName: _familyNameController.text.trim(),
-            bloodType: _selectedBloodType == 'Unknown' ? null : _selectedBloodType,
+            bloodType: _selectedBloodType == 'Unknown'
+                ? null
+                : _selectedBloodType,
             gender: _selectedGender,
           );
 
@@ -137,10 +152,10 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
       }
     } on AppException catch (e) {
       if (mounted) {
-        setState(() => _errorMessage = e.message);
+        setState(() => _errorMessage = localizedError(context, e));
       }
     } on Object catch (e) {
-      if (mounted) setState(() => _errorMessage = e.toString());
+      if (mounted) setState(() => _errorMessage = localizedError(context, e));
     }
   }
 
@@ -152,7 +167,9 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
 
-    final userCnic = authState is Authenticated ? authState.user.formattedCnic : null;
+    final userCnic = authState is Authenticated
+        ? authState.user.formattedCnic
+        : null;
 
     return Scaffold(
       appBar: AppBar(
@@ -182,22 +199,26 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
         ],
       ),
       body: RefreshIndicator(
-        onRefresh: () => ref.read(patientProfileControllerProvider.notifier).refresh(),
+        onRefresh: () =>
+            ref.read(patientProfileControllerProvider.notifier).refresh(),
         child: profileAsync.when(
           loading: () => const ClinicalListShimmer(itemCount: 3),
           error: (err, _) => ListView(
             padding: const EdgeInsets.all(20),
             children: [
               AppErrorState(
-                errorMessage: 'Failed to load patient profile: $err',
-                onRetry: () => ref.read(patientProfileControllerProvider.notifier).refresh(),
+                errorMessage: localizedError(context, err),
+                onRetry: () => ref
+                    .read(patientProfileControllerProvider.notifier)
+                    .refresh(),
               ),
             ],
           ),
           data: (profile) {
             _populateFields(profile);
 
-            final displayVal = _cnicDisplayValue ?? userCnic ?? 'CNIC Registered';
+            final displayVal =
+                _cnicDisplayValue ?? userCnic ?? 'CNIC Registered';
 
             return SingleChildScrollView(
               padding: const EdgeInsets.all(20),
@@ -239,7 +260,8 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                                 ),
                                 const SizedBox(height: 6),
                                 AppStatusBadge(
-                                  label: 'Blood Type: ${profile.bloodType ?? "Unknown"}',
+                                  label:
+                                      'Blood Type: ${profile.bloodType ?? "Unknown"}',
                                 ),
                               ],
                             ),
@@ -254,7 +276,9 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: colorScheme.errorContainer.withValues(alpha: 0.7),
+                          color: colorScheme.errorContainer.withValues(
+                            alpha: 0.7,
+                          ),
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Text(
@@ -273,7 +297,12 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Clinical Demographics', style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                          Text(
+                            'Clinical Demographics',
+                            style: textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                           const SizedBox(height: 16),
 
                           // First Name
@@ -288,7 +317,10 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                               if (v == null || v.trim().isEmpty) {
                                 return 'First Name is required';
                               }
-                              return AuthValidator.validateName(v, label: 'First Name');
+                              return AuthValidator.validateName(
+                                v,
+                                label: 'First Name',
+                              );
                             },
                           ),
                           const SizedBox(height: 14),
@@ -305,7 +337,10 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                               if (v == null || v.trim().isEmpty) {
                                 return 'Last Name is required';
                               }
-                              return AuthValidator.validateName(v, label: 'Last Name');
+                              return AuthValidator.validateName(
+                                v,
+                                label: 'Last Name',
+                              );
                             },
                           ),
                           const SizedBox(height: 14),
@@ -316,7 +351,8 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                             enabled: false,
                             decoration: const InputDecoration(
                               labelText: 'Mobile Phone Number',
-                              helperText: 'Mobile number is tied to your account login and cannot be altered from demographic records.',
+                              helperText:
+                                  'Mobile number is tied to your account login and cannot be altered from demographic records.',
                               prefixIcon: Icon(Icons.phone_android_rounded),
                             ),
                           ),
@@ -334,11 +370,24 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                                     prefixIcon: Icon(Icons.transgender_rounded),
                                   ),
                                   items: const [
-                                    DropdownMenuItem(value: 'male', child: Text('Male')),
-                                    DropdownMenuItem(value: 'female', child: Text('Female')),
-                                    DropdownMenuItem(value: 'other', child: Text('Other')),
+                                    DropdownMenuItem(
+                                      value: 'male',
+                                      child: Text('Male'),
+                                    ),
+                                    DropdownMenuItem(
+                                      value: 'female',
+                                      child: Text('Female'),
+                                    ),
+                                    DropdownMenuItem(
+                                      value: 'other',
+                                      child: Text('Other'),
+                                    ),
                                   ],
-                                  onChanged: _isEditing ? (val) => setState(() => _selectedGender = val!) : null,
+                                  onChanged: _isEditing
+                                      ? (val) => setState(
+                                          () => _selectedGender = val!,
+                                        )
+                                      : null,
                                 ),
                               ),
                               const SizedBox(width: 12),
@@ -348,12 +397,23 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                                   initialValue: _selectedBloodType,
                                   decoration: const InputDecoration(
                                     labelText: 'Blood Type',
-                                    prefixIcon: Icon(Icons.invert_colors_rounded),
+                                    prefixIcon: Icon(
+                                      Icons.invert_colors_rounded,
+                                    ),
                                   ),
                                   items: _bloodTypeOptions
-                                      .map((b) => DropdownMenuItem(value: b, child: Text(b)))
+                                      .map(
+                                        (b) => DropdownMenuItem(
+                                          value: b,
+                                          child: Text(b),
+                                        ),
+                                      )
                                       .toList(),
-                                  onChanged: _isEditing ? (val) => setState(() => _selectedBloodType = val!) : null,
+                                  onChanged: _isEditing
+                                      ? (val) => setState(
+                                          () => _selectedBloodType = val!,
+                                        )
+                                      : null,
                                 ),
                               ),
                             ],
@@ -372,7 +432,12 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text('National Identifiers (CNIC)', style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                              Text(
+                                'National Identifiers (CNIC)',
+                                style: textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
                               const AppStatusBadge(
                                 label: 'CNIC Verified',
                               ),
@@ -387,13 +452,21 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                             ),
                             child: Row(
                               children: [
-                                Icon(Icons.badge_rounded, color: vitality.brandEmerald, size: 20),
+                                Icon(
+                                  Icons.badge_rounded,
+                                  color: vitality.brandEmerald,
+                                  size: 20,
+                                ),
                                 const SizedBox(width: 10),
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
-                                      Text('PAKISTANI CNIC', style: textTheme.labelSmall),
+                                      Text(
+                                        'PAKISTANI CNIC',
+                                        style: textTheme.labelSmall,
+                                      ),
                                       const SizedBox(height: 2),
                                       Text(
                                         displayVal,

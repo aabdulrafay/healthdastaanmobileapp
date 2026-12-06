@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
 import 'package:healthdastaan/core/error/app_exception.dart';
+import 'package:healthdastaan/core/l10n/error_message.dart';
 import 'package:healthdastaan/core/widgets/app_design_system_components.dart';
 import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
@@ -12,7 +13,8 @@ class ConditionsListScreen extends ConsumerStatefulWidget {
   const ConditionsListScreen({super.key});
 
   @override
-  ConsumerState<ConditionsListScreen> createState() => _ConditionsListScreenState();
+  ConsumerState<ConditionsListScreen> createState() =>
+      _ConditionsListScreenState();
 }
 
 class _ConditionsListScreenState extends ConsumerState<ConditionsListScreen> {
@@ -36,7 +38,9 @@ class _ConditionsListScreenState extends ConsumerState<ConditionsListScreen> {
 
     setState(() => _isLoading = true);
     try {
-      await ref.read(conditionsControllerProvider.notifier).createCondition(
+      await ref
+          .read(conditionsControllerProvider.notifier)
+          .createCondition(
             code: _codeController.text.trim(),
             codeDisplay: _codeDisplayController.text.trim(),
             onsetDate: DateTime.now().toIso8601String().substring(0, 10),
@@ -56,9 +60,9 @@ class _ConditionsListScreenState extends ConsumerState<ConditionsListScreen> {
         );
       }
     } on AppException catch (e) {
-      if (mounted) setState(() => _errorMessage = e.message);
+      if (mounted) setState(() => _errorMessage = localizedError(context, e));
     } on Object catch (e) {
-      if (mounted) setState(() => _errorMessage = e.toString());
+      if (mounted) setState(() => _errorMessage = localizedError(context, e));
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -84,7 +88,8 @@ class _ConditionsListScreenState extends ConsumerState<ConditionsListScreen> {
         ],
       ),
       body: RefreshIndicator(
-        onRefresh: () => ref.read(conditionsControllerProvider.notifier).refresh(),
+        onRefresh: () =>
+            ref.read(conditionsControllerProvider.notifier).refresh(),
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
@@ -96,21 +101,34 @@ class _ConditionsListScreenState extends ConsumerState<ConditionsListScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Record New Condition / Diagnosis', style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                      Text(
+                        'Record New Condition / Diagnosis',
+                        style: textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                       const SizedBox(height: 12),
                       if (_errorMessage != null) ...[
-                        Text(_errorMessage!, style: textTheme.bodySmall?.copyWith(color: colorScheme.error)),
+                        Text(
+                          _errorMessage!,
+                          style: textTheme.bodySmall?.copyWith(
+                            color: colorScheme.error,
+                          ),
+                        ),
                         const SizedBox(height: 8),
                       ],
                       TextFormField(
                         controller: _codeDisplayController,
                         decoration: const InputDecoration(
                           labelText: 'Condition Name / Diagnosis *',
-                          hintText: 'e.g. Type 2 Diabetes Mellitus, Essential Hypertension',
+                          hintText:
+                              'e.g. Type 2 Diabetes Mellitus, Essential Hypertension',
                           prefixIcon: Icon(Icons.healing_rounded),
                         ),
                         validator: (v) {
-                          if (v == null || v.trim().isEmpty) return 'Condition name is required';
+                          if (v == null || v.trim().isEmpty) {
+                            return 'Condition name is required';
+                          }
                           return null;
                         },
                       ),
@@ -139,14 +157,16 @@ class _ConditionsListScreenState extends ConsumerState<ConditionsListScreen> {
             conditionsAsync.when(
               loading: () => const ClinicalListShimmer(),
               error: (err, _) => AppErrorState(
-                errorMessage: 'Failed to load conditions: $err',
-                onRetry: () => ref.read(conditionsControllerProvider.notifier).refresh(),
+                errorMessage: localizedError(context, err),
+                onRetry: () =>
+                    ref.read(conditionsControllerProvider.notifier).refresh(),
               ),
               data: (paginated) {
                 if (paginated.items.isEmpty) {
                   return AppEmptyState(
                     title: 'No Diagnoses Recorded',
-                    description: 'No active clinical conditions recorded in your health record.',
+                    description:
+                        'No active clinical conditions recorded in your health record.',
                     icon: Icons.healing_outlined,
                     actionLabel: 'Add Diagnosis',
                     onActionPressed: () => setState(() => _isAdding = true),
@@ -170,8 +190,12 @@ class _ConditionsListScreenState extends ConsumerState<ConditionsListScreen> {
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Icon(
-                                cond.isActive ? Icons.warning_amber_rounded : Icons.check_circle_outline_rounded,
-                                color: cond.isActive ? vitality.brandPrimary : vitality.brandEmerald,
+                                cond.isActive
+                                    ? Icons.warning_amber_rounded
+                                    : Icons.check_circle_outline_rounded,
+                                color: cond.isActive
+                                    ? vitality.brandPrimary
+                                    : vitality.brandEmerald,
                                 size: 24,
                               ),
                             ),
@@ -180,15 +204,27 @@ class _ConditionsListScreenState extends ConsumerState<ConditionsListScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(cond.codeDisplay, style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                                  Text(
+                                    cond.codeDisplay,
+                                    style: textTheme.titleSmall?.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
                                   const SizedBox(height: 2),
-                                  Text('SNOMED: ${cond.code} • Onset: ${cond.onsetDate ?? "N/A"}', style: textTheme.bodySmall?.copyWith(color: colorScheme.outline)),
+                                  Text(
+                                    'SNOMED: ${cond.code} • Onset: ${cond.onsetDate ?? "N/A"}',
+                                    style: textTheme.bodySmall?.copyWith(
+                                      color: colorScheme.outline,
+                                    ),
+                                  ),
                                 ],
                               ),
                             ),
                             AppStatusBadge(
                               label: cond.clinicalStatus.toUpperCase(),
-                              type: cond.isActive ? ClinicalChipType.urgent : ClinicalChipType.normal,
+                              type: cond.isActive
+                                  ? ClinicalChipType.urgent
+                                  : ClinicalChipType.normal,
                             ),
                           ],
                         ),

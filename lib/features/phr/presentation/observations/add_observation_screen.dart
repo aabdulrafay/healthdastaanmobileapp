@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
 import 'package:healthdastaan/core/error/app_exception.dart';
+import 'package:healthdastaan/core/l10n/error_message.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 import 'package:healthdastaan/features/phr/application/observations_controller.dart';
 
@@ -11,7 +12,8 @@ class AddObservationScreen extends ConsumerStatefulWidget {
   const AddObservationScreen({super.key});
 
   @override
-  ConsumerState<AddObservationScreen> createState() => _AddObservationScreenState();
+  ConsumerState<AddObservationScreen> createState() =>
+      _AddObservationScreenState();
 }
 
 class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
@@ -30,6 +32,7 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
       'display': 'Heart rate',
       'category': 'vital_signs',
       'unit': 'bpm',
+      'unitCode': '/min',
       'hint': 'e.g. 72',
       'referenceRange': 'Normal Resting: 60 - 100 bpm',
     },
@@ -38,14 +41,16 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
       'display': 'Blood pressure (Systolic & Diastolic)',
       'category': 'vital_signs',
       'unit': 'mmHg',
+      'unitCode': 'mm[Hg]',
       'hint': 'Systolic / Diastolic',
       'referenceRange': 'Normal Range: <120 / <80 mmHg',
     },
     'spo2': {
-      'code': '2708-6',
+      'code': '59408-5',
       'display': 'Oxygen saturation (SpO2)',
       'category': 'vital_signs',
       'unit': '%',
+      'unitCode': '%',
       'hint': 'e.g. 98',
       'referenceRange': 'Normal Range: 95% - 100%',
     },
@@ -54,16 +59,36 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
       'display': 'Body temperature',
       'category': 'vital_signs',
       'unit': '°C',
+      'unitCode': 'Cel',
       'hint': 'e.g. 37.0',
       'referenceRange': 'Normal Range: 36.1°C - 37.2°C',
     },
+    'weight': {
+      'code': '29463-7',
+      'display': 'Weight',
+      'category': 'vital_signs',
+      'unit': 'kg',
+      'unitCode': 'kg',
+      'hint': 'e.g. 70',
+      'referenceRange': '',
+    },
+    'height': {
+      'code': '8302-2',
+      'display': 'Height',
+      'category': 'vital_signs',
+      'unit': 'cm',
+      'unitCode': 'cm',
+      'hint': 'e.g. 170',
+      'referenceRange': '',
+    },
     'blood_glucose': {
-      'code': '15074-8',
-      'display': 'Fasting Blood Glucose',
+      'code': '2339-0',
+      'display': 'Blood glucose',
       'category': 'laboratory',
       'unit': 'mg/dL',
+      'unitCode': 'mg/dL',
       'hint': 'e.g. 95',
-      'referenceRange': 'Normal Fasting: 70 - 99 mg/dL',
+      'referenceRange': 'Reference varies with meal timing',
     },
   };
 
@@ -92,20 +117,43 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
         final sys = double.parse(_systolicController.text.trim());
         final dia = double.parse(_diastolicController.text.trim());
 
-        await ref.read(observationsControllerProvider.notifier).createObservation(
+        await ref
+            .read(observationsControllerProvider.notifier)
+            .createObservation(
               category: category,
               code: code,
+              codeSystem: 'http://loinc.org',
+              unitCode: spec['unitCode'],
               codeDisplay: codeDisplay,
+              unit: unit,
               components: [
-                {'code': '8480-6', 'display': 'Systolic', 'value': sys, 'unit': unit},
-                {'code': '8462-4', 'display': 'Diastolic', 'value': dia, 'unit': unit},
+                {
+                  'code': '8480-6',
+                  'display': 'Systolic',
+                  'value': sys,
+                  'unit': unit,
+                  'unitCode': 'mm[Hg]',
+                  'codeSystem': 'http://loinc.org',
+                },
+                {
+                  'code': '8462-4',
+                  'display': 'Diastolic',
+                  'value': dia,
+                  'unit': unit,
+                  'unitCode': 'mm[Hg]',
+                  'codeSystem': 'http://loinc.org',
+                },
               ],
             );
       } else {
         final val = double.parse(_valueNumericController.text.trim());
-        await ref.read(observationsControllerProvider.notifier).createObservation(
+        await ref
+            .read(observationsControllerProvider.notifier)
+            .createObservation(
               category: category,
               code: code,
+              codeSystem: 'http://loinc.org',
+              unitCode: spec['unitCode'],
               codeDisplay: codeDisplay,
               valueNumeric: val,
               unit: unit,
@@ -123,9 +171,9 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
         context.pop();
       }
     } on AppException catch (e) {
-      if (mounted) setState(() => _errorMessage = e.message);
+      if (mounted) setState(() => _errorMessage = localizedError(context, e));
     } on Object catch (e) {
-      if (mounted) setState(() => _errorMessage = e.toString());
+      if (mounted) setState(() => _errorMessage = localizedError(context, e));
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -155,23 +203,56 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Select Vital Sign Type', style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                    Text(
+                      'Select Vital Sign Type',
+                      style: textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
                       isExpanded: true,
                       initialValue: _selectedVitalType,
                       decoration: InputDecoration(
-                        prefixIcon: Icon(Icons.monitor_heart_rounded, color: vitality.brandCyan),
+                        prefixIcon: Icon(
+                          Icons.monitor_heart_rounded,
+                          color: vitality.brandCyan,
+                        ),
                       ),
                       items: const [
-                        DropdownMenuItem(value: 'heart_rate', child: Text('Heart Rate (bpm)')),
-                        DropdownMenuItem(value: 'blood_pressure', child: Text('Blood Pressure (mmHg)')),
-                        DropdownMenuItem(value: 'spo2', child: Text('Oxygen Saturation SpO2 (%)')),
-                        DropdownMenuItem(value: 'body_temp', child: Text('Body Temperature (°C)')),
-                        DropdownMenuItem(value: 'blood_glucose', child: Text('Fasting Blood Glucose (mg/dL)')),
+                        DropdownMenuItem(
+                          value: 'heart_rate',
+                          child: Text('Heart Rate (bpm)'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'blood_pressure',
+                          child: Text('Blood Pressure (mmHg)'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'spo2',
+                          child: Text('Oxygen Saturation SpO2 (%)'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'body_temp',
+                          child: Text('Body Temperature (°C)'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'blood_glucose',
+                          child: Text('Blood Glucose (mg/dL)'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'weight',
+                          child: Text('Weight (kg)'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'height',
+                          child: Text('Height (cm)'),
+                        ),
                       ],
                       onChanged: (val) {
-                        if (val != null) setState(() => _selectedVitalType = val);
+                        if (val != null) {
+                          setState(() => _selectedVitalType = val);
+                        }
                       },
                     ),
                   ],
@@ -186,7 +267,12 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
                     color: colorScheme.errorContainer.withValues(alpha: 0.7),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Text(_errorMessage!, style: textTheme.bodySmall?.copyWith(color: colorScheme.onErrorContainer)),
+                  child: Text(
+                    _errorMessage!,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: colorScheme.onErrorContainer,
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 16),
               ],
@@ -198,7 +284,12 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Measurement Input', style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                        Text(
+                          'Measurement Input',
+                          style: textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                         ClinicalStatusChip(
                           label: spec['unit']!,
                           type: ClinicalChipType.normal,
@@ -206,7 +297,14 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
                       ],
                     ),
                     const SizedBox(height: 6),
-                    Text(spec['referenceRange']!, style: textTheme.bodySmall?.copyWith(color: vitality.brandCyan, fontWeight: FontWeight.w600)),
+                    if (spec['referenceRange']!.isNotEmpty)
+                      Text(
+                        spec['referenceRange']!,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: vitality.brandCyan,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     const SizedBox(height: 16),
 
                     if (_selectedVitalType == 'blood_pressure') ...[
@@ -215,16 +313,23 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
                           Expanded(
                             child: TextFormField(
                               controller: _systolicController,
-                              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                    decimal: true,
+                                  ),
                               decoration: const InputDecoration(
                                 labelText: 'Systolic *',
                                 hintText: '120',
                                 suffixText: 'mmHg',
                               ),
                               validator: (v) {
-                                if (v == null || v.trim().isEmpty) return 'Required';
+                                if (v == null || v.trim().isEmpty) {
+                                  return 'Required';
+                                }
                                 final n = double.tryParse(v.trim());
-                                if (n == null || n < 40 || n > 250) return 'Invalid';
+                                if (n == null || n < 40 || n > 250) {
+                                  return 'Invalid';
+                                }
                                 return null;
                               },
                             ),
@@ -233,16 +338,23 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
                           Expanded(
                             child: TextFormField(
                               controller: _diastolicController,
-                              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                    decimal: true,
+                                  ),
                               decoration: const InputDecoration(
                                 labelText: 'Diastolic *',
                                 hintText: '80',
                                 suffixText: 'mmHg',
                               ),
                               validator: (v) {
-                                if (v == null || v.trim().isEmpty) return 'Required';
+                                if (v == null || v.trim().isEmpty) {
+                                  return 'Required';
+                                }
                                 final n = double.tryParse(v.trim());
-                                if (n == null || n < 30 || n > 180) return 'Invalid';
+                                if (n == null || n < 30 || n > 180) {
+                                  return 'Invalid';
+                                }
                                 return null;
                               },
                             ),
@@ -252,7 +364,9 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
                     ] else ...[
                       TextFormField(
                         controller: _valueNumericController,
-                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
                         decoration: InputDecoration(
                           labelText: 'Measurement Value *',
                           hintText: spec['hint'],
@@ -260,7 +374,9 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
                           prefixIcon: const Icon(Icons.speed_rounded),
                         ),
                         validator: (v) {
-                          if (v == null || v.trim().isEmpty) return 'Measurement value is required';
+                          if (v == null || v.trim().isEmpty) {
+                            return 'Measurement value is required';
+                          }
                           final n = double.tryParse(v.trim());
                           if (n == null) return 'Enter a valid numeric value';
                           return null;
@@ -275,8 +391,18 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
                 onPressed: _isLoading ? null : _handleSave,
                 icon: const Icon(Icons.save_rounded),
                 label: _isLoading
-                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                    : const Text('Save Vital Reading', style: TextStyle(fontWeight: FontWeight.w700)),
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Text(
+                        'Save Vital Reading',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
               ),
             ],
           ),

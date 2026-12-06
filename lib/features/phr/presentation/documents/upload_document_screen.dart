@@ -1,10 +1,13 @@
-import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
 import 'package:healthdastaan/core/error/app_exception.dart';
+import 'package:healthdastaan/core/l10n/error_message.dart';
+import 'package:healthdastaan/core/l10n/l10n.dart';
 import 'package:healthdastaan/core/widgets/app_design_system_components.dart';
+import 'package:healthdastaan/core/widgets/app_form_components.dart';
+import 'package:healthdastaan/core/widgets/clinical_file_picker.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 import 'package:healthdastaan/features/phr/application/documents_controller.dart';
 
@@ -13,7 +16,8 @@ class UploadDocumentScreen extends ConsumerStatefulWidget {
   const UploadDocumentScreen({super.key});
 
   @override
-  ConsumerState<UploadDocumentScreen> createState() => _UploadDocumentScreenState();
+  ConsumerState<UploadDocumentScreen> createState() =>
+      _UploadDocumentScreenState();
 }
 
 class _UploadDocumentScreenState extends ConsumerState<UploadDocumentScreen> {
@@ -21,14 +25,7 @@ class _UploadDocumentScreenState extends ConsumerState<UploadDocumentScreen> {
 
   String _selectedDocType = 'lab_report';
   final _descriptionController = TextEditingController();
-  final _fileNameController = TextEditingController(text: 'cbc_report.pdf');
-
-  // Demo binary payload for PDF/Document upload validation (e.g. valid %PDF header)
-  final Uint8List _fileBytes = Uint8List.fromList([
-    0x25, 0x50, 0x44, 0x46, 0x2D, 0x31, 0x2E, 0x35, // %PDF-1.5
-    0x0A, 0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A,
-    ...List.generate(128, (i) => i % 256),
-  ]);
+  ClinicalFile? _file;
 
   bool _isLoading = false;
   String? _errorMessage;
@@ -36,7 +33,6 @@ class _UploadDocumentScreenState extends ConsumerState<UploadDocumentScreen> {
   @override
   void dispose() {
     _descriptionController.dispose();
-    _fileNameController.dispose();
     super.dispose();
   }
 
@@ -44,18 +40,19 @@ class _UploadDocumentScreenState extends ConsumerState<UploadDocumentScreen> {
     setState(() => _errorMessage = null);
     if (!_formKey.currentState!.validate()) return;
 
-    final fileName = _fileNameController.text.trim();
-    if (fileName.toLowerCase().endsWith('.svg')) {
-      setState(() => _errorMessage = 'SVG files are prohibited for security policy adherence.');
+    final file = _file;
+    if (file == null) {
+      setState(() => _errorMessage = context.l10n.invalidClinicalFile);
       return;
     }
-
     setState(() => _isLoading = true);
 
     try {
-      await ref.read(documentsControllerProvider.notifier).uploadDocument(
-            bytes: _fileBytes,
-            fileName: fileName,
+      await ref
+          .read(documentsControllerProvider.notifier)
+          .uploadDocument(
+            bytes: file.bytes,
+            fileName: file.name,
             docType: _selectedDocType,
             description: _descriptionController.text.trim().isNotEmpty
                 ? _descriptionController.text.trim()
@@ -67,15 +64,36 @@ class _UploadDocumentScreenState extends ConsumerState<UploadDocumentScreen> {
           const SnackBar(
             backgroundColor: Color(0xFF00875A),
             behavior: SnackBarBehavior.floating,
-            content: Text('Document uploaded successfully to Cloudflare R2 storage!'),
+            content: Text(
+              'Document uploaded successfully to Cloudflare R2 storage!',
+            ),
           ),
         );
         context.pop();
       }
     } on AppException catch (e) {
-      if (mounted) setState(() => _errorMessage = e.message);
+      if (mounted) setState(() => _errorMessage = localizedError(context, e));
     } on Object catch (e) {
-      if (mounted) setState(() => _errorMessage = e.toString());
+      if (mounted) setState(() => _errorMessage = localizedError(context, e));
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  Future<void> _pickFile() async {
+    setState(() => _isLoading = true);
+    try {
+      final file = await ClinicalFile.pick();
+      if (mounted && file != null) {
+        setState(() {
+          _file = file;
+          _errorMessage = null;
+        });
+      }
+    } on Object {
+      if (mounted) {
+        setState(() => _errorMessage = context.l10n.invalidClinicalFile);
+      }
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -106,15 +124,26 @@ class _UploadDocumentScreenState extends ConsumerState<UploadDocumentScreen> {
                   children: [
                     Row(
                       children: [
-                        Icon(Icons.cloud_upload_outlined, color: vitality.brandCyan, size: 28),
+                        Icon(
+                          Icons.cloud_upload_outlined,
+                          color: vitality.brandCyan,
+                          size: 28,
+                        ),
                         const SizedBox(width: 12),
-                        Text('Clinical File Upload', style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                        Text(
+                          'Clinical File Upload',
+                          style: textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 6),
                     Text(
                       'Max file size: 5MB. Supported formats: PDF (%PDF), JPEG, PNG. Binary magic bytes and SHA-256 integrity checks enforced.',
-                      style: textTheme.bodySmall?.copyWith(color: colorScheme.outline),
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colorScheme.outline,
+                      ),
                     ),
                   ],
                 ),
@@ -133,7 +162,12 @@ class _UploadDocumentScreenState extends ConsumerState<UploadDocumentScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Document Information', style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                    Text(
+                      'Document Information',
+                      style: textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                     const SizedBox(height: 16),
 
                     DropdownButtonFormField<String>(
@@ -144,14 +178,38 @@ class _UploadDocumentScreenState extends ConsumerState<UploadDocumentScreen> {
                         prefixIcon: Icon(Icons.folder_open_rounded),
                       ),
                       items: const [
-                        DropdownMenuItem(value: 'lab_report', child: Text('Lab Report')),
-                        DropdownMenuItem(value: 'prescription', child: Text('Prescription / Order')),
-                        DropdownMenuItem(value: 'imaging_report', child: Text('Imaging / Radiology')),
-                        DropdownMenuItem(value: 'discharge_summary', child: Text('Discharge Summary')),
-                        DropdownMenuItem(value: 'referral_letter', child: Text('Referral Letter')),
-                        DropdownMenuItem(value: 'clinical_note', child: Text('Clinical Note')),
-                        DropdownMenuItem(value: 'vaccination_card', child: Text('Vaccination Record')),
-                        DropdownMenuItem(value: 'other', child: Text('Other Clinical Record')),
+                        DropdownMenuItem(
+                          value: 'lab_report',
+                          child: Text('Lab Report'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'prescription',
+                          child: Text('Prescription / Order'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'imaging_report',
+                          child: Text('Imaging / Radiology'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'discharge_summary',
+                          child: Text('Discharge Summary'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'referral_letter',
+                          child: Text('Referral Letter'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'clinical_note',
+                          child: Text('Clinical Note'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'vaccination_card',
+                          child: Text('Vaccination Record'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'other',
+                          child: Text('Other Clinical Record'),
+                        ),
                       ],
                       onChanged: (val) {
                         if (val != null) setState(() => _selectedDocType = val);
@@ -159,17 +217,14 @@ class _UploadDocumentScreenState extends ConsumerState<UploadDocumentScreen> {
                     ),
                     const SizedBox(height: 14),
 
-                    TextFormField(
-                      controller: _fileNameController,
-                      decoration: const InputDecoration(
-                        labelText: 'File Name *',
-                        hintText: 'e.g. blood_test_nov2026.pdf',
-                        prefixIcon: Icon(Icons.description_outlined),
-                      ),
-                      validator: (v) {
-                        if (v == null || v.trim().isEmpty) return 'File name is required';
-                        return null;
-                      },
+                    AppFileUpload(
+                      label: context.l10n.chooseClinicalFile,
+                      name: _file?.name,
+                      progress: _isLoading ? -1 : null,
+                      onPick: _isLoading ? null : _pickFile,
+                      onRemove: _isLoading || _file == null
+                          ? null
+                          : () => setState(() => _file = null),
                     ),
                     const SizedBox(height: 14),
 
@@ -178,7 +233,8 @@ class _UploadDocumentScreenState extends ConsumerState<UploadDocumentScreen> {
                       maxLines: 2,
                       decoration: const InputDecoration(
                         labelText: 'Description / Notes (Optional)',
-                        hintText: 'e.g. Complete Blood Count (CBC) from Diagnostic Lab',
+                        hintText:
+                            'e.g. Complete Blood Count (CBC) from Diagnostic Lab',
                         prefixIcon: Icon(Icons.notes_rounded),
                       ),
                     ),

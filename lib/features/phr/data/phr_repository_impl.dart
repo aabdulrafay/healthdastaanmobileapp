@@ -31,7 +31,8 @@ class PhrRepositoryImpl implements PhrRepository {
   }) {
     final body = <String, dynamic>{
       if (givenName?.trim().isNotEmpty ?? false) 'givenName': givenName!.trim(),
-      if (familyName?.trim().isNotEmpty ?? false) 'familyName': familyName!.trim(),
+      if (familyName?.trim().isNotEmpty ?? false)
+        'familyName': familyName!.trim(),
       if (bloodType?.trim().isNotEmpty ?? false) 'bloodType': bloodType!.trim(),
       if (gender?.trim().isNotEmpty ?? false) 'gender': gender!.trim(),
     };
@@ -75,6 +76,8 @@ class PhrRepositoryImpl implements PhrRepository {
     double? valueNumeric,
     String? valueString,
     String? unit,
+    String? unitCode,
+    String? codeSystem,
     String? effectiveTime,
     List<Map<String, dynamic>>? components,
   }) {
@@ -82,11 +85,15 @@ class PhrRepositoryImpl implements PhrRepository {
       'category': category,
       'code': code,
       'codeDisplay': codeDisplay,
+
       /// Ignore null-aware elements rule for map entry
       // ignore: use_null_aware_elements
       if (valueNumeric != null) 'valueNumeric': valueNumeric,
-      if (valueString != null && valueString.isNotEmpty) 'valueString': valueString,
+      if (valueString != null && valueString.isNotEmpty)
+        'valueString': valueString,
       if (unit != null && unit.isNotEmpty) 'unit': unit,
+      'unitCode': ?unitCode,
+      'codeSystem': ?codeSystem,
       'effectiveTime': effectiveTime ?? DateTime.now().toIso8601String(),
       if (components != null && components.isNotEmpty) 'components': components,
     };
@@ -196,7 +203,8 @@ class PhrRepositoryImpl implements PhrRepository {
   }) {
     return remoteDataSource.updateContact(id, {
       if (name != null && name.trim().isNotEmpty) 'name': name.trim(),
-      if (relationship != null && relationship.trim().isNotEmpty) 'relationship': relationship.trim(),
+      if (relationship != null && relationship.trim().isNotEmpty)
+        'relationship': relationship.trim(),
       if (phone != null && phone.trim().isNotEmpty) 'phone': phone.trim(),
     });
   }
@@ -237,7 +245,8 @@ class PhrRepositoryImpl implements PhrRepository {
       'severity': severity,
       if (category != null && category.isNotEmpty) 'category': category,
       if (type != null && type.isNotEmpty) 'type': type,
-      if (criticality != null && criticality.isNotEmpty) 'criticality': criticality,
+      if (criticality != null && criticality.isNotEmpty)
+        'criticality': criticality,
       if (reaction != null && reaction.isNotEmpty) 'reaction': reaction,
     };
     return remoteDataSource.createAllergy(body);

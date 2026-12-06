@@ -1,11 +1,11 @@
-> Status: Current | Last updated: 2026-12-05
+> Status: Current | Last updated: 2026-12-06
 
 # Mobile deployment
 
 Use Flutter 3.44.8 as pinned by the checked-in CI workflows. Select an Android flavor and matching Dart defines file. The files under [env](../env) include dev, staging and prod templates.
 
 - `ENV_NAME` selects dev, staging or prod.
-- `API_BASE_URL` sets the NestJS gateway including `/v1`. AppConfig falls back to the hosted API if it is unset, so supply an isolated backend for local and automated testing.
+- `API_BASE_URL` sets the NestJS gateway including `/v1`. Dev and staging require this value at startup. Supply an isolated gateway for local and automated testing.
 
 ```powershell
 flutter build appbundle --release --flavor prod -t lib/main.dart --dart-define-from-file=env/prod.json --obfuscate --split-debug-info=symbols/

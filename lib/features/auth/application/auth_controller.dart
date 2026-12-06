@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:healthdastaan/core/error/app_exception.dart';
 import 'package:healthdastaan/core/network/dio_client.dart';
 import 'package:healthdastaan/core/network/error_mapper.dart';
+import 'package:healthdastaan/core/storage/secure_storage_service.dart';
 import 'package:healthdastaan/features/auth/data/auth_repository.dart';
 import 'package:healthdastaan/features/auth/domain/auth_state.dart';
 import 'package:healthdastaan/features/auth/domain/user_entity.dart';
@@ -143,7 +144,9 @@ class AuthController extends Notifier<AuthState> {
     String? gender,
     bool acceptedTerms = true,
   }) async {
-    state = const AuthLoading(message: 'Registering practitioner credentials...');
+    state = const AuthLoading(
+      message: 'Registering practitioner credentials...',
+    );
     try {
       final repository = ref.read(authRepositoryProvider);
       final userId = await repository.registerPractitioner(
@@ -185,6 +188,9 @@ class AuthController extends Notifier<AuthState> {
   }
 
   /// Verifies a 6-digit OTP code sent to email or SMS.
+  Future<bool> hasApplicationSession() async =>
+      await ref.read(tokenStorageProvider).getApplicationToken() != null;
+
   Future<void> verifyOtp({
     required String userId,
     required String code,
@@ -199,7 +205,8 @@ class AuthController extends Notifier<AuthState> {
         purpose: purpose,
       );
       state = const Unauthenticated(
-        message: 'Account verified successfully! Please log in with your credentials.',
+        message:
+            'Account verified successfully! Please log in with your credentials.',
       );
     } on AppException catch (e) {
       state = AuthError(error: e, previousState: state);
@@ -249,7 +256,8 @@ class AuthController extends Notifier<AuthState> {
         identifier: identifier,
       );
       state = const Unauthenticated(
-        message: 'Password reset successful. Please log in with your new password.',
+        message:
+            'Password reset successful. Please log in with your new password.',
       );
     } on AppException catch (e) {
       state = AuthError(error: e, previousState: state);
@@ -336,5 +344,6 @@ class AuthController extends Notifier<AuthState> {
 }
 
 /// Provider for [AuthController].
-final authControllerProvider =
-    NotifierProvider<AuthController, AuthState>(AuthController.new);
+final authControllerProvider = NotifierProvider<AuthController, AuthState>(
+  AuthController.new,
+);

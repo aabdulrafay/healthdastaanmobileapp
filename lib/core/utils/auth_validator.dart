@@ -76,11 +76,6 @@ class AuthValidator {
   /// ISO 3166-1 alpha-2 nationality code: exactly 2 letters
   static final RegExp _iso2CountryRegExp = RegExp(r'^[A-Za-z]{2}$');
 
-  /// Strong password regex matching backend
-  static final RegExp _strongPasswordRegExp = RegExp(
-    r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#^()_+\-=[\]{}|;:,.<>])[A-Za-z\d@$!%*?&#^()_+\-=[\]{}|;:,.<>]{8,}$',
-  );
-
   /// Valid practitioner medical specialties with human-readable labels.
   static const Map<String, String> practitionerCategories = {
     'psychiatrist': 'Psychiatrist',
@@ -121,7 +116,7 @@ class AuthValidator {
   /// Validates phone number against backend spec (E.164 or PK 03XXXXXXXXX).
   static bool isValidPhone(String? value) {
     if (value == null) return false;
-    final clean = value.replaceAll(RegExp(r'[\s\-]'), '');
+    final clean = value.replaceAll(RegExp(r'[\s().-]'), '');
     if (clean.isEmpty) return false;
     return _phoneRegExp.hasMatch(clean);
   }
@@ -140,14 +135,27 @@ class AuthValidator {
   /// Normalizes Pakistani phone number into standard international format (+923001234567).
   static String? normalizePhone(String? value) {
     if (value == null) return null;
-    final clean = value.replaceAll(RegExp(r'[\s\-]'), '');
+    final clean = value.replaceAll(RegExp(r'[\s().-]'), '');
     final match = _pakistaniMobileDetect.firstMatch(clean);
     if (match != null) {
       final subscriber = match.group(1);
       return '+92$subscriber';
     }
-    return clean;
+    return clean.startsWith('+') ? clean : '+$clean';
   }
+
+  static String normalizeIdentifier(String value) {
+    final trimmed = value.trim();
+    if (trimmed.contains('@')) return trimmed.toLowerCase();
+    final digits = trimmed.replaceAll('-', '');
+    if (RegExp(r'^[0-9]{13}$').hasMatch(digits)) return digits;
+    return normalizePhone(trimmed) ?? trimmed;
+  }
+
+  static bool isValidIdentifier(String value) =>
+      isValidEmail(value) ||
+      RegExp(r'^[0-9]{5}-?[0-9]{7}-?[0-9]$').hasMatch(value.trim()) ||
+      isValidPhone(value);
 
   /// Validates CNIC format for PK or passport/ID length for international nationals.
   static bool isValidCnic(String? value) {
@@ -159,7 +167,10 @@ class AuthValidator {
   }
 
   /// Validates national ID according to nationality code.
-  static String? validateNationalId(String? value, {String nationalityCode = 'PK'}) {
+  static String? validateNationalId(
+    String? value, {
+    String nationalityCode = 'PK',
+  }) {
     if (value == null || value.trim().isEmpty) {
       return null; // Optional field
     }
@@ -262,7 +273,7 @@ class AuthValidator {
     if (value.length < 8) {
       return 'Password must be at least 8 characters long';
     }
-    if (!_strongPasswordRegExp.hasMatch(value)) {
+    if (!validatePassword(value).isValid) {
       return 'Password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, one number, and one special character';
     }
     return null;
@@ -273,7 +284,12 @@ class AuthValidator {
     if (date == null) return null;
     final now = DateTime.now();
     final minDate = DateTime(now.year - 125, now.month, now.day);
-    if (date.isAfter(now) || date.isBefore(minDate)) {
+    if (!DateTime(
+          date.year,
+          date.month,
+          date.day,
+        ).isBefore(DateTime(now.year, now.month, now.day)) ||
+        date.isBefore(minDate)) {
       return 'dateOfBirth must be a valid date in the past within 125 years';
     }
     return null;

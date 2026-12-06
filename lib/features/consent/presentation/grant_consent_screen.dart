@@ -1,9 +1,11 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
 import 'package:healthdastaan/core/error/app_exception.dart';
+import 'package:healthdastaan/core/l10n/error_message.dart';
 import 'package:healthdastaan/core/widgets/app_design_system_components.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 import 'package:healthdastaan/features/consent/application/grant_consent_controller.dart';
@@ -70,7 +72,10 @@ class _GrantConsentScreenState extends ConsumerState<GrantConsentScreen> {
               ),
             ),
             actions: [
-              TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Cancel')),
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(),
+                child: const Text('Cancel'),
+              ),
               ElevatedButton(
                 onPressed: () {
                   setState(() {
@@ -118,10 +123,14 @@ class _GrantConsentScreenState extends ConsumerState<GrantConsentScreen> {
                           children: [
                             Text(
                               'Select Approved Doctor',
-                              style: Theme.of(ctx).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                              style: Theme.of(ctx).textTheme.titleMedium
+                                  ?.copyWith(fontWeight: FontWeight.w700),
                             ),
                             IconButton(
-                              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                              constraints: const BoxConstraints(
+                                minWidth: 48,
+                                minHeight: 48,
+                              ),
                               icon: const Icon(Icons.close_rounded),
                               onPressed: () => Navigator.of(ctx).pop(),
                             ),
@@ -140,13 +149,19 @@ class _GrantConsentScreenState extends ConsumerState<GrantConsentScreen> {
                         ConstrainedBox(
                           constraints: const BoxConstraints(maxHeight: 280),
                           child: dirAsync.when(
-                            loading: () => const Center(child: CircularProgressIndicator()),
+                            loading: () => const Center(
+                              child: CircularProgressIndicator(),
+                            ),
                             error: (err, _) => AppErrorState(
-                              errorMessage: 'Could not load doctor directory: $err',
-                              onRetry: () => modalRef.invalidate(directoryPractitionersProvider),
+                              errorMessage: localizedError(context, err),
+                              onRetry: () => modalRef.invalidate(
+                                directoryPractitionersProvider,
+                              ),
                             ),
                             data: (practitioners) {
-                              final q = searchController.text.toLowerCase().trim();
+                              final q = searchController.text
+                                  .toLowerCase()
+                                  .trim();
                               final filtered = practitioners.where((p) {
                                 if (q.isEmpty) return true;
                                 return p.fullName.toLowerCase().contains(q) ||
@@ -155,7 +170,11 @@ class _GrantConsentScreenState extends ConsumerState<GrantConsentScreen> {
                               if (filtered.isEmpty) {
                                 return const Padding(
                                   padding: EdgeInsets.all(24),
-                                  child: Center(child: Text('No approved practitioners found.')),
+                                  child: Center(
+                                    child: Text(
+                                      'No approved practitioners found.',
+                                    ),
+                                  ),
                                 );
                               }
                               return ListView.builder(
@@ -165,9 +184,18 @@ class _GrantConsentScreenState extends ConsumerState<GrantConsentScreen> {
                                   final item = filtered[index];
                                   return ListTile(
                                     minVerticalPadding: 12,
-                                    title: Text(item.fullName, style: const TextStyle(fontWeight: FontWeight.w700)),
-                                    subtitle: Text('${item.category} • ${item.registrationNumber ?? 'Verified'}'),
-                                    trailing: const Icon(Icons.chevron_right_rounded),
+                                    title: Text(
+                                      item.fullName,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                    subtitle: Text(
+                                      '${item.category} • ${item.registrationNumber ?? 'Verified'}',
+                                    ),
+                                    trailing: const Icon(
+                                      Icons.chevron_right_rounded,
+                                    ),
                                     onTap: () {
                                       setState(() {
                                         _granteeIdController.text = item.id;
@@ -201,7 +229,9 @@ class _GrantConsentScreenState extends ConsumerState<GrantConsentScreen> {
     }
 
     try {
-      final res = await ref.read(grantConsentControllerProvider.notifier).grantConsent(
+      final res = await ref
+          .read(grantConsentControllerProvider.notifier)
+          .grantConsent(
             granteeType: _granteeType,
             granteeId: _granteeIdController.text.trim(),
             dataType: _dataType,
@@ -229,16 +259,18 @@ class _GrantConsentScreenState extends ConsumerState<GrantConsentScreen> {
       }
     } on AppException catch (e) {
       if (mounted) {
-        if (e.statusCode == 404 || e.message.toLowerCase().contains('not found') || e.message.toLowerCase().contains('practitioner')) {
-          setState(() => _errorMessage =
-              'Selected practitioner is not currently registered in the live database. In local demo mode, please use verified practitioner credentials or register a doctor account first.');
+        if (e.statusCode == 404) {
+          setState(
+            () => _errorMessage =
+                'Selected practitioner is not currently registered in the live database. In local demo mode, please use verified practitioner credentials or register a doctor account first.',
+          );
         } else {
-          setState(() => _errorMessage = e.message);
+          setState(() => _errorMessage = localizedError(context, e));
         }
       }
     } on Object catch (e) {
       if (mounted) {
-        setState(() => _errorMessage = e.toString());
+        setState(() => _errorMessage = localizedError(context, e));
       }
     }
   }
@@ -271,7 +303,11 @@ class _GrantConsentScreenState extends ConsumerState<GrantConsentScreen> {
                   children: [
                     Row(
                       children: [
-                        Icon(Icons.shield_outlined, color: vitality.brandEmerald, size: 28),
+                        Icon(
+                          Icons.shield_outlined,
+                          color: vitality.brandEmerald,
+                          size: 28,
+                        ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
@@ -279,11 +315,15 @@ class _GrantConsentScreenState extends ConsumerState<GrantConsentScreen> {
                             children: [
                               Text(
                                 'Patient Privacy Authorization',
-                                style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                                style: textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                               Text(
                                 'Server-enforced access boundary with cryptographic auditing',
-                                style: textTheme.bodySmall?.copyWith(color: colorScheme.outline),
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: colorScheme.outline,
+                                ),
                               ),
                             ],
                           ),
@@ -311,7 +351,12 @@ class _GrantConsentScreenState extends ConsumerState<GrantConsentScreen> {
               ],
 
               // 1. Grantee Type Choice
-              Text('Target Grantee Type', style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+              Text(
+                'Target Grantee Type',
+                style: textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
               const SizedBox(height: 8),
               Row(
                 children: [
@@ -333,7 +378,9 @@ class _GrantConsentScreenState extends ConsumerState<GrantConsentScreen> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: ChoiceChip(
-                      label: const Center(child: Text('Institution / Facility')),
+                      label: const Center(
+                        child: Text('Institution / Facility'),
+                      ),
                       selected: _granteeType == 'organization',
                       onSelected: (selected) {
                         if (selected) {
@@ -356,15 +403,26 @@ class _GrantConsentScreenState extends ConsumerState<GrantConsentScreen> {
                 borderRadius: BorderRadius.circular(12),
                 child: InputDecorator(
                   decoration: InputDecoration(
-                    labelText: _granteeType == 'practitioner' ? 'Select Doctor / Practitioner *' : 'Select Facility / Institution *',
-                    prefixIcon: Icon(_granteeType == 'practitioner' ? Icons.badge_outlined : Icons.business_outlined),
+                    labelText: _granteeType == 'practitioner'
+                        ? 'Select Doctor / Practitioner *'
+                        : 'Select Facility / Institution *',
+                    prefixIcon: Icon(
+                      _granteeType == 'practitioner'
+                          ? Icons.badge_outlined
+                          : Icons.business_outlined,
+                    ),
                     suffixIcon: const Icon(Icons.search_rounded),
                   ),
                   child: Text(
-                    _selectedGranteeName ?? 'Tap to search & select ${_granteeType == 'practitioner' ? 'Doctor' : 'Facility'}',
+                    _selectedGranteeName ??
+                        'Tap to search & select ${_granteeType == 'practitioner' ? 'Doctor' : 'Facility'}',
                     style: textTheme.bodyLarge?.copyWith(
-                      fontWeight: _selectedGranteeName != null ? FontWeight.w700 : FontWeight.w400,
-                      color: _selectedGranteeName != null ? colorScheme.onSurface : colorScheme.outline,
+                      fontWeight: _selectedGranteeName != null
+                          ? FontWeight.w700
+                          : FontWeight.w400,
+                      color: _selectedGranteeName != null
+                          ? colorScheme.onSurface
+                          : colorScheme.outline,
                     ),
                   ),
                 ),
@@ -395,14 +453,38 @@ class _GrantConsentScreenState extends ConsumerState<GrantConsentScreen> {
                   prefixIcon: Icon(Icons.folder_special_outlined),
                 ),
                 items: const [
-                  DropdownMenuItem(value: 'all', child: Text('All Clinical Records')),
-                  DropdownMenuItem(value: 'vitals', child: Text('Vital Signs & Telemetry')),
-                  DropdownMenuItem(value: 'allergies', child: Text('Allergies & Intolerances')),
-                  DropdownMenuItem(value: 'conditions', child: Text('Diagnoses & Active Conditions')),
-                  DropdownMenuItem(value: 'medications', child: Text('Medications')),
-                  DropdownMenuItem(value: 'labs', child: Text('Laboratory Diagnostic Reports')),
-                  DropdownMenuItem(value: 'documents', child: Text('Clinical Attachments')),
-                  DropdownMenuItem(value: 'mental_health', child: Text('Mental Health Screening')),
+                  DropdownMenuItem(
+                    value: 'all',
+                    child: Text('All Clinical Records'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'vitals',
+                    child: Text('Vital Signs & Telemetry'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'allergies',
+                    child: Text('Allergies & Intolerances'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'conditions',
+                    child: Text('Diagnoses & Active Conditions'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'medications',
+                    child: Text('Medications'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'labs',
+                    child: Text('Laboratory Diagnostic Reports'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'documents',
+                    child: Text('Clinical Attachments'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'mental_health',
+                    child: Text('Mental Health Screening'),
+                  ),
                 ],
                 onChanged: (val) {
                   if (val != null) setState(() => _dataType = val);
@@ -419,8 +501,14 @@ class _GrantConsentScreenState extends ConsumerState<GrantConsentScreen> {
                   prefixIcon: Icon(Icons.lock_open_outlined),
                 ),
                 items: const [
-                  DropdownMenuItem(value: 'read', child: Text('Read Only (View Records)')),
-                  DropdownMenuItem(value: 'write', child: Text('Write (Submit Clinic Records)')),
+                  DropdownMenuItem(
+                    value: 'read',
+                    child: Text('Read Only (View Records)'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'write',
+                    child: Text('Write (Submit Clinic Records)'),
+                  ),
                 ],
                 onChanged: (val) {
                   if (val != null) setState(() => _accessType = val);
@@ -437,10 +525,22 @@ class _GrantConsentScreenState extends ConsumerState<GrantConsentScreen> {
                   prefixIcon: Icon(Icons.verified_outlined),
                 ),
                 items: const [
-                  DropdownMenuItem(value: 'treatment', child: Text('Medical Treatment')),
-                  DropdownMenuItem(value: 'care_coordination', child: Text('Care Team Coordination')),
-                  DropdownMenuItem(value: 'ai_recommendation', child: Text('AI Diagnostic Recommendation')),
-                  DropdownMenuItem(value: 'emergency_access', child: Text('Emergency Access')),
+                  DropdownMenuItem(
+                    value: 'treatment',
+                    child: Text('Medical Treatment'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'care_coordination',
+                    child: Text('Care Team Coordination'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'ai_recommendation',
+                    child: Text('AI Diagnostic Recommendation'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'emergency_access',
+                    child: Text('Emergency Access'),
+                  ),
                 ],
                 onChanged: (val) {
                   if (val != null) setState(() => _purpose = val);
@@ -460,7 +560,9 @@ class _GrantConsentScreenState extends ConsumerState<GrantConsentScreen> {
                   ),
                   child: Text(
                     DateFormat('dd MMMM yyyy').format(_periodEnd),
-                    style: textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+                    style: textTheme.bodyLarge?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),
@@ -473,7 +575,8 @@ class _GrantConsentScreenState extends ConsumerState<GrantConsentScreen> {
                 maxLength: 500,
                 decoration: const InputDecoration(
                   labelText: 'Consent Authorization Notes (Optional)',
-                  hintText: 'e.g. Consent granted for ongoing cardiology consultation.',
+                  hintText:
+                      'e.g. Consent granted for ongoing cardiology consultation.',
                   prefixIcon: Icon(Icons.note_alt_outlined),
                 ),
               ),
@@ -491,7 +594,13 @@ class _GrantConsentScreenState extends ConsumerState<GrantConsentScreen> {
                         height: 24,
                         child: CircularProgressIndicator(strokeWidth: 2.5),
                       )
-                    : const Text('Authorize & Grant Consent', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                    : const Text(
+                        'Authorize & Grant Consent',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
               ),
             ],
           ),

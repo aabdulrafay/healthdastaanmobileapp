@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:healthdastaan/app/app.dart';
+import 'package:healthdastaan/core/config/app_config.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
 
+  final config = AppConfig.fromEnvironment();
   runApp(
-    const ProviderScope(
-      child: HealthDastaanApp(),
+    ProviderScope(
+      overrides: [appConfigProvider.overrideWithValue(config)],
+      child: const HealthDastaanApp(),
     ),
   );
 }

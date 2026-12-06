@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
 import 'package:healthdastaan/app/theme/theme_provider.dart';
 import 'package:healthdastaan/core/config/app_config.dart';
+import 'package:healthdastaan/core/l10n/error_message.dart';
 import 'package:healthdastaan/core/l10n/l10n.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 import 'package:healthdastaan/features/status/application/health_controller.dart';
@@ -108,7 +109,9 @@ class StatusScreen extends ConsumerWidget {
                   child: Column(
                     children: [
                       CircularProgressIndicator(
-                        valueColor: AlwaysStoppedAnimation<Color>(vitality.brandCyan),
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          vitality.brandCyan,
+                        ),
                       ),
                       const SizedBox(height: 16),
                       Text(
@@ -119,7 +122,8 @@ class StatusScreen extends ConsumerWidget {
                   ),
                 ),
               ),
-              error: (err, stack) => _buildErrorCard(context, ref, err.toString()),
+              error: (err, stack) =>
+                  _buildErrorCard(context, ref, localizedError(context, err)),
               data: (health) => _buildStatusList(context, health),
             ),
 
@@ -127,7 +131,8 @@ class StatusScreen extends ConsumerWidget {
 
             // Manual refresh button
             ElevatedButton.icon(
-              onPressed: () => ref.read(healthControllerProvider.notifier).refresh(),
+              onPressed: () =>
+                  ref.read(healthControllerProvider.notifier).refresh(),
               icon: const Icon(Icons.refresh_rounded, size: 20),
               label: Text(l10n.refreshStatus),
             ),
@@ -148,7 +153,9 @@ class StatusScreen extends ConsumerWidget {
           subtitle: 'NestJS REST Core (/v1)',
           icon: Icons.dns_rounded,
           isHealthy: health.isBackendOk,
-          statusLabel: health.isBackendOk ? l10n.statusOperational : l10n.statusDown,
+          statusLabel: health.isBackendOk
+              ? l10n.statusOperational
+              : l10n.statusDown,
         ),
         const SizedBox(height: 12),
         _ServiceStatusCard(
@@ -156,7 +163,9 @@ class StatusScreen extends ConsumerWidget {
           subtitle: 'Relational Health Data Storage',
           icon: Icons.storage_rounded,
           isHealthy: health.isDatabaseOk,
-          statusLabel: health.isDatabaseOk ? l10n.statusOperational : l10n.statusDown,
+          statusLabel: health.isDatabaseOk
+              ? l10n.statusOperational
+              : l10n.statusDown,
         ),
         const SizedBox(height: 12),
         _ServiceStatusCard(
@@ -187,8 +196,8 @@ class StatusScreen extends ConsumerWidget {
           Text(
             l10n.unexpectedError,
             style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+              fontWeight: FontWeight.bold,
+            ),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 6),
@@ -199,7 +208,8 @@ class StatusScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 16),
           OutlinedButton(
-            onPressed: () => ref.read(healthControllerProvider.notifier).refresh(),
+            onPressed: () =>
+                ref.read(healthControllerProvider.notifier).refresh(),
             child: Text(l10n.retry),
           ),
         ],

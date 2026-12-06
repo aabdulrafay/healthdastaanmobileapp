@@ -1,6 +1,8 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:healthdastaan/core/l10n/error_message.dart';
 import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 import 'package:healthdastaan/features/consent/application/access_log_controller.dart';
@@ -40,7 +42,11 @@ class _AccessLogScreenState extends ConsumerState<AccessLogScreen> {
                   selected: _selectedOutcome == null,
                   onSelected: (_) {
                     setState(() => _selectedOutcome = null);
-                    unawaited(ref.read(accessLogControllerProvider.notifier).filterByOutcome(null));
+                    unawaited(
+                      ref
+                          .read(accessLogControllerProvider.notifier)
+                          .filterByOutcome(null),
+                    );
                   },
                 ),
                 const SizedBox(width: 8),
@@ -49,7 +55,11 @@ class _AccessLogScreenState extends ConsumerState<AccessLogScreen> {
                   selected: _selectedOutcome == 'granted',
                   onSelected: (_) {
                     setState(() => _selectedOutcome = 'granted');
-                    unawaited(ref.read(accessLogControllerProvider.notifier).filterByOutcome('granted'));
+                    unawaited(
+                      ref
+                          .read(accessLogControllerProvider.notifier)
+                          .filterByOutcome('granted'),
+                    );
                   },
                 ),
                 const SizedBox(width: 8),
@@ -58,7 +68,11 @@ class _AccessLogScreenState extends ConsumerState<AccessLogScreen> {
                   selected: _selectedOutcome == 'denied',
                   onSelected: (_) {
                     setState(() => _selectedOutcome = 'denied');
-                    unawaited(ref.read(accessLogControllerProvider.notifier).filterByOutcome('denied'));
+                    unawaited(
+                      ref
+                          .read(accessLogControllerProvider.notifier)
+                          .filterByOutcome('denied'),
+                    );
                   },
                 ),
               ],
@@ -71,7 +85,9 @@ class _AccessLogScreenState extends ConsumerState<AccessLogScreen> {
               data: (paginatedList) {
                 if (paginatedList.items.isEmpty) {
                   return RefreshIndicator(
-                    onRefresh: () => ref.read(accessLogControllerProvider.notifier).refresh(),
+                    onRefresh: () => ref
+                        .read(accessLogControllerProvider.notifier)
+                        .refresh(),
                     child: ListView(
                       padding: const EdgeInsets.all(32),
                       children: [
@@ -84,13 +100,17 @@ class _AccessLogScreenState extends ConsumerState<AccessLogScreen> {
                         const SizedBox(height: 16),
                         Text(
                           'No Access Activity Logged Yet',
-                          style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                          style: textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
                           textAlign: TextAlign.center,
                         ),
                         const SizedBox(height: 8),
                         Text(
                           'Every evaluation, read, and consent mutation is immutably recorded in the forensic audit trail.',
-                          style: textTheme.bodyMedium?.copyWith(color: colorScheme.outline),
+                          style: textTheme.bodyMedium?.copyWith(
+                            color: colorScheme.outline,
+                          ),
                           textAlign: TextAlign.center,
                         ),
                       ],
@@ -100,13 +120,20 @@ class _AccessLogScreenState extends ConsumerState<AccessLogScreen> {
 
                 return NotificationListener<ScrollNotification>(
                   onNotification: (scrollInfo) {
-                    if (scrollInfo.metrics.pixels >= scrollInfo.metrics.maxScrollExtent - 200) {
-                      unawaited(ref.read(accessLogControllerProvider.notifier).loadNextPage());
+                    if (scrollInfo.metrics.pixels >=
+                        scrollInfo.metrics.maxScrollExtent - 200) {
+                      unawaited(
+                        ref
+                            .read(accessLogControllerProvider.notifier)
+                            .loadNextPage(),
+                      );
                     }
                     return false;
                   },
                   child: RefreshIndicator(
-                    onRefresh: () => ref.read(accessLogControllerProvider.notifier).refresh(),
+                    onRefresh: () => ref
+                        .read(accessLogControllerProvider.notifier)
+                        .refresh(),
                     child: ListView.builder(
                       padding: const EdgeInsets.all(16),
                       itemCount: paginatedList.items.length,
@@ -120,22 +147,31 @@ class _AccessLogScreenState extends ConsumerState<AccessLogScreen> {
               },
               loading: () => const ClinicalListShimmer(),
               error: (err, _) => RefreshIndicator(
-                onRefresh: () => ref.read(accessLogControllerProvider.notifier).refresh(),
+                onRefresh: () =>
+                    ref.read(accessLogControllerProvider.notifier).refresh(),
                 child: ListView(
                   padding: const EdgeInsets.all(24),
                   children: [
                     const SizedBox(height: 60),
-                    Icon(Icons.error_outline_rounded, size: 64, color: colorScheme.error),
+                    Icon(
+                      Icons.error_outline_rounded,
+                      size: 64,
+                      color: colorScheme.error,
+                    ),
                     const SizedBox(height: 16),
                     Text(
                       'Failed to load access audit log',
-                      style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                      style: textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      err.toString(),
-                      style: textTheme.bodySmall?.copyWith(color: colorScheme.outline),
+                      localizedError(context, err),
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colorScheme.outline,
+                      ),
                       textAlign: TextAlign.center,
                     ),
                   ],
@@ -160,8 +196,12 @@ class _AccessLogCard extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     final isGranted = log.isGranted;
-    final chipType = isGranted ? ClinicalChipType.normal : ClinicalChipType.urgent;
-    final telemetryState = isGranted ? ClinicalTelemetryState.cleared : ClinicalTelemetryState.attention;
+    final chipType = isGranted
+        ? ClinicalChipType.normal
+        : ClinicalChipType.urgent;
+    final telemetryState = isGranted
+        ? ClinicalTelemetryState.cleared
+        : ClinicalTelemetryState.attention;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -176,7 +216,9 @@ class _AccessLogCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     log.actionCodeDisplay,
-                    style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                    style: textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -197,21 +239,33 @@ class _AccessLogCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Icon(Icons.category_outlined, size: 16, color: colorScheme.outline),
+                    Icon(
+                      Icons.category_outlined,
+                      size: 16,
+                      color: colorScheme.outline,
+                    ),
                     const SizedBox(width: 6),
                     Text(
                       'Resource: ${log.resourceType}',
-                      style: textTheme.bodySmall?.copyWith(color: colorScheme.outline),
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colorScheme.outline,
+                      ),
                     ),
                   ],
                 ),
                 Row(
                   children: [
-                    Icon(Icons.access_time_rounded, size: 16, color: colorScheme.outline),
+                    Icon(
+                      Icons.access_time_rounded,
+                      size: 16,
+                      color: colorScheme.outline,
+                    ),
                     const SizedBox(width: 4),
                     Text(
                       log.formattedRecordedAt,
-                      style: textTheme.labelSmall?.copyWith(color: colorScheme.outline),
+                      style: textTheme.labelSmall?.copyWith(
+                        color: colorScheme.outline,
+                      ),
                     ),
                   ],
                 ),

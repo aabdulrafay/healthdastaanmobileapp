@@ -1,4 +1,4 @@
-> Status: Current | Last updated: 2026-12-05
+> Status: Current | Last updated: 2026-12-06
 
 # Mobile architecture
 
@@ -55,3 +55,7 @@ Flutter unit and widget tests cover app and service behavior, including auth int
 The diagnostics screen shows backend, database and AI health from `GET /health`. It supports pull-to-refresh and a manual refresh button, with a retry affordance on failure. The main Dio client sets 15-second connect, receive and send timeouts. The separate refresh client uses 10-second connect and receive timeouts.
 
 Startup checks session and onboarding status during the branded splash, which runs for at least 1.8 seconds. The three-page onboarding uses a page view with progress dots and Skip, Next and Get Started controls. Completion is persisted as `hd_onboarding_completed` through the secure-storage service. The drawer asks for confirmation on sign-out.
+
+## Practitioner application and record forms
+
+Backend development at `50f4488` documents application access on practitioner OTP and pending or rejected login responses. The awaiting-approval route uses the separate, restricted client in [Security decisions](SECURITY_DECISIONS.md) to read status and manage evidence. The PHR client uses picked clinical documents, allergy category, type and criticality, and LOINC/UCUM vital presets.

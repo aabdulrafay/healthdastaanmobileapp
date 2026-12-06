@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
+import 'package:healthdastaan/core/l10n/error_message.dart';
 import 'package:healthdastaan/core/widgets/app_design_system_components.dart';
 import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
@@ -32,15 +33,17 @@ class DocumentsListScreen extends ConsumerWidget {
         ],
       ),
       body: RefreshIndicator(
-        onRefresh: () => ref.read(documentsControllerProvider.notifier).refresh(),
+        onRefresh: () =>
+            ref.read(documentsControllerProvider.notifier).refresh(),
         child: documentsAsync.when(
           loading: () => const ClinicalListShimmer(),
           error: (err, _) => ListView(
             padding: const EdgeInsets.all(20),
             children: [
               AppErrorState(
-                errorMessage: 'Failed to load medical documents: $err',
-                onRetry: () => ref.read(documentsControllerProvider.notifier).refresh(),
+                errorMessage: localizedError(context, err),
+                onRetry: () =>
+                    ref.read(documentsControllerProvider.notifier).refresh(),
               ),
             ],
           ),
@@ -51,10 +54,12 @@ class DocumentsListScreen extends ConsumerWidget {
                 children: [
                   AppEmptyState(
                     title: 'No Documents Uploaded',
-                    description: 'Upload lab test PDFs, JPEG scans, or discharge summaries.',
+                    description:
+                        'Upload lab test PDFs, JPEG scans, or discharge summaries.',
                     icon: Icons.folder_open_rounded,
                     actionLabel: 'Upload Report',
-                    onActionPressed: () => context.push('/phr/documents/upload'),
+                    onActionPressed: () =>
+                        context.push('/phr/documents/upload'),
                   ),
                 ],
               );
@@ -67,7 +72,9 @@ class DocumentsListScreen extends ConsumerWidget {
               itemBuilder: (ctx, index) {
                 final doc = paginated.items[index];
                 final dateFormatted = doc.uploadedAt != null
-                    ? DateFormat('dd MMM yyyy, HH:mm').format(DateTime.parse(doc.uploadedAt!))
+                    ? DateFormat(
+                        'dd MMM yyyy, HH:mm',
+                      ).format(DateTime.parse(doc.uploadedAt!))
                     : 'Uploaded recently';
 
                 return AppCard(
@@ -81,7 +88,9 @@ class DocumentsListScreen extends ConsumerWidget {
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Icon(
-                          doc.isPdf ? Icons.picture_as_pdf_rounded : Icons.insert_drive_file_rounded,
+                          doc.isPdf
+                              ? Icons.picture_as_pdf_rounded
+                              : Icons.insert_drive_file_rounded,
                           color: vitality.brandCyan,
                           size: 26,
                         ),
@@ -91,10 +100,27 @@ class DocumentsListScreen extends ConsumerWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(doc.fileName, style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis),
+                            Text(
+                              doc.fileName,
+                              style: textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                             const SizedBox(height: 2),
-                            Text('${doc.docTypeDisplay} • ${doc.formattedSize}', style: textTheme.bodySmall?.copyWith(color: colorScheme.outline)),
-                            Text(dateFormatted, style: textTheme.labelSmall?.copyWith(color: colorScheme.outline)),
+                            Text(
+                              '${doc.docTypeDisplay} • ${doc.formattedSize}',
+                              style: textTheme.bodySmall?.copyWith(
+                                color: colorScheme.outline,
+                              ),
+                            ),
+                            Text(
+                              dateFormatted,
+                              style: textTheme.labelSmall?.copyWith(
+                                color: colorScheme.outline,
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -113,7 +139,10 @@ class DocumentsListScreen extends ConsumerWidget {
         backgroundColor: vitality.brandPrimary,
         onPressed: () => context.push('/phr/documents/upload'),
         icon: const Icon(Icons.cloud_upload_rounded, color: Colors.white),
-        label: const Text('Upload Report', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+        label: const Text(
+          'Upload Report',
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+        ),
       ),
     );
   }

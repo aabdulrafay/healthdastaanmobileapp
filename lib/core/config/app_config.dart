@@ -18,7 +18,30 @@ class AppConfig {
     const defaultUrl = 'https://api.healthdastaan.com/v1';
 
     const rawBaseUrl = String.fromEnvironment('API_BASE_URL');
-    final apiBaseUrl = rawBaseUrl.isNotEmpty ? rawBaseUrl : defaultUrl;
+    final configuredUrl = rawBaseUrl.trim();
+    if (configuredUrl.isEmpty && !environment.isProd) {
+      throw StateError(
+        'API_BASE_URL is required for dev and staging. Pass it with --dart-define-from-file.',
+      );
+    }
+    final apiBaseUrl = configuredUrl.isEmpty ? defaultUrl : configuredUrl;
+
+    final uri = Uri.tryParse(apiBaseUrl);
+    final isDevLoopback =
+        environment.isDev &&
+        uri?.scheme == 'http' &&
+        (uri?.host == '10.0.2.2' || uri?.host == 'localhost') &&
+        uri?.port == 3000;
+    if (uri == null ||
+        uri.host.isEmpty ||
+        uri.userInfo.isNotEmpty ||
+        uri.hasQuery ||
+        uri.hasFragment ||
+        (uri.scheme != 'https' && !isDevLoopback)) {
+      throw StateError(
+        'API_BASE_URL must use HTTPS or the dev loopback gateway on port 3000.',
+      );
+    }
 
     const appName = 'HealthDastaan';
 

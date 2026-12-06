@@ -21,7 +21,7 @@ sealed class AppException implements Exception {
 
   @override
   String toString() {
-    return 'AppException(statusCode: $statusCode, errorCode: $errorCode, message: $message, requestId: $requestId)';
+    return 'AppException(statusCode: $statusCode, errorCode: $errorCode, requestId: $requestId)';
   }
 }
 

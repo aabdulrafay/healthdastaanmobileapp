@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -52,20 +53,25 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
       vsync: this,
       duration: const Duration(milliseconds: 700),
     );
-    _textSlide = Tween<Offset>(
-      begin: const Offset(0, 0.3),
-      end: Offset.zero,
-    ).animate(CurvedAnimation(
-      parent: _textAnimController,
-      curve: Curves.easeOutCubic,
-    ));
+    _textSlide =
+        Tween<Offset>(
+          begin: const Offset(0, 0.3),
+          end: Offset.zero,
+        ).animate(
+          CurvedAnimation(
+            parent: _textAnimController,
+            curve: Curves.easeOutCubic,
+          ),
+        );
     _textFade = CurvedAnimation(
       parent: _textAnimController,
       curve: Curves.easeIn,
     );
 
     _startAnimations();
-    unawaited(_initializeAndNavigate());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(_initializeAndNavigate());
+    });
   }
 
   void _startAnimations() {
@@ -133,7 +139,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     final colorScheme = Theme.of(context).colorScheme;
 
     final textColor = isDark ? Colors.white : vitality.brandPrimary;
-    final subtitleColor = isDark ? Colors.white.withValues(alpha: 0.8) : colorScheme.outline;
+    final subtitleColor = isDark
+        ? Colors.white.withValues(alpha: 0.8)
+        : colorScheme.outline;
 
     return Scaffold(
       body: Stack(
@@ -144,7 +152,11 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
               gradient: LinearGradient(
                 colors: isDark
                     ? [const Color(0xFF0B131E), const Color(0xFF111C2A)]
-                    : [const Color(0xFFFFFFFF), const Color(0xFFF7F9FF), const Color(0xFFEDF4FF)],
+                    : [
+                        const Color(0xFFFFFFFF),
+                        const Color(0xFFF7F9FF),
+                        const Color(0xFFEDF4FF),
+                      ],
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
               ),

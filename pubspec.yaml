@@ -8,9 +8,11 @@ environment:
   sdk: ^3.12.2
 
 dependencies:
+  android_file_picker: 2.3.0
   cached_network_image: ^3.4.1
   cupertino_icons: ^1.0.8
   dio: ^5.11.1
+  file_picker: ^13.5.0
   flutter:
     sdk: flutter
   flutter_localizations:
@@ -49,3 +51,11 @@ flutter:
   assets:
     - assets/fonts/
     - assets/images/
+
+  fonts:
+    - family: Plus Jakarta Sans
+      fonts:
+        - asset: assets/fonts/PlusJakartaSans.ttf
+    - family: Noto Nastaliq Urdu
+      fonts:
+        - asset: assets/fonts/NotoNastaliqUrdu-Regular.ttf

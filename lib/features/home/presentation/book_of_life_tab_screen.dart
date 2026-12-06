@@ -1,10 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
+import 'package:healthdastaan/core/l10n/error_message.dart';
 import 'package:healthdastaan/core/l10n/l10n.dart';
 import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
@@ -21,16 +22,20 @@ class BookOfLifeTabScreen extends ConsumerStatefulWidget {
   const BookOfLifeTabScreen({super.key});
 
   @override
-  ConsumerState<BookOfLifeTabScreen> createState() => _BookOfLifeTabScreenState();
+  ConsumerState<BookOfLifeTabScreen> createState() =>
+      _BookOfLifeTabScreenState();
 }
 
 class _BookOfLifeTabScreenState extends ConsumerState<BookOfLifeTabScreen> {
   // TODO(rafay): Replace segmented PHR views with GET /v1/phr/me/timeline once implemented on backend (API_CATALOGUE).
-  int _activeSegment = 0; // 0: Overview & Vitals, 1: Diagnoses & Conditions, 2: Lab Reports & Documents
+  int _activeSegment =
+      0; // 0: Overview & Vitals, 1: Diagnoses & Conditions, 2: Lab Reports & Documents
 
   Future<void> _exportFhirBundle(BuildContext context) async {
     try {
-      final bundle = await ref.read(phrRepositoryProvider).exportFhirEverything();
+      final bundle = await ref
+          .read(phrRepositoryProvider)
+          .exportFhirEverything();
       final pretty = const JsonEncoder.withIndent('  ').convert(bundle);
       if (!context.mounted) return;
       await showDialog<void>(
@@ -39,27 +44,18 @@ class _BookOfLifeTabScreenState extends ConsumerState<BookOfLifeTabScreen> {
           title: const Text('FHIR R4 Bundle Export'),
           content: SizedBox(
             width: 360,
-            height: 320,
-            child: SingleChildScrollView(
-              child: SelectableText(
-                pretty,
-                style: const TextStyle(fontFamily: 'monospace', fontSize: 11),
-              ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(context.l10n.fhirReadOnlyNotice),
+                SizedBox(
+                  height: 280,
+                  child: SingleChildScrollView(child: Text(pretty)),
+                ),
+              ],
             ),
           ),
           actions: [
-            TextButton(
-              onPressed: () async {
-                await Clipboard.setData(ClipboardData(text: pretty));
-                if (ctx.mounted) Navigator.of(ctx).pop();
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('FHIR R4 Bundle copied to clipboard.')),
-                  );
-                }
-              },
-              child: const Text('Copy JSON'),
-            ),
             ElevatedButton(
               onPressed: () => Navigator.of(ctx).pop(),
               child: const Text('Close'),
@@ -70,7 +66,7 @@ class _BookOfLifeTabScreenState extends ConsumerState<BookOfLifeTabScreen> {
     } on Object catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('FHIR export failed: $e')),
+          SnackBar(content: Text(localizedError(context, e))),
         );
       }
     }
@@ -92,7 +88,9 @@ class _BookOfLifeTabScreenState extends ConsumerState<BookOfLifeTabScreen> {
               children: [
                 Text(
                   'Add Clinical Record',
-                  style: Theme.of(modalCtx).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                  style: Theme.of(modalCtx).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 const SizedBox(height: 16),
                 ListTile(
@@ -102,10 +100,18 @@ class _BookOfLifeTabScreenState extends ConsumerState<BookOfLifeTabScreen> {
                       color: const Color(0x1A00875A),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Icon(Icons.favorite_rounded, color: Color(0xFF00875A)),
+                    child: const Icon(
+                      Icons.favorite_rounded,
+                      color: Color(0xFF00875A),
+                    ),
                   ),
-                  title: const Text('Log Vital Sign', style: TextStyle(fontWeight: FontWeight.w700)),
-                  subtitle: const Text('Heart rate, Blood Pressure, SpO2, Temperature, Glucose'),
+                  title: const Text(
+                    'Log Vital Sign',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: const Text(
+                    'Heart rate, Blood Pressure, SpO2, Temperature, Glucose',
+                  ),
                   onTap: () {
                     Navigator.of(modalCtx).pop();
                     unawaited(context.push('/phr/observations/add'));
@@ -119,10 +125,18 @@ class _BookOfLifeTabScreenState extends ConsumerState<BookOfLifeTabScreen> {
                       color: const Color(0x1F00A896),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Icon(Icons.cloud_upload_rounded, color: Color(0xFF00A896)),
+                    child: const Icon(
+                      Icons.cloud_upload_rounded,
+                      color: Color(0xFF00A896),
+                    ),
                   ),
-                  title: const Text('Upload Medical Report', style: TextStyle(fontWeight: FontWeight.w700)),
-                  subtitle: const Text('Upload lab test PDF, JPEG scan, or clinical report attachment'),
+                  title: const Text(
+                    'Upload Medical Report',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: const Text(
+                    'Upload lab test PDF, JPEG scan, or clinical report attachment',
+                  ),
                   onTap: () {
                     Navigator.of(modalCtx).pop();
                     unawaited(context.push('/phr/documents/upload'));
@@ -136,10 +150,18 @@ class _BookOfLifeTabScreenState extends ConsumerState<BookOfLifeTabScreen> {
                       color: const Color(0x1A0B3C78),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Icon(Icons.healing_rounded, color: Color(0xFF0B3C78)),
+                    child: const Icon(
+                      Icons.healing_rounded,
+                      color: Color(0xFF0B3C78),
+                    ),
                   ),
-                  title: const Text('Record Diagnosis / Condition', style: TextStyle(fontWeight: FontWeight.w700)),
-                  subtitle: const Text('View or add diagnostic conditions and clinical status'),
+                  title: const Text(
+                    'Record Diagnosis / Condition',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: const Text(
+                    'View or add diagnostic conditions and clinical status',
+                  ),
                   onTap: () {
                     Navigator.of(modalCtx).pop();
                     unawaited(context.push('/phr/conditions'));
@@ -170,7 +192,8 @@ class _BookOfLifeTabScreenState extends ConsumerState<BookOfLifeTabScreen> {
         leading: IconButton(
           tooltip: 'Open Menu',
           icon: const Icon(Icons.menu_rounded),
-          onPressed: () => HomeShellScreen.scaffoldKey.currentState?.openDrawer(),
+          onPressed: () =>
+              HomeShellScreen.scaffoldKey.currentState?.openDrawer(),
         ),
         title: Text(l10n.tabBookOfLife),
         actions: [
@@ -252,7 +275,10 @@ class _BookOfLifeTabScreenState extends ConsumerState<BookOfLifeTabScreen> {
                       loading: () => const ClinicalCardShimmer(height: 80),
                       error: (err, stack) => ClinicalCard(
                         telemetryState: ClinicalTelemetryState.attention,
-                        child: Text('Failed to load profile: $err', style: textTheme.bodySmall),
+                        child: Text(
+                          localizedError(context, err),
+                          style: textTheme.bodySmall,
+                        ),
                       ),
                       data: (profile) => ClinicalCard(
                         telemetryState: ClinicalTelemetryState.cleared,
@@ -295,7 +321,9 @@ class _BookOfLifeTabScreenState extends ConsumerState<BookOfLifeTabScreen> {
                       children: [
                         Text(
                           l10n.vitalsTitle,
-                          style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                          style: textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                         TextButton(
                           onPressed: () => context.push('/phr/observations'),
@@ -307,11 +335,17 @@ class _BookOfLifeTabScreenState extends ConsumerState<BookOfLifeTabScreen> {
 
                     observationsAsync.when(
                       loading: () => const ClinicalListShimmer(),
-                      error: (err, stack) => Text('Error loading vitals: $err', style: textTheme.bodySmall),
+                      error: (err, stack) => Text(
+                        localizedError(context, err),
+                        style: textTheme.bodySmall,
+                      ),
                       data: (paginated) {
                         if (paginated.items.isEmpty) {
                           return ClinicalCard(
-                            child: Text('No vitals recorded yet. Tap + to log your heart rate or BP.', style: textTheme.bodySmall),
+                            child: Text(
+                              'No vitals recorded yet. Tap + to log your heart rate or BP.',
+                              style: textTheme.bodySmall,
+                            ),
                           );
                         }
 
@@ -324,9 +358,15 @@ class _BookOfLifeTabScreenState extends ConsumerState<BookOfLifeTabScreen> {
                                 label: obs.codeDisplay,
                                 value: obs.formattedValue,
                                 unit: obs.formattedUnit,
-                                progress: (obs.valueNumeric != null ? (obs.valueNumeric! / 150).clamp(0.1, 1.0) : 0.75),
-                                icon: obs.category == 'vital_signs' ? Icons.favorite_rounded : Icons.science_rounded,
-                                statusText: obs.isActive ? 'Active Telemetry' : 'Archived',
+                                progress: (obs.valueNumeric != null
+                                    ? (obs.valueNumeric! / 150).clamp(0.1, 1.0)
+                                    : 0.75),
+                                icon: obs.category == 'vital_signs'
+                                    ? Icons.favorite_rounded
+                                    : Icons.science_rounded,
+                                statusText: obs.isActive
+                                    ? 'Active Telemetry'
+                                    : 'Archived',
                               ),
                             );
                           }).toList(),
@@ -342,7 +382,9 @@ class _BookOfLifeTabScreenState extends ConsumerState<BookOfLifeTabScreen> {
                       children: [
                         Text(
                           l10n.conditionsTitle,
-                          style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                          style: textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                         TextButton(
                           onPressed: () => context.push('/phr/conditions'),
@@ -354,11 +396,17 @@ class _BookOfLifeTabScreenState extends ConsumerState<BookOfLifeTabScreen> {
 
                     conditionsAsync.when(
                       loading: () => const ClinicalListShimmer(itemCount: 3),
-                      error: (err, stack) => Text('Error loading conditions: $err', style: textTheme.bodySmall),
+                      error: (err, stack) => Text(
+                        localizedError(context, err),
+                        style: textTheme.bodySmall,
+                      ),
                       data: (paginated) {
                         if (paginated.items.isEmpty) {
                           return ClinicalCard(
-                            child: Text('No active conditions or diagnoses recorded.', style: textTheme.bodySmall),
+                            child: Text(
+                              'No active conditions or diagnoses recorded.',
+                              style: textTheme.bodySmall,
+                            ),
                           );
                         }
 
@@ -367,15 +415,25 @@ class _BookOfLifeTabScreenState extends ConsumerState<BookOfLifeTabScreen> {
                             return Padding(
                               padding: const EdgeInsets.only(bottom: 10),
                               child: ClinicalCard(
-                                telemetryState: cond.isActive ? ClinicalTelemetryState.attention : ClinicalTelemetryState.cleared,
+                                telemetryState: cond.isActive
+                                    ? ClinicalTelemetryState.attention
+                                    : ClinicalTelemetryState.cleared,
                                 onTap: () => context.push('/phr/conditions'),
                                 child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Text(cond.codeDisplay, style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                                    Text(
+                                      cond.codeDisplay,
+                                      style: textTheme.titleSmall?.copyWith(
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
                                     ClinicalStatusChip(
                                       label: cond.clinicalStatus.toUpperCase(),
-                                      type: cond.isActive ? ClinicalChipType.urgent : ClinicalChipType.normal,
+                                      type: cond.isActive
+                                          ? ClinicalChipType.urgent
+                                          : ClinicalChipType.normal,
                                     ),
                                   ],
                                 ),
@@ -394,7 +452,9 @@ class _BookOfLifeTabScreenState extends ConsumerState<BookOfLifeTabScreen> {
                       children: [
                         Text(
                           l10n.documentsTitle,
-                          style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                          style: textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                         TextButton(
                           onPressed: () => context.push('/phr/documents'),
@@ -406,11 +466,17 @@ class _BookOfLifeTabScreenState extends ConsumerState<BookOfLifeTabScreen> {
 
                     documentsAsync.when(
                       loading: () => const ClinicalListShimmer(itemCount: 3),
-                      error: (err, stack) => Text('Error loading documents: $err', style: textTheme.bodySmall),
+                      error: (err, stack) => Text(
+                        localizedError(context, err),
+                        style: textTheme.bodySmall,
+                      ),
                       data: (paginated) {
                         if (paginated.items.isEmpty) {
                           return ClinicalCard(
-                            child: Text('No clinical documents uploaded yet.', style: textTheme.bodySmall),
+                            child: Text(
+                              'No clinical documents uploaded yet.',
+                              style: textTheme.bodySmall,
+                            ),
                           );
                         }
 
@@ -422,14 +488,32 @@ class _BookOfLifeTabScreenState extends ConsumerState<BookOfLifeTabScreen> {
                                 onTap: () => context.push('/phr/documents'),
                                 child: Row(
                                   children: [
-                                    Icon(doc.isPdf ? Icons.picture_as_pdf_rounded : Icons.insert_drive_file_rounded, color: vitality.brandCyan),
+                                    Icon(
+                                      doc.isPdf
+                                          ? Icons.picture_as_pdf_rounded
+                                          : Icons.insert_drive_file_rounded,
+                                      color: vitality.brandCyan,
+                                    ),
                                     const SizedBox(width: 12),
                                     Expanded(
                                       child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
-                                          Text(doc.fileName, style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-                                          Text('${doc.docTypeDisplay} • ${doc.formattedSize}', style: textTheme.bodySmall?.copyWith(color: colorScheme.outline)),
+                                          Text(
+                                            doc.fileName,
+                                            style: textTheme.titleSmall
+                                                ?.copyWith(
+                                                  fontWeight: FontWeight.w700,
+                                                ),
+                                          ),
+                                          Text(
+                                            '${doc.docTypeDisplay} • ${doc.formattedSize}',
+                                            style: textTheme.bodySmall
+                                                ?.copyWith(
+                                                  color: colorScheme.outline,
+                                                ),
+                                          ),
                                         ],
                                       ),
                                     ),

@@ -1,6 +1,12 @@
-> Status: Current | Last updated: 2026-12-05
+> Status: Current | Last updated: 2026-12-06
 
 # Mobile changelog
+
+## 2026-12-06
+
+- Wired restricted practitioner application sessions and evidence upload.
+- Added shared theme tokens, bundled fonts and localized API error messages.
+- Updated document selection, vital presets, startup configuration and the FHIR view.
 
 ## 2026-12-05
 

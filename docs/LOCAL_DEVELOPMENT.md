@@ -1,4 +1,4 @@
-> Status: Current | Last updated: 2026-12-05
+> Status: Current | Last updated: 2026-12-06
 
 # Mobile local development
 
@@ -12,3 +12,11 @@ flutter run --flavor dev -t lib/main.dart --dart-define-from-file=env/dev.json
 ```
 
 Sign in to the local app and open **Profile → Status** to see the health probe. See the [backend operations docs](https://github.com/aabdulrafay/healthdastaanbackend/blob/development/docs/README.md) and [mobile deployment](DEPLOYMENT.md).
+
+Dev and staging require an explicit `API_BASE_URL` at startup. Build a dev emulator APK with `flutter build apk --debug --flavor dev --dart-define=ENV_NAME=dev --dart-define=API_BASE_URL=http://10.0.2.2:3000/v1`. Set `ANDROID_HOME` and point the ignored `android/local.properties` at the installed Android SDK when it is outside the default location.
+
+## S2-3 verification on 2026-12-06
+
+Flutter 3.44.8 reported no analyzer issues and passed all 97 tests. The suite covers the restricted application methods, corrected OpenAPI token responses, the English and Urdu error catalogue, OTP and credential UI states, and coded PHR payloads.
+
+The dev debug APK built successfully at build/app/outputs/flutter-apk/app-dev-debug.apk. The Windows workspace used a local Android SDK and JDK 17. Because the app and Dart pub cache were on different drives, Gradle received kotlin.incremental=false and kotlin.compiler.execution.strategy=in-process for the successful verification build. Device-level file picking and live backend application review were outside this verification run.

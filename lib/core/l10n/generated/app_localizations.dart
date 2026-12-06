@@ -337,6 +337,606 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No records found in this category.'**
   String get noRecordsFound;
+
+  /// No description provided for @fhirReadOnlyNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Read-only view. This bundle contains private health information.'**
+  String get fhirReadOnlyNotice;
+
+  /// No description provided for @errorFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not complete this request.'**
+  String get errorFallback;
+
+  /// No description provided for @errorBadRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your entries and try again.'**
+  String get errorBadRequest;
+
+  /// No description provided for @errorUnauthorized.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not verify your sign-in. Try again.'**
+  String get errorUnauthorized;
+
+  /// No description provided for @errorForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have access to this action.'**
+  String get errorForbidden;
+
+  /// No description provided for @errorNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This item is unavailable.'**
+  String get errorNotFound;
+
+  /// No description provided for @errorMethodNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'This action is unavailable.'**
+  String get errorMethodNotAllowed;
+
+  /// No description provided for @errorConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not complete this request. Review the details and try again.'**
+  String get errorConflict;
+
+  /// No description provided for @errorUnprocessableEntity.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your entries and try again.'**
+  String get errorUnprocessableEntity;
+
+  /// No description provided for @errorTooManyRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait a moment before trying again.'**
+  String get errorTooManyRequests;
+
+  /// No description provided for @errorInternalServerError.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Try again in a moment.'**
+  String get errorInternalServerError;
+
+  /// No description provided for @errorNotImplemented.
+  ///
+  /// In en, this message translates to:
+  /// **'This action is unavailable.'**
+  String get errorNotImplemented;
+
+  /// No description provided for @errorBadGateway.
+  ///
+  /// In en, this message translates to:
+  /// **'The service is temporarily unavailable. Try again shortly.'**
+  String get errorBadGateway;
+
+  /// No description provided for @errorServiceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The service is temporarily unavailable. Try again shortly.'**
+  String get errorServiceUnavailable;
+
+  /// No description provided for @errorDatabaseError.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not complete this request. Try again later.'**
+  String get errorDatabaseError;
+
+  /// No description provided for @errorPayloadTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a smaller file and try again.'**
+  String get errorPayloadTooLarge;
+
+  /// No description provided for @errorPractitionerNotApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your doctor access is unavailable. Check your application status.'**
+  String get errorPractitionerNotApproved;
+
+  /// No description provided for @errorRejectionReasonRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a reason for rejecting this application.'**
+  String get errorRejectionReasonRequired;
+
+  /// No description provided for @errorUserNotVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'The applicant must verify their account before you can approve it.'**
+  String get errorUserNotVerified;
+
+  /// No description provided for @errorInvalidStatusTransition.
+  ///
+  /// In en, this message translates to:
+  /// **'This action is not valid for the current status.'**
+  String get errorInvalidStatusTransition;
+
+  /// No description provided for @errorDecisionAlreadyRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'A decision has already been recorded. Refresh to see it.'**
+  String get errorDecisionAlreadyRecorded;
+
+  /// No description provided for @errorRegistrationConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not complete registration with these details.'**
+  String get errorRegistrationConflict;
+
+  /// No description provided for @errorDuplicateRegistrationNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your registration number and try again.'**
+  String get errorDuplicateRegistrationNumber;
+
+  /// No description provided for @errorAccountExists.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not complete registration with these details.'**
+  String get errorAccountExists;
+
+  /// No description provided for @errorPendingVerification.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your contact details to continue.'**
+  String get errorPendingVerification;
+
+  /// No description provided for @errorPractitionerRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Your doctor application was rejected. View the decision for details.'**
+  String get errorPractitionerRejected;
+
+  /// No description provided for @errorOrganizationPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Your clinic or hospital is awaiting approval.'**
+  String get errorOrganizationPending;
+
+  /// No description provided for @errorAccountSuspended.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is suspended. Contact support for help.'**
+  String get errorAccountSuspended;
+
+  /// No description provided for @errorAccountLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is locked. Contact support for help.'**
+  String get errorAccountLocked;
+
+  /// No description provided for @errorMfaRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete the security check to continue.'**
+  String get errorMfaRequired;
+
+  /// No description provided for @errorMfaInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not verify this code. Try again.'**
+  String get errorMfaInvalid;
+
+  /// No description provided for @errorInvalidCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your sign-in details and try again.'**
+  String get errorInvalidCredentials;
+
+  /// No description provided for @errorOtpInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the verification code and try again.'**
+  String get errorOtpInvalid;
+
+  /// No description provided for @errorOtpExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This code has expired. Request a new code.'**
+  String get errorOtpExpired;
+
+  /// No description provided for @errorRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait before trying again.'**
+  String get errorRateLimited;
+
+  /// No description provided for @errorWrongPortal.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the portal for your account to sign in.'**
+  String get errorWrongPortal;
+
+  /// No description provided for @applicationStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Application status'**
+  String get applicationStatus;
+
+  /// No description provided for @signInAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to sign in'**
+  String get signInAgain;
+
+  /// No description provided for @reviewReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Credentials submitted for review.'**
+  String get reviewReady;
+
+  /// No description provided for @reviewIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the missing credentials.'**
+  String get reviewIncomplete;
+
+  /// No description provided for @pmdcCredential.
+  ///
+  /// In en, this message translates to:
+  /// **'PMDC certificate'**
+  String get pmdcCredential;
+
+  /// No description provided for @degreeCredential.
+  ///
+  /// In en, this message translates to:
+  /// **'Degree'**
+  String get degreeCredential;
+
+  /// No description provided for @cnicCredential.
+  ///
+  /// In en, this message translates to:
+  /// **'CNIC copy'**
+  String get cnicCredential;
+
+  /// No description provided for @chooseClinicalFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose file'**
+  String get chooseClinicalFile;
+
+  /// No description provided for @clinicalFileRules.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF, JPEG, or PNG, up to 5 MiB.'**
+  String get clinicalFileRules;
+
+  /// No description provided for @invalidClinicalFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a valid PDF, JPEG, or PNG file up to 5 MiB.'**
+  String get invalidClinicalFile;
+
+  /// No description provided for @replaceCredential.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get replaceCredential;
+
+  /// No description provided for @deleteCredential.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deleteCredential;
+
+  /// No description provided for @deleteCredentialTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this credential?'**
+  String get deleteCredentialTitle;
+
+  /// No description provided for @deleteCredentialNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'You can submit another copy while the application is pending.'**
+  String get deleteCredentialNotice;
+
+  /// No description provided for @resubmitApplication.
+  ///
+  /// In en, this message translates to:
+  /// **'Resubmit application'**
+  String get resubmitApplication;
+
+  /// No description provided for @confirmReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get confirmReason;
+
+  /// No description provided for @unknownStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown status'**
+  String get unknownStatus;
+
+  /// No description provided for @otpLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification code'**
+  String get otpLabel;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get hidePassword;
+
+  /// No description provided for @statusConsentStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get statusConsentStatusActive;
+
+  /// No description provided for @statusConsentStatusWithdrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawn'**
+  String get statusConsentStatusWithdrawn;
+
+  /// No description provided for @statusConsentStatusExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get statusConsentStatusExpired;
+
+  /// No description provided for @statusConsentAccessRead.
+  ///
+  /// In en, this message translates to:
+  /// **'View only'**
+  String get statusConsentAccessRead;
+
+  /// No description provided for @statusConsentAccessWrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit access'**
+  String get statusConsentAccessWrite;
+
+  /// No description provided for @statusDoctorVerificationPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting approval'**
+  String get statusDoctorVerificationPending;
+
+  /// No description provided for @statusDoctorVerificationApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get statusDoctorVerificationApproved;
+
+  /// No description provided for @statusDoctorVerificationRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get statusDoctorVerificationRejected;
+
+  /// No description provided for @statusClinicHospitalStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting approval'**
+  String get statusClinicHospitalStatusPending;
+
+  /// No description provided for @statusClinicHospitalStatusVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get statusClinicHospitalStatusVerified;
+
+  /// No description provided for @statusClinicHospitalStatusSuspended.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspended'**
+  String get statusClinicHospitalStatusSuspended;
+
+  /// No description provided for @statusClinicHospitalStatusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get statusClinicHospitalStatusRejected;
+
+  /// No description provided for @statusUserStatusPendingVerification.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting verification'**
+  String get statusUserStatusPendingVerification;
+
+  /// No description provided for @statusUserStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get statusUserStatusActive;
+
+  /// No description provided for @statusUserStatusSuspended.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspended'**
+  String get statusUserStatusSuspended;
+
+  /// No description provided for @statusUserStatusLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked'**
+  String get statusUserStatusLocked;
+
+  /// No description provided for @statusUserStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get statusUserStatusPending;
+
+  /// No description provided for @statusUserStatusBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked'**
+  String get statusUserStatusBlocked;
+
+  /// No description provided for @statusRecordVerificationUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unconfirmed'**
+  String get statusRecordVerificationUnconfirmed;
+
+  /// No description provided for @statusRecordVerificationProvisional.
+  ///
+  /// In en, this message translates to:
+  /// **'Provisional'**
+  String get statusRecordVerificationProvisional;
+
+  /// No description provided for @statusRecordVerificationDifferential.
+  ///
+  /// In en, this message translates to:
+  /// **'Possible diagnosis'**
+  String get statusRecordVerificationDifferential;
+
+  /// No description provided for @statusRecordVerificationConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get statusRecordVerificationConfirmed;
+
+  /// No description provided for @statusRecordVerificationRefuted.
+  ///
+  /// In en, this message translates to:
+  /// **'Ruled out'**
+  String get statusRecordVerificationRefuted;
+
+  /// No description provided for @statusRecordVerificationEnteredInError.
+  ///
+  /// In en, this message translates to:
+  /// **'Entered in error'**
+  String get statusRecordVerificationEnteredInError;
+
+  /// No description provided for @statusAppointmentStatusProposed.
+  ///
+  /// In en, this message translates to:
+  /// **'Proposed'**
+  String get statusAppointmentStatusProposed;
+
+  /// No description provided for @statusAppointmentStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get statusAppointmentStatusPending;
+
+  /// No description provided for @statusAppointmentStatusBooked.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked'**
+  String get statusAppointmentStatusBooked;
+
+  /// No description provided for @statusAppointmentStatusArrived.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrived'**
+  String get statusAppointmentStatusArrived;
+
+  /// No description provided for @statusAppointmentStatusFulfilled.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get statusAppointmentStatusFulfilled;
+
+  /// No description provided for @statusAppointmentStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get statusAppointmentStatusCancelled;
+
+  /// No description provided for @statusAppointmentStatusNoshow.
+  ///
+  /// In en, this message translates to:
+  /// **'Did not attend'**
+  String get statusAppointmentStatusNoshow;
+
+  /// No description provided for @statusAppointmentStatusEnteredInError.
+  ///
+  /// In en, this message translates to:
+  /// **'Entered in error'**
+  String get statusAppointmentStatusEnteredInError;
+
+  /// No description provided for @statusSyncStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to sync'**
+  String get statusSyncStatusPending;
+
+  /// No description provided for @statusSyncStatusProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing'**
+  String get statusSyncStatusProcessing;
+
+  /// No description provided for @statusSyncStatusSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced'**
+  String get statusSyncStatusSynced;
+
+  /// No description provided for @statusSyncStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync failed'**
+  String get statusSyncStatusFailed;
+
+  /// No description provided for @otpPageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account Verification'**
+  String get otpPageTitle;
+
+  /// No description provided for @otpPageHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 6-Digit Code'**
+  String get otpPageHeading;
+
+  /// No description provided for @otpVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify & Activate Account'**
+  String get otpVerify;
+
+  /// No description provided for @otpIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter all 6 digits of the verification code.'**
+  String get otpIncomplete;
+
+  /// No description provided for @otpBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Login'**
+  String get otpBack;
+
+  /// No description provided for @otpResend.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend Code'**
+  String get otpResend;
+
+  /// No description provided for @otpResendCountdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend code in {seconds}s'**
+  String otpResendCountdown(int seconds);
+
+  /// No description provided for @wrongPortalMobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the organization portal at healthdastaan.com or the admin portal at admin.healthdastaan.com, as appropriate for your account.'**
+  String get wrongPortalMobile;
 }
 
 class _AppLocalizationsDelegate

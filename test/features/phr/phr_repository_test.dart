@@ -28,8 +28,9 @@ void main() {
         gender: 'female',
       );
 
-      when(() => mockRemoteDataSource.getPatientProfile())
-          .thenAnswer((_) async => expectedProfile);
+      when(
+        () => mockRemoteDataSource.getPatientProfile(),
+      ).thenAnswer((_) async => expectedProfile);
 
       final result = await repository.getPatientProfile();
 
@@ -53,12 +54,14 @@ void main() {
         meta: PhrMeta(page: 1, limit: 20, total: 1, totalPages: 1),
       );
 
-      when(() => mockRemoteDataSource.getObservations(
-            category: any(named: 'category'),
-            code: any(named: 'code'),
-            page: any(named: 'page'),
-            limit: any(named: 'limit'),
-          )).thenAnswer((_) async => expectedPaginated);
+      when(
+        () => mockRemoteDataSource.getObservations(
+          category: any(named: 'category'),
+          code: any(named: 'code'),
+          page: any(named: 'page'),
+          limit: any(named: 'limit'),
+        ),
+      ).thenAnswer((_) async => expectedPaginated);
 
       final result = await repository.getObservations(category: 'vital_signs');
 
@@ -72,23 +75,35 @@ void main() {
       const createdObs = ObservationModel(
         id: 'obs-new',
         category: 'vital_signs',
-        code: '2708-6',
+        code: '59408-5',
         codeDisplay: 'Oxygen saturation (SpO2)',
         valueNumeric: 99,
         unit: '%',
       );
 
-      when(() => mockRemoteDataSource.createObservation(any()))
-          .thenAnswer((_) async => createdObs);
+      when(
+        () => mockRemoteDataSource.createObservation(any()),
+      ).thenAnswer((_) async => createdObs);
 
       final result = await repository.createObservation(
         category: 'vital_signs',
-        code: '2708-6',
+        code: '59408-5',
         codeDisplay: 'Oxygen saturation (SpO2)',
         valueNumeric: 99,
         unit: '%',
+        codeSystem: 'http://loinc.org',
+        unitCode: '%',
       );
 
+      final payload =
+          verify(
+                () => mockRemoteDataSource.createObservation(captureAny()),
+              ).captured.single
+              as Map<String, dynamic>;
+      expect(payload, containsPair('code', '59408-5'));
+      expect(payload, containsPair('codeSystem', 'http://loinc.org'));
+      expect(payload, containsPair('unitCode', '%'));
+      expect(payload.containsKey('organizationId'), isFalse);
       expect(result.id, equals('obs-new'));
       expect(result.formattedValue, equals('99'));
     });

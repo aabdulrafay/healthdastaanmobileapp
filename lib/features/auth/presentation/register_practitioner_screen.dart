@@ -4,9 +4,12 @@ import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
 import 'package:healthdastaan/core/constants/app_assets.dart';
 import 'package:healthdastaan/core/error/app_exception.dart';
+import 'package:healthdastaan/core/l10n/error_message.dart';
 import 'package:healthdastaan/core/utils/auth_validator.dart';
+import 'package:healthdastaan/core/widgets/app_form_components.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 import 'package:healthdastaan/features/auth/application/auth_controller.dart';
+import 'package:healthdastaan/features/auth/data/auth_remote_data_source.dart';
 import 'package:healthdastaan/features/auth/domain/auth_state.dart';
 
 /// Healthcare Practitioner Registration Screen with 3-step progressive wizard structure.
@@ -14,13 +17,16 @@ class RegisterPractitionerScreen extends ConsumerStatefulWidget {
   const RegisterPractitionerScreen({super.key});
 
   @override
-  ConsumerState<RegisterPractitionerScreen> createState() => _RegisterPractitionerScreenState();
+  ConsumerState<RegisterPractitionerScreen> createState() =>
+      _RegisterPractitionerScreenState();
 }
 
-class _RegisterPractitionerScreenState extends ConsumerState<RegisterPractitionerScreen> {
+class _RegisterPractitionerScreenState
+    extends ConsumerState<RegisterPractitionerScreen> {
   final _formKey = GlobalKey<FormState>();
 
-  int _currentStep = 0; // 0: Medical License, 1: Personal & Bio, 2: Security & Terms
+  int _currentStep =
+      0; // 0: Medical License, 1: Personal & Bio, 2: Security & Terms
 
   final _regNumController = TextEditingController();
   String _selectedCategory = 'general_physician';
@@ -37,8 +43,6 @@ class _RegisterPractitionerScreenState extends ConsumerState<RegisterPractitione
   final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
-  bool _obscurePassword = true;
-  bool _obscureConfirmPassword = true;
   bool _acceptedTerms = false;
 
   String? _errorMessage;
@@ -65,13 +69,19 @@ class _RegisterPractitionerScreenState extends ConsumerState<RegisterPractitione
 
     if (_currentStep == 0) {
       if (_regNumController.text.trim().isEmpty) {
-        setState(() => _errorMessage = 'Please enter your Medical Council Registration Number.');
+        setState(
+          () => _errorMessage =
+              'Please enter your Medical Council Registration Number.',
+        );
         return;
       }
       setState(() => _currentStep = 1);
     } else if (_currentStep == 1) {
-      if (_givenNameController.text.trim().isEmpty || _familyNameController.text.trim().isEmpty) {
-        setState(() => _errorMessage = 'Please enter both First Name and Last Name.');
+      if (_givenNameController.text.trim().isEmpty ||
+          _familyNameController.text.trim().isEmpty) {
+        setState(
+          () => _errorMessage = 'Please enter both First Name and Last Name.',
+        );
         return;
       }
       setState(() => _currentStep = 2);
@@ -83,7 +93,8 @@ class _RegisterPractitionerScreenState extends ConsumerState<RegisterPractitione
 
     if (!_acceptedTerms) {
       setState(() {
-        _errorMessage = 'Please acknowledge practitioner credentialing terms to continue.';
+        _errorMessage =
+            'Please acknowledge practitioner credentialing terms to continue.';
       });
       return;
     }
@@ -97,7 +108,8 @@ class _RegisterPractitionerScreenState extends ConsumerState<RegisterPractitione
 
     if (!_pwValidation.isValid) {
       setState(() {
-        _errorMessage = 'Password must meet all 5 security complexity criteria.';
+        _errorMessage =
+            'Password must meet all 5 security complexity criteria.';
       });
       return;
     }
@@ -107,15 +119,20 @@ class _RegisterPractitionerScreenState extends ConsumerState<RegisterPractitione
 
     if (rawEmail.isEmpty && rawPhone.isEmpty) {
       setState(() {
-        _errorMessage = 'Please provide at least an Email address or Mobile number.';
+        _errorMessage =
+            'Please provide at least an Email address or Mobile number.';
       });
       return;
     }
 
-    final normalizedPhone = rawPhone.isNotEmpty ? AuthValidator.normalizePhone(rawPhone) : null;
+    final normalizedPhone = rawPhone.isNotEmpty
+        ? AuthValidator.normalizePhone(rawPhone)
+        : null;
 
     try {
-      final userId = await ref.read(authControllerProvider.notifier).registerPractitioner(
+      final userId = await ref
+          .read(authControllerProvider.notifier)
+          .registerPractitioner(
             password: _passwordController.text,
             registrationNumber: _regNumController.text.trim(),
             category: _selectedCategory,
@@ -132,7 +149,10 @@ class _RegisterPractitionerScreenState extends ConsumerState<RegisterPractitione
           );
 
       if (mounted) {
-        final identifier = normalizedPhone ?? rawEmail;
+        final channel = ref.read(otpTimingProvider).channel;
+        final identifier = channel == 'email'
+            ? rawEmail
+            : normalizedPhone ?? rawEmail;
         await context.push(
           Uri(
             path: '/auth/verify-otp',
@@ -145,11 +165,11 @@ class _RegisterPractitionerScreenState extends ConsumerState<RegisterPractitione
       }
     } on AppException catch (e) {
       if (mounted) {
-        setState(() => _errorMessage = e.message);
+        setState(() => _errorMessage = localizedError(context, e));
       }
     } on Object catch (e) {
       if (mounted) {
-        setState(() => _errorMessage = e.toString());
+        setState(() => _errorMessage = localizedError(context, e));
       }
     }
   }
@@ -193,18 +213,35 @@ class _RegisterPractitionerScreenState extends ConsumerState<RegisterPractitione
                     padding: const EdgeInsets.all(14),
                     child: Row(
                       children: [
-                        _StepIndicator(stepNumber: 1, title: 'License', isActive: _currentStep >= 0, isCurrent: _currentStep == 0),
+                        _StepIndicator(
+                          stepNumber: 1,
+                          title: 'License',
+                          isActive: _currentStep >= 0,
+                          isCurrent: _currentStep == 0,
+                        ),
                         const Expanded(child: Divider(indent: 6, endIndent: 6)),
-                        _StepIndicator(stepNumber: 2, title: 'Profile', isActive: _currentStep >= 1, isCurrent: _currentStep == 1),
+                        _StepIndicator(
+                          stepNumber: 2,
+                          title: 'Profile',
+                          isActive: _currentStep >= 1,
+                          isCurrent: _currentStep == 1,
+                        ),
                         const Expanded(child: Divider(indent: 6, endIndent: 6)),
-                        _StepIndicator(stepNumber: 3, title: 'Security', isActive: _currentStep >= 2, isCurrent: _currentStep == 2),
+                        _StepIndicator(
+                          stepNumber: 3,
+                          title: 'Security',
+                          isActive: _currentStep >= 2,
+                          isCurrent: _currentStep == 2,
+                        ),
                       ],
                     ),
                   ),
                   const SizedBox(height: 16),
 
                   ClinicalCard(
-                    telemetryState: _errorMessage != null ? ClinicalTelemetryState.attention : ClinicalTelemetryState.cleared,
+                    telemetryState: _errorMessage != null
+                        ? ClinicalTelemetryState.attention
+                        : ClinicalTelemetryState.cleared,
                     padding: const EdgeInsets.all(20),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -214,12 +251,17 @@ class _RegisterPractitionerScreenState extends ConsumerState<RegisterPractitione
                           Container(
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: colorScheme.errorContainer.withValues(alpha: 0.7),
+                              color: colorScheme.errorContainer.withValues(
+                                alpha: 0.7,
+                              ),
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: Text(
                               _errorMessage!,
-                              style: textTheme.bodySmall?.copyWith(color: colorScheme.onErrorContainer, fontWeight: FontWeight.w600),
+                              style: textTheme.bodySmall?.copyWith(
+                                color: colorScheme.onErrorContainer,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
                           const SizedBox(height: 16),
@@ -227,14 +269,22 @@ class _RegisterPractitionerScreenState extends ConsumerState<RegisterPractitione
 
                         // STEP 0: License & Specialty Credentials
                         if (_currentStep == 0) ...[
-                          Text('Medical License & Specialty', style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                          Text(
+                            'Medical License & Specialty',
+                            style: textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                           const SizedBox(height: 12),
-                          TextFormField(
+                          AppTextField(
                             controller: _regNumController,
                             decoration: InputDecoration(
                               labelText: 'Council Registration Number *',
                               hintText: 'e.g. PMC-12345-P',
-                              prefixIcon: Icon(Icons.badge_rounded, color: vitality.brandCyan),
+                              prefixIcon: Icon(
+                                Icons.badge_rounded,
+                                color: vitality.brandCyan,
+                              ),
                             ),
                           ),
                           const SizedBox(height: 12),
@@ -243,13 +293,23 @@ class _RegisterPractitionerScreenState extends ConsumerState<RegisterPractitione
                             initialValue: _selectedCategory,
                             decoration: InputDecoration(
                               labelText: 'Practitioner Specialty *',
-                              prefixIcon: Icon(Icons.category_rounded, color: vitality.brandCyan),
+                              prefixIcon: Icon(
+                                Icons.category_rounded,
+                                color: vitality.brandCyan,
+                              ),
                             ),
                             items: AuthValidator.practitionerCategories.entries
-                                .map((e) => DropdownMenuItem(value: e.key, child: Text(e.value)))
+                                .map(
+                                  (e) => DropdownMenuItem(
+                                    value: e.key,
+                                    child: Text(e.value),
+                                  ),
+                                )
                                 .toList(),
                             onChanged: (val) {
-                              if (val != null) setState(() => _selectedCategory = val);
+                              if (val != null) {
+                                setState(() => _selectedCategory = val);
+                              }
                             },
                           ),
                           const SizedBox(height: 12),
@@ -257,13 +317,17 @@ class _RegisterPractitionerScreenState extends ConsumerState<RegisterPractitione
                             children: [
                               Expanded(
                                 flex: 3,
-                                child: TextFormField(
+                                child: AppTextField(
                                   initialValue: _registrationAuthority,
                                   decoration: InputDecoration(
                                     labelText: 'Authority',
-                                    prefixIcon: Icon(Icons.account_balance_rounded, color: vitality.brandCyan),
+                                    prefixIcon: Icon(
+                                      Icons.account_balance_rounded,
+                                      color: vitality.brandCyan,
+                                    ),
                                   ),
-                                  onChanged: (val) => _registrationAuthority = val,
+                                  onChanged: (val) =>
+                                      _registrationAuthority = val,
                                 ),
                               ),
                               const SizedBox(width: 12),
@@ -274,17 +338,39 @@ class _RegisterPractitionerScreenState extends ConsumerState<RegisterPractitione
                                   initialValue: _registrationCountry,
                                   decoration: InputDecoration(
                                     labelText: 'Country',
-                                    prefixIcon: Icon(Icons.flag_rounded, color: vitality.brandCyan),
+                                    prefixIcon: Icon(
+                                      Icons.flag_rounded,
+                                      color: vitality.brandCyan,
+                                    ),
                                   ),
                                   items: const [
-                                    DropdownMenuItem(value: 'PK', child: Text('Pakistan')),
-                                    DropdownMenuItem(value: 'AE', child: Text('UAE')),
-                                    DropdownMenuItem(value: 'SA', child: Text('Saudi Arabia')),
-                                    DropdownMenuItem(value: 'GB', child: Text('UK')),
-                                    DropdownMenuItem(value: 'US', child: Text('USA')),
+                                    DropdownMenuItem(
+                                      value: 'PK',
+                                      child: Text('Pakistan'),
+                                    ),
+                                    DropdownMenuItem(
+                                      value: 'AE',
+                                      child: Text('UAE'),
+                                    ),
+                                    DropdownMenuItem(
+                                      value: 'SA',
+                                      child: Text('Saudi Arabia'),
+                                    ),
+                                    DropdownMenuItem(
+                                      value: 'GB',
+                                      child: Text('UK'),
+                                    ),
+                                    DropdownMenuItem(
+                                      value: 'US',
+                                      child: Text('USA'),
+                                    ),
                                   ],
                                   onChanged: (val) {
-                                    if (val != null) setState(() => _registrationCountry = val);
+                                    if (val != null) {
+                                      setState(
+                                        () => _registrationCountry = val,
+                                      );
+                                    }
                                   },
                                 ),
                               ),
@@ -293,42 +379,60 @@ class _RegisterPractitionerScreenState extends ConsumerState<RegisterPractitione
                           const SizedBox(height: 20),
                           ElevatedButton(
                             onPressed: _validateStepAndProceed,
-                            child: const Text('Next: Practitioner Profile', style: TextStyle(fontWeight: FontWeight.w700)),
+                            child: const Text(
+                              'Next: Practitioner Profile',
+                              style: TextStyle(fontWeight: FontWeight.w700),
+                            ),
                           ),
                         ],
 
                         // STEP 1: Personal Profile & Qualifications
                         if (_currentStep == 1) ...[
-                          Text('Personal Profile & Qualifications', style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                          Text(
+                            'Personal Profile & Qualifications',
+                            style: textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                           const SizedBox(height: 12),
                           Row(
                             children: [
                               Expanded(
-                                child: TextFormField(
+                                child: AppTextField(
                                   controller: _givenNameController,
-                                  decoration: const InputDecoration(labelText: 'First Name *', prefixIcon: Icon(Icons.person_outline_rounded)),
+                                  decoration: const InputDecoration(
+                                    labelText: 'First Name *',
+                                    prefixIcon: Icon(
+                                      Icons.person_outline_rounded,
+                                    ),
+                                  ),
                                 ),
                               ),
                               const SizedBox(width: 12),
                               Expanded(
-                                child: TextFormField(
+                                child: AppTextField(
                                   controller: _familyNameController,
-                                  decoration: const InputDecoration(labelText: 'Last Name *'),
+                                  decoration: const InputDecoration(
+                                    labelText: 'Last Name *',
+                                  ),
                                 ),
                               ),
                             ],
                           ),
                           const SizedBox(height: 12),
-                          TextFormField(
+                          AppTextField(
                             controller: _qualificationController,
                             decoration: InputDecoration(
                               labelText: 'Qualifications (Optional)',
                               hintText: 'e.g. MBBS, FCPS Cardiology',
-                              prefixIcon: Icon(Icons.workspace_premium_rounded, color: vitality.brandCyan),
+                              prefixIcon: Icon(
+                                Icons.workspace_premium_rounded,
+                                color: vitality.brandCyan,
+                              ),
                             ),
                           ),
                           const SizedBox(height: 12),
-                          TextFormField(
+                          AppTextField(
                             controller: _bioController,
                             maxLines: 2,
                             maxLength: 300,
@@ -343,7 +447,8 @@ class _RegisterPractitionerScreenState extends ConsumerState<RegisterPractitione
                             children: [
                               Expanded(
                                 child: OutlinedButton(
-                                  onPressed: () => setState(() => _currentStep = 0),
+                                  onPressed: () =>
+                                      setState(() => _currentStep = 0),
                                   child: const Text('Back'),
                                 ),
                               ),
@@ -352,7 +457,12 @@ class _RegisterPractitionerScreenState extends ConsumerState<RegisterPractitione
                                 flex: 2,
                                 child: ElevatedButton(
                                   onPressed: _validateStepAndProceed,
-                                  child: const Text('Next: Account Security', style: TextStyle(fontWeight: FontWeight.w700)),
+                                  child: const Text(
+                                    'Next: Account Security',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
                                 ),
                               ),
                             ],
@@ -361,39 +471,53 @@ class _RegisterPractitionerScreenState extends ConsumerState<RegisterPractitione
 
                         // STEP 2: Security Credentials & Terms
                         if (_currentStep == 2) ...[
-                          Text('Security Credentials & Terms', style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                          Text(
+                            'Security Credentials & Terms',
+                            style: textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                           const SizedBox(height: 12),
-                          TextFormField(
+                          AppTextField(
                             controller: _phoneController,
+                            autocorrect: false,
+                            enableSuggestions: false,
                             keyboardType: TextInputType.phone,
                             decoration: InputDecoration(
                               labelText: 'Mobile Phone',
                               hintText: '03001234567',
-                              prefixIcon: Icon(Icons.phone_android_rounded, color: vitality.brandCyan),
+                              prefixIcon: Icon(
+                                Icons.phone_android_rounded,
+                                color: vitality.brandCyan,
+                              ),
                             ),
                           ),
                           const SizedBox(height: 12),
-                          TextFormField(
+                          AppTextField(
                             controller: _emailController,
+                            autocorrect: false,
+                            enableSuggestions: false,
                             keyboardType: TextInputType.emailAddress,
                             decoration: InputDecoration(
                               labelText: 'Email Address',
                               hintText: 'doctor@example.com',
-                              prefixIcon: Icon(Icons.alternate_email_rounded, color: vitality.brandCyan),
+                              prefixIcon: Icon(
+                                Icons.alternate_email_rounded,
+                                color: vitality.brandCyan,
+                              ),
                             ),
                           ),
                           const SizedBox(height: 12),
-                          TextFormField(
+                          AppTextField(
                             controller: _passwordController,
-                            obscureText: _obscurePassword,
+                            password: true,
                             onChanged: (_) => setState(() {}),
                             decoration: InputDecoration(
                               labelText: 'Password *',
                               hintText: 'Enter password for your account',
-                              prefixIcon: Icon(Icons.lock_outline_rounded, color: vitality.brandCyan),
-                              suffixIcon: IconButton(
-                                icon: Icon(_obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined),
-                                onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                              prefixIcon: Icon(
+                                Icons.lock_outline_rounded,
+                                color: vitality.brandCyan,
                               ),
                             ),
                           ),
@@ -403,28 +527,28 @@ class _RegisterPractitionerScreenState extends ConsumerState<RegisterPractitione
                             child: LinearProgressIndicator(
                               value: pwResult.score,
                               minHeight: 6,
-                              backgroundColor: colorScheme.surfaceContainerHighest,
+                              backgroundColor:
+                                  colorScheme.surfaceContainerHighest,
                               valueColor: AlwaysStoppedAnimation<Color>(
                                 pwResult.score <= 0.4
                                     ? const Color(0xFFBA1A1A)
                                     : pwResult.score <= 0.8
-                                        ? Colors.amber.shade700
-                                        : const Color(0xFF00875A),
+                                    ? Colors.amber.shade700
+                                    : const Color(0xFF00875A),
                               ),
                             ),
                           ),
                           const SizedBox(height: 12),
 
                           // Confirm Password Field
-                          TextFormField(
+                          AppTextField(
                             controller: _confirmPasswordController,
-                            obscureText: _obscureConfirmPassword,
+                            password: true,
                             decoration: InputDecoration(
                               labelText: 'Confirm Password *',
-                              prefixIcon: Icon(Icons.lock_clock_outlined, color: vitality.brandCyan),
-                              suffixIcon: IconButton(
-                                icon: Icon(_obscureConfirmPassword ? Icons.visibility_outlined : Icons.visibility_off_outlined),
-                                onPressed: () => setState(() => _obscureConfirmPassword = !_obscureConfirmPassword),
+                              prefixIcon: Icon(
+                                Icons.lock_clock_outlined,
+                                color: vitality.brandCyan,
                               ),
                             ),
                             validator: (val) {
@@ -439,7 +563,8 @@ class _RegisterPractitionerScreenState extends ConsumerState<RegisterPractitione
                           CheckboxListTile(
                             contentPadding: EdgeInsets.zero,
                             value: _acceptedTerms,
-                            onChanged: (val) => setState(() => _acceptedTerms = val ?? false),
+                            onChanged: (val) =>
+                                setState(() => _acceptedTerms = val ?? false),
                             title: Text(
                               'I certify that my medical registration credentials are active and accurate under PMDC regulations.',
                               style: textTheme.bodySmall,
@@ -451,7 +576,8 @@ class _RegisterPractitionerScreenState extends ConsumerState<RegisterPractitione
                             children: [
                               Expanded(
                                 child: OutlinedButton(
-                                  onPressed: () => setState(() => _currentStep = 1),
+                                  onPressed: () =>
+                                      setState(() => _currentStep = 1),
                                   child: const Text('Back'),
                                 ),
                               ),
@@ -461,8 +587,20 @@ class _RegisterPractitionerScreenState extends ConsumerState<RegisterPractitione
                                 child: ElevatedButton(
                                   onPressed: isLoading ? null : _handleRegister,
                                   child: isLoading
-                                      ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.2, color: Colors.white))
-                                      : const Text('Submit Doctor Credentialing', style: TextStyle(fontWeight: FontWeight.w700)),
+                                      ? const SizedBox(
+                                          width: 22,
+                                          height: 22,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2.2,
+                                            color: Colors.white,
+                                          ),
+                                        )
+                                      : const Text(
+                                          'Submit Doctor Credentialing',
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
                                 ),
                               ),
                             ],
@@ -501,7 +639,9 @@ class _StepIndicator extends StatelessWidget {
 
     final color = isCurrent
         ? vitality.brandCyan
-        : (isActive ? vitality.brandPrimary : colorScheme.outline.withValues(alpha: 0.5));
+        : (isActive
+              ? vitality.brandPrimary
+              : colorScheme.outline.withValues(alpha: 0.5));
 
     return Row(
       children: [
@@ -510,7 +650,11 @@ class _StepIndicator extends StatelessWidget {
           backgroundColor: color,
           child: Text(
             '$stepNumber',
-            style: const TextStyle(fontSize: 12, color: Colors.white, fontWeight: FontWeight.bold),
+            style: const TextStyle(
+              fontSize: 12,
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ),
         const SizedBox(width: 6),

@@ -5,7 +5,8 @@ import 'package:healthdastaan/features/phr/data/phr_repository_impl.dart';
 import 'package:healthdastaan/features/phr/domain/phr_repository.dart';
 
 /// AsyncNotifier managing list, pagination, and creation of observations (vitals/labs).
-class ObservationsController extends AsyncNotifier<PhrPaginatedList<ObservationModel>> {
+class ObservationsController
+    extends AsyncNotifier<PhrPaginatedList<ObservationModel>> {
   String? _activeCategory;
 
   @override
@@ -66,6 +67,8 @@ class ObservationsController extends AsyncNotifier<PhrPaginatedList<ObservationM
     double? valueNumeric,
     String? valueString,
     String? unit,
+    String? unitCode,
+    String? codeSystem,
     List<Map<String, dynamic>>? components,
   }) async {
     final repository = ref.read<PhrRepository>(phrRepositoryProvider);
@@ -76,6 +79,8 @@ class ObservationsController extends AsyncNotifier<PhrPaginatedList<ObservationM
       valueNumeric: valueNumeric,
       valueString: valueString,
       unit: unit,
+      unitCode: unitCode,
+      codeSystem: codeSystem,
       components: components,
     );
     await refresh();
@@ -84,6 +89,9 @@ class ObservationsController extends AsyncNotifier<PhrPaginatedList<ObservationM
 
 /// Provider for [ObservationsController].
 final observationsControllerProvider =
-    AsyncNotifierProvider<ObservationsController, PhrPaginatedList<ObservationModel>>(
-  ObservationsController.new,
-);
+    AsyncNotifierProvider<
+      ObservationsController,
+      PhrPaginatedList<ObservationModel>
+    >(
+      ObservationsController.new,
+    );

@@ -37,6 +37,8 @@ abstract class PhrRepository {
     double? valueNumeric,
     String? valueString,
     String? unit,
+    String? unitCode,
+    String? codeSystem,
     String? effectiveTime,
     List<Map<String, dynamic>>? components,
   });

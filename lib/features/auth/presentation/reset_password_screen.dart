@@ -1,11 +1,13 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
 import 'package:healthdastaan/core/error/app_exception.dart';
+import 'package:healthdastaan/core/l10n/error_message.dart';
 import 'package:healthdastaan/core/utils/auth_validator.dart';
+import 'package:healthdastaan/core/widgets/app_form_components.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 import 'package:healthdastaan/features/auth/application/auth_controller.dart';
 import 'package:healthdastaan/features/auth/domain/auth_state.dart';
@@ -23,22 +25,19 @@ class ResetPasswordScreen extends ConsumerStatefulWidget {
   final String? identifier;
 
   @override
-  ConsumerState<ResetPasswordScreen> createState() => _ResetPasswordScreenState();
+  ConsumerState<ResetPasswordScreen> createState() =>
+      _ResetPasswordScreenState();
 }
 
 class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
   final _formKey = GlobalKey<FormState>();
   late final String _internalUserId;
 
-  final List<TextEditingController> _pinControllers =
-      List.generate(6, (_) => TextEditingController());
-  final List<FocusNode> _focusNodes = List.generate(6, (_) => FocusNode());
+  final _otpController = TextEditingController();
 
   final _newPasswordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
 
-  bool _obscurePassword = true;
-  bool _obscureConfirmPassword = true;
   String? _errorMessage;
 
   @override
@@ -49,23 +48,24 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
 
   @override
   void dispose() {
-    for (final controller in _pinControllers) {
-      controller.dispose();
-    }
-    for (final node in _focusNodes) {
-      node.dispose();
-    }
+    _otpController.dispose();
     _newPasswordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
   }
 
-  String get _otpCode => _pinControllers.map((c) => c.text.trim()).join();
+  String get _otpCode => _otpController.text;
 
   String get _displayIdentifier {
     final raw = widget.identifier;
+    final digits = raw?.replaceAll('-', '');
+    if (digits != null && AuthValidator.isValidCnic(digits)) {
+      return '${digits.substring(0, 5)}-*******-${digits.substring(12)}';
+    }
     if (raw != null && raw.isNotEmpty) {
-      if (raw.contains('@') || raw.startsWith('+') || RegExp(r'^\d+$').hasMatch(raw)) {
+      if (raw.contains('@') ||
+          raw.startsWith('+') ||
+          RegExp(r'^\d+$').hasMatch(raw)) {
         return raw;
       }
     }
@@ -74,54 +74,6 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
 
   PasswordValidationResult get _pwValidation =>
       AuthValidator.validatePassword(_newPasswordController.text);
-
-  Future<void> _pasteOtpFromClipboard() async {
-    final data = await Clipboard.getData(Clipboard.kTextPlain);
-    final text = data?.text?.replaceAll(RegExp(r'\D'), '') ?? '';
-    if (text.length >= 6) {
-      for (var i = 0; i < 6; i++) {
-        _pinControllers[i].text = text[i];
-      }
-      _focusNodes[5].unfocus();
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            backgroundColor: Color(0xFF00875A),
-            behavior: SnackBarBehavior.floating,
-            content: Text('6-digit reset code pasted from clipboard.'),
-          ),
-        );
-      }
-    } else if (text.isNotEmpty) {
-      for (var i = 0; i < text.length && i < 6; i++) {
-        _pinControllers[i].text = text[i];
-      }
-      _focusNodes[text.length.clamp(0, 5)].requestFocus();
-    }
-  }
-
-  void _onDigitChanged(int index, String value) {
-    if (value.length > 1) {
-      final digits = value.replaceAll(RegExp(r'\D'), '');
-      for (var i = 0; i < 6 && i < digits.length; i++) {
-        _pinControllers[i].text = digits[i];
-      }
-      if (digits.length >= 6) {
-        _focusNodes[5].unfocus();
-      } else {
-        _focusNodes[digits.length.clamp(0, 5)].requestFocus();
-      }
-      return;
-    }
-
-    if (value.isNotEmpty) {
-      if (index < 5) {
-        _focusNodes[index + 1].requestFocus();
-      } else {
-        _focusNodes[index].unfocus();
-      }
-    }
-  }
 
   Future<void> _handleReset() async {
     setState(() => _errorMessage = null);
@@ -141,13 +93,16 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
 
     if (!_pwValidation.isValid) {
       setState(() {
-        _errorMessage = 'Password must meet all 5 security complexity criteria.';
+        _errorMessage =
+            'Password must meet all 5 security complexity criteria.';
       });
       return;
     }
 
     try {
-      await ref.read(authControllerProvider.notifier).resetPassword(
+      await ref
+          .read(authControllerProvider.notifier)
+          .resetPassword(
             userId: _internalUserId.trim(),
             identifier: widget.identifier,
             code: code,
@@ -163,7 +118,9 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
               children: [
                 Icon(Icons.check_circle_rounded, color: Colors.white, size: 20),
                 SizedBox(width: 10),
-                Text('Password reset successfully! Please log in with your new credentials.'),
+                Text(
+                  'Password reset successfully! Please log in with your new credentials.',
+                ),
               ],
             ),
           ),
@@ -172,11 +129,11 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
       }
     } on AppException catch (e) {
       if (mounted) {
-        setState(() => _errorMessage = e.message);
+        setState(() => _errorMessage = localizedError(context, e));
       }
     } on Object catch (e) {
       if (mounted) {
-        setState(() => _errorMessage = e.toString());
+        setState(() => _errorMessage = localizedError(context, e));
       }
     }
   }
@@ -241,7 +198,9 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                         const SizedBox(height: 6),
                         Text(
                           'Enter the 6-digit reset code sent to:',
-                          style: textTheme.bodySmall?.copyWith(color: colorScheme.outline),
+                          style: textTheme.bodySmall?.copyWith(
+                            color: colorScheme.outline,
+                          ),
                           textAlign: TextAlign.center,
                         ),
                         const SizedBox(height: 4),
@@ -260,7 +219,9 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                           Container(
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: colorScheme.errorContainer.withValues(alpha: 0.7),
+                              color: colorScheme.errorContainer.withValues(
+                                alpha: 0.7,
+                              ),
                               borderRadius: BorderRadius.circular(10),
                               border: Border.all(
                                 color: colorScheme.error.withValues(alpha: 0.4),
@@ -289,96 +250,18 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                           const SizedBox(height: 18),
                         ],
 
-                        // Paste OTP Bar
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Expanded(
-                              child: Text(
-                                '6-Digit Reset Code',
-                                style: textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
-                              ),
-                            ),
-                            ActionChip(
-                              avatar: Icon(Icons.content_paste_rounded, size: 16, color: vitality.brandCyan),
-                              label: Text('Paste Code', style: TextStyle(color: vitality.brandCyan, fontWeight: FontWeight.w700)),
-                              onPressed: () => unawaited(_pasteOtpFromClipboard()),
-                            ),
-                          ],
+                        AppOtpInput(
+                          controller: _otpController,
+                          enabled: !isLoading,
                         ),
-                        const SizedBox(height: 10),
-
-                        // 6 PIN Digit Input Boxes
-                        Row(
-                          children: List.generate(6, (index) {
-                            return Expanded(
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 3),
-                                child: SizedBox(
-                                  height: 52,
-                                  child: KeyboardListener(
-                                    focusNode: FocusNode(),
-                                    onKeyEvent: (event) {
-                                      if (event is KeyDownEvent &&
-                                          event.logicalKey == LogicalKeyboardKey.backspace) {
-                                        if (_pinControllers[index].text.isEmpty && index > 0) {
-                                          _focusNodes[index - 1].requestFocus();
-                                        }
-                                      }
-                                    },
-                                    child: TextField(
-                                      controller: _pinControllers[index],
-                                      focusNode: _focusNodes[index],
-                                      keyboardType: TextInputType.number,
-                                      textAlign: TextAlign.center,
-                                      maxLength: 1,
-                                      style: textTheme.titleMedium?.copyWith(
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                      decoration: InputDecoration(
-                                        counterText: '',
-                                        contentPadding: EdgeInsets.zero,
-                                        enabledBorder: OutlineInputBorder(
-                                          borderRadius: BorderRadius.circular(10),
-                                          borderSide: BorderSide(
-                                            color: colorScheme.outline.withValues(alpha: 0.3),
-                                          ),
-                                        ),
-                                        focusedBorder: OutlineInputBorder(
-                                          borderRadius: BorderRadius.circular(10),
-                                          borderSide: BorderSide(
-                                            color: vitality.brandCyan,
-                                            width: 2,
-                                          ),
-                                        ),
-                                      ),
-                                      onChanged: (val) => _onDigitChanged(index, val),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            );
-                          }),
-                        ),
-                        const SizedBox(height: 20),
-
-                        // New Password
-                        TextFormField(
+                        const SizedBox(height: 16),
+                        AppTextField(
                           controller: _newPasswordController,
-                          obscureText: _obscurePassword,
+                          password: true,
                           onChanged: (_) => setState(() {}),
-                          decoration: InputDecoration(
+                          decoration: const InputDecoration(
                             labelText: 'New Password *',
-                            prefixIcon: const Icon(Icons.lock_outline_rounded),
-                            suffixIcon: IconButton(
-                              icon: Icon(
-                                _obscurePassword
-                                    ? Icons.visibility_outlined
-                                    : Icons.visibility_off_outlined,
-                              ),
-                              onPressed: () =>
-                                  setState(() => _obscurePassword = !_obscurePassword),
-                            ),
+                            prefixIcon: Icon(Icons.lock_outline_rounded),
                           ),
                           validator: AuthValidator.validatePasswordField,
                         ),
@@ -390,35 +273,26 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                           child: LinearProgressIndicator(
                             value: pwResult.score,
                             minHeight: 6,
-                            backgroundColor: colorScheme.surfaceContainerHighest,
+                            backgroundColor:
+                                colorScheme.surfaceContainerHighest,
                             valueColor: AlwaysStoppedAnimation<Color>(
                               pwResult.score <= 0.4
                                   ? const Color(0xFFBA1A1A)
                                   : pwResult.score <= 0.8
-                                      ? Colors.amber.shade700
-                                      : const Color(0xFF00875A),
+                                  ? Colors.amber.shade700
+                                  : const Color(0xFF00875A),
                             ),
                           ),
                         ),
                         const SizedBox(height: 16),
 
                         // Confirm Password
-                        TextFormField(
+                        AppTextField(
                           controller: _confirmPasswordController,
-                          obscureText: _obscureConfirmPassword,
-                          decoration: InputDecoration(
+                          password: true,
+                          decoration: const InputDecoration(
                             labelText: 'Confirm Password *',
-                            prefixIcon: const Icon(Icons.lock_clock_outlined),
-                            suffixIcon: IconButton(
-                              icon: Icon(
-                                _obscureConfirmPassword
-                                    ? Icons.visibility_outlined
-                                    : Icons.visibility_off_outlined,
-                              ),
-                              onPressed: () => setState(
-                                () => _obscureConfirmPassword = !_obscureConfirmPassword,
-                              ),
-                            ),
+                            prefixIcon: Icon(Icons.lock_clock_outlined),
                           ),
                           validator: (val) {
                             if (val != _newPasswordController.text) {

@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:healthdastaan/core/error/app_exception.dart';
 import 'package:healthdastaan/core/network/dio_client.dart';
 import 'package:healthdastaan/core/network/error_mapper.dart';
+import 'package:healthdastaan/core/storage/secure_storage_service.dart';
+import 'package:healthdastaan/features/auth/data/models/application_session_response.dart';
 import 'package:healthdastaan/features/auth/data/models/auth_response_dto.dart';
 import 'package:healthdastaan/features/auth/data/models/register_patient_request.dart';
 import 'package:healthdastaan/features/auth/data/models/register_practitioner_request.dart';
@@ -42,7 +44,15 @@ abstract class AuthRemoteDataSource {
 }
 
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
-  AuthRemoteDataSourceImpl({required this.dio});
+  AuthRemoteDataSourceImpl({
+    required this.dio,
+    this.tokenStorage,
+    this.otpTiming,
+  });
+
+  final OtpTiming? otpTiming;
+
+  final TokenStorage? tokenStorage;
 
   final Dio dio;
 
@@ -76,20 +86,24 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       final payloadData = (body?['data'] is Map<String, dynamic>)
           ? body!['data'] as Map<String, dynamic>
           : body;
+      otpTiming?.update(response);
       final userObj = payloadData?['user'] is Map<String, dynamic>
           ? payloadData!['user'] as Map<String, dynamic>
           : null;
 
-      final userId = (payloadData?['userId'] ??
-              payloadData?['id'] ??
-              userObj?['id'] ??
-              body?['userId'] ??
-              body?['id'])
-          ?.toString();
+      final userId =
+          (payloadData?['challengeId'] ??
+                  payloadData?['userId'] ??
+                  payloadData?['id'] ??
+                  userObj?['id'] ??
+                  body?['userId'] ??
+                  body?['id'])
+              ?.toString();
 
       if (userId == null || userId.isEmpty) {
         throw const ApiException(
-          message: 'Registration completed but user ID was not returned by server.',
+          message:
+              'Registration completed but user ID was not returned by server.',
         );
       }
       return userId;
@@ -101,7 +115,9 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 
   @override
-  Future<String> registerPractitioner(RegisterPractitionerRequest request) async {
+  Future<String> registerPractitioner(
+    RegisterPractitionerRequest request,
+  ) async {
     try {
       final response = await dio.post<Map<String, dynamic>>(
         '/auth/register/practitioner',
@@ -112,20 +128,24 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       final payloadData = (body?['data'] is Map<String, dynamic>)
           ? body!['data'] as Map<String, dynamic>
           : body;
+      otpTiming?.update(response);
       final userObj = payloadData?['user'] is Map<String, dynamic>
           ? payloadData!['user'] as Map<String, dynamic>
           : null;
 
-      final userId = (payloadData?['userId'] ??
-              payloadData?['id'] ??
-              userObj?['id'] ??
-              body?['userId'] ??
-              body?['id'])
-          ?.toString();
+      final userId =
+          (payloadData?['challengeId'] ??
+                  payloadData?['userId'] ??
+                  payloadData?['id'] ??
+                  userObj?['id'] ??
+                  body?['userId'] ??
+                  body?['id'])
+              ?.toString();
 
       if (userId == null || userId.isEmpty) {
         throw const ApiException(
-          message: 'Practitioner registration completed but user ID was not returned by server.',
+          message:
+              'Practitioner registration completed but user ID was not returned by server.',
         );
       }
       return userId;
@@ -145,14 +165,19 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     try {
       final trimmed = userId.trim();
       final isUuid = _uuidRegex.hasMatch(trimmed);
-      await dio.post<Map<String, dynamic>>(
+      await tokenStorage?.clearApplicationToken();
+      final response = await dio.post<Map<String, dynamic>>(
         '/auth/verify-otp',
         data: {
-          if (isUuid) 'userId': trimmed else 'identifier': trimmed,
+          if (isUuid) 'challengeId': trimmed else 'identifier': trimmed,
           'code': code.trim(),
           'purpose': purpose,
         },
       );
+      final application = ApplicationSessionResponse.fromOtp(response.data);
+      if (application != null) {
+        await tokenStorage?.saveApplicationToken(application.token);
+      }
     } on DioException catch (e) {
       throw ErrorMapper.fromDioException(e);
     } on Object catch (e) {
@@ -166,18 +191,20 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     String? identifier,
   }) async {
     try {
-      final targetIdentifier = (identifier != null && identifier.trim().isNotEmpty)
+      final targetIdentifier =
+          (identifier != null && identifier.trim().isNotEmpty)
           ? identifier.trim()
           : userId.trim();
-      await dio.post<Map<String, dynamic>>(
+      final response = await dio.post<Map<String, dynamic>>(
         '/auth/resend-otp',
         data: {
-          if (_uuidRegex.hasMatch(userId.trim())) 'userId': userId.trim(),
           if (targetIdentifier.isNotEmpty) 'identifier': targetIdentifier,
           'purpose': 'verify_account',
         },
       );
+      otpTiming?.update(response);
     } on DioException catch (e) {
+      otpTiming?.update(e.response);
       throw ErrorMapper.fromDioException(e);
     } on Object catch (e) {
       throw ErrorMapper.fromObject(e);
@@ -200,11 +227,13 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
           ? body!['data'] as Map<String, dynamic>
           : body;
 
-      final userId = (payloadData?['userId'] ??
-              payloadData?['id'] ??
-              body?['userId'] ??
-              body?['id'])
-          ?.toString();
+      final userId =
+          (payloadData?['challengeId'] ??
+                  payloadData?['userId'] ??
+                  payloadData?['id'] ??
+                  body?['userId'] ??
+                  body?['id'])
+              ?.toString();
       return userId ?? '';
     } on DioException catch (e) {
       throw ErrorMapper.fromDioException(e);
@@ -223,7 +252,10 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     try {
       final trimmedUserId = userId.trim();
       final payload = <String, dynamic>{
-        if (_uuidRegex.hasMatch(trimmedUserId)) 'userId': trimmedUserId,
+        if (identifier == null && _uuidRegex.hasMatch(trimmedUserId))
+          'userId': trimmedUserId
+        else if (identifier == null && trimmedUserId.isNotEmpty)
+          'identifier': trimmedUserId,
         if (identifier != null && identifier.trim().isNotEmpty)
           'identifier': identifier.trim(),
         'code': code.trim(),
@@ -248,11 +280,13 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     String? deviceToken,
   }) async {
     try {
+      await tokenStorage?.clearApplicationToken();
       final response = await dio.post<Map<String, dynamic>>(
         '/auth/login',
         data: {
           'identifier': identifier.trim(),
           'password': password,
+          'portal': 'mobile',
           'platform': platform ?? _resolvePlatform(),
           if (deviceToken != null && deviceToken.trim().isNotEmpty)
             'deviceToken': deviceToken.trim(),
@@ -265,6 +299,13 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
       return AuthResponseDto.fromJson(payloadData);
     } on DioException catch (e) {
+      final application = ApplicationSessionResponse.fromLogin(
+        e.response?.statusCode,
+        e.response?.data,
+      );
+      if (application != null) {
+        await tokenStorage?.saveApplicationToken(application.token);
+      }
       throw ErrorMapper.fromDioException(e);
     } on Object catch (e) {
       throw ErrorMapper.fromObject(e);
@@ -306,5 +347,39 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 /// Provider for [AuthRemoteDataSource].
 final authRemoteDataSourceProvider = Provider<AuthRemoteDataSource>((ref) {
   final dio = ref.watch(dioProvider);
-  return AuthRemoteDataSourceImpl(dio: dio);
+  return AuthRemoteDataSourceImpl(
+    dio: dio,
+    tokenStorage: ref.watch(tokenStorageProvider),
+    otpTiming: ref.watch(otpTimingProvider),
+  );
 });
+
+class OtpTiming {
+  DateTime? _resendAt;
+  String? channel;
+
+  int get remainingSeconds {
+    final milliseconds =
+        _resendAt?.difference(DateTime.now()).inMilliseconds ?? 0;
+    return milliseconds > 0 ? (milliseconds + 999) ~/ 1000 : 0;
+  }
+
+  void update(Response<dynamic>? response) {
+    final body = response?.data;
+    final data = body is Map ? body['data'] ?? body : null;
+    if (data is Map && data['channel'] is String) {
+      channel = data['channel'] as String;
+    }
+    final header = response?.headers.value('retry-after');
+    final seconds =
+        int.tryParse(header ?? '') ??
+        (data is Map && data['retryAfterSeconds'] is int
+            ? data['retryAfterSeconds'] as int
+            : null);
+    if (seconds != null && seconds >= 0) {
+      _resendAt = DateTime.now().add(Duration(seconds: seconds));
+    }
+  }
+}
+
+final otpTimingProvider = Provider<OtpTiming>((ref) => OtpTiming());

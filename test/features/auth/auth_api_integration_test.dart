@@ -8,6 +8,7 @@ import 'package:healthdastaan/features/auth/domain/user_entity.dart';
 import 'package:mocktail/mocktail.dart';
 
 class MockDio extends Mock implements Dio {}
+
 class MockTokenStorage extends Mock implements TokenStorage {}
 
 void main() {
@@ -36,42 +37,46 @@ void main() {
   );
 
   group('API Flow 1: Patient Registration (POST /auth/register/patient)', () {
-    test('sends registration payload and parses generated userId on success', () async {
-      when(
-        () => mockDio.post<Map<String, dynamic>>(
-          '/auth/register/patient',
-          data: any(named: 'data'),
-        ),
-      ).thenAnswer(
-        (_) async => Response(
-          requestOptions: RequestOptions(path: '/auth/register/patient'),
-          statusCode: 201,
-          data: {
-            'userId': 'user_pat_101',
-            'message': 'Account created successfully. Please verify your identity.',
-          },
-        ),
-      );
+    test(
+      'sends registration payload and parses generated userId on success',
+      () async {
+        when(
+          () => mockDio.post<Map<String, dynamic>>(
+            '/auth/register/patient',
+            data: any(named: 'data'),
+          ),
+        ).thenAnswer(
+          (_) async => Response(
+            requestOptions: RequestOptions(path: '/auth/register/patient'),
+            statusCode: 201,
+            data: {
+              'userId': 'user_pat_101',
+              'message':
+                  'Account created successfully. Please verify your identity.',
+            },
+          ),
+        );
 
-      final userId = await repository.registerPatient(
-        password: 'ClinicalPass123!',
-        givenName: 'Fatima',
-        familyName: 'Khan',
-        email: 'fatima.khan@example.com',
-        phone: '+923001234567',
-        cnic: '42101-1234567-1',
-        dob: '1998-05-15',
-        gender: 'female',
-      );
+        final userId = await repository.registerPatient(
+          password: 'ClinicalPass123!',
+          givenName: 'Fatima',
+          familyName: 'Khan',
+          email: 'fatima.khan@example.com',
+          phone: '+923001234567',
+          cnic: '42101-1234567-1',
+          dob: '1998-05-15',
+          gender: 'female',
+        );
 
-      expect(userId, 'user_pat_101');
-      verify(
-        () => mockDio.post<Map<String, dynamic>>(
-          '/auth/register/patient',
-          data: any(named: 'data'),
-        ),
-      ).called(1);
-    });
+        expect(userId, 'user_pat_101');
+        verify(
+          () => mockDio.post<Map<String, dynamic>>(
+            '/auth/register/patient',
+            data: any(named: 'data'),
+          ),
+        ).called(1);
+      },
+    );
 
     test('throws ApiException on 409 Conflict (Duplicate Account)', () async {
       final reqOptions = RequestOptions(path: '/auth/register/patient');
@@ -89,7 +94,8 @@ void main() {
             data: {
               'statusCode': 409,
               'errorCode': 'ACCOUNT_ALREADY_EXISTS',
-              'message': 'A patient with this mobile number or email already exists.',
+              'message':
+                  'A patient with this mobile number or email already exists.',
             },
           ),
         ),
@@ -154,7 +160,8 @@ void main() {
             data: {
               'statusCode': 400,
               'errorCode': 'INVALID_OTP',
-              'message': 'The verification code entered is invalid or has expired.',
+              'message':
+                  'The verification code entered is invalid or has expired.',
             },
           ),
         ),
@@ -199,52 +206,58 @@ void main() {
   });
 
   group('API Flow 4: Login (POST /auth/login)', () {
-    test('authenticates with identifier and password, saves token pair to secure storage', () async {
-      when(
-        () => mockDio.post<Map<String, dynamic>>(
-          '/auth/login',
-          data: {
-            'identifier': 'fatima.khan@example.com',
-            'password': 'ClinicalPass123!',
-            'platform': 'android',
-          },
-        ),
-      ).thenAnswer(
-        (_) async => Response(
-          requestOptions: RequestOptions(path: '/auth/login'),
-          statusCode: 200,
-          data: {
-            'accessToken': 'jwt_access_token_15m',
-            'refreshToken': 'uuid_refresh_token_7d',
-            'user': testUser.toJson(),
-          },
-        ),
-      );
+    test(
+      'authenticates with identifier and password, saves token pair to secure storage',
+      () async {
+        when(
+          () => mockDio.post<Map<String, dynamic>>(
+            '/auth/login',
+            data: {
+              'identifier': 'fatima.khan@example.com',
+              'password': 'ClinicalPass123!',
+              'portal': 'mobile',
+              'platform': 'android',
+            },
+          ),
+        ).thenAnswer(
+          (_) async => Response(
+            requestOptions: RequestOptions(path: '/auth/login'),
+            statusCode: 200,
+            data: {
+              'accessToken': 'jwt_access_token_15m',
+              'refreshToken': 'uuid_refresh_token_7d',
+              'user': testUser.toJson(),
+            },
+          ),
+        );
 
-      when(
-        () => mockTokenStorage.saveTokens(
-          accessToken: 'jwt_access_token_15m',
-          refreshToken: 'uuid_refresh_token_7d',
-        ),
-      ).thenAnswer((_) async {});
+        when(
+          () => mockTokenStorage.saveTokens(
+            accessToken: 'jwt_access_token_15m',
+            refreshToken: 'uuid_refresh_token_7d',
+          ),
+        ).thenAnswer((_) async {});
 
-      when(() => mockTokenStorage.saveUserSession(any())).thenAnswer((_) async {});
+        when(
+          () => mockTokenStorage.saveUserSession(any()),
+        ).thenAnswer((_) async {});
 
-      final user = await repository.login(
-        identifier: 'fatima.khan@example.com',
-        password: 'ClinicalPass123!',
-      );
+        final user = await repository.login(
+          identifier: 'fatima.khan@example.com',
+          password: 'ClinicalPass123!',
+        );
 
-      expect(user.id, 'user_pat_101');
-      expect(user.fullName, 'Fatima Khan');
-      verify(
-        () => mockTokenStorage.saveTokens(
-          accessToken: 'jwt_access_token_15m',
-          refreshToken: 'uuid_refresh_token_7d',
-        ),
-      ).called(1);
-      verify(() => mockTokenStorage.saveUserSession(any())).called(1);
-    });
+        expect(user.id, 'user_pat_101');
+        expect(user.fullName, 'Fatima Khan');
+        verify(
+          () => mockTokenStorage.saveTokens(
+            accessToken: 'jwt_access_token_15m',
+            refreshToken: 'uuid_refresh_token_7d',
+          ),
+        ).called(1);
+        verify(() => mockTokenStorage.saveUserSession(any())).called(1);
+      },
+    );
 
     test('throws UnauthorizedException when credentials are wrong', () async {
       final reqOptions = RequestOptions(path: '/auth/login');
@@ -293,7 +306,8 @@ void main() {
             data: {
               'statusCode': 423,
               'errorCode': 'ACCOUNT_LOCKED',
-              'message': 'Account is temporarily locked due to 5 failed attempts. Please wait 15 minutes.',
+              'message':
+                  'Account is temporarily locked due to 5 failed attempts. Please wait 15 minutes.',
             },
           ),
         ),
@@ -325,7 +339,9 @@ void main() {
         ),
       );
 
-      when(() => mockTokenStorage.saveUserSession(any())).thenAnswer((_) async {});
+      when(
+        () => mockTokenStorage.saveUserSession(any()),
+      ).thenAnswer((_) async {});
 
       final profile = await repository.getProfile();
       expect(profile.id, 'user_pat_101');
@@ -335,37 +351,43 @@ void main() {
   });
 
   group('API Flow 6: Logout (POST /auth/logout)', () {
-    test('revokes refresh token and clears all tokens and session from storage', () async {
-      when(() => mockTokenStorage.getRefreshToken())
-          .thenAnswer((_) async => 'uuid_refresh_token_7d');
+    test(
+      'revokes refresh token and clears all tokens and session from storage',
+      () async {
+        when(
+          () => mockTokenStorage.getRefreshToken(),
+        ).thenAnswer((_) async => 'uuid_refresh_token_7d');
 
-      when(
-        () => mockDio.post<Map<String, dynamic>>(
-          '/auth/logout',
-          data: {'refreshToken': 'uuid_refresh_token_7d'},
-        ),
-      ).thenAnswer(
-        (_) async => Response(
-          requestOptions: RequestOptions(path: '/auth/logout'),
-          statusCode: 200,
-          data: {'message': 'Logged out successfully.'},
-        ),
-      );
+        when(
+          () => mockDio.post<Map<String, dynamic>>(
+            '/auth/logout',
+            data: {'refreshToken': 'uuid_refresh_token_7d'},
+          ),
+        ).thenAnswer(
+          (_) async => Response(
+            requestOptions: RequestOptions(path: '/auth/logout'),
+            statusCode: 200,
+            data: {'message': 'Logged out successfully.'},
+          ),
+        );
 
-      when(() => mockTokenStorage.clearTokens()).thenAnswer((_) async {});
-      when(() => mockTokenStorage.clearUserSession()).thenAnswer((_) async {});
+        when(() => mockTokenStorage.clearTokens()).thenAnswer((_) async {});
+        when(
+          () => mockTokenStorage.clearUserSession(),
+        ).thenAnswer((_) async {});
 
-      await repository.logout();
+        await repository.logout();
 
-      verify(
-        () => mockDio.post<Map<String, dynamic>>(
-          '/auth/logout',
-          data: {'refreshToken': 'uuid_refresh_token_7d'},
-        ),
-      ).called(1);
-      verify(() => mockTokenStorage.clearTokens()).called(1);
-      verify(() => mockTokenStorage.clearUserSession()).called(1);
-    });
+        verify(
+          () => mockDio.post<Map<String, dynamic>>(
+            '/auth/logout',
+            data: {'refreshToken': 'uuid_refresh_token_7d'},
+          ),
+        ).called(1);
+        verify(() => mockTokenStorage.clearTokens()).called(1);
+        verify(() => mockTokenStorage.clearUserSession()).called(1);
+      },
+    );
   });
 
   group('API Flow 7: Forgot & Reset Password', () {

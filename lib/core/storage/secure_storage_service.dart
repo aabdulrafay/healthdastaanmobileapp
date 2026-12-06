@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
@@ -13,17 +14,37 @@ abstract class SecureStorage {
 /// Concrete implementation wrapping [FlutterSecureStorage] with in-memory fallback
 /// for web and platforms where hardware keystore may be restricted.
 class FlutterSecureStorageService implements SecureStorage {
+  // Specify ciphers explicitly so a plugin default change cannot change stored data.
   FlutterSecureStorageService({FlutterSecureStorage? storage})
-      : _storage = storage ??
-            const FlutterSecureStorage(
-              iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock),
-            );
+    : _storage =
+          storage ??
+          const FlutterSecureStorage(
+            // Pin the documented cipher policy instead of inheriting plugin defaults.
+            // ignore: avoid_redundant_argument_values, use_named_constants
+            aOptions: AndroidOptions(
+              keyCipherAlgorithm:
+                  // Pin the Keystore wrapping algorithm for future upgrades.
+                  // ignore: avoid_redundant_argument_values
+                  KeyCipherAlgorithm.RSA_ECB_OAEPwithSHA_256andMGF1Padding,
+              // Pin the data cipher for future upgrades.
+              // ignore: avoid_redundant_argument_values
+              storageCipherAlgorithm: StorageCipherAlgorithm.AES_GCM_NoPadding,
+            ),
+            iOptions: IOSOptions(
+              accessibility: KeychainAccessibility.first_unlock,
+            ),
+          );
 
   final FlutterSecureStorage _storage;
   final Map<String, String> _memoryFallback = {};
 
   @override
   Future<void> write({required String key, required String value}) async {
+    if (key == TokenStorage._applicationTokenKey) {
+      if (kIsWeb) return;
+      await _storage.write(key: key, value: value);
+      return;
+    }
     try {
       await _storage.write(key: key, value: value);
     } on Object catch (_) {
@@ -33,6 +54,7 @@ class FlutterSecureStorageService implements SecureStorage {
 
   @override
   Future<String?> read({required String key}) async {
+    if (key == TokenStorage._applicationTokenKey && kIsWeb) return null;
     try {
       final val = await _storage.read(key: key);
       return val ?? _memoryFallback[key];
@@ -43,6 +65,10 @@ class FlutterSecureStorageService implements SecureStorage {
 
   @override
   Future<void> delete({required String key}) async {
+    if (key == TokenStorage._applicationTokenKey) {
+      if (!kIsWeb) await _storage.delete(key: key);
+      return;
+    }
     try {
       await _storage.delete(key: key);
     } on Object catch (_) {}
@@ -73,6 +99,17 @@ class TokenStorage {
   const TokenStorage(this._storage);
 
   final SecureStorage _storage;
+
+  static const _applicationTokenKey = 'hd_application_token';
+
+  Future<void> saveApplicationToken(String token) =>
+      _storage.write(key: _applicationTokenKey, value: token);
+
+  Future<String?> getApplicationToken() =>
+      _storage.read(key: _applicationTokenKey);
+
+  Future<void> clearApplicationToken() =>
+      _storage.delete(key: _applicationTokenKey);
 
   static const String _accessTokenKey = 'hd_access_token';
   static const String _refreshTokenKey = 'hd_refresh_token';
@@ -107,6 +144,7 @@ class TokenStorage {
       _storage.write(key: _onboardingCompletedKey, value: 'true');
 
   Future<void> clearTokens() async {
+    await clearApplicationToken();
     await _storage.delete(key: _accessTokenKey);
     await _storage.delete(key: _refreshTokenKey);
   }

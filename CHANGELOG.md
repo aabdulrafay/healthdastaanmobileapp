@@ -4,6 +4,7 @@
 
 ## 2026-12-07
 
+- Fixed cached-session authorization bypass (`DEF-HIGH-05`): `AuthRepositoryImpl.getCurrentUser()` now clears auth tokens and cached user JSON (via `TokenStorage.clearAuthSession()`, preserving `applicationToken`) on `401`/`403`/`404` or corrupted session data, restricting cached fallback strictly to offline `NetworkException` with intact tokens.
 - Added Linux golden reference baselines for `design_system_golden_test.dart`, `--delete-conflicting-outputs` on CI `build_runner` steps, and golden-failure artifact upload so `Unit & Widget Tests` passes on both Windows and Ubuntu CI runners.
 - Completed the remaining auth, profile, record, shared-patient and audit label mappings. Recorded device accessibility checks for S2-6 and U4.
 

@@ -143,6 +143,12 @@ class TokenStorage {
   Future<void> setOnboardingCompleted() =>
       _storage.write(key: _onboardingCompletedKey, value: 'true');
 
+  Future<void> clearAuthSession() async {
+    await _storage.delete(key: _accessTokenKey);
+    await _storage.delete(key: _refreshTokenKey);
+    await clearUserSession();
+  }
+
   Future<void> clearTokens() async {
     await clearApplicationToken();
     await _storage.delete(key: _accessTokenKey);

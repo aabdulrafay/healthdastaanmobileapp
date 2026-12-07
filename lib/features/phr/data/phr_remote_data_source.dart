@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:healthdastaan/core/network/dio_client.dart';
@@ -13,9 +15,17 @@ import 'package:healthdastaan/features/phr/data/models/patient_contact_model.dar
 import 'package:healthdastaan/features/phr/data/models/patient_identifier_model.dart';
 import 'package:healthdastaan/features/phr/data/models/patient_profile_model.dart';
 import 'package:healthdastaan/features/phr/data/models/phr_meta_model.dart';
+import 'package:healthdastaan/features/phr/data/models/timeline_item_model.dart';
 
 /// Abstract remote data source for PHR (Personal Health Record) API calls.
 abstract class PhrRemoteDataSource {
+  Future<PhrPaginatedList<TimelineItemModel>> getTimeline({
+    String? type,
+    int page = 1,
+  });
+
+  Future<DocumentReferenceModel> getDocument(String id);
+
   Future<PatientProfileModel> getPatientProfile();
   Future<PatientProfileModel> updatePatientProfile(Map<String, dynamic> body);
   Future<PatientIdentifierModel> addPatientIdentifier(
@@ -80,6 +90,10 @@ abstract class PhrRemoteDataSource {
     required String docType,
     String? description,
   });
+  Future<DocumentDownloadPayload> downloadDocument(
+    String id, {
+    String? downloadUrl,
+  });
 }
 
 /// Concrete implementation connecting to NestJS `/v1/phr` endpoints.
@@ -134,6 +148,50 @@ class PhrRemoteDataSourceImpl implements PhrRemoteDataSource {
 
     final maps = rawList.whereType<Map<String, dynamic>>().toList();
     return (maps, meta);
+  }
+
+  @override
+  Future<PhrPaginatedList<TimelineItemModel>> getTimeline({
+    String? type,
+    int page = 1,
+  }) async {
+    try {
+      final response = await dio.get<Map<String, dynamic>>(
+        '/phr/me/timeline',
+        queryParameters: {'page': page, 'types': ?type},
+      );
+      final body = response.data;
+      if (body == null || body['data'] is! List || body['meta'] is! Map) {
+        throw const FormatException('Invalid timeline response');
+      }
+      final (items, meta) = _extractListAndMeta(body, page: page);
+      return PhrPaginatedList(
+        items: items.map(TimelineItemModel.fromJson).toList(),
+        meta: meta,
+      );
+    } on DioException catch (error) {
+      throw ErrorMapper.fromDioException(error);
+    } on Object catch (error) {
+      throw ErrorMapper.fromObject(error);
+    }
+  }
+
+  @override
+  Future<DocumentReferenceModel> getDocument(String id) async {
+    try {
+      final response = await dio.get<Map<String, dynamic>>(
+        '/phr/documents/${Uri.encodeComponent(id)}',
+      );
+      final data = _extractEnvelopeData(response);
+      if (data is! Map<String, dynamic> || data['id'] != id) {
+        throw const FormatException('Invalid document response');
+      }
+      return DocumentReferenceModel.fromJson(data);
+    } on DioException catch (error) {
+      throw ErrorMapper.fromDioException(error);
+    } on Object catch (error) {
+      throw ErrorMapper.fromObject(error);
+    }
   }
 
   @override
@@ -598,6 +656,53 @@ class PhrRemoteDataSourceImpl implements PhrRemoteDataSource {
       final data = _extractEnvelopeData(response);
       return DocumentReferenceModel.fromJson(
         data is Map<String, dynamic> ? data : response.data ?? {},
+      );
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDioException(e);
+    } on Object catch (e) {
+      throw ErrorMapper.fromObject(e);
+    }
+  }
+
+  @override
+  Future<DocumentDownloadPayload> downloadDocument(
+    String id, {
+    String? downloadUrl,
+  }) async {
+    try {
+      var requestPath = '/phr/documents/$id/download';
+      if (downloadUrl != null && downloadUrl.isNotEmpty) {
+        if (downloadUrl.startsWith('/v1/')) {
+          requestPath = downloadUrl.substring(3);
+        } else if (downloadUrl.startsWith('/')) {
+          requestPath = downloadUrl;
+        }
+      }
+
+      final response = await dio.get<List<int>>(
+        requestPath,
+        options: Options(responseType: ResponseType.bytes),
+      );
+      final rawBytes = response.data;
+      if (rawBytes == null || rawBytes.isEmpty) {
+        throw Exception('Document binary payload is empty.');
+      }
+
+      final rawContentType =
+          response.headers.value('content-type') ?? 'application/octet-stream';
+      final normalizedType = rawContentType
+          .split(';')
+          .first
+          .trim()
+          .toLowerCase();
+      final disposition = response.headers.value('content-disposition') ?? '';
+      final match = RegExp('filename="([^"]+)"').firstMatch(disposition);
+      final fileName = match?.group(1) ?? 'document';
+
+      return DocumentDownloadPayload(
+        bytes: Uint8List.fromList(rawBytes),
+        contentType: normalizedType,
+        fileName: fileName,
       );
     } on DioException catch (e) {
       throw ErrorMapper.fromDioException(e);

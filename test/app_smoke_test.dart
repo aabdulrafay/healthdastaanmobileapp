@@ -34,6 +34,17 @@ void main() {
 
   setUp(() {
     mockPhrRepository = MockPhrRepository();
+    when(
+      () => mockPhrRepository.getTimeline(
+        type: any(named: 'type'),
+        page: any(named: 'page'),
+      ),
+    ).thenAnswer(
+      (_) async => const PhrPaginatedList(
+        items: [],
+        meta: PhrMeta(page: 1, limit: 20, total: 0, totalPages: 0),
+      ),
+    );
     when(() => mockPhrRepository.getPatientProfile()).thenAnswer(
       (_) async => const PatientProfileModel(
         id: 'p-1',

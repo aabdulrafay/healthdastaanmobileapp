@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:healthdastaan/core/error/app_exception.dart';
 import 'package:healthdastaan/core/storage/secure_storage_service.dart';
 import 'package:healthdastaan/features/auth/data/auth_remote_data_source.dart';
 import 'package:healthdastaan/features/auth/data/models/register_patient_request.dart';
@@ -23,30 +24,74 @@ class AuthRepositoryImpl implements AuthRepository {
     final accessToken = await tokenStorage.getAccessToken();
     final refreshToken = await tokenStorage.getRefreshToken();
 
-    if (accessToken == null || refreshToken == null) {
+    if (accessToken == null ||
+        accessToken.isEmpty ||
+        refreshToken == null ||
+        refreshToken.isEmpty) {
+      await tokenStorage.clearUserSession();
       return null;
     }
 
-    // Read cached user session first for responsive startup / offline support
+    // Parse cached user session safely (corrupted or non-active cache is purged)
     UserEntity? cachedUser;
     final cachedSession = await tokenStorage.getUserSession();
     if (cachedSession != null && cachedSession.isNotEmpty) {
       try {
         final decoded = jsonDecode(cachedSession);
         if (decoded is Map<String, dynamic>) {
-          cachedUser = UserEntity.fromJson(decoded);
+          final parsed = UserEntity.fromJson(decoded);
+          if (parsed.id.trim().isNotEmpty &&
+              parsed.status.toLowerCase() == 'active') {
+            cachedUser = parsed;
+          } else {
+            await tokenStorage.clearUserSession();
+          }
+        } else {
+          await tokenStorage.clearUserSession();
         }
-      } on Object catch (_) {}
+      } on Object catch (_) {
+        await tokenStorage.clearUserSession();
+      }
     }
 
-    // Try verifying and updating with live profile from backend
+    // Verify active session and account standing against live backend
     try {
       final freshProfile = await remoteDataSource.getProfile();
+      if (freshProfile.id.trim().isEmpty ||
+          freshProfile.status.toLowerCase() != 'active') {
+        await tokenStorage.clearAuthSession();
+        return null;
+      }
       await tokenStorage.saveUserSession(jsonEncode(freshProfile.toJson()));
       return freshProfile;
+    } on UnauthorizedException catch (_) {
+      await tokenStorage.clearAuthSession();
+      return null;
+    } on ForbiddenException catch (_) {
+      await tokenStorage.clearAuthSession();
+      return null;
+    } on NotFoundException catch (_) {
+      await tokenStorage.clearAuthSession();
+      return null;
+    } on ApiException catch (_) {
+      await tokenStorage.clearAuthSession();
+      return null;
+    } on NetworkException catch (_) {
+      // Only allow offline fallback while tokens remain intact in secure storage
+      final currentAccess = await tokenStorage.getAccessToken();
+      final currentRefresh = await tokenStorage.getRefreshToken();
+      if (currentAccess != null &&
+          currentAccess.isNotEmpty &&
+          currentRefresh != null &&
+          currentRefresh.isNotEmpty &&
+          cachedUser != null) {
+        return cachedUser;
+      }
+      await tokenStorage.clearAuthSession();
+      return null;
     } on Object catch (_) {
-      // Fallback to cached user if offline or server temporarily unavailable
-      return cachedUser;
+      // Do not fall back to cached session on server/unexpected errors
+      return null;
     }
   }
 

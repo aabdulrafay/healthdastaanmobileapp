@@ -690,5 +690,21 @@
   "passwordStrengthLabel": "پاس ورڈ کی مضبوطی",
   "passwordRequiredHint": "پاس ورڈ درکار ہے",
   "passwordMinimumHint": "پاس ورڈ کم از کم 8 حروف کا ہونا چاہیے",
-  "passwordComplexityHint": "پاس ورڈ میں کم از کم 8 حروف، ایک بڑا حرف، ایک چھوٹا حرف، ایک عدد اور ایک خاص علامت شامل کریں۔"
+  "passwordComplexityHint": "پاس ورڈ میں کم از کم 8 حروف، ایک بڑا حرف، ایک چھوٹا حرف، ایک عدد اور ایک خاص علامت شامل کریں۔",
+  "mobileViewDocument": "دستاویز دیکھیں",
+  "mobileLoadingDocument": "دستاویز لوڈ ہو رہی ہے...",
+  "mobileUnsupportedDocumentType": "ناقابلِ معاون دستاویز فارمیٹ",
+  "mobileOnlyPdfAndImagesCanBeViewedSafely": "ایپ کے اندر صرف PDF، JPEG اور PNG دستاویزات دیکھی جا سکتی ہیں۔",
+  "mobileMissingDocumentReference": "دستاویز کی تفصیلات دستیاب نہیں ہیں۔ براہِ کرم فہرست سے دوبارہ کھولیں۔",
+  "mobileTapToViewDocument": "محفوظ طریقے سے دیکھنے کے لیے ٹیپ کریں",
+  "bookTimelineTitle": "طبی ریکارڈ کی ٹائم لائن",
+  "bookTimelineAll": "تمام اقسام کے ریکارڈ",
+  "bookTimelineEncounter": "طبی ملاقات",
+  "bookTimelinePrescribed": "نسخے",
+  "bookTimelineReportedMedication": "درج کردہ ادویات",
+  "bookTimelineSelfReported": "خود درج کردہ",
+  "bookTimelineUnknownSource": "ذریعہ درج نہیں",
+  "bookTimelineEmpty": "اس ٹائم لائن میں کوئی ریکارڈ نہیں۔",
+  "bookTimelinePrevious": "پچھلا صفحہ",
+  "bookTimelineNext": "اگلا صفحہ"
 }

@@ -2222,4 +2222,54 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get passwordComplexityHint =>
       'پاس ورڈ میں کم از کم 8 حروف، ایک بڑا حرف، ایک چھوٹا حرف، ایک عدد اور ایک خاص علامت شامل کریں۔';
+
+  @override
+  String get mobileViewDocument => 'دستاویز دیکھیں';
+
+  @override
+  String get mobileLoadingDocument => 'دستاویز لوڈ ہو رہی ہے...';
+
+  @override
+  String get mobileUnsupportedDocumentType => 'ناقابلِ معاون دستاویز فارمیٹ';
+
+  @override
+  String get mobileOnlyPdfAndImagesCanBeViewedSafely =>
+      'ایپ کے اندر صرف PDF، JPEG اور PNG دستاویزات دیکھی جا سکتی ہیں۔';
+
+  @override
+  String get mobileMissingDocumentReference =>
+      'دستاویز کی تفصیلات دستیاب نہیں ہیں۔ براہِ کرم فہرست سے دوبارہ کھولیں۔';
+
+  @override
+  String get mobileTapToViewDocument => 'محفوظ طریقے سے دیکھنے کے لیے ٹیپ کریں';
+
+  @override
+  String get bookTimelineTitle => 'طبی ریکارڈ کی ٹائم لائن';
+
+  @override
+  String get bookTimelineAll => 'تمام اقسام کے ریکارڈ';
+
+  @override
+  String get bookTimelineEncounter => 'طبی ملاقات';
+
+  @override
+  String get bookTimelinePrescribed => 'نسخے';
+
+  @override
+  String get bookTimelineReportedMedication => 'درج کردہ ادویات';
+
+  @override
+  String get bookTimelineSelfReported => 'خود درج کردہ';
+
+  @override
+  String get bookTimelineUnknownSource => 'ذریعہ درج نہیں';
+
+  @override
+  String get bookTimelineEmpty => 'اس ٹائم لائن میں کوئی ریکارڈ نہیں۔';
+
+  @override
+  String get bookTimelinePrevious => 'پچھلا صفحہ';
+
+  @override
+  String get bookTimelineNext => 'اگلا صفحہ';
 }

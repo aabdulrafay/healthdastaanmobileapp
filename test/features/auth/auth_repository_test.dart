@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:healthdastaan/core/error/app_exception.dart';
 import 'package:healthdastaan/core/storage/secure_storage_service.dart';
 import 'package:healthdastaan/features/auth/data/auth_remote_data_source.dart';
 import 'package:healthdastaan/features/auth/data/auth_repository_impl.dart';
@@ -137,6 +139,139 @@ void main() {
       ).called(1);
       verify(() => mockTokenStorage.clearTokens()).called(1);
       verify(() => mockTokenStorage.clearUserSession()).called(1);
+    });
+  });
+
+  group('AuthRepository.getCurrentUser (DEF-HIGH-05)', () {
+    final validCachedJson = jsonEncode(testUser.toJson());
+
+    void stubValidStorage({String? session}) {
+      when(() => mockTokenStorage.getAccessToken())
+          .thenAnswer((_) async => 'access_jwt_123');
+      when(() => mockTokenStorage.getRefreshToken())
+          .thenAnswer((_) async => 'refresh_uuid_7d');
+      when(() => mockTokenStorage.getUserSession())
+          .thenAnswer((_) async => session ?? validCachedJson);
+      when(() => mockTokenStorage.clearAuthSession()).thenAnswer((_) async {});
+      when(() => mockTokenStorage.clearUserSession()).thenAnswer((_) async {});
+      when(() => mockTokenStorage.saveUserSession(any()))
+          .thenAnswer((_) async {});
+    }
+
+    test('returns null and clears user cache when tokens are missing or empty', () async {
+      when(() => mockTokenStorage.getAccessToken()).thenAnswer((_) async => '');
+      when(() => mockTokenStorage.getRefreshToken())
+          .thenAnswer((_) async => 'refresh_uuid_7d');
+      when(() => mockTokenStorage.clearUserSession()).thenAnswer((_) async {});
+
+      final result = await repository.getCurrentUser();
+
+      expect(result, isNull);
+      verify(() => mockTokenStorage.clearUserSession()).called(1);
+      verifyNever(() => mockRemoteDataSource.getProfile());
+    });
+
+    test('clears session without touching applicationToken on 401 Unauthorized', () async {
+      stubValidStorage();
+      when(() => mockRemoteDataSource.getProfile()).thenThrow(
+        const UnauthorizedException(message: 'Session revoked'),
+      );
+
+      final result = await repository.getCurrentUser();
+
+      expect(result, isNull);
+      verify(() => mockTokenStorage.clearAuthSession()).called(1);
+      verifyNever(() => mockTokenStorage.clearApplicationToken());
+    });
+
+    for (final code in [
+      'ACCOUNT_SUSPENDED',
+      'PRACTITIONER_NOT_APPROVED',
+      'PRACTITIONER_REJECTED',
+      'ORGANIZATION_PENDING',
+    ]) {
+      test('denies cached fallback and clears session on 403 $code', () async {
+        stubValidStorage();
+        when(() => mockRemoteDataSource.getProfile()).thenThrow(
+          ForbiddenException(message: 'Denied', errorCode: code),
+        );
+
+        final result = await repository.getCurrentUser();
+
+        expect(result, isNull);
+        verify(() => mockTokenStorage.clearAuthSession()).called(1);
+        verifyNever(() => mockTokenStorage.clearApplicationToken());
+      });
+    }
+
+    test('returns null and clears session on 500 ServerException without falling back', () async {
+      stubValidStorage();
+      when(() => mockRemoteDataSource.getProfile()).thenThrow(
+        const ServerException(message: 'Server error'),
+      );
+
+      final result = await repository.getCurrentUser();
+
+      expect(result, isNull);
+    });
+
+    test('falls back to cachedUser ONLY on offline NetworkException with intact tokens', () async {
+      stubValidStorage();
+      when(() => mockRemoteDataSource.getProfile()).thenThrow(
+        const NetworkException(message: 'Offline'),
+      );
+
+      final result = await repository.getCurrentUser();
+
+      expect(result, isNotNull);
+      expect(result!.id, 'user_123');
+      verifyNever(() => mockTokenStorage.clearAuthSession());
+    });
+
+    test('denies offline fallback if tokens were cleared during failed refresh', () async {
+      var calls = 0;
+      when(() => mockTokenStorage.getAccessToken()).thenAnswer((_) async {
+        calls++;
+        return calls == 1 ? 'access_jwt_123' : null;
+      });
+      when(() => mockTokenStorage.getRefreshToken())
+          .thenAnswer((_) async => 'refresh_uuid_7d');
+      when(() => mockTokenStorage.getUserSession())
+          .thenAnswer((_) async => validCachedJson);
+      when(() => mockTokenStorage.clearAuthSession()).thenAnswer((_) async {});
+      when(() => mockRemoteDataSource.getProfile()).thenThrow(
+        const NetworkException(message: 'Refresh interceptor cleared tokens'),
+      );
+
+      final result = await repository.getCurrentUser();
+
+      expect(result, isNull);
+      verify(() => mockTokenStorage.clearAuthSession()).called(1);
+    });
+
+    test('purges corrupted or empty-id cached session JSON safely', () async {
+      stubValidStorage(session: '{"broken": true');
+      when(() => mockRemoteDataSource.getProfile()).thenThrow(
+        const NetworkException(message: 'Offline'),
+      );
+
+      final result = await repository.getCurrentUser();
+
+      expect(result, isNull);
+      verify(() => mockTokenStorage.clearUserSession()).called(1);
+      verify(() => mockTokenStorage.clearAuthSession()).called(1);
+    });
+
+    test('refreshes live profile and updates cache when online', () async {
+      stubValidStorage(session: '{corrupt-json');
+      when(() => mockRemoteDataSource.getProfile())
+          .thenAnswer((_) async => testUser);
+
+      final result = await repository.getCurrentUser();
+
+      expect(result?.id, 'user_123');
+      verify(() => mockTokenStorage.clearUserSession()).called(1);
+      verify(() => mockTokenStorage.saveUserSession(any())).called(1);
     });
   });
 }

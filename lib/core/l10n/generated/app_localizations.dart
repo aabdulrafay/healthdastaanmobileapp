@@ -4214,6 +4214,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, one number, and one special character'**
   String get passwordComplexityHint;
+
+  /// No description provided for @mobileViewDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'View Document'**
+  String get mobileViewDocument;
+
+  /// No description provided for @mobileLoadingDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading document...'**
+  String get mobileLoadingDocument;
+
+  /// No description provided for @mobileUnsupportedDocumentType.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsupported Document Format'**
+  String get mobileUnsupportedDocumentType;
+
+  /// No description provided for @mobileOnlyPdfAndImagesCanBeViewedSafely.
+  ///
+  /// In en, this message translates to:
+  /// **'Only PDF, JPEG, and PNG documents can be viewed inside the app.'**
+  String get mobileOnlyPdfAndImagesCanBeViewedSafely;
+
+  /// No description provided for @mobileMissingDocumentReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Document details are unavailable. Please open this file again from your documents list.'**
+  String get mobileMissingDocumentReference;
+
+  /// No description provided for @mobileTapToViewDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to open securely in viewer'**
+  String get mobileTapToViewDocument;
+
+  /// No description provided for @bookTimelineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clinical timeline'**
+  String get bookTimelineTitle;
+
+  /// No description provided for @bookTimelineAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All record types'**
+  String get bookTimelineAll;
+
+  /// No description provided for @bookTimelineEncounter.
+  ///
+  /// In en, this message translates to:
+  /// **'Encounter'**
+  String get bookTimelineEncounter;
+
+  /// No description provided for @bookTimelinePrescribed.
+  ///
+  /// In en, this message translates to:
+  /// **'Prescriptions'**
+  String get bookTimelinePrescribed;
+
+  /// No description provided for @bookTimelineReportedMedication.
+  ///
+  /// In en, this message translates to:
+  /// **'Reported medications'**
+  String get bookTimelineReportedMedication;
+
+  /// No description provided for @bookTimelineSelfReported.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-reported'**
+  String get bookTimelineSelfReported;
+
+  /// No description provided for @bookTimelineUnknownSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source not recorded'**
+  String get bookTimelineUnknownSource;
+
+  /// No description provided for @bookTimelineEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No records in this timeline.'**
+  String get bookTimelineEmpty;
+
+  /// No description provided for @bookTimelinePrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get bookTimelinePrevious;
+
+  /// No description provided for @bookTimelineNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next page'**
+  String get bookTimelineNext;
 }
 
 class _AppLocalizationsDelegate

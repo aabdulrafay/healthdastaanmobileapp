@@ -8,9 +8,17 @@ import 'package:healthdastaan/features/phr/data/models/patient_contact_model.dar
 import 'package:healthdastaan/features/phr/data/models/patient_identifier_model.dart';
 import 'package:healthdastaan/features/phr/data/models/patient_profile_model.dart';
 import 'package:healthdastaan/features/phr/data/models/phr_meta_model.dart';
+import 'package:healthdastaan/features/phr/data/models/timeline_item_model.dart';
 
 /// Abstract domain repository interface for patient health record (PHR) operations.
 abstract class PhrRepository {
+  Future<PhrPaginatedList<TimelineItemModel>> getTimeline({
+    String? type,
+    int page = 1,
+  });
+
+  Future<DocumentReferenceModel> getDocument(String id);
+
   Future<PatientProfileModel> getPatientProfile();
   Future<PatientProfileModel> updatePatientProfile({
     String? givenName,
@@ -113,5 +121,9 @@ abstract class PhrRepository {
     required String fileName,
     required String docType,
     String? description,
+  });
+  Future<DocumentDownloadPayload> downloadDocument(
+    String id, {
+    String? downloadUrl,
   });
 }

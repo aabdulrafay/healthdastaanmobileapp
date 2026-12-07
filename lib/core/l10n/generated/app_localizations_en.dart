@@ -2235,4 +2235,54 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get passwordComplexityHint =>
       'Password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, one number, and one special character';
+
+  @override
+  String get mobileViewDocument => 'View Document';
+
+  @override
+  String get mobileLoadingDocument => 'Loading document...';
+
+  @override
+  String get mobileUnsupportedDocumentType => 'Unsupported Document Format';
+
+  @override
+  String get mobileOnlyPdfAndImagesCanBeViewedSafely =>
+      'Only PDF, JPEG, and PNG documents can be viewed inside the app.';
+
+  @override
+  String get mobileMissingDocumentReference =>
+      'Document details are unavailable. Please open this file again from your documents list.';
+
+  @override
+  String get mobileTapToViewDocument => 'Tap to open securely in viewer';
+
+  @override
+  String get bookTimelineTitle => 'Clinical timeline';
+
+  @override
+  String get bookTimelineAll => 'All record types';
+
+  @override
+  String get bookTimelineEncounter => 'Encounter';
+
+  @override
+  String get bookTimelinePrescribed => 'Prescriptions';
+
+  @override
+  String get bookTimelineReportedMedication => 'Reported medications';
+
+  @override
+  String get bookTimelineSelfReported => 'Self-reported';
+
+  @override
+  String get bookTimelineUnknownSource => 'Source not recorded';
+
+  @override
+  String get bookTimelineEmpty => 'No records in this timeline.';
+
+  @override
+  String get bookTimelinePrevious => 'Previous page';
+
+  @override
+  String get bookTimelineNext => 'Next page';
 }

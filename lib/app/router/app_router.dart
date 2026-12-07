@@ -25,9 +25,11 @@ import 'package:healthdastaan/features/home/presentation/mental_health_tab_scree
 import 'package:healthdastaan/features/home/presentation/profile_tab_screen.dart';
 import 'package:healthdastaan/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:healthdastaan/features/onboarding/presentation/splash_screen.dart';
+import 'package:healthdastaan/features/phr/data/models/document_reference_model.dart';
 import 'package:healthdastaan/features/phr/presentation/allergies/allergies_list_screen.dart';
 import 'package:healthdastaan/features/phr/presentation/conditions/conditions_list_screen.dart';
 import 'package:healthdastaan/features/phr/presentation/contacts/emergency_contacts_screen.dart';
+import 'package:healthdastaan/features/phr/presentation/documents/document_viewer_screen.dart';
 import 'package:healthdastaan/features/phr/presentation/documents/documents_list_screen.dart';
 import 'package:healthdastaan/features/phr/presentation/documents/upload_document_screen.dart';
 import 'package:healthdastaan/features/phr/presentation/medications/medications_list_screen.dart';
@@ -165,6 +167,17 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: 'phrUploadDocument',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const UploadDocumentScreen(),
+      ),
+      GoRoute(
+        path: '/phr/documents/view',
+        name: 'phrViewDocument',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) {
+          final extra = state.extra;
+          return DocumentViewerScreen(
+            document: extra is DocumentReferenceModel ? extra : null,
+          );
+        },
       ),
       GoRoute(
         path: '/consent',

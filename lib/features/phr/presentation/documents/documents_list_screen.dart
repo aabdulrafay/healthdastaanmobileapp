@@ -85,6 +85,7 @@ class DocumentsListScreen extends ConsumerWidget {
 
                 return AppCard(
                   telemetryState: ClinicalTelemetryState.cleared,
+                  onTap: () => context.push('/phr/documents/view', extra: doc),
                   child: Row(
                     children: [
                       Container(
@@ -129,11 +130,33 @@ class DocumentsListScreen extends ConsumerWidget {
                                 color: colorScheme.outline,
                               ),
                             ),
+                            const SizedBox(height: 4),
+                            Text(
+                              context.l10n.mobileTapToViewDocument,
+                              style: textTheme.labelSmall?.copyWith(
+                                color: vitality.brandPrimary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                           ],
                         ),
                       ),
-                      AppStatusBadge(
-                        label: doc.status.toUpperCase(),
+                      const SizedBox(width: DesignTokens.space8),
+                      Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          AppStatusBadge(
+                            label: doc.status.toUpperCase(),
+                          ),
+                          const SizedBox(height: 6),
+                          Icon(
+                            Icons.open_in_new_rounded,
+                            size: 18,
+                            color: vitality.brandPrimary,
+                            semanticLabel: context.l10n.mobileViewDocument,
+                          ),
+                        ],
                       ),
                     ],
                   ),

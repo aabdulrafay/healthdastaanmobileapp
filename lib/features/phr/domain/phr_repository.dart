@@ -114,4 +114,8 @@ abstract class PhrRepository {
     required String docType,
     String? description,
   });
+  Future<DocumentDownloadPayload> downloadDocument(
+    String id, {
+    String? downloadUrl,
+  });
 }

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:healthdastaan/core/network/dio_client.dart';
@@ -79,6 +81,10 @@ abstract class PhrRemoteDataSource {
     required String fileName,
     required String docType,
     String? description,
+  });
+  Future<DocumentDownloadPayload> downloadDocument(
+    String id, {
+    String? downloadUrl,
   });
 }
 
@@ -598,6 +604,49 @@ class PhrRemoteDataSourceImpl implements PhrRemoteDataSource {
       final data = _extractEnvelopeData(response);
       return DocumentReferenceModel.fromJson(
         data is Map<String, dynamic> ? data : response.data ?? {},
+      );
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDioException(e);
+    } on Object catch (e) {
+      throw ErrorMapper.fromObject(e);
+    }
+  }
+
+  @override
+  Future<DocumentDownloadPayload> downloadDocument(
+    String id, {
+    String? downloadUrl,
+  }) async {
+    try {
+      var requestPath = '/phr/documents/$id/download';
+      if (downloadUrl != null && downloadUrl.isNotEmpty) {
+        if (downloadUrl.startsWith('/v1/')) {
+          requestPath = downloadUrl.substring(3);
+        } else if (downloadUrl.startsWith('/')) {
+          requestPath = downloadUrl;
+        }
+      }
+
+      final response = await dio.get<List<int>>(
+        requestPath,
+        options: Options(responseType: ResponseType.bytes),
+      );
+      final rawBytes = response.data;
+      if (rawBytes == null || rawBytes.isEmpty) {
+        throw Exception('Document binary payload is empty.');
+      }
+
+      final rawContentType =
+          response.headers.value('content-type') ?? 'application/octet-stream';
+      final normalizedType = rawContentType.split(';').first.trim().toLowerCase();
+      final disposition = response.headers.value('content-disposition') ?? '';
+      final match = RegExp('filename="([^"]+)"').firstMatch(disposition);
+      final fileName = match?.group(1) ?? 'document';
+
+      return DocumentDownloadPayload(
+        bytes: Uint8List.fromList(rawBytes),
+        contentType: normalizedType,
+        fileName: fileName,
       );
     } on DioException catch (e) {
       throw ErrorMapper.fromDioException(e);

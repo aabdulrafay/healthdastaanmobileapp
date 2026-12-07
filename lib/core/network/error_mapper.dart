@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:healthdastaan/core/error/app_exception.dart';
 
@@ -16,7 +18,18 @@ class ErrorMapper {
 
     // Check if backend returned structured JSON error:
     // { statusCode, errorCode, message, requestId }
-    final data = response?.data;
+    dynamic rawData = response?.data;
+    if (rawData is List<int> && rawData.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(utf8.decode(rawData));
+        if (decoded is Map<String, dynamic>) {
+          rawData = decoded;
+        }
+      } on FormatException catch (_) {
+        // Non-JSON binary payload (leave rawData untouched).
+      }
+    }
+    final data = rawData;
     if (data is Map<String, dynamic>) {
       final parsedStatusCode = (data['statusCode'] as num?)?.toInt() ?? statusCode;
       final parsedErrorCode = data['errorCode']?.toString() ?? 'API_ERROR';
@@ -104,6 +117,27 @@ class ErrorMapper {
       case DioExceptionType.badResponse:
         final status = statusCode ?? 500;
         final msg = response?.statusMessage ?? 'Server returned error $status';
+        if (status == 401) {
+          return UnauthorizedException(
+            message: msg,
+            statusCode: status,
+            requestId: headerRequestId,
+          );
+        }
+        if (status == 403) {
+          return ForbiddenException(
+            message: msg,
+            statusCode: status,
+            requestId: headerRequestId,
+          );
+        }
+        if (status == 404) {
+          return NotFoundException(
+            message: msg,
+            statusCode: status,
+            requestId: headerRequestId,
+          );
+        }
         if (status == 503) {
           return ServiceUnavailableException(
             message: msg,

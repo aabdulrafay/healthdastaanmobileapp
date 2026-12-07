@@ -4214,6 +4214,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, one number, and one special character'**
   String get passwordComplexityHint;
+
+  /// No description provided for @mobileViewDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'View Document'**
+  String get mobileViewDocument;
+
+  /// No description provided for @mobileLoadingDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading document...'**
+  String get mobileLoadingDocument;
+
+  /// No description provided for @mobileUnsupportedDocumentType.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsupported Document Format'**
+  String get mobileUnsupportedDocumentType;
+
+  /// No description provided for @mobileOnlyPdfAndImagesCanBeViewedSafely.
+  ///
+  /// In en, this message translates to:
+  /// **'Only PDF, JPEG, and PNG documents can be viewed inside the app.'**
+  String get mobileOnlyPdfAndImagesCanBeViewedSafely;
+
+  /// No description provided for @mobileMissingDocumentReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Document details are unavailable. Please open this file again from your documents list.'**
+  String get mobileMissingDocumentReference;
+
+  /// No description provided for @mobileTapToViewDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to open securely in viewer'**
+  String get mobileTapToViewDocument;
 }
 
 class _AppLocalizationsDelegate

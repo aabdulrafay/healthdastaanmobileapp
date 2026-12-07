@@ -15,7 +15,12 @@ Backend paths below are relative to the configured `/v1` base. Routes in the ind
 | `/home` | Summary and workflow shortcuts | `GET /phr/me`, `GET /phr/observations` |
 | `/book-of-life` | Patient record overview and export | `GET /phr/me`, `GET /phr/observations`, `GET /phr/conditions`, `GET /phr/documents`, `GET /fhir/me/$everything` |
 | `/mental-health` | Local assessment UI | None. Backend mental-health integration is Planned (not implemented). |
-| `/doctors` | Practitioner directory and access to shared patients | `GET /directory/practitioners`. Appointment booking is Planned (not implemented). |
+| `/doctors` | Practitioner directory, booking shortcuts, and access to shared patients | `GET /directory/practitioners` |
+| `/doctors/:id` | Doctor profile, day/night fees, and free future slots grouped by PKT day with booking & confirmation | `GET /directory/practitioners/:id`, `GET /directory/practitioners/:id/slots`, `POST /appointments` |
+| `/appointments` | Patient upcoming and past appointments (`AppStatusChip`) with reason-required cancellation | `GET /appointments/me`, `POST /appointments/:id/cancel` |
+| `/doctor/schedule` | Practitioner schedule management (single or bulk PKT slots) and free slot deletion | `GET /practitioners/me/slots`, `POST /practitioners/me/slots`, `DELETE /practitioners/me/slots/:id` |
+| `/doctor/appointments` | Practitioner assigned appointments list with complete (after start) and cancel controls | `GET /practitioners/me/appointments`, `POST /appointments/:id/complete`, `POST /appointments/:id/cancel` |
+| `/doctor/fees` | Practitioner day/night consultation fee (`feeAmount`, `feeNightAmount`) and service mode settings | `GET /practitioners/me`, `PATCH /practitioners/me` |
 | `/profile` | Cached identity, language and theme preferences, logout and navigation | `POST /auth/logout` on sign-out |
 | `/status` | Backend diagnostics, reachable via Profile | `GET /health` |
 | `/phr/profile` | Personal details and identifiers | `GET/PATCH /phr/me`, `POST /phr/me/identifiers` |

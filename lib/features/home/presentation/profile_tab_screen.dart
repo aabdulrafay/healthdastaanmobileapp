@@ -225,6 +225,24 @@ class ProfileTabScreen extends ConsumerWidget {
                   const Divider(height: 1),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
+                    minTileHeight: DesignTokens.touchTarget,
+                    leading: Icon(
+                      Icons.calendar_month_outlined,
+                      color: vitality.brandPrimary,
+                    ),
+                    title: Text(
+                      context.l10n.appointmentsMyTitle,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    subtitle: Text(
+                      context.l10n.appointmentsEmptyUpcomingDesc,
+                    ),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => context.push('/appointments'),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
                     leading: Icon(
                       Icons.shield_outlined,
                       color: vitality.brandEmerald,
@@ -365,6 +383,52 @@ class ProfileTabScreen extends ConsumerWidget {
                       style: textTheme.bodySmall?.copyWith(
                         color: colorScheme.outline,
                       ),
+                    ),
+                    const Divider(height: 20),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      minTileHeight: DesignTokens.touchTarget,
+                      leading: Icon(
+                        Icons.payments_outlined,
+                        color: vitality.brandPrimary,
+                      ),
+                      title: Text(
+                        context.l10n.doctorFeesTitle,
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      subtitle: Text(context.l10n.doctorFeesSubtitle),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => context.push('/doctor/fees'),
+                    ),
+                    const Divider(height: 1),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      minTileHeight: DesignTokens.touchTarget,
+                      leading: Icon(
+                        Icons.edit_calendar_outlined,
+                        color: vitality.brandCyan,
+                      ),
+                      title: Text(
+                        context.l10n.doctorScheduleTitle,
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => context.push('/doctor/schedule'),
+                    ),
+                    const Divider(height: 1),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      minTileHeight: DesignTokens.touchTarget,
+                      leading: Icon(
+                        Icons.event_note_outlined,
+                        color: vitality.brandEmerald,
+                      ),
+                      title: Text(
+                        context.l10n.doctorAppointmentsTitle,
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => context.push('/doctor/appointments'),
                     ),
                   ],
                 ),

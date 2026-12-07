@@ -4,6 +4,11 @@
 
 ## 2026-12-07
 
+- Implemented M7-2 Appointments & Scheduling (`UC-13..UC-18`):
+  - Added patient doctor profile & free slot browsing grouped by day in `Asia/Karachi` with Day/Night bands and `Rs 1,500` / `1,500 روپے` fee formatting, required visit reason, and booking confirmation dialog (`/doctors/:id`).
+  - Added Patient `My appointments` (`/appointments`) with Upcoming/Past views, `AppStatusChip`, and confirmation + reason-required cancellation before start time.
+  - Added Doctor `My schedule` (`/doctor/schedule`) with single & bulk PKT interval slot creation (`slots[]`), free slot listing & deletion, Doctor `Appointments` (`/doctor/appointments`) with complete-after-start (`POST /v1/appointments/:id/complete`) and cancel, and Doctor Day/Night fee editing (`/doctor/fees`, `PATCH /v1/practitioners/me`).
+  - Mapped `SLOT_OVERLAP`, `SLOT_ALREADY_BOOKED`, `APPOINTMENT_NOT_CANCELLABLE`, and `APPOINTMENT_NOT_COMPLETABLE` in `ErrorMapper` / `localizedError` with paired English and Urdu (RTL) ARB strings, and added contract model and widget tests.
 - Added the backend Book of Life timeline with type filters, source attribution, document access and a localized unrecorded blood type (DEF-HIGH-14).
 
 - Implemented in-memory clinical document viewer (`DEF-HIGH-31`): added `PhrRemoteDataSource.downloadDocument`, decoded UTF-8 JSON error payloads on binary `DioException` responses in `ErrorMapper`, built `DocumentViewerScreen` (`pdfrx` PDF viewer + `InteractiveViewer` image viewer with zero disk PHI storage), and wired document card navigation from `DocumentsListScreen`.

@@ -246,6 +246,12 @@ class AppDrawer extends ConsumerWidget {
                     onTap: () => _navigateTo(context, '/doctors'),
                   ),
                   _DrawerMenuItem(
+                    icon: Icons.calendar_month_outlined,
+                    label: l10n.appointmentsMyTitle,
+                    isSelected: currentLocation == '/appointments',
+                    onTap: () => _navigateTo(context, '/appointments'),
+                  ),
+                  _DrawerMenuItem(
                     icon: Icons.shield_outlined,
                     label: context.l10n.drawerConsent,
                     isSelected: currentLocation.startsWith('/consent'),
@@ -255,7 +261,27 @@ class AppDrawer extends ConsumerWidget {
                   // Practitioner Section
                   if (user?.isPractitioner ?? false) ...[
                     const Divider(height: 24),
-                    const _SectionHeader(title: 'PRACTITIONER PORTAL'),
+                    _SectionHeader(
+                      title: context.l10n.doctorToolsSectionLabel.toUpperCase(),
+                    ),
+                    _DrawerMenuItem(
+                      icon: Icons.edit_calendar_outlined,
+                      label: l10n.doctorScheduleTitle,
+                      isSelected: currentLocation == '/doctor/schedule',
+                      onTap: () => _navigateTo(context, '/doctor/schedule'),
+                    ),
+                    _DrawerMenuItem(
+                      icon: Icons.event_note_outlined,
+                      label: l10n.doctorAppointmentsTitle,
+                      isSelected: currentLocation == '/doctor/appointments',
+                      onTap: () => _navigateTo(context, '/doctor/appointments'),
+                    ),
+                    _DrawerMenuItem(
+                      icon: Icons.payments_outlined,
+                      label: l10n.doctorFeesTitle,
+                      isSelected: currentLocation == '/doctor/fees',
+                      onTap: () => _navigateTo(context, '/doctor/fees'),
+                    ),
                     _DrawerMenuItem(
                       icon: Icons.shield_outlined,
                       label: context.l10n.drawerReceivedConsent,

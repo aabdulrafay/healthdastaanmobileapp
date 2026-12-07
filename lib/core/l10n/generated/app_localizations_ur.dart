@@ -2272,4 +2272,312 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get bookTimelineNext => 'اگلا صفحہ';
+
+  @override
+  String get errorSlotOverlap =>
+      'یہ وقت آپ کے موجودہ دستیاب وقت سے ٹکرا رہا ہے۔';
+
+  @override
+  String get errorSlotAlreadyBooked =>
+      'یہ وقت اب دستیاب نہیں ہے۔ براہِ کرم کوئی دوسرا وقت منتخب کریں۔';
+
+  @override
+  String get errorAppointmentNotCancellable =>
+      'یہ اپائنٹمنٹ اب منسوخ نہیں کی جا سکتی۔';
+
+  @override
+  String get errorAppointmentNotCompletable =>
+      'یہ اپائنٹمنٹ ابھی مکمل نہیں کی جا سکتی یا اب فعال نہیں ہے۔';
+
+  @override
+  String get appointmentsMyTitle => 'میری اپائنٹمنٹس';
+
+  @override
+  String get appointmentsUpcomingTab => 'آنے والی';
+
+  @override
+  String get appointmentsPastTab => 'گزشتہ';
+
+  @override
+  String get appointmentsEmptyUpcoming => 'کوئی آنے والی اپائنٹمنٹ نہیں ہے';
+
+  @override
+  String get appointmentsEmptyUpcomingDesc =>
+      'ملاقات کا وقت طے کرنے کے لیے تصدیق شدہ ڈاکٹرز دیکھیں۔';
+
+  @override
+  String get appointmentsEmptyPast => 'کوئی گزشتہ اپائنٹمنٹ نہیں ہے';
+
+  @override
+  String get appointmentsEmptyPastDesc =>
+      'مکمل یا منسوخ شدہ ملاقاتیں یہاں ظاہر ہوں گی۔';
+
+  @override
+  String get appointmentsBrowseDoctors => 'ڈاکٹرز دیکھیں';
+
+  @override
+  String get appointmentsBookButton => 'وقت طے کریں';
+
+  @override
+  String get appointmentsViewProfileBook => 'پروفائل اور اوقات دیکھیں';
+
+  @override
+  String get appointmentsDoctorProfileTitle => 'ڈاکٹر کی پروفائل';
+
+  @override
+  String get appointmentsAvailableSlots => 'دستیاب اوقات (پاکستان وقت)';
+
+  @override
+  String get appointmentsNoFreeSlots => 'کوئی خالی وقت دستیاب نہیں ہے';
+
+  @override
+  String get appointmentsNoFreeSlotsDesc =>
+      'نئے دستیاب مشورے کے اوقات کے لیے بعد میں دوبارہ دیکھیں۔';
+
+  @override
+  String get appointmentsTypeOnline => 'آن لائن';
+
+  @override
+  String get appointmentsTypeInPerson => 'کلینک میں';
+
+  @override
+  String get appointmentsTypeBoth => 'آن لائن اور کلینک میں';
+
+  @override
+  String get appointmentsFeeBandDay => 'دن';
+
+  @override
+  String get appointmentsFeeBandNight => 'رات';
+
+  @override
+  String get appointmentsFeeTbd => 'فیس کلینک طے کرے گا';
+
+  @override
+  String get appointmentsDayFeeLabel => 'دن کی فیس (صبح 6 سے رات 10)';
+
+  @override
+  String get appointmentsNightFeeLabel => 'رات کی فیس (رات 10 سے صبح 6)';
+
+  @override
+  String get appointmentsBookSlotTitle => 'اپائنٹمنٹ طے کریں';
+
+  @override
+  String get appointmentsReasonLabel => 'ملاقات کی وجہ (لازمی)';
+
+  @override
+  String get appointmentsReasonHint => 'علامات یا معائنے کا مقصد مختصراً لکھیں';
+
+  @override
+  String get appointmentsReasonRequired => 'اپائنٹمنٹ کی وجہ درج کریں۔';
+
+  @override
+  String get appointmentsConfirmBookingAction => 'تصدیق کریں';
+
+  @override
+  String get appointmentsConfirmBookingTitle => 'اپائنٹمنٹ کی تصدیق';
+
+  @override
+  String appointmentsConfirmBookingDesc(
+    String type,
+    String doctor,
+    String dateTime,
+    String fee,
+  ) {
+    return 'کیا آپ $doctor کے ساتھ $dateTime پر $type ملاقات ($fee) طے کرنا چاہتے ہیں؟';
+  }
+
+  @override
+  String get appointmentsBookingSuccess => 'اپائنٹمنٹ طے ہو گئی۔';
+
+  @override
+  String get appointmentsCancelAction => 'اپائنٹمنٹ منسوخ کریں';
+
+  @override
+  String get appointmentsConfirmCancelTitle => 'اپائنٹمنٹ منسوخ کریں؟';
+
+  @override
+  String get appointmentsConfirmCancelDesc =>
+      'منسوخ کرنے پر یہ وقت فوراً آزاد ہو جائے گا اور اسے واپس نہیں لیا جا سکے گا۔';
+
+  @override
+  String get appointmentsCancelReasonRequired =>
+      'اپائنٹمنٹ منسوخ کرنے کی وجہ درج کریں۔';
+
+  @override
+  String get appointmentsCancelSuccess => 'اپائنٹمنٹ منسوخ کر دی گئی۔';
+
+  @override
+  String get appointmentsCancelClosedHint =>
+      'مقررہ وقت گزرنے کے بعد منسوخی ممکن نہیں۔';
+
+  @override
+  String appointmentsReasonPrefix(String reason) {
+    return 'وجہ: $reason';
+  }
+
+  @override
+  String appointmentsCancelReasonPrefix(String reason) {
+    return 'منسوخی کی وجہ: $reason';
+  }
+
+  @override
+  String get appointmentsMeetingLinkLabel => 'میٹنگ لنک';
+
+  @override
+  String get appointmentsEncounterLinked => 'طبی ملاقات کا ریکارڈ محفوظ ہو گیا';
+
+  @override
+  String get doctorScheduleTitle => 'میرا شیڈول';
+
+  @override
+  String get doctorCreateSlotsSection => 'دستیابی کے اوقات شامل کریں';
+
+  @override
+  String get doctorDateLabel => 'تاریخ (پاکستان وقت)';
+
+  @override
+  String get doctorStartTimeLabel => 'شروع ہونے کا وقت (PKT)';
+
+  @override
+  String get doctorEndTimeLabel => 'اختتام کا وقت (PKT)';
+
+  @override
+  String get doctorSlotTypeLabel => 'مشورے کی قسم';
+
+  @override
+  String get doctorMeetingLinkLabel => 'آن لائن میٹنگ لنک (اختیاری)';
+
+  @override
+  String get doctorMeetingLinkHint => 'https://meet.jit.si/room-name';
+
+  @override
+  String get doctorBulkModeSwitch => 'متعدد اوقات بنائیں';
+
+  @override
+  String get doctorSlotDurationLabel => 'وقفہ';
+
+  @override
+  String doctorDurationMinutes(int minutes) {
+    return '$minutes منٹ';
+  }
+
+  @override
+  String doctorBulkPreviewCount(int count) {
+    return 'پاکستانی وقت کے مطابق $count اوقات شامل کیے جائیں گے۔';
+  }
+
+  @override
+  String get doctorInvalidTimeRange =>
+      'اختتام کا وقت شروع کے وقت کے بعد ہونا چاہیے۔';
+
+  @override
+  String get doctorInvalidBulkDuration =>
+      'منتخب کردہ دورانیہ اس وقفے سے کم ہے۔';
+
+  @override
+  String get doctorCreateSlotsButton => 'شیڈول محفوظ کریں';
+
+  @override
+  String get doctorSlotsCreatedToast => 'شیڈول کے اوقات محفوظ ہو گئے۔';
+
+  @override
+  String get doctorUpcomingSlotsHeader => 'میرے بنائے ہوئے اوقات';
+
+  @override
+  String get doctorSlotsEmpty => 'ابھی کوئی دستیاب وقت نہیں ہے';
+
+  @override
+  String get doctorSlotsEmptyDesc =>
+      'مریضوں کے لیے اوپر ایک یا متعدد اوقات شامل کریں۔';
+
+  @override
+  String get doctorSlotBookedBadge => 'طے شدہ';
+
+  @override
+  String get doctorSlotFreeBadge => 'خالی';
+
+  @override
+  String get doctorDeleteSlotAction => 'وقت حذف کریں';
+
+  @override
+  String get doctorDeleteSlotTitle => 'دستیابی کا وقت حذف کریں؟';
+
+  @override
+  String doctorDeleteSlotDesc(String dateTime) {
+    return 'حذف کرنے کے بعد مریض $dateTime کا وقت منتخب نہیں کر سکیں گے۔';
+  }
+
+  @override
+  String get doctorSlotDeletedToast => 'وقت حذف کر دیا گیا۔';
+
+  @override
+  String get doctorAppointmentsTitle => 'ڈاکٹر اپائنٹمنٹس';
+
+  @override
+  String get doctorAppointmentsEmpty => 'کوئی مریض اپائنٹمنٹ نہیں ملی';
+
+  @override
+  String get doctorAppointmentsEmptyDesc =>
+      'مریضوں کی طے شدہ ملاقاتیں یہاں نظر آئیں گی۔';
+
+  @override
+  String get doctorAppointmentsFilterAll => 'تمام';
+
+  @override
+  String get doctorAppointmentsFilterBooked => 'طے شدہ';
+
+  @override
+  String get doctorAppointmentsFilterFulfilled => 'مکمل';
+
+  @override
+  String get doctorAppointmentsFilterCancelled => 'منسوخ';
+
+  @override
+  String get doctorCompleteAction => 'اپائنٹمنٹ مکمل کریں';
+
+  @override
+  String get doctorCompleteConfirmTitle => 'اپائنٹمنٹ مکمل کریں؟';
+
+  @override
+  String get doctorCompleteConfirmDesc =>
+      'ملاقات مکمل قرار دی جائے گی، طبی ریکارڈ بنے گا اور FHIR ہم وقت سازی قطار میں لگے گی۔';
+
+  @override
+  String get doctorCompleteNotesLabel => 'مشورے کے نوٹس (اختیاری)';
+
+  @override
+  String get doctorCompleteAfterStartHint =>
+      'ملاقات مقررہ وقت شروع ہونے کے بعد مکمل کی جا سکتی ہے۔';
+
+  @override
+  String get doctorCompleteSuccess =>
+      'اپائنٹمنٹ مکمل ہو گئی اور طبی ملاقات درج ہو گئی۔';
+
+  @override
+  String get doctorFeesTitle => 'مشورے کی فیس';
+
+  @override
+  String get doctorFeesSubtitle =>
+      'دن (صبح 6 سے رات 10) اور رات (رات 10 سے صبح 6) کی فیس مقرر کریں';
+
+  @override
+  String get doctorDayFeeInput => 'دن کے مشورے کی فیس (PKR)';
+
+  @override
+  String get doctorNightFeeInput => 'رات کے مشورے کی فیس (PKR، اختیاری)';
+
+  @override
+  String get doctorServiceModeLabel => 'سروس کا طریقہ';
+
+  @override
+  String get doctorInvalidFeeInput => 'درست غیر منفی رقم درج کریں۔';
+
+  @override
+  String get doctorSaveFeesButton => 'فیس محفوظ کریں';
+
+  @override
+  String get doctorFeesSavedToast => 'مشورے کی فیس اپ ڈیٹ کر دی گئی۔';
+
+  @override
+  String get doctorToolsSectionLabel => 'ڈاکٹر پورٹل';
 }

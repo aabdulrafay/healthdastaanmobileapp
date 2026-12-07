@@ -30,8 +30,65 @@ abstract final class DisplayFormats {
     return DateFormat('dd MMM yyyy', languageCode).format(date);
   }
 
+  static DateTime toPakistanTime(DateTime instant) =>
+      instant.toUtc().add(const Duration(hours: 5));
+
+  /// Converts a Pakistan Standard Time (Asia/Karachi, UTC+5) wall-clock date/time
+  /// cleanly into a UTC [DateTime] independent of the device's OS timezone.
+  static DateTime pakistanWallClockToUtc(
+    int year,
+    int month,
+    int day,
+    int hour,
+    int minute,
+  ) {
+    return DateTime.utc(year, month, day, hour, minute)
+        .subtract(const Duration(hours: 5));
+  }
+
+  static String pakistanDayKey(DateTime instant) {
+    final local = toPakistanTime(instant);
+    final mm = local.month.toString().padLeft(2, '0');
+    final dd = local.day.toString().padLeft(2, '0');
+    return '${local.year}-$mm-$dd';
+  }
+
+  static String pakistanDayHeader(DateTime instant, String languageCode) {
+    final local = toPakistanTime(instant);
+    return DateFormat('dd MMM yyyy', languageCode).format(local);
+  }
+
+  static String pakistanTime(DateTime instant, String languageCode) {
+    final local = toPakistanTime(instant);
+    return DateFormat('h:mm a', languageCode).format(local);
+  }
+
+  static String pakistanTimeRange(
+    DateTime start,
+    DateTime end,
+    String languageCode,
+  ) {
+    return '${pakistanTime(start, languageCode)} – ${pakistanTime(end, languageCode)} (PKT)';
+  }
+
   static String pakistanDateTime(DateTime instant, String languageCode) {
-    final local = instant.toUtc().add(const Duration(hours: 5));
+    final local = toPakistanTime(instant);
     return DateFormat('dd MMM yyyy, h:mm a', languageCode).format(local);
+  }
+
+  static String currencyAmount(
+    double amount,
+    String languageCode, {
+    String currency = 'PKR',
+  }) {
+    final formattedNumber = amount == amount.roundToDouble()
+        ? NumberFormat('#,##0', 'en_US').format(amount)
+        : NumberFormat('#,##0.##', 'en_US').format(amount);
+    if (currency.toUpperCase() == 'PKR') {
+      return languageCode == 'ur'
+          ? '$formattedNumber روپے'
+          : 'Rs $formattedNumber';
+    }
+    return '${currency.toUpperCase()} $formattedNumber';
   }
 }

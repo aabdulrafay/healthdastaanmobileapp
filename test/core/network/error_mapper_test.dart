@@ -198,5 +198,32 @@ void main() {
       expect(exception.errorCode, 'FORBIDDEN');
       expect(exception.message, 'Consent required');
     });
+
+    test('preserves M7-1 appointment error codes from 409 and 400 responses', () {
+      for (final entry in <String, int>{
+        'SLOT_OVERLAP': 409,
+        'SLOT_ALREADY_BOOKED': 409,
+        'APPOINTMENT_NOT_CANCELLABLE': 400,
+        'APPOINTMENT_NOT_COMPLETABLE': 400,
+      }.entries) {
+        final dioException = DioException(
+          requestOptions: requestOptions,
+          response: Response(
+            requestOptions: requestOptions,
+            statusCode: entry.value,
+            data: {
+              'statusCode': entry.value,
+              'errorCode': entry.key,
+              'message': 'Backend message',
+              'requestId': 'req-${entry.key}',
+            },
+          ),
+        );
+        final exception = ErrorMapper.fromDioException(dioException);
+        expect(exception, isA<ApiException>());
+        expect(exception.statusCode, entry.value);
+        expect(exception.errorCode, entry.key);
+      }
+    });
   });
 }

@@ -876,5 +876,129 @@
   "bookTimelineUnknownSource": "Source not recorded",
   "bookTimelineEmpty": "No records in this timeline.",
   "bookTimelinePrevious": "Previous page",
-  "bookTimelineNext": "Next page"
+  "bookTimelineNext": "Next page",
+  "errorSlotOverlap": "This time slot overlaps with an existing availability slot.",
+  "errorSlotAlreadyBooked": "This time slot is no longer available. Choose another slot.",
+  "errorAppointmentNotCancellable": "This appointment can no longer be cancelled.",
+  "errorAppointmentNotCompletable": "This appointment cannot be completed yet or is no longer active.",
+  "appointmentsMyTitle": "My appointments",
+  "appointmentsUpcomingTab": "Upcoming",
+  "appointmentsPastTab": "Past",
+  "appointmentsEmptyUpcoming": "No upcoming appointments",
+  "appointmentsEmptyUpcomingDesc": "Browse verified doctors to book an appointment slot.",
+  "appointmentsEmptyPast": "No past appointments",
+  "appointmentsEmptyPastDesc": "Completed or cancelled visits will appear here.",
+  "appointmentsBrowseDoctors": "Browse doctors",
+  "appointmentsBookButton": "Book",
+  "appointmentsViewProfileBook": "View profile & slots",
+  "appointmentsDoctorProfileTitle": "Doctor profile",
+  "appointmentsAvailableSlots": "Available slots (Asia/Karachi)",
+  "appointmentsNoFreeSlots": "No free future slots available",
+  "appointmentsNoFreeSlotsDesc": "Check back later for newly opened consultation times.",
+  "appointmentsTypeOnline": "Online",
+  "appointmentsTypeInPerson": "In-person",
+  "appointmentsTypeBoth": "Online & in-person",
+  "appointmentsFeeBandDay": "Day",
+  "appointmentsFeeBandNight": "Night",
+  "appointmentsFeeTbd": "Fee set by clinic",
+  "appointmentsDayFeeLabel": "Day fee (6:00 AM–10:00 PM)",
+  "appointmentsNightFeeLabel": "Night fee (10:00 PM–6:00 AM)",
+  "appointmentsBookSlotTitle": "Book appointment",
+  "appointmentsReasonLabel": "Reason for visit (required)",
+  "appointmentsReasonHint": "Briefly describe symptoms or follow-up purpose",
+  "appointmentsReasonRequired": "Enter a reason for the appointment.",
+  "appointmentsConfirmBookingAction": "Confirm booking",
+  "appointmentsConfirmBookingTitle": "Confirm appointment booking",
+  "appointmentsConfirmBookingDesc": "Confirm {type} appointment with {doctor} on {dateTime} ({fee})?",
+  "@appointmentsConfirmBookingDesc": {
+    "placeholders": {
+      "type": { "type": "String" },
+      "doctor": { "type": "String" },
+      "dateTime": { "type": "String" },
+      "fee": { "type": "String" }
+    }
+  },
+  "appointmentsBookingSuccess": "Appointment booked.",
+  "appointmentsCancelAction": "Cancel appointment",
+  "appointmentsConfirmCancelTitle": "Cancel appointment?",
+  "appointmentsConfirmCancelDesc": "Cancelling releases the consultation slot immediately and cannot be undone.",
+  "appointmentsCancelReasonRequired": "Enter a reason to cancel this appointment.",
+  "appointmentsCancelSuccess": "Appointment cancelled.",
+  "appointmentsCancelClosedHint": "Cancellation is closed once the start time passes.",
+  "appointmentsReasonPrefix": "Reason: {reason}",
+  "@appointmentsReasonPrefix": {
+    "placeholders": {
+      "reason": { "type": "String" }
+    }
+  },
+  "appointmentsCancelReasonPrefix": "Cancel reason: {reason}",
+  "@appointmentsCancelReasonPrefix": {
+    "placeholders": {
+      "reason": { "type": "String" }
+    }
+  },
+  "appointmentsMeetingLinkLabel": "Meeting link",
+  "appointmentsEncounterLinked": "Clinical encounter recorded",
+  "doctorScheduleTitle": "My schedule",
+  "doctorCreateSlotsSection": "Add availability slots",
+  "doctorDateLabel": "Date (Asia/Karachi)",
+  "doctorStartTimeLabel": "Start time (PKT)",
+  "doctorEndTimeLabel": "End time (PKT)",
+  "doctorSlotTypeLabel": "Consultation type",
+  "doctorMeetingLinkLabel": "Online meeting link (optional)",
+  "doctorMeetingLinkHint": "https://meet.jit.si/room-name",
+  "doctorBulkModeSwitch": "Generate bulk slots",
+  "doctorSlotDurationLabel": "Slot interval",
+  "doctorDurationMinutes": "{minutes} min",
+  "@doctorDurationMinutes": {
+    "placeholders": {
+      "minutes": { "type": "int" }
+    }
+  },
+  "doctorBulkPreviewCount": "{count} slots will be submitted for Asia/Karachi.",
+  "@doctorBulkPreviewCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "doctorInvalidTimeRange": "End time must be after start time.",
+  "doctorInvalidBulkDuration": "Time window is shorter than the selected slot interval.",
+  "doctorCreateSlotsButton": "Save schedule slots",
+  "doctorSlotsCreatedToast": "Schedule slots created.",
+  "doctorUpcomingSlotsHeader": "My created slots",
+  "doctorSlotsEmpty": "No availability slots yet",
+  "doctorSlotsEmptyDesc": "Create single or bulk time slots above for patients to book.",
+  "doctorSlotBookedBadge": "Booked",
+  "doctorSlotFreeBadge": "Free",
+  "doctorDeleteSlotAction": "Delete slot",
+  "doctorDeleteSlotTitle": "Delete availability slot?",
+  "doctorDeleteSlotDesc": "Patients will no longer see {dateTime} as bookable.",
+  "@doctorDeleteSlotDesc": {
+    "placeholders": {
+      "dateTime": { "type": "String" }
+    }
+  },
+  "doctorSlotDeletedToast": "Slot deleted.",
+  "doctorAppointmentsTitle": "Doctor appointments",
+  "doctorAppointmentsEmpty": "No patient appointments found",
+  "doctorAppointmentsEmptyDesc": "Booked patient consultations will appear here.",
+  "doctorAppointmentsFilterAll": "All",
+  "doctorAppointmentsFilterBooked": "Booked",
+  "doctorAppointmentsFilterFulfilled": "Completed",
+  "doctorAppointmentsFilterCancelled": "Cancelled",
+  "doctorCompleteAction": "Complete appointment",
+  "doctorCompleteConfirmTitle": "Complete appointment?",
+  "doctorCompleteConfirmDesc": "Marks this consultation completed, records a clinical encounter, and queues FHIR sync.",
+  "doctorCompleteNotesLabel": "Consultation notes (optional)",
+  "doctorCompleteAfterStartHint": "Completion unlocks at the scheduled start time.",
+  "doctorCompleteSuccess": "Appointment completed and encounter recorded.",
+  "doctorFeesTitle": "Consultation fees",
+  "doctorFeesSubtitle": "Configure Day (6 AM–10 PM) and Night (10 PM–6 AM) PKT fees",
+  "doctorDayFeeInput": "Day consultation fee (PKR)",
+  "doctorNightFeeInput": "Night consultation fee (PKR, optional)",
+  "doctorServiceModeLabel": "Service mode",
+  "doctorInvalidFeeInput": "Enter a valid non-negative amount.",
+  "doctorSaveFeesButton": "Save consultation fees",
+  "doctorFeesSavedToast": "Consultation fees updated.",
+  "doctorToolsSectionLabel": "Practitioner workspace"
 }

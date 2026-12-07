@@ -6,6 +6,8 @@ import 'package:healthdastaan/core/l10n/error_message.dart';
 import 'package:healthdastaan/core/l10n/l10n.dart';
 import 'package:healthdastaan/core/widgets/app_design_system_components.dart';
 import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
+import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
+import 'package:healthdastaan/features/appointments/presentation/appointment_labels.dart';
 import 'package:healthdastaan/features/auth/application/auth_controller.dart';
 import 'package:healthdastaan/features/auth/domain/auth_state.dart';
 import 'package:healthdastaan/features/consent/application/shared_patients_controller.dart';
@@ -46,16 +48,63 @@ class _DoctorsTabScreenState extends ConsumerState<DoctorsTabScreen> {
         ),
         title: Text(l10n.tabDoctors),
         actions: [
-          if (isPractitioner)
-            TextButton.icon(
-              onPressed: () => context.push('/shared/patients'),
-              icon: const Icon(Icons.people_alt_outlined),
-              label: Text(context.l10n.mobileSharedPatients),
+          TextButton.icon(
+            style: TextButton.styleFrom(
+              minimumSize: const Size.square(DesignTokens.touchTarget),
             ),
+            onPressed: () => context.push('/appointments'),
+            icon: const Icon(Icons.calendar_month_outlined),
+            label: Text(l10n.appointmentsMyTitle),
+          ),
         ],
       ),
       body: Column(
         children: [
+          if (isPractitioner)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                DesignTokens.space16,
+                DesignTokens.space8,
+                DesignTokens.space16,
+                0,
+              ),
+              child: Wrap(
+                spacing: DesignTokens.space8,
+                runSpacing: DesignTokens.space8,
+                children: [
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minHeight: DesignTokens.touchTarget,
+                    ),
+                    child: FilledButton.tonalIcon(
+                      onPressed: () => context.push('/doctor/schedule'),
+                      icon: const Icon(Icons.edit_calendar_outlined),
+                      label: Text(l10n.doctorScheduleTitle),
+                    ),
+                  ),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minHeight: DesignTokens.touchTarget,
+                    ),
+                    child: FilledButton.tonalIcon(
+                      onPressed: () => context.push('/doctor/appointments'),
+                      icon: const Icon(Icons.event_note_outlined),
+                      label: Text(l10n.doctorAppointmentsTitle),
+                    ),
+                  ),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minHeight: DesignTokens.touchTarget,
+                    ),
+                    child: OutlinedButton.icon(
+                      onPressed: () => context.push('/shared/patients'),
+                      icon: const Icon(Icons.people_alt_outlined),
+                      label: Text(l10n.mobileSharedPatients),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.fromLTRB(
               DesignTokens.space16,
@@ -170,15 +219,47 @@ class _DoctorsTabScreenState extends ConsumerState<DoctorsTabScreen> {
                                 style: Theme.of(ctx).textTheme.bodySmall,
                               ),
                             ],
-                            const SizedBox(height: DesignTokens.space12),
-                            SizedBox(
-                              height: 48,
-                              width: double.infinity,
-                              child: OutlinedButton.icon(
-                                onPressed: () => context.push('/consent/grant'),
-                                icon: const Icon(Icons.shield_outlined),
-                                label: Text(context.l10n.mobileGrantConsent),
+                            if (doc.feeAmount != null ||
+                                doc.feeNightAmount != null ||
+                                doc.serviceMode != null) ...[
+                              const SizedBox(height: DesignTokens.space8),
+                              Wrap(
+                                spacing: DesignTokens.space8,
+                                runSpacing: DesignTokens.space4,
+                                children: [
+                                  if (doc.serviceMode != null)
+                                    AppStatusBadge(
+                                      label: appointmentTypeLabel(
+                                        ctx,
+                                        doc.serviceMode!,
+                                      ),
+                                    ),
+                                  if (doc.feeAmount != null)
+                                    AppStatusBadge(
+                                      label:
+                                          '${l10n.appointmentsFeeBandDay}: ${formatConsultationFee(ctx, doc.feeAmount, currency: doc.feeCurrency ?? 'PKR')}',
+                                    ),
+                                  if (doc.feeNightAmount != null)
+                                    AppStatusBadge(
+                                      label:
+                                          '${l10n.appointmentsFeeBandNight}: ${formatConsultationFee(ctx, doc.feeNightAmount, currency: doc.feeCurrency ?? 'PKR')}',
+                                      type: ClinicalChipType.review,
+                                    ),
+                                ],
                               ),
+                            ],
+                            const SizedBox(height: DesignTokens.space12),
+                            AppPrimaryButton(
+                              onPressed: () =>
+                                  context.push('/doctors/${doc.id}', extra: doc),
+                              icon: Icons.calendar_today_rounded,
+                              label: l10n.appointmentsViewProfileBook,
+                            ),
+                            const SizedBox(height: DesignTokens.space8),
+                            AppSecondaryButton(
+                              onPressed: () => context.push('/consent/grant'),
+                              icon: Icons.shield_outlined,
+                              label: context.l10n.mobileGrantConsent,
                             ),
                           ],
                         ),

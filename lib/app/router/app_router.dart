@@ -2,6 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/app/router/auth_guard.dart';
+import 'package:healthdastaan/features/appointments/presentation/doctor_appointments_screen.dart';
+import 'package:healthdastaan/features/appointments/presentation/doctor_detail_screen.dart';
+import 'package:healthdastaan/features/appointments/presentation/doctor_fees_screen.dart';
+import 'package:healthdastaan/features/appointments/presentation/doctor_schedule_screen.dart';
+import 'package:healthdastaan/features/appointments/presentation/my_appointments_screen.dart';
 import 'package:healthdastaan/features/auth/presentation/awaiting_approval_screen.dart';
 import 'package:healthdastaan/features/auth/presentation/forgot_password_screen.dart';
 import 'package:healthdastaan/features/auth/presentation/login_screen.dart';
@@ -10,6 +15,7 @@ import 'package:healthdastaan/features/auth/presentation/register_screen.dart';
 import 'package:healthdastaan/features/auth/presentation/reset_password_screen.dart';
 import 'package:healthdastaan/features/auth/presentation/verify_otp_screen.dart';
 import 'package:healthdastaan/features/consent/data/models/consent_model.dart';
+import 'package:healthdastaan/features/consent/data/models/directory_practitioner_model.dart';
 import 'package:healthdastaan/features/consent/presentation/access_log_screen.dart';
 import 'package:healthdastaan/features/consent/presentation/consent_detail_screen.dart';
 import 'package:healthdastaan/features/consent/presentation/grant_consent_screen.dart';
@@ -119,6 +125,43 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: 'status',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const StatusScreen(),
+      ),
+      GoRoute(
+        path: '/doctors/:id',
+        name: 'doctorDetail',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) {
+          final id = state.pathParameters['id'] ?? '';
+          final extra = state.extra;
+          return DoctorDetailScreen(
+            practitionerId: id,
+            initialDoctor: extra is DirectoryPractitionerModel ? extra : null,
+          );
+        },
+      ),
+      GoRoute(
+        path: '/appointments',
+        name: 'myAppointments',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const MyAppointmentsScreen(),
+      ),
+      GoRoute(
+        path: '/doctor/schedule',
+        name: 'doctorSchedule',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const DoctorScheduleScreen(),
+      ),
+      GoRoute(
+        path: '/doctor/appointments',
+        name: 'doctorAppointments',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const DoctorAppointmentsScreen(),
+      ),
+      GoRoute(
+        path: '/doctor/fees',
+        name: 'doctorFees',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const DoctorFeesScreen(),
       ),
       GoRoute(
         path: '/phr/profile',

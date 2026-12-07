@@ -4310,6 +4310,557 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Next page'**
   String get bookTimelineNext;
+
+  /// No description provided for @errorSlotOverlap.
+  ///
+  /// In en, this message translates to:
+  /// **'This time slot overlaps with an existing availability slot.'**
+  String get errorSlotOverlap;
+
+  /// No description provided for @errorSlotAlreadyBooked.
+  ///
+  /// In en, this message translates to:
+  /// **'This time slot is no longer available. Choose another slot.'**
+  String get errorSlotAlreadyBooked;
+
+  /// No description provided for @errorAppointmentNotCancellable.
+  ///
+  /// In en, this message translates to:
+  /// **'This appointment can no longer be cancelled.'**
+  String get errorAppointmentNotCancellable;
+
+  /// No description provided for @errorAppointmentNotCompletable.
+  ///
+  /// In en, this message translates to:
+  /// **'This appointment cannot be completed yet or is no longer active.'**
+  String get errorAppointmentNotCompletable;
+
+  /// No description provided for @appointmentsMyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My appointments'**
+  String get appointmentsMyTitle;
+
+  /// No description provided for @appointmentsUpcomingTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get appointmentsUpcomingTab;
+
+  /// No description provided for @appointmentsPastTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Past'**
+  String get appointmentsPastTab;
+
+  /// No description provided for @appointmentsEmptyUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'No upcoming appointments'**
+  String get appointmentsEmptyUpcoming;
+
+  /// No description provided for @appointmentsEmptyUpcomingDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse verified doctors to book an appointment slot.'**
+  String get appointmentsEmptyUpcomingDesc;
+
+  /// No description provided for @appointmentsEmptyPast.
+  ///
+  /// In en, this message translates to:
+  /// **'No past appointments'**
+  String get appointmentsEmptyPast;
+
+  /// No description provided for @appointmentsEmptyPastDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed or cancelled visits will appear here.'**
+  String get appointmentsEmptyPastDesc;
+
+  /// No description provided for @appointmentsBrowseDoctors.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse doctors'**
+  String get appointmentsBrowseDoctors;
+
+  /// No description provided for @appointmentsBookButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Book'**
+  String get appointmentsBookButton;
+
+  /// No description provided for @appointmentsViewProfileBook.
+  ///
+  /// In en, this message translates to:
+  /// **'View profile & slots'**
+  String get appointmentsViewProfileBook;
+
+  /// No description provided for @appointmentsDoctorProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Doctor profile'**
+  String get appointmentsDoctorProfileTitle;
+
+  /// No description provided for @appointmentsAvailableSlots.
+  ///
+  /// In en, this message translates to:
+  /// **'Available slots (Asia/Karachi)'**
+  String get appointmentsAvailableSlots;
+
+  /// No description provided for @appointmentsNoFreeSlots.
+  ///
+  /// In en, this message translates to:
+  /// **'No free future slots available'**
+  String get appointmentsNoFreeSlots;
+
+  /// No description provided for @appointmentsNoFreeSlotsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Check back later for newly opened consultation times.'**
+  String get appointmentsNoFreeSlotsDesc;
+
+  /// No description provided for @appointmentsTypeOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get appointmentsTypeOnline;
+
+  /// No description provided for @appointmentsTypeInPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'In-person'**
+  String get appointmentsTypeInPerson;
+
+  /// No description provided for @appointmentsTypeBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Online & in-person'**
+  String get appointmentsTypeBoth;
+
+  /// No description provided for @appointmentsFeeBandDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get appointmentsFeeBandDay;
+
+  /// No description provided for @appointmentsFeeBandNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Night'**
+  String get appointmentsFeeBandNight;
+
+  /// No description provided for @appointmentsFeeTbd.
+  ///
+  /// In en, this message translates to:
+  /// **'Fee set by clinic'**
+  String get appointmentsFeeTbd;
+
+  /// No description provided for @appointmentsDayFeeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Day fee (6:00 AM–10:00 PM)'**
+  String get appointmentsDayFeeLabel;
+
+  /// No description provided for @appointmentsNightFeeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Night fee (10:00 PM–6:00 AM)'**
+  String get appointmentsNightFeeLabel;
+
+  /// No description provided for @appointmentsBookSlotTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Book appointment'**
+  String get appointmentsBookSlotTitle;
+
+  /// No description provided for @appointmentsReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for visit (required)'**
+  String get appointmentsReasonLabel;
+
+  /// No description provided for @appointmentsReasonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Briefly describe symptoms or follow-up purpose'**
+  String get appointmentsReasonHint;
+
+  /// No description provided for @appointmentsReasonRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a reason for the appointment.'**
+  String get appointmentsReasonRequired;
+
+  /// No description provided for @appointmentsConfirmBookingAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm booking'**
+  String get appointmentsConfirmBookingAction;
+
+  /// No description provided for @appointmentsConfirmBookingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm appointment booking'**
+  String get appointmentsConfirmBookingTitle;
+
+  /// No description provided for @appointmentsConfirmBookingDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm {type} appointment with {doctor} on {dateTime} ({fee})?'**
+  String appointmentsConfirmBookingDesc(
+    String type,
+    String doctor,
+    String dateTime,
+    String fee,
+  );
+
+  /// No description provided for @appointmentsBookingSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment booked.'**
+  String get appointmentsBookingSuccess;
+
+  /// No description provided for @appointmentsCancelAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel appointment'**
+  String get appointmentsCancelAction;
+
+  /// No description provided for @appointmentsConfirmCancelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel appointment?'**
+  String get appointmentsConfirmCancelTitle;
+
+  /// No description provided for @appointmentsConfirmCancelDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelling releases the consultation slot immediately and cannot be undone.'**
+  String get appointmentsConfirmCancelDesc;
+
+  /// No description provided for @appointmentsCancelReasonRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a reason to cancel this appointment.'**
+  String get appointmentsCancelReasonRequired;
+
+  /// No description provided for @appointmentsCancelSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment cancelled.'**
+  String get appointmentsCancelSuccess;
+
+  /// No description provided for @appointmentsCancelClosedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancellation is closed once the start time passes.'**
+  String get appointmentsCancelClosedHint;
+
+  /// No description provided for @appointmentsReasonPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason: {reason}'**
+  String appointmentsReasonPrefix(String reason);
+
+  /// No description provided for @appointmentsCancelReasonPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel reason: {reason}'**
+  String appointmentsCancelReasonPrefix(String reason);
+
+  /// No description provided for @appointmentsMeetingLinkLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Meeting link'**
+  String get appointmentsMeetingLinkLabel;
+
+  /// No description provided for @appointmentsEncounterLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Clinical encounter recorded'**
+  String get appointmentsEncounterLinked;
+
+  /// No description provided for @doctorScheduleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My schedule'**
+  String get doctorScheduleTitle;
+
+  /// No description provided for @doctorCreateSlotsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Add availability slots'**
+  String get doctorCreateSlotsSection;
+
+  /// No description provided for @doctorDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date (Asia/Karachi)'**
+  String get doctorDateLabel;
+
+  /// No description provided for @doctorStartTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Start time (PKT)'**
+  String get doctorStartTimeLabel;
+
+  /// No description provided for @doctorEndTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'End time (PKT)'**
+  String get doctorEndTimeLabel;
+
+  /// No description provided for @doctorSlotTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Consultation type'**
+  String get doctorSlotTypeLabel;
+
+  /// No description provided for @doctorMeetingLinkLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Online meeting link (optional)'**
+  String get doctorMeetingLinkLabel;
+
+  /// No description provided for @doctorMeetingLinkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'https://meet.jit.si/room-name'**
+  String get doctorMeetingLinkHint;
+
+  /// No description provided for @doctorBulkModeSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate bulk slots'**
+  String get doctorBulkModeSwitch;
+
+  /// No description provided for @doctorSlotDurationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Slot interval'**
+  String get doctorSlotDurationLabel;
+
+  /// No description provided for @doctorDurationMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String doctorDurationMinutes(int minutes);
+
+  /// No description provided for @doctorBulkPreviewCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} slots will be submitted for Asia/Karachi.'**
+  String doctorBulkPreviewCount(int count);
+
+  /// No description provided for @doctorInvalidTimeRange.
+  ///
+  /// In en, this message translates to:
+  /// **'End time must be after start time.'**
+  String get doctorInvalidTimeRange;
+
+  /// No description provided for @doctorInvalidBulkDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Time window is shorter than the selected slot interval.'**
+  String get doctorInvalidBulkDuration;
+
+  /// No description provided for @doctorCreateSlotsButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save schedule slots'**
+  String get doctorCreateSlotsButton;
+
+  /// No description provided for @doctorSlotsCreatedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule slots created.'**
+  String get doctorSlotsCreatedToast;
+
+  /// No description provided for @doctorUpcomingSlotsHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'My created slots'**
+  String get doctorUpcomingSlotsHeader;
+
+  /// No description provided for @doctorSlotsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No availability slots yet'**
+  String get doctorSlotsEmpty;
+
+  /// No description provided for @doctorSlotsEmptyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Create single or bulk time slots above for patients to book.'**
+  String get doctorSlotsEmptyDesc;
+
+  /// No description provided for @doctorSlotBookedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked'**
+  String get doctorSlotBookedBadge;
+
+  /// No description provided for @doctorSlotFreeBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get doctorSlotFreeBadge;
+
+  /// No description provided for @doctorDeleteSlotAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete slot'**
+  String get doctorDeleteSlotAction;
+
+  /// No description provided for @doctorDeleteSlotTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete availability slot?'**
+  String get doctorDeleteSlotTitle;
+
+  /// No description provided for @doctorDeleteSlotDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Patients will no longer see {dateTime} as bookable.'**
+  String doctorDeleteSlotDesc(String dateTime);
+
+  /// No description provided for @doctorSlotDeletedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Slot deleted.'**
+  String get doctorSlotDeletedToast;
+
+  /// No description provided for @doctorAppointmentsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Doctor appointments'**
+  String get doctorAppointmentsTitle;
+
+  /// No description provided for @doctorAppointmentsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No patient appointments found'**
+  String get doctorAppointmentsEmpty;
+
+  /// No description provided for @doctorAppointmentsEmptyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked patient consultations will appear here.'**
+  String get doctorAppointmentsEmptyDesc;
+
+  /// No description provided for @doctorAppointmentsFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get doctorAppointmentsFilterAll;
+
+  /// No description provided for @doctorAppointmentsFilterBooked.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked'**
+  String get doctorAppointmentsFilterBooked;
+
+  /// No description provided for @doctorAppointmentsFilterFulfilled.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get doctorAppointmentsFilterFulfilled;
+
+  /// No description provided for @doctorAppointmentsFilterCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get doctorAppointmentsFilterCancelled;
+
+  /// No description provided for @doctorCompleteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete appointment'**
+  String get doctorCompleteAction;
+
+  /// No description provided for @doctorCompleteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete appointment?'**
+  String get doctorCompleteConfirmTitle;
+
+  /// No description provided for @doctorCompleteConfirmDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Marks this consultation completed, records a clinical encounter, and queues FHIR sync.'**
+  String get doctorCompleteConfirmDesc;
+
+  /// No description provided for @doctorCompleteNotesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Consultation notes (optional)'**
+  String get doctorCompleteNotesLabel;
+
+  /// No description provided for @doctorCompleteAfterStartHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Completion unlocks at the scheduled start time.'**
+  String get doctorCompleteAfterStartHint;
+
+  /// No description provided for @doctorCompleteSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment completed and encounter recorded.'**
+  String get doctorCompleteSuccess;
+
+  /// No description provided for @doctorFeesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Consultation fees'**
+  String get doctorFeesTitle;
+
+  /// No description provided for @doctorFeesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Configure Day (6 AM–10 PM) and Night (10 PM–6 AM) PKT fees'**
+  String get doctorFeesSubtitle;
+
+  /// No description provided for @doctorDayFeeInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Day consultation fee (PKR)'**
+  String get doctorDayFeeInput;
+
+  /// No description provided for @doctorNightFeeInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Night consultation fee (PKR, optional)'**
+  String get doctorNightFeeInput;
+
+  /// No description provided for @doctorServiceModeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Service mode'**
+  String get doctorServiceModeLabel;
+
+  /// No description provided for @doctorInvalidFeeInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid non-negative amount.'**
+  String get doctorInvalidFeeInput;
+
+  /// No description provided for @doctorSaveFeesButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save consultation fees'**
+  String get doctorSaveFeesButton;
+
+  /// No description provided for @doctorFeesSavedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Consultation fees updated.'**
+  String get doctorFeesSavedToast;
+
+  /// No description provided for @doctorToolsSectionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Practitioner workspace'**
+  String get doctorToolsSectionLabel;
 }
 
 class _AppLocalizationsDelegate

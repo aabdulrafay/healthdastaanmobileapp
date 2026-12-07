@@ -14,6 +14,7 @@ class DirectoryPractitionerModel {
     this.languages = const [],
     this.serviceMode,
     this.feeAmount,
+    this.feeNightAmount,
     this.feeCurrency,
   });
 
@@ -35,7 +36,12 @@ class DirectoryPractitionerModel {
           ? (json['languages'] as List).map((e) => e.toString()).toList()
           : const [],
       serviceMode: json['serviceMode']?.toString(),
-      feeAmount: json['feeAmount'] is num ? (json['feeAmount'] as num).toDouble() : null,
+      feeAmount: json['feeAmount'] is num
+          ? (json['feeAmount'] as num).toDouble()
+          : double.tryParse(json['feeAmount']?.toString() ?? ''),
+      feeNightAmount: json['feeNightAmount'] is num
+          ? (json['feeNightAmount'] as num).toDouble()
+          : double.tryParse(json['feeNightAmount']?.toString() ?? ''),
       feeCurrency: json['feeCurrency']?.toString(),
     );
   }
@@ -50,5 +56,6 @@ class DirectoryPractitionerModel {
   final List<String> languages;
   final String? serviceMode;
   final double? feeAmount;
+  final double? feeNightAmount;
   final String? feeCurrency;
 }

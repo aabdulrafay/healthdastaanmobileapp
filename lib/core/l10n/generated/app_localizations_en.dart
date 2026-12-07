@@ -2285,4 +2285,313 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bookTimelineNext => 'Next page';
+
+  @override
+  String get errorSlotOverlap =>
+      'This time slot overlaps with an existing availability slot.';
+
+  @override
+  String get errorSlotAlreadyBooked =>
+      'This time slot is no longer available. Choose another slot.';
+
+  @override
+  String get errorAppointmentNotCancellable =>
+      'This appointment can no longer be cancelled.';
+
+  @override
+  String get errorAppointmentNotCompletable =>
+      'This appointment cannot be completed yet or is no longer active.';
+
+  @override
+  String get appointmentsMyTitle => 'My appointments';
+
+  @override
+  String get appointmentsUpcomingTab => 'Upcoming';
+
+  @override
+  String get appointmentsPastTab => 'Past';
+
+  @override
+  String get appointmentsEmptyUpcoming => 'No upcoming appointments';
+
+  @override
+  String get appointmentsEmptyUpcomingDesc =>
+      'Browse verified doctors to book an appointment slot.';
+
+  @override
+  String get appointmentsEmptyPast => 'No past appointments';
+
+  @override
+  String get appointmentsEmptyPastDesc =>
+      'Completed or cancelled visits will appear here.';
+
+  @override
+  String get appointmentsBrowseDoctors => 'Browse doctors';
+
+  @override
+  String get appointmentsBookButton => 'Book';
+
+  @override
+  String get appointmentsViewProfileBook => 'View profile & slots';
+
+  @override
+  String get appointmentsDoctorProfileTitle => 'Doctor profile';
+
+  @override
+  String get appointmentsAvailableSlots => 'Available slots (Asia/Karachi)';
+
+  @override
+  String get appointmentsNoFreeSlots => 'No free future slots available';
+
+  @override
+  String get appointmentsNoFreeSlotsDesc =>
+      'Check back later for newly opened consultation times.';
+
+  @override
+  String get appointmentsTypeOnline => 'Online';
+
+  @override
+  String get appointmentsTypeInPerson => 'In-person';
+
+  @override
+  String get appointmentsTypeBoth => 'Online & in-person';
+
+  @override
+  String get appointmentsFeeBandDay => 'Day';
+
+  @override
+  String get appointmentsFeeBandNight => 'Night';
+
+  @override
+  String get appointmentsFeeTbd => 'Fee set by clinic';
+
+  @override
+  String get appointmentsDayFeeLabel => 'Day fee (6:00 AM–10:00 PM)';
+
+  @override
+  String get appointmentsNightFeeLabel => 'Night fee (10:00 PM–6:00 AM)';
+
+  @override
+  String get appointmentsBookSlotTitle => 'Book appointment';
+
+  @override
+  String get appointmentsReasonLabel => 'Reason for visit (required)';
+
+  @override
+  String get appointmentsReasonHint =>
+      'Briefly describe symptoms or follow-up purpose';
+
+  @override
+  String get appointmentsReasonRequired =>
+      'Enter a reason for the appointment.';
+
+  @override
+  String get appointmentsConfirmBookingAction => 'Confirm booking';
+
+  @override
+  String get appointmentsConfirmBookingTitle => 'Confirm appointment booking';
+
+  @override
+  String appointmentsConfirmBookingDesc(
+    String type,
+    String doctor,
+    String dateTime,
+    String fee,
+  ) {
+    return 'Confirm $type appointment with $doctor on $dateTime ($fee)?';
+  }
+
+  @override
+  String get appointmentsBookingSuccess => 'Appointment booked.';
+
+  @override
+  String get appointmentsCancelAction => 'Cancel appointment';
+
+  @override
+  String get appointmentsConfirmCancelTitle => 'Cancel appointment?';
+
+  @override
+  String get appointmentsConfirmCancelDesc =>
+      'Cancelling releases the consultation slot immediately and cannot be undone.';
+
+  @override
+  String get appointmentsCancelReasonRequired =>
+      'Enter a reason to cancel this appointment.';
+
+  @override
+  String get appointmentsCancelSuccess => 'Appointment cancelled.';
+
+  @override
+  String get appointmentsCancelClosedHint =>
+      'Cancellation is closed once the start time passes.';
+
+  @override
+  String appointmentsReasonPrefix(String reason) {
+    return 'Reason: $reason';
+  }
+
+  @override
+  String appointmentsCancelReasonPrefix(String reason) {
+    return 'Cancel reason: $reason';
+  }
+
+  @override
+  String get appointmentsMeetingLinkLabel => 'Meeting link';
+
+  @override
+  String get appointmentsEncounterLinked => 'Clinical encounter recorded';
+
+  @override
+  String get doctorScheduleTitle => 'My schedule';
+
+  @override
+  String get doctorCreateSlotsSection => 'Add availability slots';
+
+  @override
+  String get doctorDateLabel => 'Date (Asia/Karachi)';
+
+  @override
+  String get doctorStartTimeLabel => 'Start time (PKT)';
+
+  @override
+  String get doctorEndTimeLabel => 'End time (PKT)';
+
+  @override
+  String get doctorSlotTypeLabel => 'Consultation type';
+
+  @override
+  String get doctorMeetingLinkLabel => 'Online meeting link (optional)';
+
+  @override
+  String get doctorMeetingLinkHint => 'https://meet.jit.si/room-name';
+
+  @override
+  String get doctorBulkModeSwitch => 'Generate bulk slots';
+
+  @override
+  String get doctorSlotDurationLabel => 'Slot interval';
+
+  @override
+  String doctorDurationMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String doctorBulkPreviewCount(int count) {
+    return '$count slots will be submitted for Asia/Karachi.';
+  }
+
+  @override
+  String get doctorInvalidTimeRange => 'End time must be after start time.';
+
+  @override
+  String get doctorInvalidBulkDuration =>
+      'Time window is shorter than the selected slot interval.';
+
+  @override
+  String get doctorCreateSlotsButton => 'Save schedule slots';
+
+  @override
+  String get doctorSlotsCreatedToast => 'Schedule slots created.';
+
+  @override
+  String get doctorUpcomingSlotsHeader => 'My created slots';
+
+  @override
+  String get doctorSlotsEmpty => 'No availability slots yet';
+
+  @override
+  String get doctorSlotsEmptyDesc =>
+      'Create single or bulk time slots above for patients to book.';
+
+  @override
+  String get doctorSlotBookedBadge => 'Booked';
+
+  @override
+  String get doctorSlotFreeBadge => 'Free';
+
+  @override
+  String get doctorDeleteSlotAction => 'Delete slot';
+
+  @override
+  String get doctorDeleteSlotTitle => 'Delete availability slot?';
+
+  @override
+  String doctorDeleteSlotDesc(String dateTime) {
+    return 'Patients will no longer see $dateTime as bookable.';
+  }
+
+  @override
+  String get doctorSlotDeletedToast => 'Slot deleted.';
+
+  @override
+  String get doctorAppointmentsTitle => 'Doctor appointments';
+
+  @override
+  String get doctorAppointmentsEmpty => 'No patient appointments found';
+
+  @override
+  String get doctorAppointmentsEmptyDesc =>
+      'Booked patient consultations will appear here.';
+
+  @override
+  String get doctorAppointmentsFilterAll => 'All';
+
+  @override
+  String get doctorAppointmentsFilterBooked => 'Booked';
+
+  @override
+  String get doctorAppointmentsFilterFulfilled => 'Completed';
+
+  @override
+  String get doctorAppointmentsFilterCancelled => 'Cancelled';
+
+  @override
+  String get doctorCompleteAction => 'Complete appointment';
+
+  @override
+  String get doctorCompleteConfirmTitle => 'Complete appointment?';
+
+  @override
+  String get doctorCompleteConfirmDesc =>
+      'Marks this consultation completed, records a clinical encounter, and queues FHIR sync.';
+
+  @override
+  String get doctorCompleteNotesLabel => 'Consultation notes (optional)';
+
+  @override
+  String get doctorCompleteAfterStartHint =>
+      'Completion unlocks at the scheduled start time.';
+
+  @override
+  String get doctorCompleteSuccess =>
+      'Appointment completed and encounter recorded.';
+
+  @override
+  String get doctorFeesTitle => 'Consultation fees';
+
+  @override
+  String get doctorFeesSubtitle =>
+      'Configure Day (6 AM–10 PM) and Night (10 PM–6 AM) PKT fees';
+
+  @override
+  String get doctorDayFeeInput => 'Day consultation fee (PKR)';
+
+  @override
+  String get doctorNightFeeInput => 'Night consultation fee (PKR, optional)';
+
+  @override
+  String get doctorServiceModeLabel => 'Service mode';
+
+  @override
+  String get doctorInvalidFeeInput => 'Enter a valid non-negative amount.';
+
+  @override
+  String get doctorSaveFeesButton => 'Save consultation fees';
+
+  @override
+  String get doctorFeesSavedToast => 'Consultation fees updated.';
+
+  @override
+  String get doctorToolsSectionLabel => 'Practitioner workspace';
 }

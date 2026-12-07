@@ -46,7 +46,16 @@ jobs:
         run: flutter gen-l10n
 
       - name: Run Build Runner
-        run: dart run build_runner build
+        run: dart run build_runner build --delete-conflicting-outputs
 
       - name: Run Unit & Widget Tests with Coverage
         run: flutter test --coverage
+
+      - name: Upload Golden Failure Artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: golden-failures
+          path: test/core/widgets/failures/
+          if-no-files-found: ignore
+          retention-days: 1

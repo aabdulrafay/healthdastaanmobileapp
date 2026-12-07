@@ -46,7 +46,7 @@ jobs:
         run: flutter gen-l10n
 
       - name: Run Build Runner
-        run: dart run build_runner build
+        run: dart run build_runner build --delete-conflicting-outputs
 
       - name: Analyze Code (Strict Lints)
         run: flutter analyze

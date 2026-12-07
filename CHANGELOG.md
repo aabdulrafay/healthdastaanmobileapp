@@ -4,6 +4,8 @@
 
 ## 2026-12-07
 
+- Added the backend Book of Life timeline with type filters, source attribution, document access and a localized unrecorded blood type (DEF-HIGH-14).
+
 - Implemented in-memory clinical document viewer (`DEF-HIGH-31`): added `PhrRemoteDataSource.downloadDocument`, decoded UTF-8 JSON error payloads on binary `DioException` responses in `ErrorMapper`, built `DocumentViewerScreen` (`pdfrx` PDF viewer + `InteractiveViewer` image viewer with zero disk PHI storage), and wired document card navigation from `DocumentsListScreen`.
 - Fixed cached-session authorization bypass (`DEF-HIGH-05`): `AuthRepositoryImpl.getCurrentUser()` now clears auth tokens and cached user JSON (via `TokenStorage.clearAuthSession()`, preserving `applicationToken`) on `401`/`403`/`404` or corrupted session data, restricting cached fallback strictly to offline `NetworkException` with intact tokens.
 - Added Linux golden reference baselines for `design_system_golden_test.dart`, `--delete-conflicting-outputs` on CI `build_runner` steps, and golden-failure artifact upload so `Unit & Widget Tests` passes on both Windows and Ubuntu CI runners.

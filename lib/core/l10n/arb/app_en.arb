@@ -866,5 +866,15 @@
   "mobileUnsupportedDocumentType": "Unsupported Document Format",
   "mobileOnlyPdfAndImagesCanBeViewedSafely": "Only PDF, JPEG, and PNG documents can be viewed inside the app.",
   "mobileMissingDocumentReference": "Document details are unavailable. Please open this file again from your documents list.",
-  "mobileTapToViewDocument": "Tap to open securely in viewer"
+  "mobileTapToViewDocument": "Tap to open securely in viewer",
+  "bookTimelineTitle": "Clinical timeline",
+  "bookTimelineAll": "All record types",
+  "bookTimelineEncounter": "Encounter",
+  "bookTimelinePrescribed": "Prescriptions",
+  "bookTimelineReportedMedication": "Reported medications",
+  "bookTimelineSelfReported": "Self-reported",
+  "bookTimelineUnknownSource": "Source not recorded",
+  "bookTimelineEmpty": "No records in this timeline.",
+  "bookTimelinePrevious": "Previous page",
+  "bookTimelineNext": "Next page"
 }

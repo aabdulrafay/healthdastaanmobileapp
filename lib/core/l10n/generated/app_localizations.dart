@@ -1859,7 +1859,7 @@ abstract class AppLocalizations {
   /// No description provided for @mobilePractitionerRegistration.
   ///
   /// In en, this message translates to:
-  /// **'Practitioner Registration'**
+  /// **'Doctor registration'**
   String get mobilePractitionerRegistration;
 
   /// No description provided for @mobileLicense.
@@ -1889,7 +1889,7 @@ abstract class AppLocalizations {
   /// No description provided for @mobilePractitionerSpecialtyRequired.
   ///
   /// In en, this message translates to:
-  /// **'Practitioner Specialty *'**
+  /// **'Doctor specialty *'**
   String get mobilePractitionerSpecialtyRequired;
 
   /// No description provided for @mobileAuthority.
@@ -1907,7 +1907,7 @@ abstract class AppLocalizations {
   /// No description provided for @mobileNextPractitionerProfile.
   ///
   /// In en, this message translates to:
-  /// **'Next: Practitioner Profile'**
+  /// **'Continue to Doctor profile'**
   String get mobileNextPractitionerProfile;
 
   /// No description provided for @mobileFirstNameRequired.
@@ -2849,7 +2849,7 @@ abstract class AppLocalizations {
   /// No description provided for @mobileSecureAccessForPatientsAndHealthcarePractitioners.
   ///
   /// In en, this message translates to:
-  /// **'Secure access for Patients and Healthcare Practitioners.'**
+  /// **'Secure access for patients and doctors.'**
   String get mobileSecureAccessForPatientsAndHealthcarePractitioners;
 
   /// No description provided for @mobileForgotPasswordQuestion.

@@ -183,5 +183,23 @@ void main() {
       expect(DisplayFormats.pakistanDayKey(lateUtc), '2026-12-11');
       expect(DisplayFormats.pakistanTime(lateUtc, 'en'), '12:30 AM');
     });
+
+    test('Urdu appointment ranges preserve clock order and the PKT label', () {
+      final start = DateTime.utc(2026, 12, 10, 16, 30);
+      final end = DateTime.utc(2026, 12, 10, 17);
+
+      expect(
+        DisplayFormats.pakistanTimeRange(start, end, 'ur'),
+        '\u20669:30 PM – 10:00 PM (PKT)\u2069',
+      );
+      expect(
+        DisplayFormats.pakistanTimeRange(start, end, 'en'),
+        '9:30 PM – 10:00 PM (PKT)',
+      );
+      expect(
+        DisplayFormats.pakistanDateTime(start, 'ur', includeTimezone: true),
+        '${DisplayFormats.pakistanDayHeader(start, 'ur')}، \u20669:30 PM PKT\u2069',
+      );
+    });
   });
 }

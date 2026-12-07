@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -77,9 +79,12 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      final goldenPath = Platform.isLinux
+          ? 'goldens/linux/design_system_${brightness.name}.png'
+          : 'goldens/design_system_${brightness.name}.png';
       await expectLater(
         find.byKey(boundary),
-        matchesGoldenFile('goldens/design_system_${brightness.name}.png'),
+        matchesGoldenFile(goldenPath),
       );
     });
   }

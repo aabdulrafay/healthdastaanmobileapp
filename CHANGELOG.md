@@ -4,6 +4,7 @@
 
 ## 2026-12-07
 
+- Added Linux golden reference baselines for `design_system_golden_test.dart`, `--delete-conflicting-outputs` on CI `build_runner` steps, and golden-failure artifact upload so `Unit & Widget Tests` passes on both Windows and Ubuntu CI runners.
 - Completed the remaining auth, profile, record, shared-patient and audit label mappings. Recorded device accessibility checks for S2-6 and U4.
 
 - Continued the U2 pass across auth, PHR, consent, status and profile with paired Urdu and English copy, shared form fields and catalogue statuses.

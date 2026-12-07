@@ -1,5 +1,19 @@
 import 'package:flutter/foundation.dart';
 
+/// In-memory authenticated document binary retrieved from backend proxy.
+@immutable
+class DocumentDownloadPayload {
+  const DocumentDownloadPayload({
+    required this.bytes,
+    required this.contentType,
+    required this.fileName,
+  });
+
+  final Uint8List bytes;
+  final String contentType;
+  final String fileName;
+}
+
 /// Clinical Document Reference model matching /v1/phr/documents.
 @immutable
 class DocumentReferenceModel {

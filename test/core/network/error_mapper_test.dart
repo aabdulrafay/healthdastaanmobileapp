@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:healthdastaan/core/error/app_exception.dart';
@@ -169,6 +171,32 @@ void main() {
       expect(exception.statusCode, 503);
       expect(exception.errorCode, 'SERVICE_UNAVAILABLE');
       expect(exception.message, contains('maintenance'));
+    });
+
+    test('decodes UTF-8 JSON error payloads returned as raw bytes on binary endpoints', () {
+      final rawBytes = utf8.encode(
+        jsonEncode({
+          'statusCode': 403,
+          'errorCode': 'FORBIDDEN',
+          'message': 'Consent required',
+          'requestId': 'req-bytes-403',
+        }),
+      );
+      final dioException = DioException(
+        requestOptions: requestOptions,
+        response: Response<List<int>>(
+          requestOptions: requestOptions,
+          statusCode: 403,
+          data: rawBytes,
+        ),
+      );
+
+      final exception = ErrorMapper.fromDioException(dioException);
+
+      expect(exception, isA<ForbiddenException>());
+      expect(exception.statusCode, 403);
+      expect(exception.errorCode, 'FORBIDDEN');
+      expect(exception.message, 'Consent required');
     });
   });
 }

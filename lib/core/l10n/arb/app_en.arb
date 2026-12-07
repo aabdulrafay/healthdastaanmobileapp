@@ -860,5 +860,11 @@
   "passwordStrengthLabel": "Password strength",
   "passwordRequiredHint": "Password is required",
   "passwordMinimumHint": "Password must be at least 8 characters long",
-  "passwordComplexityHint": "Password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, one number, and one special character"
+  "passwordComplexityHint": "Password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, one number, and one special character",
+  "mobileViewDocument": "View Document",
+  "mobileLoadingDocument": "Loading document...",
+  "mobileUnsupportedDocumentType": "Unsupported Document Format",
+  "mobileOnlyPdfAndImagesCanBeViewedSafely": "Only PDF, JPEG, and PNG documents can be viewed inside the app.",
+  "mobileMissingDocumentReference": "Document details are unavailable. Please open this file again from your documents list.",
+  "mobileTapToViewDocument": "Tap to open securely in viewer"
 }

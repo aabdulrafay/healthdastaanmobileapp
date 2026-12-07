@@ -274,6 +274,14 @@ class PhrRepositoryImpl implements PhrRepository {
       description: description,
     );
   }
+
+  @override
+  Future<DocumentDownloadPayload> downloadDocument(
+    String id, {
+    String? downloadUrl,
+  }) {
+    return remoteDataSource.downloadDocument(id, downloadUrl: downloadUrl);
+  }
 }
 
 /// Provider for [PhrRepository].

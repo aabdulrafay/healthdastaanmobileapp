@@ -2255,4 +2255,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mobileTapToViewDocument => 'Tap to open securely in viewer';
+
+  @override
+  String get bookTimelineTitle => 'Clinical timeline';
+
+  @override
+  String get bookTimelineAll => 'All record types';
+
+  @override
+  String get bookTimelineEncounter => 'Encounter';
+
+  @override
+  String get bookTimelinePrescribed => 'Prescriptions';
+
+  @override
+  String get bookTimelineReportedMedication => 'Reported medications';
+
+  @override
+  String get bookTimelineSelfReported => 'Self-reported';
+
+  @override
+  String get bookTimelineUnknownSource => 'Source not recorded';
+
+  @override
+  String get bookTimelineEmpty => 'No records in this timeline.';
+
+  @override
+  String get bookTimelinePrevious => 'Previous page';
+
+  @override
+  String get bookTimelineNext => 'Next page';
 }

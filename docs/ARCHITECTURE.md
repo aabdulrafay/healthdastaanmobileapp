@@ -67,3 +67,5 @@ Shared widgets consume design tokens and expose live semantics for loading and e
 Consent scope, purpose and grantee labels are resolved in the presentation layer. The shared confirmation dialog keeps input in memory through a failed mutation attempt and routes its error through the localized error mapper. These changes preserve existing endpoint paths and request fields.
 
 U2 keeps authentication examples, profile fallbacks, known clinical-code labels and audit vocabulary in the presentation layer. Record labels preserve server-provided descriptions for unrecognized observations. The request models continue to carry their existing codes, values and units.
+
+Book of Life loads the patient timeline from `GET /phr/me/timeline` using the PHR repository. The overview shows backend chronology, type filters and source attribution. Document entries open through the existing authenticated document detail and in-memory viewer flow.

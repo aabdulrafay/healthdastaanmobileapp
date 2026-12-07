@@ -9,6 +9,7 @@ import 'package:healthdastaan/features/phr/data/models/patient_contact_model.dar
 import 'package:healthdastaan/features/phr/data/models/patient_identifier_model.dart';
 import 'package:healthdastaan/features/phr/data/models/patient_profile_model.dart';
 import 'package:healthdastaan/features/phr/data/models/phr_meta_model.dart';
+import 'package:healthdastaan/features/phr/data/models/timeline_item_model.dart';
 import 'package:healthdastaan/features/phr/data/phr_remote_data_source.dart';
 import 'package:healthdastaan/features/phr/domain/phr_repository.dart';
 
@@ -16,6 +17,16 @@ class PhrRepositoryImpl implements PhrRepository {
   PhrRepositoryImpl({required this.remoteDataSource});
 
   final PhrRemoteDataSource remoteDataSource;
+
+  @override
+  Future<PhrPaginatedList<TimelineItemModel>> getTimeline({
+    String? type,
+    int page = 1,
+  }) => remoteDataSource.getTimeline(type: type, page: page);
+
+  @override
+  Future<DocumentReferenceModel> getDocument(String id) =>
+      remoteDataSource.getDocument(id);
 
   @override
   Future<PatientProfileModel> getPatientProfile() {

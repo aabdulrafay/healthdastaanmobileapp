@@ -12,6 +12,7 @@ import 'package:healthdastaan/core/l10n/record_labels.dart';
 import 'package:healthdastaan/core/widgets/app_design_system_components.dart';
 import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
+import 'package:healthdastaan/features/home/presentation/book_timeline.dart';
 import 'package:healthdastaan/features/home/presentation/home_shell_screen.dart';
 import 'package:healthdastaan/features/phr/application/conditions_controller.dart';
 import 'package:healthdastaan/features/phr/application/documents_controller.dart';
@@ -30,7 +31,6 @@ class BookOfLifeTabScreen extends ConsumerStatefulWidget {
 }
 
 class _BookOfLifeTabScreenState extends ConsumerState<BookOfLifeTabScreen> {
-  // TODO(rafay): Replace segmented PHR views with GET /v1/phr/me/timeline once implemented on backend (API_CATALOGUE).
   int _activeSegment =
       0; // 0: Overview & Vitals, 1: Diagnoses & Conditions, 2: Lab Reports & Documents
 
@@ -274,6 +274,7 @@ class _BookOfLifeTabScreenState extends ConsumerState<BookOfLifeTabScreen> {
           Expanded(
             child: RefreshIndicator(
               onRefresh: () async {
+                ref.invalidate(patientTimelineProvider);
                 await Future.wait([
                   ref.read(patientProfileControllerProvider.notifier).refresh(),
                   ref.read(observationsControllerProvider.notifier).refresh(),
@@ -316,7 +317,11 @@ class _BookOfLifeTabScreenState extends ConsumerState<BookOfLifeTabScreen> {
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    'Blood Type: ${profile.bloodType ?? "O+"} • Identifiers: ${profile.identifiers.length}',
+                                    l10n.bookBloodAndIds(
+                                      profile.bloodType ??
+                                          l10n.unrecordedBloodType,
+                                      profile.identifiers.length,
+                                    ),
                                     style: textTheme.bodySmall?.copyWith(
                                       color: colorScheme.outline,
                                     ),
@@ -330,6 +335,7 @@ class _BookOfLifeTabScreenState extends ConsumerState<BookOfLifeTabScreen> {
                       ),
                     ),
                     const SizedBox(height: DesignTokens.space20),
+                    const BookTimeline(),
 
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,

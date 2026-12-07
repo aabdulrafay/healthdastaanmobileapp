@@ -696,5 +696,15 @@
   "mobileUnsupportedDocumentType": "ناقابلِ معاون دستاویز فارمیٹ",
   "mobileOnlyPdfAndImagesCanBeViewedSafely": "ایپ کے اندر صرف PDF، JPEG اور PNG دستاویزات دیکھی جا سکتی ہیں۔",
   "mobileMissingDocumentReference": "دستاویز کی تفصیلات دستیاب نہیں ہیں۔ براہِ کرم فہرست سے دوبارہ کھولیں۔",
-  "mobileTapToViewDocument": "محفوظ طریقے سے دیکھنے کے لیے ٹیپ کریں"
+  "mobileTapToViewDocument": "محفوظ طریقے سے دیکھنے کے لیے ٹیپ کریں",
+  "bookTimelineTitle": "طبی ریکارڈ کی ٹائم لائن",
+  "bookTimelineAll": "تمام اقسام کے ریکارڈ",
+  "bookTimelineEncounter": "طبی ملاقات",
+  "bookTimelinePrescribed": "نسخے",
+  "bookTimelineReportedMedication": "درج کردہ ادویات",
+  "bookTimelineSelfReported": "خود درج کردہ",
+  "bookTimelineUnknownSource": "ذریعہ درج نہیں",
+  "bookTimelineEmpty": "اس ٹائم لائن میں کوئی ریکارڈ نہیں۔",
+  "bookTimelinePrevious": "پچھلا صفحہ",
+  "bookTimelineNext": "اگلا صفحہ"
 }

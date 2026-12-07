@@ -39,6 +39,10 @@ String localizedError(BuildContext context, Object error) {
     'OTP_EXPIRED' => l10n.errorOtpExpired,
     'RATE_LIMITED' => l10n.errorRateLimited,
     'WRONG_PORTAL' => l10n.errorWrongPortal,
+    'SLOT_OVERLAP' => l10n.errorSlotOverlap,
+    'SLOT_ALREADY_BOOKED' => l10n.errorSlotAlreadyBooked,
+    'APPOINTMENT_NOT_CANCELLABLE' => l10n.errorAppointmentNotCancellable,
+    'APPOINTMENT_NOT_COMPLETABLE' => l10n.errorAppointmentNotCompletable,
     _ => l10n.errorFallback,
   };
 }

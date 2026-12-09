@@ -593,7 +593,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         child: Text(
                           context.l10n.mobileRegisterAsPatient,
                           style: TextStyle(
-                            color: vitality.brandCyan,
+                            color: colorScheme.secondary,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -608,7 +608,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         child: Text(
                           context.l10n.mobileRegisterAsDoctor,
                           style: TextStyle(
-                            color: vitality.brandPrimary,
+                            color: colorScheme.secondary,
                             fontWeight: FontWeight.w700,
                           ),
                         ),

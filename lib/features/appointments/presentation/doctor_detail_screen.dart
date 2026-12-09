@@ -318,6 +318,7 @@ class _BookSlotSheetState extends ConsumerState<_BookSlotSheet> {
     final formattedDate = DisplayFormats.pakistanDateTime(
       widget.slot.startTime,
       lang,
+      includeTimezone: true,
     );
     final formattedFee = formatConsultationFee(
       context,
@@ -398,7 +399,7 @@ class _BookSlotSheetState extends ConsumerState<_BookSlotSheet> {
             AppPageHeader(
               l10n.appointmentsBookSlotTitle,
               subtitle:
-                  '${widget.doctor.fullName} • ${DisplayFormats.pakistanDateTime(widget.slot.startTime, lang)} PKT',
+                  '\u2068${widget.doctor.fullName}\u2069 • ${DisplayFormats.pakistanDateTime(widget.slot.startTime, lang, includeTimezone: true)}',
             ),
             const SizedBox(height: DesignTokens.space12),
             Wrap(

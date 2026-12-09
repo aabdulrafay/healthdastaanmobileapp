@@ -1,6 +1,9 @@
-> Status: Current | Last updated: 2026-12-07
+> Status: Current | Last updated: 2026-12-08
 
 # Mobile design implementation
+
+The Doctor and patient registration links on sign-in use the active theme’s secondary text colour.
+Urdu appointment ranges keep the clock and PKT marker in a left-to-right span alongside the localized date.
 
 ## Earlier design baseline
 

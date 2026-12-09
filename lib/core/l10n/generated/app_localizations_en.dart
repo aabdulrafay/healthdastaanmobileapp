@@ -249,6 +249,26 @@ class AppLocalizationsEn extends AppLocalizations {
       'Check your sign-in details and try again.';
 
   @override
+  String get errorPhoneAlreadyRegistered =>
+      'This phone number is already registered. Sign in or reset your password.';
+
+  @override
+  String get errorEmailAlreadyRegistered =>
+      'This email is already registered. Sign in or reset your password.';
+
+  @override
+  String get errorNationalIdAlreadyRegistered =>
+      'This CNIC or passport is already registered. Sign in or reset your password.';
+
+  @override
+  String get errorProfileIncomplete =>
+      'Complete your profile before performing this action.';
+
+  @override
+  String get errorContactAlreadyVerified =>
+      'This contact value is already verified.';
+
+  @override
   String get errorOtpInvalid => 'Check the verification code and try again.';
 
   @override

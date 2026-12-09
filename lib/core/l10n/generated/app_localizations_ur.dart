@@ -253,6 +253,26 @@ class AppLocalizationsUr extends AppLocalizations {
       'سائن اِن کی معلومات دیکھیں اور دوبارہ کوشش کریں۔';
 
   @override
+  String get errorPhoneAlreadyRegistered =>
+      'یہ فون نمبر پہلے سے رجسٹرڈ ہے۔ سائن اِن کریں یا اپنا پاس ورڈ دوبارہ ترتیب دیں۔';
+
+  @override
+  String get errorEmailAlreadyRegistered =>
+      'یہ ای میل پہلے سے رجسٹرڈ ہے۔ سائن اِن کریں یا اپنا پاس ورڈ دوبارہ ترتیب دیں۔';
+
+  @override
+  String get errorNationalIdAlreadyRegistered =>
+      'یہ شناختی کارڈ یا پاسپورٹ پہلے سے رجسٹرڈ ہے۔ سائن اِن کریں یا اپنا پاس ورڈ دوبارہ ترتیب دیں۔';
+
+  @override
+  String get errorProfileIncomplete =>
+      'یہ کارروائی کرنے سے پہلے اپنا پروفائل مکمل کریں۔';
+
+  @override
+  String get errorContactAlreadyVerified =>
+      'رابطے کی اس معلومات کی پہلے ہی تصدیق ہو چکی ہے۔';
+
+  @override
   String get errorOtpInvalid => 'تصدیقی کوڈ دیکھیں اور دوبارہ کوشش کریں۔';
 
   @override

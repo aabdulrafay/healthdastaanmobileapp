@@ -530,6 +530,36 @@ abstract class AppLocalizations {
   /// **'Check your sign-in details and try again.'**
   String get errorInvalidCredentials;
 
+  /// No description provided for @errorPhoneAlreadyRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone number is already registered. Sign in or reset your password.'**
+  String get errorPhoneAlreadyRegistered;
+
+  /// No description provided for @errorEmailAlreadyRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'This email is already registered. Sign in or reset your password.'**
+  String get errorEmailAlreadyRegistered;
+
+  /// No description provided for @errorNationalIdAlreadyRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'This CNIC or passport is already registered. Sign in or reset your password.'**
+  String get errorNationalIdAlreadyRegistered;
+
+  /// No description provided for @errorProfileIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete your profile before performing this action.'**
+  String get errorProfileIncomplete;
+
+  /// No description provided for @errorContactAlreadyVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'This contact value is already verified.'**
+  String get errorContactAlreadyVerified;
+
   /// No description provided for @errorOtpInvalid.
   ///
   /// In en, this message translates to:

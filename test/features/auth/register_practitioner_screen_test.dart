@@ -40,10 +40,10 @@ void main() {
       await tester.pumpWidget(buildTestWidget());
       await tester.pumpAndSettle();
 
-      expect(find.text('Practitioner Registration'), findsOneWidget);
+      expect(find.text('Doctor registration'), findsOneWidget);
       expect(find.text('Medical License & Specialty'), findsOneWidget);
       expect(find.text('Council Registration Number *'), findsOneWidget);
-      expect(find.text('Next: Practitioner Profile'), findsOneWidget);
+      expect(find.text('Continue to Doctor profile'), findsOneWidget);
     },
   );
 
@@ -53,7 +53,7 @@ void main() {
       await tester.pumpWidget(buildTestWidget());
       await tester.pumpAndSettle();
 
-      final nextButton = find.text('Next: Practitioner Profile');
+      final nextButton = find.text('Continue to Doctor profile');
       await tester.ensureVisible(nextButton);
       await tester.tap(nextButton);
       await tester.pumpAndSettle();

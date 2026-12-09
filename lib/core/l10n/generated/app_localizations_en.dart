@@ -249,6 +249,26 @@ class AppLocalizationsEn extends AppLocalizations {
       'Check your sign-in details and try again.';
 
   @override
+  String get errorPhoneAlreadyRegistered =>
+      'This phone number is already registered. Sign in or reset your password.';
+
+  @override
+  String get errorEmailAlreadyRegistered =>
+      'This email is already registered. Sign in or reset your password.';
+
+  @override
+  String get errorNationalIdAlreadyRegistered =>
+      'This CNIC or passport is already registered. Sign in or reset your password.';
+
+  @override
+  String get errorProfileIncomplete =>
+      'Complete your profile before performing this action.';
+
+  @override
+  String get errorContactAlreadyVerified =>
+      'This contact value is already verified.';
+
+  @override
   String get errorOtpInvalid => 'Check the verification code and try again.';
 
   @override
@@ -953,7 +973,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mobileSignIn => 'Sign In';
 
   @override
-  String get mobilePractitionerRegistration => 'Practitioner Registration';
+  String get mobilePractitionerRegistration => 'Doctor registration';
 
   @override
   String get mobileLicense => 'License';
@@ -969,7 +989,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Council Registration Number *';
 
   @override
-  String get mobilePractitionerSpecialtyRequired => 'Practitioner Specialty *';
+  String get mobilePractitionerSpecialtyRequired => 'Doctor specialty *';
 
   @override
   String get mobileAuthority => 'Authority';
@@ -978,7 +998,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mobileCountry => 'Country';
 
   @override
-  String get mobileNextPractitionerProfile => 'Next: Practitioner Profile';
+  String get mobileNextPractitionerProfile => 'Continue to Doctor profile';
 
   @override
   String get mobileFirstNameRequired => 'First Name *';
@@ -1489,7 +1509,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mobileSecureAccessForPatientsAndHealthcarePractitioners =>
-      'Secure access for Patients and Healthcare Practitioners.';
+      'Secure access for patients and doctors.';
 
   @override
   String get mobileForgotPasswordQuestion => 'Forgot Password?';

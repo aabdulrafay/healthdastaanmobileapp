@@ -1,6 +1,13 @@
-> Status: Current | Last updated: 2026-12-07
+> Status: Current | Last updated: 2026-12-08
 
 # Mobile changelog
+
+## 2026-12-08
+
+- Added refinement-phase rules to `AGENTS.md` and a `CLAUDE.md` pointer; updated the documentation index.
+- Matched the Doctor and patient registration link colours on sign-in.
+- Used Doctor terminology in sign-in and Doctor registration copy in both languages.
+- Kept appointment times and the PKT marker in reading order in Urdu.
 
 ## 2026-12-07
 

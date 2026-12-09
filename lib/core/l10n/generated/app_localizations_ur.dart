@@ -253,6 +253,26 @@ class AppLocalizationsUr extends AppLocalizations {
       'سائن اِن کی معلومات دیکھیں اور دوبارہ کوشش کریں۔';
 
   @override
+  String get errorPhoneAlreadyRegistered =>
+      'یہ فون نمبر پہلے سے رجسٹرڈ ہے۔ سائن اِن کریں یا اپنا پاس ورڈ دوبارہ ترتیب دیں۔';
+
+  @override
+  String get errorEmailAlreadyRegistered =>
+      'یہ ای میل پہلے سے رجسٹرڈ ہے۔ سائن اِن کریں یا اپنا پاس ورڈ دوبارہ ترتیب دیں۔';
+
+  @override
+  String get errorNationalIdAlreadyRegistered =>
+      'یہ شناختی کارڈ یا پاسپورٹ پہلے سے رجسٹرڈ ہے۔ سائن اِن کریں یا اپنا پاس ورڈ دوبارہ ترتیب دیں۔';
+
+  @override
+  String get errorProfileIncomplete =>
+      'یہ کارروائی کرنے سے پہلے اپنا پروفائل مکمل کریں۔';
+
+  @override
+  String get errorContactAlreadyVerified =>
+      'رابطے کی اس معلومات کی پہلے ہی تصدیق ہو چکی ہے۔';
+
+  @override
   String get errorOtpInvalid => 'تصدیقی کوڈ دیکھیں اور دوبارہ کوشش کریں۔';
 
   @override
@@ -953,7 +973,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get mobileSignIn => 'سائن اِن';
 
   @override
-  String get mobilePractitionerRegistration => 'معالج کی رجسٹریشن';
+  String get mobilePractitionerRegistration => 'ڈاکٹر کی رجسٹریشن';
 
   @override
   String get mobileLicense => 'لائسنس';
@@ -968,7 +988,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get mobileCouncilRegistrationNumberRequired => 'کونسل رجسٹریشن نمبر *';
 
   @override
-  String get mobilePractitionerSpecialtyRequired => 'معالج کا تخصص *';
+  String get mobilePractitionerSpecialtyRequired => 'ڈاکٹر کا تخصص *';
 
   @override
   String get mobileAuthority => 'متعلقہ ادارہ';
@@ -977,7 +997,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get mobileCountry => 'ملک';
 
   @override
-  String get mobileNextPractitionerProfile => 'اگلا: معالج کی پروفائل';
+  String get mobileNextPractitionerProfile => 'ڈاکٹر کی پروفائل پر جائیں';
 
   @override
   String get mobileFirstNameRequired => 'پہلا نام *';
@@ -1487,7 +1507,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get mobileSecureAccessForPatientsAndHealthcarePractitioners =>
-      'مریضوں اور معالجین کے لیے محفوظ رسائی۔';
+      'مریضوں اور ڈاکٹروں کے لیے محفوظ رسائی۔';
 
   @override
   String get mobileForgotPasswordQuestion => 'پاس ورڈ بھول گئے؟';

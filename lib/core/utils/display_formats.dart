@@ -60,7 +60,8 @@ abstract final class DisplayFormats {
 
   static String pakistanTime(DateTime instant, String languageCode) {
     final local = toPakistanTime(instant);
-    return DateFormat('h:mm a', languageCode).format(local);
+    final clockLocale = languageCode == 'ur' ? 'en' : languageCode;
+    return DateFormat('h:mm a', clockLocale).format(local);
   }
 
   static String pakistanTimeRange(
@@ -68,12 +69,22 @@ abstract final class DisplayFormats {
     DateTime end,
     String languageCode,
   ) {
-    return '${pakistanTime(start, languageCode)} – ${pakistanTime(end, languageCode)} (PKT)';
+    final startTime = pakistanTime(start, languageCode);
+    final endTime = pakistanTime(end, languageCode);
+    final range = '$startTime – $endTime (PKT)';
+    // Keep the Western-digit clock and PKT marker together in Urdu paragraphs.
+    return languageCode == 'ur' ? '\u2066$range\u2069' : range;
   }
 
-  static String pakistanDateTime(DateTime instant, String languageCode) {
-    final local = toPakistanTime(instant);
-    return DateFormat('dd MMM yyyy, h:mm a', languageCode).format(local);
+  static String pakistanDateTime(
+    DateTime instant,
+    String languageCode, {
+    bool includeTimezone = false,
+  }) {
+    final date = pakistanDayHeader(instant, languageCode);
+    final time = pakistanTime(instant, languageCode);
+    final clock = includeTimezone ? '$time PKT' : time;
+    return languageCode == 'ur' ? '$date، \u2066$clock\u2069' : '$date, $clock';
   }
 
   static String currencyAmount(

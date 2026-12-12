@@ -13,6 +13,7 @@ import 'package:healthdastaan/core/widgets/app_design_system_components.dart';
 import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 import 'package:healthdastaan/features/phr/application/observations_controller.dart';
+import 'package:healthdastaan/features/phr/presentation/record_actions.dart';
 
 /// Screen displaying paginated list of clinical observations (vitals & labs) with category filtering.
 class ObservationsListScreen extends ConsumerStatefulWidget {
@@ -162,6 +163,12 @@ class _ObservationsListScreenState
                       }
 
                       final obs = paginated.items[index];
+                      final systolic = obs.components
+                          .where((part) => part.code == '8480-6')
+                          .firstOrNull;
+                      final diastolic = obs.components
+                          .where((part) => part.code == '8462-4')
+                          .firstOrNull;
                       final dateFormatted = obs.effectiveTime != null
                           ? DisplayFormats.pakistanDateTime(
                               DateTime.parse(obs.effectiveTime!),
@@ -170,6 +177,25 @@ class _ObservationsListScreenState
                           : context.l10n.mobileRecordedRecently;
 
                       return AppCard(
+                        footer: RecordActions(
+                          kind: RecordKind.observation,
+                          id: obs.id,
+                          origin: obs.origin,
+                          value:
+                              obs.valueNumeric?.toString() ?? obs.valueString,
+                          numeric: obs.valueNumeric != null,
+                          loinc: obs.code,
+                          unitCode: obs.unitCode,
+                          bloodPressure:
+                              obs.code == '85354-9' &&
+                                  systolic != null &&
+                                  diastolic != null
+                              ? (systolic.value, diastolic.value)
+                              : null,
+                          onChanged: () => ref
+                              .read(observationsControllerProvider.notifier)
+                              .refresh(),
+                        ),
                         telemetryState: obs.category == 'vital_signs'
                             ? ClinicalTelemetryState.cleared
                             : ClinicalTelemetryState.monitoring,

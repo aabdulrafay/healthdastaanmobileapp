@@ -15,14 +15,16 @@ import 'package:healthdastaan/features/auth/domain/user_entity.dart';
 abstract class AuthRemoteDataSource {
   Future<String> registerPatient(RegisterPatientRequest request);
   Future<String> registerPractitioner(RegisterPractitionerRequest request);
-  Future<void> verifyOtp({
+  Future<Set<String>?> verifyOtp({
     required String userId,
     required String code,
     String purpose = 'verify_account',
+    String channel = 'phone',
   });
   Future<void> resendOtp({
     required String userId,
     String? identifier,
+    String channel = 'phone',
   });
   Future<String> forgotPassword({
     required String identifier,
@@ -157,10 +159,11 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 
   @override
-  Future<void> verifyOtp({
+  Future<Set<String>?> verifyOtp({
     required String userId,
     required String code,
     String purpose = 'verify_account',
+    String channel = 'phone',
   }) async {
     try {
       final trimmed = userId.trim();
@@ -172,12 +175,20 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
           if (isUuid) 'challengeId': trimmed else 'identifier': trimmed,
           'code': code.trim(),
           'purpose': purpose,
+          'channel': channel,
         },
       );
-      final application = ApplicationSessionResponse.fromOtp(response.data);
+      final body = response.data;
+      final pending = body?['unverifiedChannels'];
+      final remaining = pending is List
+          ? pending.whereType<String>().toSet()
+          : null;
+      if (remaining != null && remaining.isNotEmpty) return remaining;
+      final application = ApplicationSessionResponse.fromOtp(body);
       if (application != null) {
         await tokenStorage?.saveApplicationToken(application.token);
       }
+      return remaining;
     } on DioException catch (e) {
       throw ErrorMapper.fromDioException(e);
     } on Object catch (e) {
@@ -189,6 +200,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   Future<void> resendOtp({
     required String userId,
     String? identifier,
+    String channel = 'phone',
   }) async {
     try {
       final targetIdentifier =
@@ -200,11 +212,12 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         data: {
           if (targetIdentifier.isNotEmpty) 'identifier': targetIdentifier,
           'purpose': 'verify_account',
+          'channel': channel,
         },
       );
-      otpTiming?.update(response);
+      otpTiming?.update(response, requestedChannel: channel);
     } on DioException catch (e) {
-      otpTiming?.update(e.response);
+      otpTiming?.update(e.response, requestedChannel: channel);
       throw ErrorMapper.fromDioException(e);
     } on Object catch (e) {
       throw ErrorMapper.fromObject(e);
@@ -356,6 +369,7 @@ final authRemoteDataSourceProvider = Provider<AuthRemoteDataSource>((ref) {
 
 class OtpTiming {
   DateTime? _resendAt;
+  final _perChannel = <String, DateTime>{};
   String? channel;
 
   int get remainingSeconds {
@@ -364,7 +378,14 @@ class OtpTiming {
     return milliseconds > 0 ? (milliseconds + 999) ~/ 1000 : 0;
   }
 
-  void update(Response<dynamic>? response) {
+  int remainingFor(String channel) {
+    final deadline = _perChannel[channel];
+    if (deadline == null) return remainingSeconds;
+    final milliseconds = deadline.difference(DateTime.now()).inMilliseconds;
+    return milliseconds > 0 ? (milliseconds + 999) ~/ 1000 : 0;
+  }
+
+  void update(Response<dynamic>? response, {String? requestedChannel}) {
     final body = response?.data;
     final data = body is Map ? body['data'] ?? body : null;
     if (data is Map && data['channel'] is String) {
@@ -373,11 +394,17 @@ class OtpTiming {
     final header = response?.headers.value('retry-after');
     final seconds =
         int.tryParse(header ?? '') ??
-        (data is Map && data['retryAfterSeconds'] is int
-            ? data['retryAfterSeconds'] as int
+        (data is Map
+            ? (data['retryAfterSeconds'] ?? data['resendAfterSeconds']) as int?
             : null);
     if (seconds != null && seconds >= 0) {
-      _resendAt = DateTime.now().add(Duration(seconds: seconds));
+      final deadline = DateTime.now().add(Duration(seconds: seconds));
+      if (requestedChannel == null) {
+        _resendAt = deadline;
+        _perChannel.clear();
+      } else {
+        _perChannel[requestedChannel] = deadline;
+      }
     }
   }
 }

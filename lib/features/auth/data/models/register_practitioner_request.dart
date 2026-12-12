@@ -11,6 +11,12 @@ class RegisterPractitionerRequest {
     this.registrationCountry = 'PK',
     this.registrationAuthority = 'PMDC',
     this.qualification,
+    this.categoryReferenceCode,
+    this.qualificationCodes = const [],
+    this.specializationCodes = const [],
+    this.otherQualificationText,
+    this.qualificationYear,
+    this.dateOfBirth,
     this.bio,
     this.email,
     this.phone,
@@ -29,6 +35,12 @@ class RegisterPractitionerRequest {
   final String registrationCountry;
   final String registrationAuthority;
   final String? qualification;
+  final String? categoryReferenceCode;
+  final List<String> qualificationCodes;
+  final List<String> specializationCodes;
+  final String? otherQualificationText;
+  final int? qualificationYear;
+  final String? dateOfBirth;
   final String? bio;
   final String? email;
   final String? phone;
@@ -41,6 +53,16 @@ class RegisterPractitionerRequest {
       'password': password,
       'registrationNumber': registrationNumber.trim(),
       'category': category.trim(),
+      if (categoryReferenceCode != null)
+        'categoryReferenceCode': categoryReferenceCode,
+      if (qualificationCodes.isNotEmpty)
+        'qualificationCodes': qualificationCodes,
+      if (specializationCodes.isNotEmpty)
+        'specializationCodes': specializationCodes,
+      if (otherQualificationText != null)
+        'otherQualificationText': otherQualificationText,
+      if (qualificationYear != null) 'qualificationYear': qualificationYear,
+      if (dateOfBirth != null) 'dateOfBirth': dateOfBirth,
       'nationality_code': nationalityCode.trim().toUpperCase(),
       'registrationCountry': registrationCountry.trim().toUpperCase(),
       'registrationAuthority': registrationAuthority.trim(),

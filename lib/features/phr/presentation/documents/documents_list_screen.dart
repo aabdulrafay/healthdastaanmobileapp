@@ -11,6 +11,7 @@ import 'package:healthdastaan/core/widgets/app_design_system_components.dart';
 import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 import 'package:healthdastaan/features/phr/application/documents_controller.dart';
+import 'package:healthdastaan/features/phr/presentation/record_actions.dart';
 
 /// Screen displaying list of uploaded clinical document references (lab reports, discharge summaries, etc.).
 class DocumentsListScreen extends ConsumerWidget {
@@ -84,6 +85,15 @@ class DocumentsListScreen extends ConsumerWidget {
                     : context.l10n.mobileUploadedRecently;
 
                 return AppCard(
+                  footer: RecordActions(
+                    kind: RecordKind.document,
+                    id: doc.id,
+                    origin: doc.origin,
+                    value: doc.description,
+                    onChanged: () => ref
+                        .read(documentsControllerProvider.notifier)
+                        .refresh(),
+                  ),
                   telemetryState: ClinicalTelemetryState.cleared,
                   onTap: () => context.push('/phr/documents/view', extra: doc),
                   child: Row(

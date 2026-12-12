@@ -10,6 +10,7 @@ import 'package:healthdastaan/core/widgets/app_status_chip.dart';
 import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 import 'package:healthdastaan/features/phr/application/medications_controller.dart';
+import 'package:healthdastaan/features/phr/presentation/record_actions.dart';
 
 /// Screen displaying active prescribed medications for the authenticated patient.
 class MedicationsListScreen extends ConsumerWidget {
@@ -143,6 +144,15 @@ class MedicationsListScreen extends ConsumerWidget {
               itemBuilder: (ctx, index) {
                 final med = paginated.items[index];
                 return AppCard(
+                  footer: RecordActions(
+                    kind: RecordKind.medication,
+                    id: med.id,
+                    origin: med.origin,
+                    value: med.dosageText,
+                    onChanged: () => ref
+                        .read(medicationsControllerProvider.notifier)
+                        .refresh(),
+                  ),
                   telemetryState: med.isActive
                       ? ClinicalTelemetryState.cleared
                       : ClinicalTelemetryState.monitoring,

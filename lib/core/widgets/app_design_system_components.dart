@@ -7,6 +7,7 @@ import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 class AppCard extends StatelessWidget {
   const AppCard({
     required this.child,
+    this.footer,
     this.padding = const EdgeInsets.all(DesignTokens.space16),
     this.telemetryState,
     this.onTap,
@@ -14,6 +15,7 @@ class AppCard extends StatelessWidget {
   });
 
   final Widget child;
+  final Widget? footer;
   final EdgeInsetsGeometry padding;
   final ClinicalTelemetryState? telemetryState;
   final VoidCallback? onTap;
@@ -27,7 +29,12 @@ class AppCard extends StatelessWidget {
         padding: padding,
         telemetryState: telemetryState,
         onTap: onTap,
-        child: child,
+        child: footer == null
+            ? child
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [child, footer!],
+              ),
       ),
     );
   }

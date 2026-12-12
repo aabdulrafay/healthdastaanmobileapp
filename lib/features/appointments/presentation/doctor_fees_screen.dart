@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:healthdastaan/app/theme/design_tokens.dart';
 import 'package:healthdastaan/core/l10n/error_message.dart';
 import 'package:healthdastaan/core/l10n/l10n.dart';
+import 'package:healthdastaan/core/utils/refinement_validation.dart';
 import 'package:healthdastaan/core/widgets/app_design_system_components.dart';
 import 'package:healthdastaan/core/widgets/app_form_components.dart';
 import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
@@ -52,9 +53,8 @@ class _DoctorFeesScreenState extends ConsumerState<DoctorFeesScreen> {
   String? _validateOptionalAmount(String? raw) {
     final trimmed = raw?.trim() ?? '';
     if (trimmed.isEmpty) return null;
-    final parsed = double.tryParse(trimmed);
-    if (parsed == null || parsed < 0) {
-      return context.l10n.doctorInvalidFeeInput;
+    if (!RefinementValidation.fee(trimmed)) {
+      return localizedErrorCode(context, 'FEE_INVALID');
     }
     return null;
   }

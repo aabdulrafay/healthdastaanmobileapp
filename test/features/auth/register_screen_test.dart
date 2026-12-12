@@ -59,8 +59,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text('Please enter both First Name and Last Name.'),
-      findsOneWidget,
+      find.text('Enter a name using 2 to 100 letters.'),
+      findsNWidgets(2),
     );
   });
 }

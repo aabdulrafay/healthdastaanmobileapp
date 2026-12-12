@@ -17,6 +17,10 @@ class UserEntity {
     this.dob,
     this.gender,
     this.profileId,
+    this.activeRole,
+    this.profileStatus,
+    this.missingFields = const [],
+    this.unverifiedChannels = const [],
   });
 
   factory UserEntity.fromJson(Map<String, dynamic> json) {
@@ -29,17 +33,38 @@ class UserEntity {
       parsedRoles = [json['role'].toString().toLowerCase()];
     }
 
+    final role = json['activeRole']?.toString() ?? parsedRoles.firstOrNull;
+    final map = json['profilesByRole'];
+    final selectedProfile = json['profile'] ?? (map is Map ? map[role] : null);
+    final profile = selectedProfile is Map<String, Object?>
+        ? selectedProfile
+        : const <String, Object?>{};
+
     return UserEntity(
       id: json['id']?.toString() ?? '',
       email: json['email']?.toString(),
       phoneNumber: (json['phoneNumber'] ?? json['phone'])?.toString(),
       roles: parsedRoles,
       status: json['status']?.toString() ?? 'active',
-      nationalityCode: (json['nationality_code'] ?? json['nationalityCode'])?.toString(),
+      nationalityCode: (json['nationality_code'] ?? json['nationalityCode'])
+          ?.toString(),
       fullNameApi: json['fullName']?.toString(),
       givenName: json['givenName']?.toString(),
       familyName: json['familyName']?.toString(),
-      cnic: (json['cnic'] ?? json['nationalId'] ?? json['maskedCnic'] ?? json['maskedValue'])?.toString(),
+      cnic: _maskedIdentity(
+        json['identityNumberMasked'] ??
+            json['maskedCnic'] ??
+            json['maskedValue'] ??
+            json['cnic'] ??
+            json['nationalId'],
+      ),
+      activeRole: role,
+      profileStatus:
+          profile['status']?.toString() ?? json['profileStatus']?.toString(),
+      missingFields: _strings(
+        profile['missingFields'] ?? json['missingFields'],
+      ),
+      unverifiedChannels: _strings(json['unverifiedChannels']),
       dob: (json['dob'] ?? json['dateOfBirth'])?.toString(),
       gender: json['gender']?.toString(),
       profileId: json['profileId']?.toString(),
@@ -59,16 +84,26 @@ class UserEntity {
   final String? dob;
   final String? gender;
   final String? profileId;
+  final String? activeRole;
+  final String? profileStatus;
+  final List<String> missingFields;
+  final List<String> unverifiedChannels;
 
-  /// Formatted full CNIC (e.g. 42101-1234567-1).
-  String? get formattedCnic {
-    if (cnic == null || cnic!.isEmpty) return null;
-    final digits = cnic!.replaceAll(RegExp(r'\D'), '');
-    if (digits.length == 13) {
-      return '${digits.substring(0, 5)}-${digits.substring(5, 12)}-${digits.substring(12, 13)}';
+  static List<String> _strings(Object? value) => value is List
+      ? List<String>.unmodifiable(value.whereType<String>())
+      : const [];
+
+  static String? _maskedIdentity(Object? value) {
+    if (value is! String || value.isEmpty) return null;
+    if (RegExp(r'^\*{5}-\*{7}-[0-9*]$').hasMatch(value)) return value;
+    if (RegExp(r'^(\d{13}|\d{5}-\d{7}-\d)$').hasMatch(value)) {
+      return '*****-*******-${value[value.length - 1]}';
     }
-    return cnic;
+    return null;
   }
+
+  /// The masked identity representation.
+  String? get formattedCnic => _maskedIdentity(cnic);
 
   /// Convenience getter for backward compatibility.
   String get role => roles.isNotEmpty ? roles.first : 'patient';
@@ -90,7 +125,11 @@ class UserEntity {
   /// Initials for avatars (e.g. "FK" for Fatima Khan).
   String get initials {
     if (fullNameApi != null && fullNameApi!.trim().isNotEmpty) {
-      final parts = fullNameApi!.trim().split(' ').where((s) => s.isNotEmpty).toList();
+      final parts = fullNameApi!
+          .trim()
+          .split(' ')
+          .where((s) => s.isNotEmpty)
+          .toList();
       if (parts.length >= 2) {
         return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
       } else if (parts.isNotEmpty) {
@@ -108,8 +147,13 @@ class UserEntity {
   }
 
   bool get isPatient => roles.contains('patient');
-  bool get isPractitioner => roles.contains('practitioner') || roles.contains('doctor');
-  bool get isOrganization => roles.contains('org') || roles.contains('organization') || roles.contains('hospital_admin') || roles.contains('hospital');
+  bool get isPractitioner =>
+      roles.contains('practitioner') || roles.contains('doctor');
+  bool get isOrganization =>
+      roles.contains('org') ||
+      roles.contains('organization') ||
+      roles.contains('hospital_admin') ||
+      roles.contains('hospital');
   bool get isHospitalAdmin => isOrganization;
   bool get isAdmin => roles.contains('admin') || roles.contains('system_admin');
   bool get isDualRole => isPatient && isPractitioner;
@@ -123,13 +167,16 @@ class UserEntity {
       'phone': phoneNumber,
       'phoneNumber': phoneNumber,
       'roles': roles,
+      'activeRole': activeRole,
       'role': role,
       'status': status,
       'nationality_code': nationalityCode,
       'fullName': fullName,
       'givenName': givenName,
       'familyName': familyName,
-      'cnic': cnic,
+      'cnic': formattedCnic,
+      'profile': {'status': profileStatus, 'missingFields': missingFields},
+      'unverifiedChannels': unverifiedChannels,
       'dob': dob,
       'gender': gender,
       'profileId': profileId,
@@ -165,6 +212,10 @@ class UserEntity {
       dob: dob ?? this.dob,
       gender: gender ?? this.gender,
       profileId: profileId ?? this.profileId,
+      activeRole: activeRole,
+      profileStatus: profileStatus,
+      missingFields: missingFields,
+      unverifiedChannels: unverifiedChannels,
     );
   }
 
@@ -182,11 +233,11 @@ class UserEntity {
 
   @override
   int get hashCode => Object.hash(
-        id,
-        email,
-        phoneNumber,
-        Object.hashAll(roles),
-        status,
-        nationalityCode,
-      );
+    id,
+    email,
+    phoneNumber,
+    Object.hashAll(roles),
+    status,
+    nationalityCode,
+  );
 }

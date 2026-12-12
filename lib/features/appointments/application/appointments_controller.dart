@@ -43,11 +43,16 @@ class MyPatientAppointmentsController
   Future<AppointmentModel> bookAppointment({
     required String slotId,
     required String reason,
+    String? paymentMethod,
     String? practitionerId,
   }) async {
     final created = await ref
         .read(appointmentsRepositoryProvider)
-        .bookAppointment(slotId: slotId, reason: reason);
+        .bookAppointment(
+          slotId: slotId,
+          reason: reason,
+          paymentMethod: paymentMethod,
+        );
     if (practitionerId != null && practitionerId.isNotEmpty) {
       ref.invalidate(publicDoctorSlotsProvider(practitionerId));
     }
@@ -163,8 +168,7 @@ class PractitionerFeesController extends AsyncNotifier<PractitionerMeModel> {
   Future<void> refresh() async {
     state = const AsyncLoading();
     state = await AsyncValue.guard(
-      () =>
-          ref.read(appointmentsRepositoryProvider).getMyPractitionerProfile(),
+      () => ref.read(appointmentsRepositoryProvider).getMyPractitionerProfile(),
     );
   }
 

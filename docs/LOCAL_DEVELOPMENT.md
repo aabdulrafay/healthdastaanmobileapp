@@ -20,3 +20,14 @@ Dev and staging require an explicit `API_BASE_URL` at startup. Build a dev emula
 Flutter 3.44.8 reported no analyzer issues and passed all 97 tests. The suite covers the restricted application methods, corrected OpenAPI token responses, the English and Urdu error catalogue, OTP and credential UI states, and coded PHR payloads.
 
 The dev debug APK built successfully at build/app/outputs/flutter-apk/app-dev-debug.apk. The Windows workspace used a local Android SDK and JDK 17. Because the app and Dart pub cache were on different drives, Gradle received kotlin.incremental=false and kotlin.compiler.execution.strategy=in-process for the successful verification build. Device-level file picking and live backend application review were outside this verification run.
+
+
+## Android release verification
+
+Use an approved Flutter and Android SDK installation. The example uses a reserved synthetic API origin.
+
+```powershell
+flutter build apk --release --flavor prod --obfuscate --split-debug-info=.dart_tool/c1-release-symbols --dart-define=ENV_NAME=prod --dart-define=API_BASE_URL=https://example.invalid/v1
+```
+
+Keep the symbol files private. Install the release artifact on a test phone to check capture protection, masking transitions, English and Urdu layouts, focus and contrast. Use an approved non-production environment and synthetic accounts for OTP delivery, payment and document storage checks.

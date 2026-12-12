@@ -87,6 +87,8 @@ class AppointmentModel {
     this.feeAmount,
     this.feeCurrency = 'PKR',
     this.feeBand,
+    this.paymentStatus,
+    this.paymentHoldUntil,
     this.cancelledByUserId,
     this.cancelReason,
     this.cancelledAt,
@@ -140,17 +142,25 @@ class AppointmentModel {
           ? json['feeCurrency'].toString()
           : 'PKR',
       feeBand: json['feeBand']?.toString(),
+      paymentStatus: json['paymentStatus']?.toString(),
+      paymentHoldUntil: DateTime.tryParse(
+        json['paymentHoldUntil']?.toString() ?? '',
+      ),
       cancelledByUserId: json['cancelledByUserId']?.toString(),
       cancelReason: json['cancelReason']?.toString(),
-      cancelledAt:
-          DateTime.tryParse(json['cancelledAt']?.toString() ?? '')?.toUtc(),
-      completedAt:
-          DateTime.tryParse(json['completedAt']?.toString() ?? '')?.toUtc(),
+      cancelledAt: DateTime.tryParse(
+        json['cancelledAt']?.toString() ?? '',
+      )?.toUtc(),
+      completedAt: DateTime.tryParse(
+        json['completedAt']?.toString() ?? '',
+      )?.toUtc(),
       encounterId: resolvedEncounterId,
-      createdAt:
-          DateTime.tryParse(json['createdAt']?.toString() ?? '')?.toUtc(),
-      updatedAt:
-          DateTime.tryParse(json['updatedAt']?.toString() ?? '')?.toUtc(),
+      createdAt: DateTime.tryParse(
+        json['createdAt']?.toString() ?? '',
+      )?.toUtc(),
+      updatedAt: DateTime.tryParse(
+        json['updatedAt']?.toString() ?? '',
+      )?.toUtc(),
     );
   }
 
@@ -172,6 +182,8 @@ class AppointmentModel {
   final double? feeAmount;
   final String feeCurrency;
   final String? feeBand;
+  final String? paymentStatus;
+  final DateTime? paymentHoldUntil;
   final String? cancelledByUserId;
   final String? cancelReason;
   final DateTime? cancelledAt;

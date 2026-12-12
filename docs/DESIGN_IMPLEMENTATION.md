@@ -47,3 +47,7 @@ The shared destructive dialog requires a nonblank withdrawal reason. If submissi
 Existing goldens and widget tests cover shared styling, localized rendering and retry behaviour. Device-dependent checks remain pending.
 
 The final label pass verified 684 paired English and Urdu messages. Flutter analysis reported zero issues, all 103 tests passed, and the emulator-targeted dev debug APK built successfully. The widget suite includes Urdu mapping tests for auth examples, clinical descriptors, shared-patient age, profile masking and audit actions and actors.
+
+## C1 refinement controls
+
+Practitioner registration puts authority and country on separate rows so long labels can wrap or use the full field width. Searchable reference pickers use the server's active options and category mappings. Account verification groups each code, status and resend control by contact channel. Clinical and payment actions use localized labels, semantic error announcements and the shared theme.

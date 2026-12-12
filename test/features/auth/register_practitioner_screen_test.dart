@@ -20,15 +20,28 @@ void main() {
     ).thenAnswer((_) async => null);
   });
 
-  Widget buildTestWidget() {
+  Widget buildTestWidget({
+    Locale locale = const Locale('en'),
+    double textScale = 1,
+    ThemeMode themeMode = ThemeMode.light,
+  }) {
     return ProviderScope(
       overrides: [
         authRepositoryProvider.overrideWithValue(mockAuthRepository),
       ],
       child: MaterialApp(
-        theme: AppTheme.lightTheme(),
+        theme: AppTheme.lightTheme(locale: locale),
+        darkTheme: AppTheme.darkTheme(locale: locale),
+        themeMode: themeMode,
+        locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: TextScaler.linear(textScale)),
+          child: child!,
+        ),
         home: const RegisterPractitionerScreen(),
       ),
     );
@@ -59,9 +72,45 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.text('Please enter your Medical Council Registration Number.'),
+        find.text(
+          'Enter the PMDC number in the expected format, such as 12345-P.',
+        ),
         findsOneWidget,
       );
     },
   );
+
+  for (final (locale, themeMode) in [
+    (const Locale('en'), ThemeMode.light),
+    (const Locale('ur'), ThemeMode.dark),
+  ]) {
+    testWidgets(
+      'registration country fits at 410 px and 130% text in ${locale.languageCode}',
+      (tester) async {
+        tester.view
+          ..devicePixelRatio = 1
+          ..physicalSize = const Size(410, 950);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        addTearDown(tester.view.resetPhysicalSize);
+        await tester.pumpWidget(
+          buildTestWidget(locale: locale, textScale: 1.3, themeMode: themeMode),
+        );
+        await tester.pumpAndSettle();
+        final context = tester.element(find.byType(RegisterPractitionerScreen));
+        final l10n = context.l10n;
+        Finder field(String label) => find.byWidgetPredicate(
+          (widget) =>
+              widget is InputDecorator && widget.decoration.labelText == label,
+        );
+        final country = field(l10n.mobileCountry);
+        final authority = field(l10n.mobileAuthority);
+        await tester.ensureVisible(country);
+        final fieldBounds = tester.getRect(country);
+        expect(fieldBounds.top, greaterThan(tester.getRect(authority).bottom));
+        expect(fieldBounds.width, greaterThan(300));
+        expect(fieldBounds.height, greaterThanOrEqualTo(48));
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
 }

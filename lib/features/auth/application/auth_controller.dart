@@ -1,9 +1,11 @@
 import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:healthdastaan/core/error/app_exception.dart';
 import 'package:healthdastaan/core/network/dio_client.dart';
 import 'package:healthdastaan/core/network/error_mapper.dart';
 import 'package:healthdastaan/core/storage/secure_storage_service.dart';
+import 'package:healthdastaan/features/appointments/application/appointments_controller.dart';
 import 'package:healthdastaan/features/auth/data/auth_repository.dart';
 import 'package:healthdastaan/features/auth/domain/auth_state.dart';
 import 'package:healthdastaan/features/auth/domain/user_entity.dart';
@@ -137,6 +139,12 @@ class AuthController extends Notifier<AuthState> {
     String registrationCountry = 'PK',
     String registrationAuthority = 'PMDC',
     String? qualification,
+    String? categoryReferenceCode,
+    List<String> qualificationCodes = const [],
+    List<String> specializationCodes = const [],
+    String? otherQualificationText,
+    int? qualificationYear,
+    String? dateOfBirth,
     String? bio,
     String? email,
     String? phone,
@@ -159,6 +167,12 @@ class AuthController extends Notifier<AuthState> {
         registrationCountry: registrationCountry,
         registrationAuthority: registrationAuthority,
         qualification: qualification,
+        categoryReferenceCode: categoryReferenceCode,
+        qualificationCodes: qualificationCodes,
+        specializationCodes: specializationCodes,
+        otherQualificationText: otherQualificationText,
+        qualificationYear: qualificationYear,
+        dateOfBirth: dateOfBirth,
         bio: bio,
         email: email,
         phone: phone,
@@ -191,31 +205,22 @@ class AuthController extends Notifier<AuthState> {
   Future<bool> hasApplicationSession() async =>
       await ref.read(tokenStorageProvider).getApplicationToken() != null;
 
-  Future<void> verifyOtp({
+  Future<Set<String>?> verifyOtp({
     required String userId,
     required String code,
     String purpose = 'verify_account',
+    String channel = 'phone',
   }) async {
-    state = const AuthLoading(message: 'Verifying security code...');
-    try {
-      final repository = ref.read(authRepositoryProvider);
-      await repository.verifyOtp(
-        userId: userId,
-        code: code,
-        purpose: purpose,
-      );
-      state = const Unauthenticated(
-        message:
-            'Account verified successfully! Please log in with your credentials.',
-      );
-    } on AppException catch (e) {
-      state = AuthError(error: e, previousState: state);
-      rethrow;
-    } on Object catch (e) {
-      final appEx = ErrorMapper.fromObject(e);
-      state = AuthError(error: appEx, previousState: state);
-      rethrow;
-    }
+    final remaining = await ref
+        .read(authRepositoryProvider)
+        .verifyOtp(
+          userId: userId,
+          code: code,
+          purpose: purpose,
+          channel: channel,
+        );
+    if (remaining == null || remaining.isEmpty) state = const Unauthenticated();
+    return remaining;
   }
 
   /// Requests password reset OTP code for given email or phone identifier.
@@ -273,29 +278,28 @@ class AuthController extends Notifier<AuthState> {
   Future<void> resendOtp({
     required String userId,
     String? identifier,
-  }) async {
-    try {
-      final repository = ref.read(authRepositoryProvider);
-      await repository.resendOtp(
+    String channel = 'phone',
+  }) => ref
+      .read(authRepositoryProvider)
+      .resendOtp(
         userId: userId,
         identifier: identifier,
+        channel: channel,
       );
-    } on AppException catch (e) {
-      state = AuthError(error: e, previousState: state);
-      rethrow;
-    } on Object catch (e) {
-      final appEx = ErrorMapper.fromObject(e);
-      state = AuthError(error: appEx, previousState: state);
-      rethrow;
-    }
-  }
 
   /// Refreshes user profile data from backend.
   Future<void> refreshProfile() async {
+    final original = state;
+    if (original is! Authenticated) return;
     try {
       final repository = ref.read(authRepositoryProvider);
       final user = await repository.getProfile();
-      state = Authenticated(user);
+      final current = state;
+      if (current is Authenticated &&
+          current.user.id == original.user.id &&
+          user.id == original.user.id) {
+        state = Authenticated(user);
+      }
     } on Object catch (_) {}
   }
 
@@ -321,6 +325,10 @@ class AuthController extends Notifier<AuthState> {
 
   void _invalidateUserScopedProviders() {
     ref
+      ..invalidate(myPatientAppointmentsControllerProvider)
+      ..invalidate(doctorAppointmentsControllerProvider)
+      ..invalidate(doctorScheduleControllerProvider)
+      ..invalidate(practitionerFeesControllerProvider)
       ..invalidate(patientProfileControllerProvider)
       ..invalidate(observationsControllerProvider)
       ..invalidate(conditionsControllerProvider)

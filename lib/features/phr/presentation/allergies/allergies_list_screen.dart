@@ -10,6 +10,7 @@ import 'package:healthdastaan/core/widgets/app_status_chip.dart';
 import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 import 'package:healthdastaan/features/phr/application/allergies_controller.dart';
+import 'package:healthdastaan/features/phr/presentation/record_actions.dart';
 
 /// Screen displaying clinical allergy & intolerance records for the authenticated patient.
 class AllergiesListScreen extends ConsumerWidget {
@@ -247,6 +248,15 @@ class AllergiesListScreen extends ConsumerWidget {
               itemBuilder: (ctx, index) {
                 final allergy = paginated.items[index];
                 return AppCard(
+                  footer: RecordActions(
+                    kind: RecordKind.allergy,
+                    id: allergy.id,
+                    origin: allergy.origin,
+                    value: allergy.reaction,
+                    onChanged: () => ref
+                        .read(allergiesControllerProvider.notifier)
+                        .refresh(),
+                  ),
                   telemetryState: allergy.isActive
                       ? ClinicalTelemetryState.attention
                       : ClinicalTelemetryState.cleared,

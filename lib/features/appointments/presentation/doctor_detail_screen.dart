@@ -4,14 +4,17 @@ import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/app/theme/design_tokens.dart';
 import 'package:healthdastaan/core/l10n/error_message.dart';
 import 'package:healthdastaan/core/l10n/l10n.dart';
+import 'package:healthdastaan/core/network/refinement_api.dart';
 import 'package:healthdastaan/core/utils/display_formats.dart';
 import 'package:healthdastaan/core/widgets/app_design_system_components.dart';
 import 'package:healthdastaan/core/widgets/app_form_components.dart';
 import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 import 'package:healthdastaan/features/appointments/application/appointments_controller.dart';
+import 'package:healthdastaan/features/appointments/data/models/appointment_model.dart';
 import 'package:healthdastaan/features/appointments/data/models/availability_slot_model.dart';
 import 'package:healthdastaan/features/appointments/presentation/appointment_labels.dart';
+import 'package:healthdastaan/features/appointments/presentation/test_payment_sheet.dart';
 import 'package:healthdastaan/features/consent/data/models/directory_practitioner_model.dart';
 
 /// UC-14 & UC-15: Doctor Profile with Free Slots Grouped by Day (Asia/Karachi) and Booking Flow.
@@ -310,7 +313,7 @@ class _BookSlotSheetState extends ConsumerState<_BookSlotSheet> {
     super.dispose();
   }
 
-  Future<void> _submitBooking() async {
+  Future<void> _submitBooking({bool online = false}) async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     final l10n = context.l10n;
     final lang = Localizations.localeOf(context).languageCode;
@@ -328,6 +331,7 @@ class _BookSlotSheetState extends ConsumerState<_BookSlotSheet> {
     final typeLabel = appointmentTypeLabel(context, widget.slot.slotType);
 
     Object? confirmFailure;
+    AppointmentModel? created;
     final confirmed = await showAppConfirmDialog(
       context,
       title: l10n.appointmentsConfirmBookingTitle,
@@ -344,12 +348,13 @@ class _BookSlotSheetState extends ConsumerState<_BookSlotSheet> {
           _inlineError = null;
         });
         try {
-          await ref
+          created = await ref
               .read(myPatientAppointmentsControllerProvider.notifier)
               .bookAppointment(
                 slotId: widget.slot.id,
                 reason: reason,
                 practitionerId: widget.doctor.id,
+                paymentMethod: online ? 'online_test' : 'pay_at_clinic',
               );
         } on Object catch (err) {
           confirmFailure = err;
@@ -369,13 +374,29 @@ class _BookSlotSheetState extends ConsumerState<_BookSlotSheet> {
       ref.invalidate(publicDoctorSlotsProvider(widget.doctor.id));
     }
     if (confirmed != null) {
-      Navigator.of(context).pop(true);
+      if (online && created != null) {
+        final appointment = created!;
+        await showModalBottomSheet<void>(
+          context: context,
+          isScrollControlled: true,
+          builder: (context) => TestPaymentSheet(appointment: appointment),
+        );
+        if (!mounted) return;
+        ref
+          ..invalidate(myPatientAppointmentsControllerProvider)
+          ..invalidate(publicDoctorSlotsProvider(widget.doctor.id));
+      }
+      Navigator.of(context).pop(!online);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final flags = ref.watch(publicFeaturesProvider).asData?.value;
+    final bookingDisabled =
+        flags?['appointments'] == false ||
+        flags?['appointments.create'] == false;
     final lang = Localizations.localeOf(context).languageCode;
     final formattedFee = formatConsultationFee(
       context,
@@ -428,6 +449,11 @@ class _BookSlotSheetState extends ConsumerState<_BookSlotSheet> {
                   ? null
                   : l10n.appointmentsReasonRequired,
             ),
+            if (bookingDisabled)
+              Semantics(
+                liveRegion: true,
+                child: Text(localizedErrorCode(context, 'FEATURE_DISABLED')),
+              ),
             if (_inlineError case final message?) ...[
               const SizedBox(height: DesignTokens.space12),
               Semantics(
@@ -443,11 +469,18 @@ class _BookSlotSheetState extends ConsumerState<_BookSlotSheet> {
             ],
             const SizedBox(height: DesignTokens.space16),
             AppPrimaryButton(
-              onPressed: _submitting ? null : _submitBooking,
+              onPressed: _submitting || bookingDisabled ? null : _submitBooking,
               isLoading: _submitting,
               icon: Icons.check_circle_outline_rounded,
-              label: l10n.appointmentsConfirmBookingAction,
+              label: l10n.c1PayClinic,
             ),
+            if (!bookingDisabled && flags?['payments'] == true)
+              AppPrimaryButton(
+                onPressed: _submitting
+                    ? null
+                    : () => _submitBooking(online: true),
+                label: l10n.c1PayNow,
+              ),
           ],
         ),
       ),

@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:healthdastaan/core/error/app_exception.dart';
+import 'package:healthdastaan/core/l10n/contract_errors.dart';
 import 'package:healthdastaan/core/l10n/error_message.dart';
 import 'package:healthdastaan/core/l10n/l10n.dart';
 import 'package:healthdastaan/features/auth/data/models/application_session_response.dart';
@@ -94,33 +95,25 @@ void main() {
     expect(observation.containsKey('organizationId'), isFalse);
   });
 
-  test('every current error code has a message in both ARBs', () {
-    const registry = '../healthdastaanbackend/docs/03-api/error-codes.json';
-    final codes = File(registry).existsSync()
-        ? (readJson(registry)['codes'] as List)
-              .cast<Map<String, dynamic>>()
-              .map(
-                (item) => item['code'] as String,
-              )
-        : (fixture['errorCodes'] as List).cast<String>();
-    for (final language in ['en', 'ur']) {
-      final arb = readJson('lib/core/l10n/arb/app_$language.arb');
+  test(
+    'every current error code has a message in both catalogue languages',
+    () {
+      const registry = '../healthdastaanbackend/docs/03-api/error-codes.json';
+      final codes = File(registry).existsSync()
+          ? (readJson(registry)['codes'] as List)
+                .cast<Map<String, dynamic>>()
+                .map(
+                  (item) => item['code'] as String,
+                )
+          : (fixture['errorCodes'] as List).cast<String>();
       for (final code in codes) {
-        final words = code.toLowerCase().split('_');
-        final key =
-            'error${words.map((part) => part[0].toUpperCase() + part.substring(1)).join()}';
-        expect(
-          arb[key],
-          isA<String>().having(
-            (message) => message.isNotEmpty,
-            'nonempty',
-            true,
-          ),
-          reason: '$language/$code',
-        );
+        final copy = contractErrorMessages[code];
+        expect(copy, isNotNull, reason: code);
+        expect(copy!.$1, isNotEmpty, reason: 'en/$code');
+        expect(copy.$2, isNotEmpty, reason: 'ur/$code');
       }
-    }
-  });
+    },
+  );
 
   testWidgets('maps backend code in Urdu and hides the raw error message', (
     tester,

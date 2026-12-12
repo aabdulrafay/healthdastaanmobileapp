@@ -13,8 +13,23 @@ class SessionExpiryNotifier extends Notifier<int> {
   void trigger() => state = state + 1;
 }
 
-final sessionExpiryProvider =
-    NotifierProvider<SessionExpiryNotifier, int>(SessionExpiryNotifier.new);
+final sessionExpiryProvider = NotifierProvider<SessionExpiryNotifier, int>(
+  SessionExpiryNotifier.new,
+);
+
+class ProfileActionNotifier extends Notifier<List<String>?> {
+  @override
+  List<String>? build() => null;
+
+  List<String>? get missingFields => state;
+  set missingFields(List<String> fields) => state = fields;
+  void clear() => state = null;
+}
+
+final profileActionProvider =
+    NotifierProvider<ProfileActionNotifier, List<String>?>(
+      ProfileActionNotifier.new,
+    );
 
 /// Provider for configured [Dio] instance communicating with the NestJS API.
 final dioProvider = Provider<Dio>((ref) {
@@ -39,6 +54,9 @@ final dioProvider = Provider<Dio>((ref) {
     AuthInterceptor(
       tokenStorage: tokenStorage,
       baseUrl: config.apiBaseUrl,
+      onProfileIncomplete: (fields) {
+        ref.read(profileActionProvider.notifier).missingFields = fields;
+      },
       onSessionExpired: () {
         ref.read(sessionExpiryProvider.notifier).trigger();
       },

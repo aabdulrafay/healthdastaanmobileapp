@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:healthdastaan/features/phr/data/models/record_origin.dart';
 
 /// In-memory authenticated document binary retrieved from backend proxy.
 @immutable
@@ -24,6 +25,7 @@ class DocumentReferenceModel {
     required this.fileName,
     required this.contentType,
     required this.sizeBytes,
+    this.origin = const RecordOrigin(),
     this.description,
     this.checksumSha256,
     this.uploadedAt,
@@ -32,6 +34,7 @@ class DocumentReferenceModel {
 
   factory DocumentReferenceModel.fromJson(Map<String, dynamic> json) {
     return DocumentReferenceModel(
+      origin: RecordOrigin.fromJson(json),
       id: json['id']?.toString() ?? '',
       docType: json['docType']?.toString() ?? 'other',
       status: json['status']?.toString() ?? 'current',
@@ -45,6 +48,7 @@ class DocumentReferenceModel {
     );
   }
 
+  final RecordOrigin origin;
   final String id;
   final String docType;
   final String status;
@@ -56,12 +60,19 @@ class DocumentReferenceModel {
   final String? uploadedAt;
   final String? downloadUrl;
 
-  bool get isPdf => contentType.contains('pdf') || fileName.toLowerCase().endsWith('.pdf');
-  bool get isImage => contentType.contains('image') || fileName.toLowerCase().endsWith('.png') || fileName.toLowerCase().endsWith('.jpg') || fileName.toLowerCase().endsWith('.jpeg');
+  bool get isPdf =>
+      contentType.contains('pdf') || fileName.toLowerCase().endsWith('.pdf');
+  bool get isImage =>
+      contentType.contains('image') ||
+      fileName.toLowerCase().endsWith('.png') ||
+      fileName.toLowerCase().endsWith('.jpg') ||
+      fileName.toLowerCase().endsWith('.jpeg');
 
   String get formattedSize {
     if (sizeBytes < 1024) return '$sizeBytes B';
-    if (sizeBytes < 1024 * 1024) return '${(sizeBytes / 1024).toStringAsFixed(1)} KB';
+    if (sizeBytes < 1024 * 1024) {
+      return '${(sizeBytes / 1024).toStringAsFixed(1)} KB';
+    }
     return '${(sizeBytes / (1024 * 1024)).toStringAsFixed(1)} MB';
   }
 
@@ -89,15 +100,15 @@ class DocumentReferenceModel {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'docType': docType,
-        'status': status,
-        'fileName': fileName,
-        'contentType': contentType,
-        'sizeBytes': sizeBytes,
-        if (description != null) 'description': description,
-        if (checksumSha256 != null) 'checksumSha256': checksumSha256,
-        if (uploadedAt != null) 'uploadedAt': uploadedAt,
-        if (downloadUrl != null) 'downloadUrl': downloadUrl,
-      };
+    'id': id,
+    'docType': docType,
+    'status': status,
+    'fileName': fileName,
+    'contentType': contentType,
+    'sizeBytes': sizeBytes,
+    if (description != null) 'description': description,
+    if (checksumSha256 != null) 'checksumSha256': checksumSha256,
+    if (uploadedAt != null) 'uploadedAt': uploadedAt,
+    if (downloadUrl != null) 'downloadUrl': downloadUrl,
+  };
 }

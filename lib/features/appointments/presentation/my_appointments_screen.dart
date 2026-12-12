@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/app/theme/design_tokens.dart';
 import 'package:healthdastaan/core/l10n/error_message.dart';
 import 'package:healthdastaan/core/l10n/l10n.dart';
+import 'package:healthdastaan/core/network/refinement_api.dart';
 import 'package:healthdastaan/core/utils/display_formats.dart';
 import 'package:healthdastaan/core/widgets/app_design_system_components.dart';
 import 'package:healthdastaan/core/widgets/app_form_components.dart';
@@ -13,6 +14,7 @@ import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 import 'package:healthdastaan/features/appointments/application/appointments_controller.dart';
 import 'package:healthdastaan/features/appointments/data/models/appointment_model.dart';
 import 'package:healthdastaan/features/appointments/presentation/appointment_labels.dart';
+import 'package:healthdastaan/features/appointments/presentation/test_payment_sheet.dart';
 
 /// UC-16 & UC-17: Patient "My appointments" (Upcoming / Past, AppStatusChip, Cancel with Reason & Confirmation).
 class MyAppointmentsScreen extends ConsumerStatefulWidget {
@@ -110,8 +112,9 @@ class _MyAppointmentsScreenState extends ConsumerState<MyAppointmentsScreen> {
                 data: (items) {
                   final filtered = items
                       .where(
-                        (a) =>
-                            _showUpcoming ? a.isUpcomingAt(now) : !a.isUpcomingAt(now),
+                        (a) => _showUpcoming
+                            ? a.isUpcomingAt(now)
+                            : !a.isUpcomingAt(now),
                       )
                       .toList();
 
@@ -211,6 +214,39 @@ class _MyAppointmentsScreenState extends ConsumerState<MyAppointmentsScreen> {
                                 ),
                               ],
                             ),
+                            if (appt.paymentStatus != null)
+                              ListTile(
+                                contentPadding: EdgeInsets.zero,
+                                title: Text(l10n.c1PaymentStatus),
+                                subtitle: Text(
+                                  paymentStatusLabel(ctx, appt.paymentStatus),
+                                ),
+                                onTap:
+                                    ref
+                                                .watch(publicFeaturesProvider)
+                                                .asData
+                                                ?.value['payments'] ==
+                                            true &&
+                                        appt.status == 'pending_payment' &&
+                                        (appt.paymentHoldUntil?.isAfter(
+                                              DateTime.now(),
+                                            ) ??
+                                            false)
+                                    ? () async {
+                                        await showModalBottomSheet<void>(
+                                          context: ctx,
+                                          builder: (_) => TestPaymentSheet(
+                                            appointment: appt,
+                                          ),
+                                        );
+                                        if (ctx.mounted) {
+                                          ref.invalidate(
+                                            myPatientAppointmentsControllerProvider,
+                                          );
+                                        }
+                                      }
+                                    : null,
+                              ),
                             if (appt.reason != null &&
                                 appt.reason!.isNotEmpty) ...[
                               const SizedBox(height: DesignTokens.space8),

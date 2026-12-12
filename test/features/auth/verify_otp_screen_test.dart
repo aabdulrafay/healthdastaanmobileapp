@@ -14,7 +14,9 @@ void main() {
 
   setUp(() {
     mockAuthRepository = MockAuthRepository();
-    when(() => mockAuthRepository.getCurrentUser()).thenAnswer((_) async => null);
+    when(
+      () => mockAuthRepository.getCurrentUser(),
+    ).thenAnswer((_) async => null);
   });
 
   Widget buildTestWidget() {
@@ -34,19 +36,23 @@ void main() {
     );
   }
 
-  testWidgets('renders OTP verification screen and displays identifier',
-      (tester) async {
-    await tester.pumpWidget(buildTestWidget());
-    await tester.pumpAndSettle();
+  testWidgets(
+    'renders OTP verification without placing contact details on the screen',
+    (tester) async {
+      await tester.pumpWidget(buildTestWidget());
+      await tester.pumpAndSettle();
 
-    expect(find.text('Account Verification'), findsOneWidget);
-    expect(find.text('Enter 6-Digit Code'), findsOneWidget);
-    expect(find.text('+923001234567'), findsOneWidget);
-    expect(find.text('Verify & Activate Account'), findsOneWidget);
-    expect(find.text('Back to Login'), findsOneWidget);
-  });
+      expect(find.text('Account Verification'), findsOneWidget);
+      expect(find.text('Verify phone'), findsOneWidget);
+      expect(find.text('+923001234567'), findsNothing);
+      expect(find.text('Verify & Activate Account'), findsOneWidget);
+      expect(find.text('Back to Login'), findsOneWidget);
+    },
+  );
 
-  testWidgets('shows error when verifying with fewer than 6 digits', (tester) async {
+  testWidgets('shows error when verifying with fewer than 6 digits', (
+    tester,
+  ) async {
     await tester.pumpWidget(buildTestWidget());
     await tester.pumpAndSettle();
 

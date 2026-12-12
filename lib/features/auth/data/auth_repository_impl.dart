@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:healthdastaan/core/error/app_exception.dart';
 import 'package:healthdastaan/core/storage/secure_storage_service.dart';
@@ -42,6 +43,11 @@ class AuthRepositoryImpl implements AuthRepository {
           final parsed = UserEntity.fromJson(decoded);
           if (parsed.id.trim().isNotEmpty &&
               parsed.status.toLowerCase() == 'active') {
+            if (decoded['nationalId'] != null ||
+                (decoded['cnic'] != null &&
+                    decoded['cnic'] != parsed.formattedCnic)) {
+              await tokenStorage.saveUserSession(jsonEncode(parsed.toJson()));
+            }
             cachedUser = parsed;
           } else {
             await tokenStorage.clearUserSession();
@@ -155,6 +161,12 @@ class AuthRepositoryImpl implements AuthRepository {
     String registrationCountry = 'PK',
     String registrationAuthority = 'PMDC',
     String? qualification,
+    String? categoryReferenceCode,
+    List<String> qualificationCodes = const [],
+    List<String> specializationCodes = const [],
+    String? otherQualificationText,
+    int? qualificationYear,
+    String? dateOfBirth,
     String? bio,
     String? email,
     String? phone,
@@ -183,15 +195,17 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<void> verifyOtp({
+  Future<Set<String>?> verifyOtp({
     required String userId,
     required String code,
     String purpose = 'verify_account',
+    String channel = 'phone',
   }) {
     return remoteDataSource.verifyOtp(
       userId: userId,
       code: code,
       purpose: purpose,
+      channel: channel,
     );
   }
 
@@ -199,10 +213,12 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<void> resendOtp({
     required String userId,
     String? identifier,
+    String channel = 'phone',
   }) {
     return remoteDataSource.resendOtp(
       userId: userId,
       identifier: identifier,
+      channel: channel,
     );
   }
 

@@ -1,6 +1,13 @@
-> Status: Current | Last updated: 2026-12-09
+> Status: Current | Last updated: 2026-12-12
 
 # Mobile changelog
+
+## 2026-12-12
+
+- Add dual-channel verification, profile completion guidance and inline duplicate registration messages.
+- Add password-confirmed Android CNIC reveal, clinical record actions, locked profile change requests and test-mode appointment checkout.
+- Use the bilingual backend error catalogue, active practitioner reference choices and documented vital and fee limits.
+- Make release transport policy explicit and record remaining mobile acceptance checks.
 
 ## 2026-12-09
 

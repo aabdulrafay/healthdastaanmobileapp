@@ -1,4 +1,4 @@
-> Status: Current | Last updated: 2026-12-06
+> Status: Current | Last updated: 2026-12-12
 
 # Architecture & Security Decisions (Unified Decision Register)
 
@@ -36,7 +36,7 @@ This document serves as the **single authoritative decision file** for the proje
 5. **Logging Hygiene**: Developers and agents **MUST NOT** use `print()`, `debugPrint()`, or `LogInterceptor(responseBody: true)` in code paths handling tokens, request payloads, PII, or health records.
 6. **Transport Encryption**: All network traffic outside local development/debug **MUST** use HTTPS with strict TLS 1.2+. Cleartext HTTP is allowed exclusively in `dev`/`debug` builds targeting `10.0.2.2:3000` or `localhost:3000`.
 7. **Presigned Upload Isolation**: When uploading medical attachments to presigned Cloudflare R2 / S3 URLs, client interceptors **MUST NOT** attach `Authorization: Bearer <token>` or internal `X-Request-Id` headers.
-8. **National ID / CNIC Display**: Pakistani CNIC numbers **MUST NOT** be displayed in full or stored unencrypted. Only masked formats (or HMAC-SHA256 hashes generated server-side) are tolerated.
+8. **National ID / CNIC Display**: CNICs are masked by default. The sole full-display exception is CR-02-11 for the signed-in user's own CNIC after successful backend re-confirmation. Full display is limited to 30 seconds and requires Android `FLAG_SECURE` throughout. Keep the full value only in the transient reveal view. Never persist, cache, copy, log, or expose it elsewhere. Mask immediately on backgrounding, navigation, or session expiry. All other views continue to use only masked values or server-generated HMAC-SHA256 hashes.
 9. **No Client-Side Authorization Decision**: The mobile client **MUST NOT** make security or authorization decisions locally. Client roles (`patient`, `practitioner`) control UI rendering only; all privilege enforcement is executed server-side on every request.
 10. **Crisis Safety Screen Inviolability**: The mental health crisis safety screen, helpline directory, and emergency assistance mechanisms **CANNOT** be hidden, toggled off, or modified by dynamic backend configuration, feature flags, or AI outputs.
 11. **Web Build Limitation**: The Flutter web compilation is strictly for local developer testing and staging demonstration. It **MUST NOT** be distributed or deployed for live patient care due to browser local-storage security limitations.
@@ -85,9 +85,9 @@ Android reads selected content through a transient read-only document grant with
 | **SEC-006** | Auth | Route protection via GoRouter auth redirect guard. | **Active** | AuthRouterNotifier drives the router-wide redirect and sends signed-out users to login for protected routes. | Inspect `lib/app/router/app_router.dart` redirect logic. |
 | **SEC-007** | Screen Privacy | Enable `FLAG_SECURE` on Android and screenshot shield on iOS. | **Accepted** | Prevents automated screenshot scrapers, malicious overlay apps, and OS app-switcher thumbnail leakage of psychiatric records. | Verify `MainActivity.kt` and iOS scene lifecycle window protection. |
 | **SEC-008** | Backup | Explicitly disable Android OS backups (`android:allowBackup="false"`). | **Accepted** | Default `allowBackup="true"` allows ADB extraction of application sandbox data on unencrypted user backups. | Inspect `AndroidManifest.xml` `android:allowBackup`. |
-| **SEC-009** | Build | Enable R8 code minification and Dart symbol obfuscation (`--obfuscate --split-debug-info`) in release. | **Proposed** | Thwarts reverse engineering of domain models, validation regexes, and endpoint structures. | Inspect `build.gradle.kts` and release compile flags in CI. |
+| **SEC-009** | Build | Build Android releases with Dart symbol obfuscation and keep split debug information outside distributed artifacts. | **Release procedure documented** | Store debugging symbols privately for the matching build. | Use the [local release command](LOCAL_DEVELOPMENT.md#android-release-verification). |
 | **SEC-010** | Error Handling | Sanitize global error boundary to never render raw exception stack traces to users. | **Accepted** | Prevents leaking raw exception stack traces, endpoint paths, or memory dumps to users in release builds. | Inspect `lib/core/utils/global_error_boundary.dart`. |
-| **SEC-011** | Network | Certificate pinning strategy. | **Proposed** | High security for clinical records; recommend dynamic pin management or domain CA pinning to avoid bricking app during cert rotation. | Architectural assessment documented. |
+| **SEC-011** | Network | Use platform TLS validation. Defer certificate pinning to FYP-II. | **Deferred** | Pinning requires a tested certificate rotation and recovery plan. | Record the rotation procedure before adopting pins. |
 | **SEC-012** | CI/CD | Pin GitHub Actions to immutable full commit SHAs and add `dart pub audit`. | **Proposed** | Protects CI pipeline against upstream tag hijacking and vulnerable transitive dependencies. | Inspect `.github/workflows/ci.yml`. |
 
 ---

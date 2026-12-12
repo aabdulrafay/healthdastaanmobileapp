@@ -105,6 +105,27 @@ class HomeTabScreen extends ConsumerWidget {
             vertical: DesignTokens.space16,
           ),
           children: [
+            if (authState is Authenticated &&
+                (authState.user.profileStatus == 'incomplete' ||
+                    authState.user.profileStatus == 'pending_review'))
+              Card(
+                child: ListTile(
+                  title: Text(
+                    authState.user.profileStatus == 'incomplete'
+                        ? l10n.c1CompleteProfile
+                        : l10n.c1PendingReview,
+                  ),
+                  onTap: () => context.push('/profile/complete'),
+                ),
+              ),
+            if (authState is Authenticated &&
+                authState.user.unverifiedChannels.isNotEmpty)
+              Card(
+                child: ListTile(
+                  title: Text(l10n.c1UnverifiedContact),
+                  onTap: () => context.push('/profile/contact-verification'),
+                ),
+              ),
             // A. HEADER: Personalized Greeting Banner
             AppCard(
               telemetryState: ClinicalTelemetryState.cleared,

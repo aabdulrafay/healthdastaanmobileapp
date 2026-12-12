@@ -1,8 +1,7 @@
 import 'package:flutter/foundation.dart';
-import 'package:healthdastaan/core/utils/auth_validator.dart';
 
 /// Model representing a national identity credential or system identifier.
-/// Sanitizes raw AES-256 ciphertext (v1:nonce:tag:ciphertext) and supports full/masked CNICs.
+/// Exposes only masked identifiers, including when restoring older profile data.
 @immutable
 class PatientIdentifierModel {
   const PatientIdentifierModel({
@@ -11,18 +10,23 @@ class PatientIdentifierModel {
     this.system,
     this.value,
     this.maskedValue,
+    this.verifiedStatus,
   });
 
   factory PatientIdentifierModel.fromJson(Map<String, dynamic> json) {
-    final rawValue = json['value']?.toString() ?? json['cnic']?.toString() ?? json['nationalId']?.toString();
+    final rawValue =
+        json['value']?.toString() ??
+        json['cnic']?.toString() ??
+        json['nationalId']?.toString();
     final rawMasked = json['maskedValue']?.toString();
+    final type = json['idType']?.toString() ?? 'cnic';
 
     return PatientIdentifierModel(
       id: json['id']?.toString() ?? '',
-      idType: json['idType']?.toString() ?? 'cnic',
+      idType: type,
       system: json['system']?.toString(),
-      value: rawValue,
-      maskedValue: rawMasked,
+      maskedValue: _mask(rawMasked ?? rawValue, type),
+      verifiedStatus: json['verifiedStatus']?.toString(),
     );
   }
 
@@ -34,36 +38,27 @@ class PatientIdentifierModel {
 
   bool get isCnic => idType == 'cnic' || idType == 'cnic_hash';
 
-  /// Display string sanitizing raw AES-256-GCM ciphertext (e.g. v1:nonce:tag:ciphertext) or formatting raw 13-digit numeric strings.
-  String get displayValue {
-    final candidate = maskedValue ?? value;
-    if (candidate == null || candidate.trim().isEmpty) return '';
-    final trimmed = candidate.trim();
+  final String? verifiedStatus;
 
-    // Sanitize raw database AES-256-GCM encrypted ciphertext payloads
-    if (trimmed.startsWith('v1:') || trimmed.startsWith('v2:')) {
-      if (maskedValue != null && maskedValue!.isNotEmpty && !maskedValue!.startsWith('v1:')) {
-        return maskedValue!;
+  static String? _mask(String? value, String type) {
+    if (value == null || value.isEmpty) return null;
+    if (type == 'cnic' || type == 'cnic_hash') {
+      if (RegExp(r'^\*{5}-\*{7}-[0-9*]$').hasMatch(value)) return value;
+      if (RegExp(r'^(\d{13}|\d{5}-\d{7}-\d)$').hasMatch(value)) {
+        return '*****-*******-${value[value.length - 1]}';
       }
-      return '';
+      return null;
     }
-
-    if (trimmed.contains('*')) {
-      return trimmed;
-    }
-
-    final digits = trimmed.replaceAll(RegExp(r'\D'), '');
-    if (digits.length == 13) {
-      return AuthValidator.formatCnic(digits);
-    }
-    return trimmed;
+    return RegExp(r'^\*{3,12}[a-zA-Z0-9]{0,4}$').hasMatch(value) ? value : null;
   }
 
+  String get displayValue => _mask(maskedValue ?? value, idType) ?? '';
+
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'idType': idType,
-        if (system != null) 'system': system,
-        if (value != null) 'value': value,
-        if (maskedValue != null) 'maskedValue': maskedValue,
-      };
+    'id': id,
+    'idType': idType,
+    if (system != null) 'system': system,
+    if (displayValue.isNotEmpty) 'maskedValue': displayValue,
+    if (verifiedStatus != null) 'verifiedStatus': verifiedStatus,
+  };
 }

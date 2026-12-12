@@ -1,4 +1,5 @@
 import 'dart:ui';
+
 import 'package:dio/dio.dart';
 import 'package:healthdastaan/core/storage/secure_storage_service.dart';
 
@@ -8,12 +9,14 @@ class AuthInterceptor extends QueuedInterceptor {
     required this.tokenStorage,
     required this.baseUrl,
     this.onSessionExpired,
+    this.onProfileIncomplete,
     this.refreshDio,
   });
 
   final TokenStorage tokenStorage;
   final String baseUrl;
   final VoidCallback? onSessionExpired;
+  final void Function(List<String>)? onProfileIncomplete;
   final Dio? refreshDio;
   Dio? _internalRefreshDio;
 
@@ -59,7 +62,8 @@ class AuthInterceptor extends QueuedInterceptor {
     RequestInterceptorHandler handler,
   ) async {
     final path = options.path;
-    final isAuthPublicPath = path.contains('/auth/login') ||
+    final isAuthPublicPath =
+        path.contains('/auth/login') ||
         path.contains('/auth/refresh') ||
         path.contains('/auth/register') ||
         path.contains('/auth/verify-otp') ||
@@ -87,7 +91,8 @@ class AuthInterceptor extends QueuedInterceptor {
     ErrorInterceptorHandler handler,
   ) async {
     final path = err.requestOptions.path;
-    final isAuthEndpoint = path.contains('/auth/login') ||
+    final isAuthEndpoint =
+        path.contains('/auth/login') ||
         path.contains('/auth/refresh') ||
         path.contains('/auth/register') ||
         path.contains('/auth/verify-otp') ||
@@ -95,6 +100,30 @@ class AuthInterceptor extends QueuedInterceptor {
         path.contains('/auth/forgot-password') ||
         path.contains('/auth/reset-password');
 
+    final error = err.response?.data;
+    if (!isAuthEndpoint && _isApiEndpoint(err.requestOptions) && error is Map) {
+      final code = error['errorCode'];
+      if (code == 'PROFILE_INCOMPLETE') {
+        final details = error['details'];
+        final fields =
+            error['missingFields'] ??
+            (details is Map ? details['missingFields'] : null);
+        onProfileIncomplete?.call(
+          fields is List ? fields.whereType<String>().toList() : [],
+        );
+      }
+      if (code == 'SESSION_EXPIRED' || code == 'SESSION_IDLE_TIMEOUT') {
+        try {
+          await tokenStorage.clearTokens();
+          await tokenStorage.clearUserSession();
+          await tokenStorage.clearApplicationToken();
+        } finally {
+          onSessionExpired?.call();
+          handler.next(err);
+        }
+        return;
+      }
+    }
     final alreadyRetried = err.requestOptions.extra['_retried'] == true;
 
     // Single silent token refresh attempt on 401 Unauthorized, then logout

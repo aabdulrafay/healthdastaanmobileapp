@@ -10,6 +10,8 @@ import 'package:healthdastaan/core/l10n/error_message.dart';
 import 'package:healthdastaan/core/l10n/l10n.dart';
 import 'package:healthdastaan/core/utils/auth_validator.dart';
 import 'package:healthdastaan/core/utils/cnic_input_formatter.dart';
+import 'package:healthdastaan/core/utils/pakistani_phone_input_formatter.dart';
+import 'package:healthdastaan/core/utils/refinement_validation.dart';
 import 'package:healthdastaan/core/widgets/app_form_components.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 import 'package:healthdastaan/features/auth/application/auth_controller.dart';
@@ -45,6 +47,44 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   bool _consentAgreed = false;
 
   String? _errorMessage;
+  final _serverFields = <String, String>{};
+  bool _duplicate = false;
+
+  void _registrationError(AppException error) {
+    final field = switch (error.errorCode) {
+      'PHONE_ALREADY_REGISTERED' => 'phone',
+      'EMAIL_ALREADY_REGISTERED' => 'email',
+      'NATIONAL_ID_ALREADY_REGISTERED' => 'nationalId',
+      _ => null,
+    };
+    setState(() {
+      if (field != null) {
+        _duplicate = true;
+        _serverFields[field] = error.errorCode;
+        _currentStep = 1;
+      } else if (error is ApiException && error.details is List) {
+        for (final item
+            in (error.details as List).whereType<Map<String, Object?>>()) {
+          final name = item['field'];
+          final code = item['errorCode'];
+          if (name is String && code is String) _serverFields[name] = code;
+        }
+        if (_serverFields.keys.any(
+          (name) => ['phone', 'email', 'nationalId', 'cnic'].contains(name),
+        )) {
+          _currentStep = 1;
+        }
+        _errorMessage = localizedError(context, error);
+      } else {
+        _errorMessage = localizedError(context, error);
+      }
+    });
+  }
+
+  String? _fieldError(String field) {
+    final code = _serverFields[field];
+    return code == null ? null : localizedErrorCode(context, code);
+  }
 
   @override
   void dispose() {
@@ -63,7 +103,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
   Future<void> _pickDob() async {
     final now = DateTime.now();
-    final hundredYearsAgo = DateTime(now.year - 110);
+    final hundredYearsAgo = DateTime(now.year - 120, now.month, now.day);
     final picked = await showDatePicker(
       context: context,
       initialDate: DateTime(now.year - 20),
@@ -77,6 +117,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
   void _validateStepAndProceed() {
     setState(() => _errorMessage = null);
+    if (!(_formKey.currentState?.validate() ?? false)) return;
 
     if (_currentStep == 0) {
       if (_givenNameController.text.trim().isEmpty ||
@@ -94,9 +135,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     } else if (_currentStep == 1) {
       final rawEmail = _emailController.text.trim();
       final rawPhone = _phoneController.text.trim();
-      if (rawEmail.isEmpty && rawPhone.isEmpty) {
+      if (rawEmail.isEmpty || rawPhone.isEmpty) {
         setState(
-          () => _errorMessage = context.l10n.requiredEmailOrMobile,
+          () => _errorMessage = context.l10n.c1ContactRequired,
         );
         return;
       }
@@ -142,23 +183,21 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
     final rawEmail = _emailController.text.trim();
     final rawPhone = _phoneController.text.trim();
-    final normalizedPhone = rawPhone.isNotEmpty
-        ? AuthValidator.normalizePhone(rawPhone)
-        : null;
+    final normalizedPhone = RefinementValidation.phone(rawPhone);
 
     try {
       final dobFormatted = _selectedDob != null
           ? DateFormat('yyyy-MM-dd').format(_selectedDob!)
           : null;
 
-      final userId = await ref
+      await ref
           .read(authControllerProvider.notifier)
           .registerPatient(
             password: _passwordController.text,
             givenName: _givenNameController.text.trim(),
             familyName: _familyNameController.text.trim(),
             nationalityCode: _nationalityCode,
-            email: rawEmail.isNotEmpty ? rawEmail : null,
+            email: RefinementValidation.email(rawEmail),
             phone: normalizedPhone,
             cnic: _cnicController.text.trim().isNotEmpty
                 ? _cnicController.text.trim()
@@ -168,21 +207,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             acceptedTerms: _consentAgreed,
           );
 
-      if (mounted) {
-        final identifier = normalizedPhone ?? rawEmail;
-        await context.push(
-          Uri(
-            path: '/auth/verify-otp',
-            queryParameters: {
-              'userId': userId,
-              'identifier': identifier,
-            },
-          ).toString(),
-        );
-      }
+      if (mounted) await context.push('/auth/verify-otp');
     } on AppException catch (e) {
       if (mounted) {
-        setState(() => _errorMessage = localizedError(context, e));
+        _registrationError(e);
       }
     } on Object catch (e) {
       if (mounted) {
@@ -235,7 +263,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   // Step Progress Indicator Bar
                   ClinicalCard(
                     padding: const EdgeInsets.all(DesignTokens.space12),
-                    child: Row(
+                    child: Wrap(
+                      spacing: DesignTokens.space16,
+                      runSpacing: DesignTokens.space8,
                       children: [
                         _StepIndicator(
                           stepNumber: 1,
@@ -243,14 +273,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           isActive: _currentStep >= 0,
                           isCurrent: _currentStep == 0,
                         ),
-                        const Expanded(child: Divider(indent: 8, endIndent: 8)),
                         _StepIndicator(
                           stepNumber: 2,
                           title: context.l10n.mobileContact,
                           isActive: _currentStep >= 1,
                           isCurrent: _currentStep == 1,
                         ),
-                        const Expanded(child: Divider(indent: 8, endIndent: 8)),
                         _StepIndicator(
                           stepNumber: 3,
                           title: context.l10n.mobileSecurity,
@@ -271,6 +299,20 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         // Error Alert Banner
+                        if (_duplicate)
+                          Wrap(
+                            children: [
+                              TextButton(
+                                onPressed: () => context.go('/auth/login'),
+                                child: Text(context.l10n.mobileSignIn),
+                              ),
+                              TextButton(
+                                onPressed: () =>
+                                    context.push('/auth/forgot-password'),
+                                child: Text(context.l10n.mobileForgotPassword),
+                              ),
+                            ],
+                          ),
                         if (_errorMessage != null) ...[
                           Container(
                             padding: const EdgeInsets.all(DesignTokens.space12),
@@ -322,7 +364,18 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               Expanded(
                                 child: AppTextField(
                                   controller: _givenNameController,
+                                  onChanged: (_) => setState(() {
+                                    _serverFields.remove('givenName');
+                                  }),
+                                  validator: (value) =>
+                                      !RefinementValidation.name(value)
+                                      ? localizedErrorCode(
+                                          context,
+                                          'NAME_INVALID',
+                                        )
+                                      : null,
                                   decoration: InputDecoration(
+                                    errorText: _fieldError('givenName'),
                                     labelText:
                                         context.l10n.mobileFirstNameRequired,
                                     prefixIcon: const Icon(
@@ -335,7 +388,18 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               Expanded(
                                 child: AppTextField(
                                   controller: _familyNameController,
+                                  onChanged: (_) => setState(() {
+                                    _serverFields.remove('familyName');
+                                  }),
+                                  validator: (value) =>
+                                      !RefinementValidation.name(value)
+                                      ? localizedErrorCode(
+                                          context,
+                                          'NAME_INVALID',
+                                        )
+                                      : null,
                                   decoration: InputDecoration(
+                                    errorText: _fieldError('familyName'),
                                     labelText:
                                         context.l10n.mobileLastNameRequired,
                                   ),
@@ -481,13 +545,27 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           const SizedBox(height: DesignTokens.space12),
                           AppTextField(
                             controller: _phoneController,
+                            inputFormatters: const [
+                              PakistaniPhoneInputFormatter(),
+                            ],
+                            onChanged: (_) => setState(() {
+                              _serverFields.remove('phone');
+                            }),
+                            validator: (value) =>
+                                RefinementValidation.phone(value) == null
+                                ? localizedErrorCode(
+                                    context,
+                                    'PHONE_NUMBER_INVALID',
+                                  )
+                                : null,
                             autocorrect: false,
                             enableSuggestions: false,
                             keyboardType: TextInputType.phone,
                             decoration: InputDecoration(
+                              errorText: _fieldError('phone'),
                               labelText: context.l10n.mobileMobilePhoneNumber,
                               hintText: _nationalityCode == 'PK'
-                                  ? '03001234567'
+                                  ? '0300-1234567'
                                   : '+923001234567',
                               prefixIcon: Icon(
                                 Icons.phone_android_rounded,
@@ -498,10 +576,18 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           const SizedBox(height: DesignTokens.space12),
                           AppTextField(
                             controller: _emailController,
+                            onChanged: (_) => setState(() {
+                              _serverFields.remove('email');
+                            }),
+                            validator: (value) =>
+                                RefinementValidation.email(value) == null
+                                ? localizedErrorCode(context, 'EMAIL_INVALID')
+                                : null,
                             autocorrect: false,
                             enableSuggestions: false,
                             keyboardType: TextInputType.emailAddress,
                             decoration: InputDecoration(
+                              errorText: _fieldError('email'),
                               labelText: context.l10n.mobileEmailAddress,
                               hintText: 'patient@example.com',
                               prefixIcon: Icon(
@@ -513,6 +599,24 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           const SizedBox(height: DesignTokens.space12),
                           AppTextField(
                             controller: _cnicController,
+                            onChanged: (_) => setState(() {
+                              _serverFields
+                                ..remove('nationalId')
+                                ..remove('cnic');
+                            }),
+                            validator: (value) => _nationalityCode == 'PK'
+                                ? (RefinementValidation.cnic(value) == null
+                                      ? localizedErrorCode(
+                                          context,
+                                          'CNIC_INVALID',
+                                        )
+                                      : null)
+                                : (RefinementValidation.passport(value) == null
+                                      ? localizedErrorCode(
+                                          context,
+                                          'PASSPORT_NUMBER_INVALID',
+                                        )
+                                      : null),
                             autocorrect: false,
                             enableSuggestions: false,
                             keyboardType: _nationalityCode == 'PK'
@@ -522,6 +626,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                 ? [CnicInputFormatter()]
                                 : [],
                             decoration: InputDecoration(
+                              errorText:
+                                  _fieldError('nationalId') ??
+                                  _fieldError('cnic'),
                               labelText: _nationalityCode == 'PK'
                                   ? context.l10n.mobileNationalIdentityCnic
                                   : context.l10n.mobilePassportNumber,
@@ -725,6 +832,7 @@ class _StepIndicator extends StatelessWidget {
               : colorScheme.outline.withValues(alpha: 0.5));
 
     return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
         CircleAvatar(
           radius: 12,

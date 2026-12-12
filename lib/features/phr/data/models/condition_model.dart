@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:healthdastaan/features/phr/data/models/record_origin.dart';
 
 /// Health Condition / Diagnosis model matching /v1/phr/conditions.
 @immutable
@@ -7,6 +8,7 @@ class ConditionModel {
     required this.id,
     required this.code,
     required this.codeDisplay,
+    this.origin = const RecordOrigin(),
     this.clinicalStatus = 'active',
     this.verificationStatus = 'confirmed',
     this.onsetDate,
@@ -15,6 +17,7 @@ class ConditionModel {
 
   factory ConditionModel.fromJson(Map<String, dynamic> json) {
     return ConditionModel(
+      origin: RecordOrigin.fromJson(json),
       id: json['id']?.toString() ?? '',
       code: json['code']?.toString() ?? '',
       codeDisplay: json['codeDisplay']?.toString() ?? 'Condition',
@@ -25,6 +28,7 @@ class ConditionModel {
     );
   }
 
+  final RecordOrigin origin;
   final String id;
   final String code;
   final String codeDisplay;
@@ -34,15 +38,17 @@ class ConditionModel {
   final String? abatementDate;
 
   bool get isActive => clinicalStatus.toLowerCase() == 'active';
-  bool get isResolved => clinicalStatus.toLowerCase() == 'resolved' || clinicalStatus.toLowerCase() == 'remission';
+  bool get isResolved =>
+      clinicalStatus.toLowerCase() == 'resolved' ||
+      clinicalStatus.toLowerCase() == 'remission';
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'code': code,
-        'codeDisplay': codeDisplay,
-        'clinicalStatus': clinicalStatus,
-        'verificationStatus': verificationStatus,
-        if (onsetDate != null) 'onsetDate': onsetDate,
-        if (abatementDate != null) 'abatementDate': abatementDate,
-      };
+    'id': id,
+    'code': code,
+    'codeDisplay': codeDisplay,
+    'clinicalStatus': clinicalStatus,
+    'verificationStatus': verificationStatus,
+    if (onsetDate != null) 'onsetDate': onsetDate,
+    if (abatementDate != null) 'abatementDate': abatementDate,
+  };
 }

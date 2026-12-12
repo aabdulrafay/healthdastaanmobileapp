@@ -74,3 +74,7 @@ Consent scope, purpose and grantee labels are resolved in the presentation layer
 U2 keeps authentication examples, profile fallbacks, known clinical-code labels and audit vocabulary in the presentation layer. Record labels preserve server-provided descriptions for unrecognized observations. The request models continue to carry their existing codes, values and units.
 
 Book of Life loads the patient timeline from `GET /phr/me/timeline` using the PHR repository. The overview shows backend chronology, type filters and source attribution. Document entries open through the existing authenticated document detail and in-memory viewer flow.
+
+## C1 contract integration
+
+The mobile app uses the existing authenticated HTTP client for contact verification, profile changes, record history and corrections, and test payments. The public feature catalogue refreshes when the application starts and returns to the foreground. CNIC re-confirmation keeps the backend response in the protected Android view’s transient state, with masking managed by the view lifecycle. See [C1 requirements traceability](REQUIREMENTS_TRACEABILITY_MATRIX.md).

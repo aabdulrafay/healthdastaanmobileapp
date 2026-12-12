@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
 import 'package:healthdastaan/app/theme/design_tokens.dart';
 import 'package:healthdastaan/core/error/app_exception.dart';
 import 'package:healthdastaan/core/l10n/error_message.dart';
 import 'package:healthdastaan/core/l10n/l10n.dart';
+import 'package:healthdastaan/core/network/error_mapper.dart';
 import 'package:healthdastaan/core/utils/auth_validator.dart';
 import 'package:healthdastaan/core/utils/display_formats.dart';
 import 'package:healthdastaan/core/widgets/app_design_system_components.dart';
@@ -35,6 +37,7 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
   String _selectedGender = 'female';
   String? _cnicDisplayValue;
   bool _isEditing = false;
+  bool _serverLocked = false;
   String? _errorMessage;
 
   static const List<String> _bloodTypeOptions = [
@@ -143,6 +146,9 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                 : _selectedBloodType,
             gender: _selectedGender,
           );
+      final failure = ref.read(patientProfileControllerProvider).error;
+      if (failure != null) throw ErrorMapper.fromObject(failure);
+      await ref.read(authControllerProvider.notifier).refreshProfile();
 
       if (mounted) {
         setState(() => _isEditing = false);
@@ -156,7 +162,10 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
       }
     } on AppException catch (e) {
       if (mounted) {
-        setState(() => _errorMessage = localizedError(context, e));
+        setState(() {
+          if (e.errorCode == 'FIELD_LOCKED') _serverLocked = true;
+          _errorMessage = localizedError(context, e);
+        });
       }
     } on Object catch (e) {
       if (mounted) setState(() => _errorMessage = localizedError(context, e));
@@ -181,7 +190,7 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
         actions: [
           TextButton.icon(
             style: TextButton.styleFrom(
-              minimumSize: const Size(110, 36),
+              minimumSize: const Size(110, 48),
               padding: const EdgeInsets.symmetric(
                 horizontal: DesignTokens.space12,
               ),
@@ -223,6 +232,11 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
             ],
           ),
           data: (profile) {
+            final identityLocked =
+                _serverLocked ||
+                profile.identifiers.any(
+                  (identifier) => identifier.verifiedStatus == 'verified',
+                );
             _populateFields(profile);
 
             final displayVal = DisplayFormats.cnic(
@@ -303,6 +317,13 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                       const SizedBox(height: DesignTokens.space16),
                     ],
 
+                    if (identityLocked)
+                      ListTile(
+                        leading: const Icon(Icons.lock_outline),
+                        title: Text(context.l10n.c1Locked),
+                        subtitle: Text(context.l10n.c1RequestChange),
+                        onTap: () => context.push('/profile/change-requests'),
+                      ),
                     // Demographics Form Card
                     AppCard(
                       child: Column(
@@ -319,7 +340,7 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                           // First Name
                           AppTextField(
                             controller: _givenNameController,
-                            enabled: _isEditing,
+                            enabled: _isEditing && !identityLocked,
                             decoration: InputDecoration(
                               labelText: context.l10n.mobileFirstNameRequired,
                               prefixIcon: const Icon(Icons.person_outline),
@@ -339,7 +360,7 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                           // Last Name
                           AppTextField(
                             controller: _familyNameController,
-                            enabled: _isEditing,
+                            enabled: _isEditing && !identityLocked,
                             decoration: InputDecoration(
                               labelText: context.l10n.mobileLastNameRequired,
                               prefixIcon: const Icon(Icons.person_outline),
@@ -399,7 +420,7 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                                       child: Text(context.l10n.mobileOther),
                                     ),
                                   ],
-                                  onChanged: _isEditing
+                                  onChanged: _isEditing && !identityLocked
                                       ? (val) => setState(
                                           () => _selectedGender = val!,
                                         )

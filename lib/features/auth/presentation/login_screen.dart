@@ -210,10 +210,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               action: SnackBarAction(
                 label: context.l10n.mobileVerifyOtp,
                 onPressed: () => context.push(
-                  Uri(
-                    path: '/auth/verify-otp',
-                    queryParameters: {'identifier': identifier},
-                  ).toString(),
+                  '/auth/verify-otp',
+                  extra: identifier,
                 ),
               ),
             ),

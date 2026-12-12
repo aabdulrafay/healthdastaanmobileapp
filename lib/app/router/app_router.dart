@@ -2,14 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/app/router/auth_guard.dart';
+import 'package:healthdastaan/core/widgets/public_feature_gate.dart';
 import 'package:healthdastaan/features/appointments/presentation/doctor_appointments_screen.dart';
 import 'package:healthdastaan/features/appointments/presentation/doctor_detail_screen.dart';
 import 'package:healthdastaan/features/appointments/presentation/doctor_fees_screen.dart';
 import 'package:healthdastaan/features/appointments/presentation/doctor_schedule_screen.dart';
 import 'package:healthdastaan/features/appointments/presentation/my_appointments_screen.dart';
 import 'package:healthdastaan/features/auth/presentation/awaiting_approval_screen.dart';
+import 'package:healthdastaan/features/auth/presentation/cnic_reveal.dart';
+import 'package:healthdastaan/features/auth/presentation/complete_profile_screen.dart';
+import 'package:healthdastaan/features/auth/presentation/contact_verification_screen.dart';
 import 'package:healthdastaan/features/auth/presentation/forgot_password_screen.dart';
 import 'package:healthdastaan/features/auth/presentation/login_screen.dart';
+import 'package:healthdastaan/features/auth/presentation/profile_change_screen.dart';
 import 'package:healthdastaan/features/auth/presentation/register_practitioner_screen.dart';
 import 'package:healthdastaan/features/auth/presentation/register_screen.dart';
 import 'package:healthdastaan/features/auth/presentation/reset_password_screen.dart';
@@ -52,6 +57,7 @@ final routerProvider = Provider<GoRouter>((ref) {
 
   return GoRouter(
     navigatorKey: _rootNavigatorKey,
+    observers: [identityRouteObserver],
     initialLocation: '/splash',
     refreshListenable: authRouterNotifier,
     redirect: authRouterNotifier.redirect,
@@ -119,6 +125,18 @@ final routerProvider = Provider<GoRouter>((ref) {
             ],
           ),
         ],
+      ),
+      GoRoute(
+        path: '/profile/complete',
+        builder: (context, state) => const CompleteProfileScreen(),
+      ),
+      GoRoute(
+        path: '/profile/contact-verification',
+        builder: (context, state) => const ContactVerificationScreen(),
+      ),
+      GoRoute(
+        path: '/profile/change-requests',
+        builder: (context, state) => const ProfileChangeScreen(),
       ),
       GoRoute(
         path: '/status',
@@ -209,7 +227,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/phr/documents/upload',
         name: 'phrUploadDocument',
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => const UploadDocumentScreen(),
+        builder: (context, state) => const PublicFeatureGate(
+          feature: 'phr.document_upload',
+          child: UploadDocumentScreen(),
+        ),
       ),
       GoRoute(
         path: '/phr/documents/view',
@@ -238,7 +259,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/consent/grant',
         name: 'grantConsent',
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => const GrantConsentScreen(),
+        builder: (context, state) => const PublicFeatureGate(
+          feature: 'consents.grant',
+          child: GrantConsentScreen(),
+        ),
       ),
       GoRoute(
         path: '/phr/contacts',
@@ -289,27 +313,41 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/auth/login',
         name: 'login',
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => const LoginScreen(),
+        builder: (context, state) => const PublicFeatureGate(
+          feature: 'auth.login',
+          child: LoginScreen(),
+        ),
       ),
       GoRoute(
         path: '/auth/register',
         name: 'register',
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => const RegisterScreen(),
+        builder: (context, state) => const PublicFeatureGate(
+          feature: 'auth.register.patient',
+          child: RegisterScreen(),
+        ),
       ),
       GoRoute(
         path: '/auth/register-practitioner',
         name: 'registerPractitioner',
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => const RegisterPractitionerScreen(),
+        builder: (context, state) => const PublicFeatureGate(
+          feature: 'auth.register.practitioner',
+          child: RegisterPractitionerScreen(),
+        ),
       ),
       GoRoute(
         path: '/auth/forgot-password',
         name: 'forgotPassword',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) {
-          final identifier = state.uri.queryParameters['identifier'];
-          return ForgotPasswordScreen(initialIdentifier: identifier);
+          final identifier = state.extra is String
+              ? state.extra! as String
+              : null;
+          return PublicFeatureGate(
+            feature: 'auth.forgot_password',
+            child: ForgotPasswordScreen(initialIdentifier: identifier),
+          );
         },
       ),
       GoRoute(
@@ -318,7 +356,9 @@ final routerProvider = Provider<GoRouter>((ref) {
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) {
           final userId = state.uri.queryParameters['userId'];
-          final identifier = state.uri.queryParameters['identifier'];
+          final identifier = state.extra is String
+              ? state.extra! as String
+              : null;
           return ResetPasswordScreen(
             userId: userId,
             identifier: identifier,
@@ -331,7 +371,9 @@ final routerProvider = Provider<GoRouter>((ref) {
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) {
           final userId = state.uri.queryParameters['userId'];
-          final identifier = state.uri.queryParameters['identifier'];
+          final identifier = state.extra is String
+              ? state.extra! as String
+              : null;
           return VerifyOtpScreen(
             userId: userId,
             identifier: identifier,

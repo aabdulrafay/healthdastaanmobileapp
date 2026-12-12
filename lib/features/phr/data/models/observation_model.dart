@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:healthdastaan/features/phr/data/models/record_origin.dart';
 
 /// Single component value for compound observations (e.g. Systolic & Diastolic BP).
 @immutable
@@ -16,16 +17,21 @@ class ObservationComponentModel {
 
     if (json['value'] is num) {
       val = (json['value'] as num).toDouble();
-    } else if (valQuantity is Map<String, dynamic> && valQuantity['value'] is num) {
+    } else if (valQuantity is Map<String, dynamic> &&
+        valQuantity['value'] is num) {
       val = (valQuantity['value'] as num).toDouble();
     }
 
-    final unitStr = json['unit']?.toString() ??
-        (valQuantity is Map<String, dynamic> ? valQuantity['unit']?.toString() : null);
+    final unitStr =
+        json['unit']?.toString() ??
+        (valQuantity is Map<String, dynamic>
+            ? valQuantity['unit']?.toString()
+            : null);
 
     return ObservationComponentModel(
       code: json['code']?.toString() ?? '',
-      display: json['display']?.toString() ?? json['codeDisplay']?.toString() ?? '',
+      display:
+          json['display']?.toString() ?? json['codeDisplay']?.toString() ?? '',
       value: val,
       unit: unitStr,
     );
@@ -37,11 +43,11 @@ class ObservationComponentModel {
   final String? unit;
 
   Map<String, dynamic> toJson() => {
-        'code': code,
-        'display': display,
-        'value': value,
-        if (unit != null) 'unit': unit,
-      };
+    'code': code,
+    'display': display,
+    'value': value,
+    if (unit != null) 'unit': unit,
+  };
 }
 
 /// Clinical Observation model (Vitals & Lab findings) matching /v1/phr/observations.
@@ -52,6 +58,8 @@ class ObservationModel {
     required this.category,
     required this.code,
     required this.codeDisplay,
+    this.origin = const RecordOrigin(),
+    this.unitCode,
     this.valueNumeric,
     this.valueString,
     this.unit,
@@ -79,35 +87,45 @@ class ObservationModel {
       valNum = (json['value_numeric'] as num).toDouble();
     } else if (json['value'] is num) {
       valNum = (json['value'] as num).toDouble();
-    } else if (valQuantity is Map<String, dynamic> && valQuantity['value'] is num) {
+    } else if (valQuantity is Map<String, dynamic> &&
+        valQuantity['value'] is num) {
       valNum = (valQuantity['value'] as num).toDouble();
     }
 
-    final unitStr = json['unit']?.toString() ??
-        (valQuantity is Map<String, dynamic> ? valQuantity['unit']?.toString() : null);
+    final unitStr =
+        json['unit']?.toString() ??
+        (valQuantity is Map<String, dynamic>
+            ? valQuantity['unit']?.toString()
+            : null);
 
-    final codeDisp = json['codeDisplay']?.toString() ??
+    final codeDisp =
+        json['codeDisplay']?.toString() ??
         json['display']?.toString() ??
         json['code_display']?.toString() ??
         json['name']?.toString() ??
         'Observation';
 
-    final effTime = json['effectiveTime']?.toString() ??
+    final effTime =
+        json['effectiveTime']?.toString() ??
         json['effectiveDateTime']?.toString() ??
         json['createdAt']?.toString();
 
-    final categoryStr = json['category']?.toString() ??
+    final categoryStr =
+        json['category']?.toString() ??
         json['category_code']?.toString() ??
         json['categoryDisplay']?.toString() ??
         'vital_signs';
 
     return ObservationModel(
+      origin: RecordOrigin.fromJson(json),
+      unitCode: json['unitCode']?.toString(),
       id: json['id']?.toString() ?? '',
       category: categoryStr,
       code: json['code']?.toString() ?? '',
       codeDisplay: codeDisp,
       valueNumeric: valNum,
-      valueString: json['valueString']?.toString() ?? json['valueText']?.toString(),
+      valueString:
+          json['valueString']?.toString() ?? json['valueText']?.toString(),
       unit: unitStr,
       effectiveTime: effTime,
       isActive: json['isActive'] as bool? ?? true,
@@ -115,6 +133,8 @@ class ObservationModel {
     );
   }
 
+  final RecordOrigin origin;
+  final String? unitCode;
   final String id;
   final String category;
   final String code;
@@ -151,16 +171,16 @@ class ObservationModel {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'category': category,
-        'code': code,
-        'codeDisplay': codeDisplay,
-        if (valueNumeric != null) 'valueNumeric': valueNumeric,
-        if (valueString != null) 'valueString': valueString,
-        if (unit != null) 'unit': unit,
-        if (effectiveTime != null) 'effectiveTime': effectiveTime,
-        'isActive': isActive,
-        if (components.isNotEmpty)
-          'components': components.map((c) => c.toJson()).toList(),
-      };
+    'id': id,
+    'category': category,
+    'code': code,
+    'codeDisplay': codeDisplay,
+    if (valueNumeric != null) 'valueNumeric': valueNumeric,
+    if (valueString != null) 'valueString': valueString,
+    if (unit != null) 'unit': unit,
+    if (effectiveTime != null) 'effectiveTime': effectiveTime,
+    'isActive': isActive,
+    if (components.isNotEmpty)
+      'components': components.map((c) => c.toJson()).toList(),
+  };
 }

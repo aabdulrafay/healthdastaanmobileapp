@@ -6,6 +6,7 @@ import 'package:healthdastaan/app/theme/design_tokens.dart';
 import 'package:healthdastaan/core/error/app_exception.dart';
 import 'package:healthdastaan/core/l10n/error_message.dart';
 import 'package:healthdastaan/core/l10n/l10n.dart';
+import 'package:healthdastaan/core/utils/refinement_validation.dart';
 import 'package:healthdastaan/core/widgets/app_form_components.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 import 'package:healthdastaan/features/phr/application/observations_controller.dart';
@@ -111,6 +112,15 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
       if (_selectedVitalType == 'blood_pressure') {
         final sys = double.parse(_systolicController.text.trim());
         final dia = double.parse(_diastolicController.text.trim());
+        if (!RefinementValidation.bloodPressure(sys, dia)) {
+          setState(
+            () => _errorMessage = localizedErrorCode(
+              context,
+              'BLOOD_PRESSURE_INVALID',
+            ),
+          );
+          return;
+        }
 
         await ref
             .read(observationsControllerProvider.notifier)
@@ -332,11 +342,21 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
                               ),
                               validator: (v) {
                                 if (v == null || v.trim().isEmpty) {
-                                  return 'Required';
+                                  return localizedErrorCode(
+                                    context,
+                                    'VITAL_VALUE_OUT_OF_RANGE',
+                                  );
                                 }
                                 final n = double.tryParse(v.trim());
-                                if (n == null || n < 40 || n > 250) {
-                                  return 'Invalid';
+                                if (!RefinementValidation.vital(
+                                  '8480-6',
+                                  n,
+                                  'mm[Hg]',
+                                )) {
+                                  return localizedErrorCode(
+                                    context,
+                                    'VITAL_VALUE_OUT_OF_RANGE',
+                                  );
                                 }
                                 return null;
                               },
@@ -357,11 +377,21 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
                               ),
                               validator: (v) {
                                 if (v == null || v.trim().isEmpty) {
-                                  return 'Required';
+                                  return localizedErrorCode(
+                                    context,
+                                    'VITAL_VALUE_OUT_OF_RANGE',
+                                  );
                                 }
                                 final n = double.tryParse(v.trim());
-                                if (n == null || n < 30 || n > 180) {
-                                  return 'Invalid';
+                                if (!RefinementValidation.vital(
+                                  '8462-4',
+                                  n,
+                                  'mm[Hg]',
+                                )) {
+                                  return localizedErrorCode(
+                                    context,
+                                    'VITAL_VALUE_OUT_OF_RANGE',
+                                  );
                                 }
                                 return null;
                               },
@@ -394,8 +424,15 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
                                 .mobileMeasurementValueIsRequired;
                           }
                           final n = double.tryParse(v.trim());
-                          if (n == null) {
-                            return context.l10n.invalidNumericValue;
+                          if (!RefinementValidation.vital(
+                            spec['code']!,
+                            n,
+                            spec['unitCode']!,
+                          )) {
+                            return localizedErrorCode(
+                              context,
+                              'VITAL_VALUE_OUT_OF_RANGE',
+                            );
                           }
                           return null;
                         },

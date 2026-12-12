@@ -37,6 +37,12 @@ abstract class AuthRepository {
     String registrationCountry = 'PK',
     String registrationAuthority = 'PMDC',
     String? qualification,
+    String? categoryReferenceCode,
+    List<String> qualificationCodes = const [],
+    List<String> specializationCodes = const [],
+    String? otherQualificationText,
+    int? qualificationYear,
+    String? dateOfBirth,
     String? bio,
     String? email,
     String? phone,
@@ -46,16 +52,18 @@ abstract class AuthRepository {
   });
 
   /// Verifies a 6-digit OTP code sent for account activation or password reset.
-  Future<void> verifyOtp({
+  Future<Set<String>?> verifyOtp({
     required String userId,
     required String code,
     String purpose = 'verify_account',
+    String channel = 'phone',
   });
 
   /// Resends a 6-digit OTP code.
   Future<void> resendOtp({
     required String userId,
     String? identifier,
+    String channel = 'phone',
   });
 
   /// Requests a 6-digit password reset OTP code.

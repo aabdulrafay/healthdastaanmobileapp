@@ -128,6 +128,7 @@ void main() {
             'identifier': 'user_pat_101',
             'code': '123456',
             'purpose': 'verify_account',
+            'channel': 'phone',
           },
         ),
       ).thenAnswer(
@@ -188,6 +189,7 @@ void main() {
           data: {
             'identifier': 'user_pat_101',
             'purpose': 'verify_account',
+            'channel': 'phone',
           },
         ),
       ).thenAnswer(

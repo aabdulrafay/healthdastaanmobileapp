@@ -22,6 +22,7 @@ abstract class AppointmentsRemoteDataSource {
   Future<AppointmentModel> bookAppointment({
     required String slotId,
     required String reason,
+    String? paymentMethod,
   });
   Future<List<AppointmentModel>> getMyPatientAppointments({
     String? status,
@@ -137,11 +138,16 @@ class AppointmentsRemoteDataSourceImpl implements AppointmentsRemoteDataSource {
   Future<AppointmentModel> bookAppointment({
     required String slotId,
     required String reason,
+    String? paymentMethod,
   }) async {
     try {
       final response = await _dio.post<Map<String, dynamic>>(
         '/appointments',
-        data: <String, dynamic>{'slotId': slotId, 'reason': reason.trim()},
+        data: <String, dynamic>{
+          'slotId': slotId,
+          'reason': reason.trim(),
+          'paymentMethod': ?paymentMethod,
+        },
       );
       return AppointmentModel.fromJson(_extractObject(response.data));
     } on DioException catch (e) {
@@ -265,7 +271,9 @@ class AppointmentsRemoteDataSourceImpl implements AppointmentsRemoteDataSource {
   @override
   Future<void> deleteDoctorSlot(String slotId) async {
     try {
-      await _dio.delete<Map<String, dynamic>>('/practitioners/me/slots/$slotId');
+      await _dio.delete<Map<String, dynamic>>(
+        '/practitioners/me/slots/$slotId',
+      );
     } on DioException catch (e) {
       throw ErrorMapper.fromDioException(e);
     }

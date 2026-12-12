@@ -35,7 +35,12 @@ class AppointmentsRepositoryImpl implements AppointmentsRepository {
   Future<AppointmentModel> bookAppointment({
     required String slotId,
     required String reason,
-  }) => _remote.bookAppointment(slotId: slotId, reason: reason);
+    String? paymentMethod,
+  }) => _remote.bookAppointment(
+    slotId: slotId,
+    reason: reason,
+    paymentMethod: paymentMethod,
+  );
 
   @override
   Future<List<AppointmentModel>> getMyPatientAppointments({

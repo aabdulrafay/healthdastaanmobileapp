@@ -530,6 +530,36 @@ abstract class AppLocalizations {
   /// **'Check your sign-in details and try again.'**
   String get errorInvalidCredentials;
 
+  /// No description provided for @errorPhoneAlreadyRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone number is already registered. Sign in or reset your password.'**
+  String get errorPhoneAlreadyRegistered;
+
+  /// No description provided for @errorEmailAlreadyRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'This email is already registered. Sign in or reset your password.'**
+  String get errorEmailAlreadyRegistered;
+
+  /// No description provided for @errorNationalIdAlreadyRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'This CNIC or passport is already registered. Sign in or reset your password.'**
+  String get errorNationalIdAlreadyRegistered;
+
+  /// No description provided for @errorProfileIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete your profile before performing this action.'**
+  String get errorProfileIncomplete;
+
+  /// No description provided for @errorContactAlreadyVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'This contact value is already verified.'**
+  String get errorContactAlreadyVerified;
+
   /// No description provided for @errorOtpInvalid.
   ///
   /// In en, this message translates to:
@@ -4861,6 +4891,360 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Practitioner workspace'**
   String get doctorToolsSectionLabel;
+
+  /// No description provided for @c1VerifyPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify phone'**
+  String get c1VerifyPhone;
+
+  /// No description provided for @c1VerifyEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify email'**
+  String get c1VerifyEmail;
+
+  /// No description provided for @c1Verified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get c1Verified;
+
+  /// No description provided for @c1Contacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify or change contact details'**
+  String get c1Contacts;
+
+  /// No description provided for @c1UnverifiedContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your phone or email from your profile.'**
+  String get c1UnverifiedContact;
+
+  /// No description provided for @c1SendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send code'**
+  String get c1SendCode;
+
+  /// No description provided for @c1ConfirmCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm code'**
+  String get c1ConfirmCode;
+
+  /// No description provided for @c1NewPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'New phone number'**
+  String get c1NewPhone;
+
+  /// No description provided for @c1NewEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'New email address'**
+  String get c1NewEmail;
+
+  /// No description provided for @c1RevealCnic.
+  ///
+  /// In en, this message translates to:
+  /// **'Reveal your CNIC'**
+  String get c1RevealCnic;
+
+  /// No description provided for @c1HideCnic.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide CNIC'**
+  String get c1HideCnic;
+
+  /// No description provided for @c1CurrentPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get c1CurrentPassword;
+
+  /// No description provided for @c1RevealNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Your CNIC will be visible here for up to 30 seconds.'**
+  String get c1RevealNotice;
+
+  /// No description provided for @c1CompleteProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete your profile'**
+  String get c1CompleteProfile;
+
+  /// No description provided for @c1ContinueLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue later'**
+  String get c1ContinueLater;
+
+  /// No description provided for @c1PendingReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile is pending review.'**
+  String get c1PendingReview;
+
+  /// No description provided for @c1ProfileDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile details'**
+  String get c1ProfileDetails;
+
+  /// No description provided for @c1Locked.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked after verification'**
+  String get c1Locked;
+
+  /// No description provided for @c1RequestChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Request change'**
+  String get c1RequestChange;
+
+  /// No description provided for @c1ChangeRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Change requests'**
+  String get c1ChangeRequests;
+
+  /// No description provided for @c1ProfessionalReview.
+  ///
+  /// In en, this message translates to:
+  /// **'A professional change sends your profile back to review.'**
+  String get c1ProfessionalReview;
+
+  /// No description provided for @c1Reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get c1Reason;
+
+  /// No description provided for @c1SupportingDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Supporting document'**
+  String get c1SupportingDocument;
+
+  /// No description provided for @c1History.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get c1History;
+
+  /// No description provided for @c1Edited.
+  ///
+  /// In en, this message translates to:
+  /// **'Edited'**
+  String get c1Edited;
+
+  /// No description provided for @c1CorrectEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct this entry'**
+  String get c1CorrectEntry;
+
+  /// No description provided for @c1RequestCorrection.
+  ///
+  /// In en, this message translates to:
+  /// **'Request a correction'**
+  String get c1RequestCorrection;
+
+  /// No description provided for @c1RemoveNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'It will be marked as entered in error, not deleted.'**
+  String get c1RemoveNotice;
+
+  /// No description provided for @c1PayNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay now (test mode)'**
+  String get c1PayNow;
+
+  /// No description provided for @c1PayClinic.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay at clinic'**
+  String get c1PayClinic;
+
+  /// No description provided for @c1TestMode.
+  ///
+  /// In en, this message translates to:
+  /// **'TEST MODE'**
+  String get c1TestMode;
+
+  /// No description provided for @c1SimulateSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulate success'**
+  String get c1SimulateSuccess;
+
+  /// No description provided for @c1SimulateFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulate failure'**
+  String get c1SimulateFailure;
+
+  /// No description provided for @c1SimulateCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulate cancellation'**
+  String get c1SimulateCancel;
+
+  /// No description provided for @c1PaymentResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment result'**
+  String get c1PaymentResult;
+
+  /// No description provided for @c1PaymentStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment status'**
+  String get c1PaymentStatus;
+
+  /// No description provided for @c1Refunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunded'**
+  String get c1Refunded;
+
+  /// No description provided for @c1RefundPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund pending'**
+  String get c1RefundPending;
+
+  /// No description provided for @c1Paid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get c1Paid;
+
+  /// No description provided for @c1Failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get c1Failed;
+
+  /// No description provided for @c1Pending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get c1Pending;
+
+  /// No description provided for @c1Cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get c1Cancelled;
+
+  /// No description provided for @c1Approved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get c1Approved;
+
+  /// No description provided for @c1Rejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get c1Rejected;
+
+  /// No description provided for @c1ErrorReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Error reference'**
+  String get c1ErrorReference;
+
+  /// No description provided for @c1Unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Temporarily unavailable'**
+  String get c1Unavailable;
+
+  /// No description provided for @c1Search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get c1Search;
+
+  /// No description provided for @c1NoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No results'**
+  String get c1NoResults;
+
+  /// No description provided for @c1PmdcHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example, 12345-P'**
+  String get c1PmdcHint;
+
+  /// No description provided for @c1Submit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get c1Submit;
+
+  /// No description provided for @c1Year.
+  ///
+  /// In en, this message translates to:
+  /// **'Qualification year'**
+  String get c1Year;
+
+  /// No description provided for @c1OtherQualification.
+  ///
+  /// In en, this message translates to:
+  /// **'Other qualification'**
+  String get c1OtherQualification;
+
+  /// No description provided for @c1NetworkTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'The request timed out. Please try again.'**
+  String get c1NetworkTimeout;
+
+  /// No description provided for @c1ServerUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'The server could not be reached. Check your connection and try again.'**
+  String get c1ServerUnreachable;
+
+  /// No description provided for @c1ContactRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your phone number and email address.'**
+  String get c1ContactRequired;
+
+  /// No description provided for @c1Edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get c1Edit;
+
+  /// No description provided for @c1Remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get c1Remove;
+
+  /// No description provided for @c1Specialization.
+  ///
+  /// In en, this message translates to:
+  /// **'Specialization'**
+  String get c1Specialization;
+
+  /// No description provided for @c1PracticeAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice address'**
+  String get c1PracticeAddress;
 }
 
 class _AppLocalizationsDelegate

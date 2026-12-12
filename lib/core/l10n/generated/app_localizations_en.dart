@@ -249,6 +249,26 @@ class AppLocalizationsEn extends AppLocalizations {
       'Check your sign-in details and try again.';
 
   @override
+  String get errorPhoneAlreadyRegistered =>
+      'This phone number is already registered. Sign in or reset your password.';
+
+  @override
+  String get errorEmailAlreadyRegistered =>
+      'This email is already registered. Sign in or reset your password.';
+
+  @override
+  String get errorNationalIdAlreadyRegistered =>
+      'This CNIC or passport is already registered. Sign in or reset your password.';
+
+  @override
+  String get errorProfileIncomplete =>
+      'Complete your profile before performing this action.';
+
+  @override
+  String get errorContactAlreadyVerified =>
+      'This contact value is already verified.';
+
+  @override
   String get errorOtpInvalid => 'Check the verification code and try again.';
 
   @override
@@ -2594,4 +2614,186 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get doctorToolsSectionLabel => 'Practitioner workspace';
+
+  @override
+  String get c1VerifyPhone => 'Verify phone';
+
+  @override
+  String get c1VerifyEmail => 'Verify email';
+
+  @override
+  String get c1Verified => 'Verified';
+
+  @override
+  String get c1Contacts => 'Verify or change contact details';
+
+  @override
+  String get c1UnverifiedContact =>
+      'Verify your phone or email from your profile.';
+
+  @override
+  String get c1SendCode => 'Send code';
+
+  @override
+  String get c1ConfirmCode => 'Confirm code';
+
+  @override
+  String get c1NewPhone => 'New phone number';
+
+  @override
+  String get c1NewEmail => 'New email address';
+
+  @override
+  String get c1RevealCnic => 'Reveal your CNIC';
+
+  @override
+  String get c1HideCnic => 'Hide CNIC';
+
+  @override
+  String get c1CurrentPassword => 'Current password';
+
+  @override
+  String get c1RevealNotice =>
+      'Your CNIC will be visible here for up to 30 seconds.';
+
+  @override
+  String get c1CompleteProfile => 'Complete your profile';
+
+  @override
+  String get c1ContinueLater => 'Continue later';
+
+  @override
+  String get c1PendingReview => 'Your profile is pending review.';
+
+  @override
+  String get c1ProfileDetails => 'Edit profile details';
+
+  @override
+  String get c1Locked => 'Locked after verification';
+
+  @override
+  String get c1RequestChange => 'Request change';
+
+  @override
+  String get c1ChangeRequests => 'Change requests';
+
+  @override
+  String get c1ProfessionalReview =>
+      'A professional change sends your profile back to review.';
+
+  @override
+  String get c1Reason => 'Reason';
+
+  @override
+  String get c1SupportingDocument => 'Supporting document';
+
+  @override
+  String get c1History => 'History';
+
+  @override
+  String get c1Edited => 'Edited';
+
+  @override
+  String get c1CorrectEntry => 'Correct this entry';
+
+  @override
+  String get c1RequestCorrection => 'Request a correction';
+
+  @override
+  String get c1RemoveNotice =>
+      'It will be marked as entered in error, not deleted.';
+
+  @override
+  String get c1PayNow => 'Pay now (test mode)';
+
+  @override
+  String get c1PayClinic => 'Pay at clinic';
+
+  @override
+  String get c1TestMode => 'TEST MODE';
+
+  @override
+  String get c1SimulateSuccess => 'Simulate success';
+
+  @override
+  String get c1SimulateFailure => 'Simulate failure';
+
+  @override
+  String get c1SimulateCancel => 'Simulate cancellation';
+
+  @override
+  String get c1PaymentResult => 'Payment result';
+
+  @override
+  String get c1PaymentStatus => 'Payment status';
+
+  @override
+  String get c1Refunded => 'Refunded';
+
+  @override
+  String get c1RefundPending => 'Refund pending';
+
+  @override
+  String get c1Paid => 'Paid';
+
+  @override
+  String get c1Failed => 'Failed';
+
+  @override
+  String get c1Pending => 'Pending';
+
+  @override
+  String get c1Cancelled => 'Cancelled';
+
+  @override
+  String get c1Approved => 'Approved';
+
+  @override
+  String get c1Rejected => 'Rejected';
+
+  @override
+  String get c1ErrorReference => 'Error reference';
+
+  @override
+  String get c1Unavailable => 'Temporarily unavailable';
+
+  @override
+  String get c1Search => 'Search';
+
+  @override
+  String get c1NoResults => 'No results';
+
+  @override
+  String get c1PmdcHint => 'For example, 12345-P';
+
+  @override
+  String get c1Submit => 'Submit';
+
+  @override
+  String get c1Year => 'Qualification year';
+
+  @override
+  String get c1OtherQualification => 'Other qualification';
+
+  @override
+  String get c1NetworkTimeout => 'The request timed out. Please try again.';
+
+  @override
+  String get c1ServerUnreachable =>
+      'The server could not be reached. Check your connection and try again.';
+
+  @override
+  String get c1ContactRequired => 'Enter your phone number and email address.';
+
+  @override
+  String get c1Edit => 'Edit';
+
+  @override
+  String get c1Remove => 'Remove';
+
+  @override
+  String get c1Specialization => 'Specialization';
+
+  @override
+  String get c1PracticeAddress => 'Practice address';
 }

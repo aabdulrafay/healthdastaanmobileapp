@@ -6,11 +6,11 @@ import 'package:healthdastaan/app/theme/design_tokens.dart';
 import 'package:healthdastaan/app/theme/theme_provider.dart';
 import 'package:healthdastaan/core/config/app_config.dart';
 import 'package:healthdastaan/core/l10n/l10n.dart';
-import 'package:healthdastaan/core/utils/display_formats.dart';
 import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 import 'package:healthdastaan/features/auth/application/auth_controller.dart';
 import 'package:healthdastaan/features/auth/domain/auth_state.dart';
+import 'package:healthdastaan/features/auth/presentation/cnic_reveal.dart';
 import 'package:healthdastaan/features/auth/presentation/profile_labels.dart';
 import 'package:healthdastaan/features/home/presentation/home_shell_screen.dart';
 
@@ -114,6 +114,32 @@ class ProfileTabScreen extends ConsumerWidget {
         children: [
           // Profile Hero Card
           if (authState is Authenticated) ...[
+            ListTile(
+              leading: const Icon(Icons.verified_user_outlined),
+              title: Text(l10n.c1Contacts),
+              subtitle: authState.user.unverifiedChannels.isNotEmpty
+                  ? Text(l10n.c1UnverifiedContact)
+                  : null,
+              onTap: () => context.push('/profile/contact-verification'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.lock_outline),
+              title: Text(l10n.c1ChangeRequests),
+              onTap: () => context.push('/profile/change-requests'),
+            ),
+            if (canRevealCnic &&
+                RegExp(
+                  r'^[*0-9]{5}-[*]{7}-[0-9*]$',
+                ).hasMatch(authState.user.formattedCnic ?? ''))
+              ListTile(
+                leading: const Icon(Icons.visibility_outlined),
+                title: Text(l10n.c1RevealCnic),
+                onTap: () => showDialog<void>(
+                  context: context,
+                  builder: (_) =>
+                      CnicRevealDialog(masked: authState.user.formattedCnic!),
+                ),
+              ),
             ClinicalCard(
               telemetryState: ClinicalTelemetryState.cleared,
               onTap: () => context.push('/phr/profile'),
@@ -173,8 +199,7 @@ class ProfileTabScreen extends ConsumerWidget {
                       const Icon(Icons.chevron_right_rounded),
                     ],
                   ),
-                  if (authState.user.cnic != null &&
-                      authState.user.cnic!.isNotEmpty) ...[
+                  if (authState.user.formattedCnic != null) ...[
                     const Divider(height: 20),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -186,7 +211,7 @@ class ProfileTabScreen extends ConsumerWidget {
                           ),
                         ),
                         Text(
-                          DisplayFormats.cnic(authState.user.cnic!),
+                          authState.user.formattedCnic!,
                           style: textTheme.bodyMedium?.copyWith(
                             fontWeight: FontWeight.w700,
                             letterSpacing: 0.5,

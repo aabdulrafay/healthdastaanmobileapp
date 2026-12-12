@@ -13,7 +13,8 @@ class ErrorMapper {
     final statusCode = response?.statusCode;
 
     // Check request ID from response header or request options
-    final headerRequestId = response?.headers.value('x-request-id') ??
+    final headerRequestId =
+        response?.headers.value('x-request-id') ??
         dioException.requestOptions.headers['X-Request-Id']?.toString();
 
     // Check if backend returned structured JSON error:
@@ -31,13 +32,16 @@ class ErrorMapper {
     }
     final data = rawData;
     if (data is Map<String, dynamic>) {
-      final parsedStatusCode = (data['statusCode'] as num?)?.toInt() ?? statusCode;
+      final parsedStatusCode =
+          (data['statusCode'] as num?)?.toInt() ?? statusCode;
       final parsedErrorCode = data['errorCode']?.toString() ?? 'API_ERROR';
-      final dynamic rawMessage = data['message'] ?? data['error'] ?? data['details'] ?? data['reason'];
+      final dynamic rawMessage =
+          data['message'] ?? data['error'] ?? data['details'] ?? data['reason'];
       final message = switch (rawMessage) {
         final List<dynamic> list => list.map((e) => e.toString()).join(', '),
         final String str => str,
-        final Map<String, dynamic> map => map.entries.map((e) => '${e.key}: ${e.value}').join(', '),
+        final Map<String, dynamic> map =>
+          map.entries.map((e) => '${e.key}: ${e.value}').join(', '),
         null => response?.statusMessage ?? 'An unexpected error occurred.',
         _ => rawMessage.toString(),
       };
@@ -86,7 +90,7 @@ class ErrorMapper {
             statusCode: parsedStatusCode,
             errorCode: parsedErrorCode,
             requestId: requestId,
-            details: data['details'],
+            details: data['errors'] ?? data['details'],
           );
       }
     }
@@ -99,12 +103,15 @@ class ErrorMapper {
       case DioExceptionType.transformTimeout:
         return NetworkException(
           message: 'Connection timed out. Please try again.',
+          errorCode: 'REQUEST_TIMEOUT',
           statusCode: statusCode,
           requestId: headerRequestId,
         );
       case DioExceptionType.connectionError:
         return NetworkException(
-          message: 'Cannot connect to backend server. Check your network or server status.',
+          message:
+              'Cannot connect to backend server. Check your network or server status.',
+          errorCode: 'SERVER_UNREACHABLE',
           statusCode: statusCode,
           requestId: headerRequestId,
         );
@@ -165,7 +172,8 @@ class ErrorMapper {
         );
       case DioExceptionType.unknown:
         return UnknownException(
-          message: dioException.message ?? 'An unexpected network error occurred.',
+          message:
+              dioException.message ?? 'An unexpected network error occurred.',
           statusCode: statusCode,
           requestId: headerRequestId,
           cause: dioException.error,

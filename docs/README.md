@@ -1,16 +1,20 @@
-> Status: Current | Last updated: 2026-12-08
+> Status: Current | Last updated: 2026-12-12
 
 # Mobile documentation
 
 | Document | Status | Last updated |
 | --- | --- | --- |
+| [Agent instructions](../AGENTS.md) | Current | 2026-12-09 |
+| [Claude pointer](../CLAUDE.md) | Current | 2026-12-08 |
 | [Architecture](ARCHITECTURE.md) | Current | 2026-12-07 |
 | [Design implementation](DESIGN_IMPLEMENTATION.md) | Current | 2026-12-08 |
 | [Decisions](DECISIONS.md) | Current | 2026-12-05 |
-| [Security decisions](SECURITY_DECISIONS.md) | Current | 2026-12-06 |
+| [Security decisions](SECURITY_DECISIONS.md) | Current | 2026-12-12 |
+| [Mobile requirements traceability](REQUIREMENTS_TRACEABILITY_MATRIX.md) | Current | 2026-12-12 |
+| [Mobile defects](DEFECTS.md) | Current | 2026-12-12 |
 | [Deployment](DEPLOYMENT.md) | Current | 2026-12-06 |
 | [Local development](LOCAL_DEVELOPMENT.md) | Current | 2026-12-06 |
-| [Changelog](../CHANGELOG.md) | Current | 2026-12-08 |
+| [Changelog](../CHANGELOG.md) | Current | 2026-12-12 |
 | [Archive](archive) | Historical | 2026-12-05 |
 
 [Backend documentation hub](https://github.com/aabdulrafay/healthdastaanbackend/blob/development/docs/README.md)

@@ -253,6 +253,26 @@ class AppLocalizationsUr extends AppLocalizations {
       'سائن اِن کی معلومات دیکھیں اور دوبارہ کوشش کریں۔';
 
   @override
+  String get errorPhoneAlreadyRegistered =>
+      'یہ فون نمبر پہلے سے رجسٹرڈ ہے۔ سائن اِن کریں یا اپنا پاس ورڈ دوبارہ ترتیب دیں۔';
+
+  @override
+  String get errorEmailAlreadyRegistered =>
+      'یہ ای میل پہلے سے رجسٹرڈ ہے۔ سائن اِن کریں یا اپنا پاس ورڈ دوبارہ ترتیب دیں۔';
+
+  @override
+  String get errorNationalIdAlreadyRegistered =>
+      'یہ شناختی کارڈ یا پاسپورٹ پہلے سے رجسٹرڈ ہے۔ سائن اِن کریں یا اپنا پاس ورڈ دوبارہ ترتیب دیں۔';
+
+  @override
+  String get errorProfileIncomplete =>
+      'یہ کارروائی کرنے سے پہلے اپنا پروفائل مکمل کریں۔';
+
+  @override
+  String get errorContactAlreadyVerified =>
+      'رابطے کی اس معلومات کی پہلے ہی تصدیق ہو چکی ہے۔';
+
+  @override
   String get errorOtpInvalid => 'تصدیقی کوڈ دیکھیں اور دوبارہ کوشش کریں۔';
 
   @override
@@ -2580,4 +2600,186 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get doctorToolsSectionLabel => 'ڈاکٹر پورٹل';
+
+  @override
+  String get c1VerifyPhone => 'فون کی تصدیق کریں';
+
+  @override
+  String get c1VerifyEmail => 'ای میل کی تصدیق کریں';
+
+  @override
+  String get c1Verified => 'تصدیق شدہ';
+
+  @override
+  String get c1Contacts => 'رابطے کی تفصیلات کی تصدیق یا تبدیلی کریں';
+
+  @override
+  String get c1UnverifiedContact =>
+      'اپنے پروفائل سے فون یا ای میل کی تصدیق کریں۔';
+
+  @override
+  String get c1SendCode => 'کوڈ بھیجیں';
+
+  @override
+  String get c1ConfirmCode => 'کوڈ کی تصدیق کریں';
+
+  @override
+  String get c1NewPhone => 'نیا فون نمبر';
+
+  @override
+  String get c1NewEmail => 'نیا ای میل پتہ';
+
+  @override
+  String get c1RevealCnic => 'اپنا شناختی کارڈ نمبر دیکھیں';
+
+  @override
+  String get c1HideCnic => 'شناختی نمبر چھپائیں';
+
+  @override
+  String get c1CurrentPassword => 'موجودہ پاس ورڈ';
+
+  @override
+  String get c1RevealNotice =>
+      'آپ کا شناختی نمبر یہاں زیادہ سے زیادہ 30 سیکنڈ تک دکھائی دے گا۔';
+
+  @override
+  String get c1CompleteProfile => 'اپنا پروفائل مکمل کریں';
+
+  @override
+  String get c1ContinueLater => 'بعد میں جاری رکھیں';
+
+  @override
+  String get c1PendingReview => 'آپ کے پروفائل کا جائزہ زیرِ التوا ہے۔';
+
+  @override
+  String get c1ProfileDetails => 'پروفائل کی تفصیلات میں ترمیم کریں';
+
+  @override
+  String get c1Locked => 'تصدیق کے بعد مقفل';
+
+  @override
+  String get c1RequestChange => 'تبدیلی کی درخواست کریں';
+
+  @override
+  String get c1ChangeRequests => 'تبدیلی کی درخواستیں';
+
+  @override
+  String get c1ProfessionalReview =>
+      'پیشہ ورانہ تبدیلی کے بعد آپ کے پروفائل کا دوبارہ جائزہ لیا جائے گا۔';
+
+  @override
+  String get c1Reason => 'وجہ';
+
+  @override
+  String get c1SupportingDocument => 'معاون دستاویز';
+
+  @override
+  String get c1History => 'سابقہ ریکارڈ';
+
+  @override
+  String get c1Edited => 'ترمیم شدہ';
+
+  @override
+  String get c1CorrectEntry => 'اس اندراج کی تصحیح کریں';
+
+  @override
+  String get c1RequestCorrection => 'تصحیح کی درخواست کریں';
+
+  @override
+  String get c1RemoveNotice =>
+      'اسے حذف کرنے کے بجائے غلطی سے درج شدہ نشان زد کیا جائے گا۔';
+
+  @override
+  String get c1PayNow => 'ابھی ادائیگی کریں (آزمائشی طریقہ)';
+
+  @override
+  String get c1PayClinic => 'کلینک پر ادائیگی کریں';
+
+  @override
+  String get c1TestMode => 'آزمائشی طریقہ';
+
+  @override
+  String get c1SimulateSuccess => 'کامیابی کی آزمائش';
+
+  @override
+  String get c1SimulateFailure => 'ناکامی کی آزمائش';
+
+  @override
+  String get c1SimulateCancel => 'منسوخی کی آزمائش';
+
+  @override
+  String get c1PaymentResult => 'ادائیگی کا نتیجہ';
+
+  @override
+  String get c1PaymentStatus => 'ادائیگی کی حالت';
+
+  @override
+  String get c1Refunded => 'رقم واپس کر دی گئی';
+
+  @override
+  String get c1RefundPending => 'رقم کی واپسی زیرِ التوا';
+
+  @override
+  String get c1Paid => 'ادا شدہ';
+
+  @override
+  String get c1Failed => 'ناکام';
+
+  @override
+  String get c1Pending => 'زیرِ التوا';
+
+  @override
+  String get c1Cancelled => 'منسوخ';
+
+  @override
+  String get c1Approved => 'منظور شدہ';
+
+  @override
+  String get c1Rejected => 'مسترد';
+
+  @override
+  String get c1ErrorReference => 'خرابی کا حوالہ';
+
+  @override
+  String get c1Unavailable => 'عارضی طور پر دستیاب نہیں';
+
+  @override
+  String get c1Search => 'تلاش کریں';
+
+  @override
+  String get c1NoResults => 'کوئی نتیجہ نہیں';
+
+  @override
+  String get c1PmdcHint => 'مثلاً 12345-P';
+
+  @override
+  String get c1Submit => 'جمع کریں';
+
+  @override
+  String get c1Year => 'اہلیت کا سال';
+
+  @override
+  String get c1OtherQualification => 'دیگر اہلیت';
+
+  @override
+  String get c1NetworkTimeout => 'درخواست کا وقت ختم ہو گیا۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get c1ServerUnreachable =>
+      'سرور سے رابطہ نہیں ہو سکا۔ اپنا انٹرنیٹ چیک کریں اور دوبارہ کوشش کریں۔';
+
+  @override
+  String get c1ContactRequired => 'اپنا فون نمبر اور ای میل پتہ درج کریں۔';
+
+  @override
+  String get c1Edit => 'ترمیم کریں';
+
+  @override
+  String get c1Remove => 'ہٹائیں';
+
+  @override
+  String get c1Specialization => 'تخصص';
+
+  @override
+  String get c1PracticeAddress => 'مطب کا پتہ';
 }

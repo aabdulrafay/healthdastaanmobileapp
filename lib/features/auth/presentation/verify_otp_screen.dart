@@ -3,18 +3,18 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:healthdastaan/app/theme/design_tokens.dart';
 import 'package:healthdastaan/core/l10n/error_message.dart';
 import 'package:healthdastaan/core/l10n/l10n.dart';
 import 'package:healthdastaan/core/utils/auth_validator.dart';
-import 'package:healthdastaan/core/utils/display_formats.dart';
 import 'package:healthdastaan/core/widgets/app_design_system_components.dart';
 import 'package:healthdastaan/core/widgets/app_form_components.dart';
 import 'package:healthdastaan/features/auth/application/auth_controller.dart';
 import 'package:healthdastaan/features/auth/data/auth_remote_data_source.dart';
+import 'package:healthdastaan/features/auth/domain/auth_state.dart';
 
 class VerifyOtpScreen extends ConsumerStatefulWidget {
   const VerifyOtpScreen({super.key, this.userId, this.identifier});
+
   final String? userId;
   final String? identifier;
 
@@ -23,144 +23,177 @@ class VerifyOtpScreen extends ConsumerStatefulWidget {
 }
 
 class _VerifyOtpScreenState extends ConsumerState<VerifyOtpScreen> {
-  final _code = TextEditingController();
+  final _codes = {
+    'phone': TextEditingController(),
+    'email': TextEditingController(),
+  };
+  final _errors = <String, String>{};
+  final _verified = <String>{};
+  late final Map<String, String> _targets;
+  late final List<String> _channels;
+  late final String _challenge;
   Timer? _timer;
-  int _remaining = 0;
-  bool _verifying = false;
-  bool _resending = false;
-  String? _error;
-
-  String? get _maskedIdentifier {
-    final identifier = widget.identifier;
-    if (identifier == null) return null;
-    final cnic = RegExp(
-      r'^([0-9]{5})-?[0-9]{7}-?([0-9])$',
-    ).firstMatch(identifier);
-    return cnic == null ? identifier : DisplayFormats.cnic(identifier);
-  }
-
-  String get _challenge => widget.userId ?? widget.identifier ?? '';
+  String? _busy;
 
   @override
   void initState() {
     super.initState();
-    _startTimer();
-  }
-
-  void _startTimer() {
-    _timer?.cancel();
-    final timing = ref.read(otpTimingProvider);
-    _remaining = timing.remainingSeconds;
-    if (_remaining == 0) return;
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      setState(() => _remaining = timing.remainingSeconds);
-      if (_remaining == 0) timer.cancel();
-    });
+    final auth = ref.read(authControllerProvider);
+    final pending = auth is AuthOtpRequired ? auth : null;
+    final identifier = widget.identifier ?? pending?.identifier;
+    _challenge = widget.userId ?? pending?.userId ?? identifier ?? '';
+    _targets = {
+      'phone': ?pending?.phone,
+      'email': ?pending?.email,
+    };
+    if (_targets.isEmpty && identifier != null) {
+      _targets[identifier.contains('@') ? 'email' : 'phone'] = identifier;
+    }
+    _channels = _targets.isEmpty ? ['phone', 'email'] : _targets.keys.toList();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) => setState(() {}));
   }
 
   @override
   void dispose() {
     _timer?.cancel();
-    _code.dispose();
+    for (final code in _codes.values) {
+      code.dispose();
+    }
     super.dispose();
   }
 
-  Future<void> _verify() async {
-    if (_verifying || _resending) return;
-    if (!AuthValidator.isValidOtp(_code.text)) {
-      setState(() => _error = context.l10n.otpIncomplete);
+  Future<void> _verify(String channel) async {
+    if (_busy != null || _verified.contains(channel)) return;
+    final code = _codes[channel]!;
+    if (!AuthValidator.isValidOtp(code.text)) {
+      setState(() => _errors[channel] = context.l10n.otpIncomplete);
       return;
     }
     if (_challenge.isEmpty) {
-      setState(() => _error = context.l10n.errorOtpInvalid);
+      setState(() => _errors[channel] = context.l10n.errorOtpInvalid);
       return;
     }
     setState(() {
-      _verifying = true;
-      _error = null;
+      _busy = channel;
+      _errors.remove(channel);
     });
     try {
-      await ref
-          .read(authControllerProvider.notifier)
-          .verifyOtp(
-            userId: _challenge,
-            code: _code.text,
+      final auth = ref.read(authControllerProvider.notifier);
+      final remaining = await auth.verifyOtp(
+        userId: _challenge,
+        code: code.text,
+        channel: channel,
+      );
+      if (!mounted) return;
+      code.clear();
+      setState(() {
+        _verified.add(channel);
+        if (remaining != null) {
+          _verified.addAll(
+            _channels.where((name) => !remaining.contains(name)),
           );
-      final hasApplication = await ref
-          .read(authControllerProvider.notifier)
-          .hasApplicationSession();
-      if (mounted) {
-        context.go(hasApplication ? '/auth/awaiting-approval' : '/auth/login');
+        }
+      });
+      if (remaining == null || remaining.isEmpty) {
+        final hasApplication = await auth.hasApplicationSession();
+        if (mounted) {
+          context.go(
+            hasApplication ? '/auth/awaiting-approval' : '/auth/login',
+          );
+        }
       }
     } on Object catch (error) {
-      if (mounted) setState(() => _error = localizedError(context, error));
+      if (mounted) {
+        setState(() => _errors[channel] = localizedError(context, error));
+      }
     } finally {
-      if (mounted) setState(() => _verifying = false);
+      if (mounted) setState(() => _busy = null);
     }
   }
 
-  Future<void> _resend() async {
-    if (_resending || _verifying || _remaining > 0) return;
+  Future<void> _resend(String channel) async {
+    if (_busy != null || _remaining(channel) > 0) return;
     setState(() {
-      _resending = true;
-      _error = null;
+      _busy = channel;
+      _errors.remove(channel);
     });
     try {
       await ref
           .read(authControllerProvider.notifier)
           .resendOtp(
             userId: _challenge,
-            identifier: widget.identifier,
+            identifier: _targets[channel],
+            channel: channel,
           );
-      if (mounted) _code.clear();
+      if (mounted) _codes[channel]!.clear();
     } on Object catch (error) {
-      if (mounted) setState(() => _error = localizedError(context, error));
-    } finally {
       if (mounted) {
-        setState(() => _resending = false);
-        _startTimer();
+        setState(() => _errors[channel] = localizedError(context, error));
       }
+    } finally {
+      if (mounted) setState(() => _busy = null);
     }
   }
 
+  int _remaining(String channel) =>
+      ref.read(otpTimingProvider).remainingFor(channel);
+
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final gap = SizedBox(height: DesignTokens.spacing['4']);
-    final busy = _verifying || _resending;
+    final strings = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.otpPageTitle)),
+      appBar: AppBar(title: Text(strings.otpPageTitle)),
       body: SafeArea(
         child: ListView(
-          padding: EdgeInsets.all(DesignTokens.spacing['6']!),
+          padding: const EdgeInsets.all(24),
           children: [
-            AppPageHeader(l10n.otpPageHeading, subtitle: _maskedIdentifier),
-            gap,
-            AppOtpInput(
-              controller: _code,
-              enabled: !busy,
-              onSubmitted: (_) => unawaited(_verify()),
-            ),
-            if (_error case final message?) ...[
-              gap,
-              Semantics(liveRegion: true, child: Text(message)),
-            ],
-            gap,
-            AppPrimaryButton(
-              label: l10n.otpVerify,
-              onPressed: busy ? null : _verify,
-              isLoading: _verifying,
-            ),
-            if (_remaining > 0)
-              Center(child: Text(l10n.otpResendCountdown(_remaining)))
-            else
-              TextButton(
-                onPressed: busy ? null : _resend,
-                child: Text(l10n.otpResend),
+            AppPageHeader(strings.otpPageHeading),
+            for (final channel in _channels) ...[
+              const SizedBox(height: 16),
+              Text(
+                channel == 'phone'
+                    ? strings.c1VerifyPhone
+                    : strings.c1VerifyEmail,
+                style: Theme.of(context).textTheme.titleMedium,
               ),
+              if (_verified.contains(channel))
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.check_circle_outline),
+                  title: Text(strings.c1Verified),
+                )
+              else ...[
+                AppOtpInput(
+                  key: ValueKey('otp-$channel'),
+                  controller: _codes[channel]!,
+                  enabled: _busy == null,
+                  onSubmitted: (_) => unawaited(_verify(channel)),
+                ),
+                if (_errors[channel] case final message?)
+                  Semantics(liveRegion: true, child: Text(message)),
+                AppPrimaryButton(
+                  label: strings.otpVerify,
+                  onPressed: _busy == null ? () => _verify(channel) : null,
+                  isLoading: _busy == channel,
+                ),
+                TextButton(
+                  onPressed:
+                      _busy == null &&
+                          _remaining(channel) == 0 &&
+                          _challenge.isNotEmpty
+                      ? () => _resend(channel)
+                      : null,
+                  child: Text(
+                    _remaining(channel) > 0
+                        ? strings.otpResendCountdown(_remaining(channel))
+                        : strings.otpResend,
+                  ),
+                ),
+              ],
+            ],
             TextButton(
-              onPressed: busy ? null : () => context.go('/auth/login'),
-              child: Text(l10n.otpBack),
+              onPressed: _busy == null ? () => context.go('/auth/login') : null,
+              child: Text(strings.otpBack),
             ),
           ],
         ),

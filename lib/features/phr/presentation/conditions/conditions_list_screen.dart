@@ -11,6 +11,7 @@ import 'package:healthdastaan/core/widgets/app_status_chip.dart';
 import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 import 'package:healthdastaan/features/phr/application/conditions_controller.dart';
+import 'package:healthdastaan/features/phr/presentation/record_actions.dart';
 
 /// Screen displaying conditions & diagnoses list with form to add new condition.
 class ConditionsListScreen extends ConsumerStatefulWidget {
@@ -189,6 +190,15 @@ class _ConditionsListScreenState extends ConsumerState<ConditionsListScreen> {
                         bottom: DesignTokens.space12,
                       ),
                       child: AppCard(
+                        footer: RecordActions(
+                          kind: RecordKind.condition,
+                          id: cond.id,
+                          origin: cond.origin,
+                          value: cond.codeDisplay,
+                          onChanged: () => ref
+                              .read(conditionsControllerProvider.notifier)
+                              .refresh(),
+                        ),
                         telemetryState: cond.isActive
                             ? ClinicalTelemetryState.attention
                             : ClinicalTelemetryState.cleared,

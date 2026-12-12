@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:healthdastaan/features/phr/data/models/record_origin.dart';
 
 /// Allergy Intolerance model matching /v1/phr/allergies.
 @immutable
@@ -7,6 +8,7 @@ class AllergyModel {
     required this.id,
     required this.substanceCode,
     required this.substanceDisplay,
+    this.origin = const RecordOrigin(),
     this.clinicalStatus = 'active',
     this.severity = 'moderate',
     this.category,
@@ -17,6 +19,7 @@ class AllergyModel {
 
   factory AllergyModel.fromJson(Map<String, dynamic> json) {
     return AllergyModel(
+      origin: RecordOrigin.fromJson(json),
       id: json['id']?.toString() ?? '',
       substanceCode: json['substanceCode']?.toString() ?? '',
       substanceDisplay: json['substanceDisplay']?.toString() ?? 'Allergy',
@@ -29,6 +32,7 @@ class AllergyModel {
     );
   }
 
+  final RecordOrigin origin;
   final String id;
   final String substanceCode;
   final String substanceDisplay;
@@ -43,14 +47,14 @@ class AllergyModel {
   bool get isSevere => severity.toLowerCase() == 'severe';
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'substanceCode': substanceCode,
-        'substanceDisplay': substanceDisplay,
-        'clinicalStatus': clinicalStatus,
-        'severity': severity,
-        if (category != null) 'category': category,
-        if (type != null) 'type': type,
-        if (criticality != null) 'criticality': criticality,
-        if (reaction != null) 'reaction': reaction,
-      };
+    'id': id,
+    'substanceCode': substanceCode,
+    'substanceDisplay': substanceDisplay,
+    'clinicalStatus': clinicalStatus,
+    'severity': severity,
+    if (category != null) 'category': category,
+    if (type != null) 'type': type,
+    if (criticality != null) 'criticality': criticality,
+    if (reaction != null) 'reaction': reaction,
+  };
 }

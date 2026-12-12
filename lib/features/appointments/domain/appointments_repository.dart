@@ -20,6 +20,7 @@ abstract class AppointmentsRepository {
   Future<AppointmentModel> bookAppointment({
     required String slotId,
     required String reason,
+    String? paymentMethod,
   });
 
   Future<List<AppointmentModel>> getMyPatientAppointments({

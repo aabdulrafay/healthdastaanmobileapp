@@ -1,4 +1,4 @@
-> Status: Current | Last updated: 2026-12-06
+> Status: Current | Last updated: 2026-12-13
 
 # Mobile local development
 
@@ -14,6 +14,10 @@ flutter run --flavor dev -t lib/main.dart --dart-define-from-file=env/dev.json
 Sign in to the local app and open **Profile → Status** to see the health probe. See the [backend operations docs](https://github.com/aabdulrafay/healthdastaanbackend/blob/development/docs/README.md) and [mobile deployment](DEPLOYMENT.md).
 
 Dev and staging require an explicit `API_BASE_URL` at startup. Build a dev emulator APK with `flutter build apk --debug --flavor dev --dart-define=ENV_NAME=dev --dart-define=API_BASE_URL=http://10.0.2.2:3000/v1`. Set `ANDROID_HOME` and point the ignored `android/local.properties` at the installed Android SDK when it is outside the default location.
+
+## Git hooks
+
+Run `powershell -ExecutionPolicy Bypass -File scripts\setup-git-hooks.ps1` on Windows or `sh scripts/setup-git-hooks.sh` on Linux and macOS once per clone. It points this clone at the authorship hooks in `.githooks/` and checks that your Git email is allowed. See [Git authorship governance](GIT_GOVERNANCE.md).
 
 ## S2-3 verification on 2026-12-06
 

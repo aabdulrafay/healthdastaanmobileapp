@@ -1,4 +1,4 @@
-> Status: Current | Last updated: 2026-12-12
+> Status: Current | Last updated: 2026-12-13
 
 # Architecture & Security Decisions (Unified Decision Register)
 
@@ -165,6 +165,7 @@ If a credential, token, or private key is accidentally detected in commit histor
 3. **Offline Caching Scope**: If offline access to longitudinal records is introduced in future milestones, what local encrypted database (e.g., SQLCipher via Drift) should be standardized?
 
 ### Change Log
+- **2026-12-13**: Added commit authorship controls: local Git hooks, an allowed-identities list and the Commit Policy workflow reject automatic tool authors, tool co-author trailers and unknown identities in new commits. See [GIT_GOVERNANCE.md](GIT_GOVERNANCE.md).
 - **2026-12-06**: Documented limited application bearer access, Android cipher settings, and in-memory file selection.
 - **2026-12-05**: Verified the active GoRouter auth guard and reopened GAP-03 to reflect Android plugin defaults.
 - **2026-11-13**: Closed high-severity mobile security gaps (GAP-01, GAP-02, GAP-05, GAP-06).

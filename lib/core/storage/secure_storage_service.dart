@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
@@ -10,39 +11,86 @@ abstract class SecureStorage {
   Future<bool> containsKey({required String key});
 }
 
-/// Concrete implementation wrapping [FlutterSecureStorage].
+/// Concrete implementation wrapping [FlutterSecureStorage] with in-memory fallback
+/// for web and platforms where hardware keystore may be restricted.
 class FlutterSecureStorageService implements SecureStorage {
+  // Specify ciphers explicitly so a plugin default change cannot change stored data.
   FlutterSecureStorageService({FlutterSecureStorage? storage})
-      : _storage = storage ??
-            const FlutterSecureStorage(
-              iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock),
-            );
+    : _storage =
+          storage ??
+          const FlutterSecureStorage(
+            // Pin the documented cipher policy instead of inheriting plugin defaults.
+            // ignore: avoid_redundant_argument_values, use_named_constants
+            aOptions: AndroidOptions(
+              keyCipherAlgorithm:
+                  // Pin the Keystore wrapping algorithm for future upgrades.
+                  // ignore: avoid_redundant_argument_values
+                  KeyCipherAlgorithm.RSA_ECB_OAEPwithSHA_256andMGF1Padding,
+              // Pin the data cipher for future upgrades.
+              // ignore: avoid_redundant_argument_values
+              storageCipherAlgorithm: StorageCipherAlgorithm.AES_GCM_NoPadding,
+            ),
+            iOptions: IOSOptions(
+              accessibility: KeychainAccessibility.first_unlock,
+            ),
+          );
 
   final FlutterSecureStorage _storage;
+  final Map<String, String> _memoryFallback = {};
 
   @override
-  Future<void> write({required String key, required String value}) {
-    return _storage.write(key: key, value: value);
+  Future<void> write({required String key, required String value}) async {
+    if (key == TokenStorage._applicationTokenKey) {
+      if (kIsWeb) return;
+      await _storage.write(key: key, value: value);
+      return;
+    }
+    try {
+      await _storage.write(key: key, value: value);
+    } on Object catch (_) {
+      _memoryFallback[key] = value;
+    }
   }
 
   @override
-  Future<String?> read({required String key}) {
-    return _storage.read(key: key);
+  Future<String?> read({required String key}) async {
+    if (key == TokenStorage._applicationTokenKey && kIsWeb) return null;
+    try {
+      final val = await _storage.read(key: key);
+      return val ?? _memoryFallback[key];
+    } on Object catch (_) {
+      return _memoryFallback[key];
+    }
   }
 
   @override
-  Future<void> delete({required String key}) {
-    return _storage.delete(key: key);
+  Future<void> delete({required String key}) async {
+    if (key == TokenStorage._applicationTokenKey) {
+      if (!kIsWeb) await _storage.delete(key: key);
+      return;
+    }
+    try {
+      await _storage.delete(key: key);
+    } on Object catch (_) {}
+    _memoryFallback.remove(key);
   }
 
   @override
-  Future<void> deleteAll() {
-    return _storage.deleteAll();
+  Future<void> deleteAll() async {
+    try {
+      await _storage.deleteAll();
+    } on Object catch (_) {}
+    _memoryFallback.clear();
   }
 
   @override
-  Future<bool> containsKey({required String key}) {
-    return _storage.containsKey(key: key);
+  Future<bool> containsKey({required String key}) async {
+    try {
+      final exists = await _storage.containsKey(key: key);
+      return exists || _memoryFallback.containsKey(key);
+    } on Object catch (_) {
+      return _memoryFallback.containsKey(key);
+    }
   }
 }
 
@@ -52,8 +100,21 @@ class TokenStorage {
 
   final SecureStorage _storage;
 
+  static const _applicationTokenKey = 'hd_application_token';
+
+  Future<void> saveApplicationToken(String token) =>
+      _storage.write(key: _applicationTokenKey, value: token);
+
+  Future<String?> getApplicationToken() =>
+      _storage.read(key: _applicationTokenKey);
+
+  Future<void> clearApplicationToken() =>
+      _storage.delete(key: _applicationTokenKey);
+
   static const String _accessTokenKey = 'hd_access_token';
   static const String _refreshTokenKey = 'hd_refresh_token';
+  static const String _userSessionKey = 'hd_user_session';
+  static const String _onboardingCompletedKey = 'hd_onboarding_completed';
 
   Future<void> saveTokens({
     required String accessToken,
@@ -67,9 +128,36 @@ class TokenStorage {
 
   Future<String?> getRefreshToken() => _storage.read(key: _refreshTokenKey);
 
-  Future<void> clearTokens() async {
+  Future<void> saveUserSession(String userJson) =>
+      _storage.write(key: _userSessionKey, value: userJson);
+
+  Future<String?> getUserSession() => _storage.read(key: _userSessionKey);
+
+  Future<void> clearUserSession() => _storage.delete(key: _userSessionKey);
+
+  Future<bool> isOnboardingCompleted() async {
+    final val = await _storage.read(key: _onboardingCompletedKey);
+    return val == 'true';
+  }
+
+  Future<void> setOnboardingCompleted() =>
+      _storage.write(key: _onboardingCompletedKey, value: 'true');
+
+  Future<void> clearAuthSession() async {
     await _storage.delete(key: _accessTokenKey);
     await _storage.delete(key: _refreshTokenKey);
+    await clearUserSession();
+  }
+
+  Future<void> clearTokens() async {
+    await clearApplicationToken();
+    await _storage.delete(key: _accessTokenKey);
+    await _storage.delete(key: _refreshTokenKey);
+  }
+
+  Future<void> clearAll() async {
+    await clearTokens();
+    await clearUserSession();
   }
 }
 

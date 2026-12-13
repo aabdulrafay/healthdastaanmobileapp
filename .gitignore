@@ -18,8 +18,9 @@ migrate_working_dir/
 *.iws
 .idea/
 
-# VS Code
-.vscode/
+# VS Code (shared workspace settings are tracked)
+.vscode/*
+!.vscode/settings.json
 
 # Flutter / Dart / Pub related
 **/doc/api/

@@ -21,7 +21,7 @@ sealed class AppException implements Exception {
 
   @override
   String toString() {
-    return 'AppException(statusCode: $statusCode, errorCode: $errorCode, message: $message, requestId: $requestId)';
+    return 'AppException(statusCode: $statusCode, errorCode: $errorCode, requestId: $requestId)';
   }
 }
 
@@ -59,7 +59,7 @@ class UnauthorizedException extends AppException {
   });
 }
 
-/// Thrown when 403 Forbidden occurs.
+/// Thrown when 403 Forbidden occurs (e.g., account blocked/suspended/pending).
 class ForbiddenException extends AppException {
   const ForbiddenException({
     required super.message,
@@ -75,6 +75,16 @@ class NotFoundException extends AppException {
     required super.message,
     super.statusCode = 404,
     super.errorCode = 'NOT_FOUND',
+    super.requestId,
+  });
+}
+
+/// Thrown when 503 Service Unavailable occurs (e.g., feature flag disabled/maintenance).
+class ServiceUnavailableException extends AppException {
+  const ServiceUnavailableException({
+    required super.message,
+    super.statusCode = 503,
+    super.errorCode = 'SERVICE_UNAVAILABLE',
     super.requestId,
   });
 }

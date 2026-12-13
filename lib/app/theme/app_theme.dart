@@ -1,131 +1,330 @@
 import 'package:flutter/material.dart';
+import 'package:healthdastaan/app/theme/design_tokens.dart';
 
-/// Central theme definition for HealthDastaan patient mobile application.
-/// Uses Material 3 with a calm, healthcare-centric teal & soothing slate palette.
+/// Clinical Vitality Design System ThemeExtension
+/// Holds specialized clinical status colors, gradient tracks, and telemetry tokens.
+@immutable
+class ClinicalVitalityColors extends ThemeExtension<ClinicalVitalityColors> {
+  const ClinicalVitalityColors({
+    required this.brandPrimary,
+    required this.brandSecondary,
+    required this.brandAccent,
+    required this.brandCyan,
+    required this.brandEmerald,
+    required this.brandSlate,
+    required this.brandGradient,
+    required this.statusClearedBg,
+    required this.statusClearedText,
+    required this.statusClearedBorder,
+    required this.statusReviewBg,
+    required this.statusReviewText,
+    required this.statusReviewBorder,
+    required this.statusUrgentBg,
+    required this.statusUrgentText,
+    required this.statusUrgentBorder,
+    required this.cardBorder,
+    required this.accentCleared,
+    required this.accentMonitoring,
+    required this.accentAttention,
+    required this.vitalsTrackBg,
+  });
+
+  final Color brandPrimary;
+  final Color brandSecondary;
+  final Color brandAccent;
+  final Color brandCyan;
+  final Color brandEmerald;
+  final Color brandSlate;
+  final LinearGradient brandGradient;
+
+  // Status Chips & Badges
+  final Color statusClearedBg;
+  final Color statusClearedText;
+  final Color statusClearedBorder;
+
+  final Color statusReviewBg;
+  final Color statusReviewText;
+  final Color statusReviewBorder;
+
+  final Color statusUrgentBg;
+  final Color statusUrgentText;
+  final Color statusUrgentBorder;
+
+  // Structural Boundaries & Telemetry Bars
+  final Color cardBorder;
+  final Color accentCleared;
+  final Color accentMonitoring;
+  final Color accentAttention;
+  final Color vitalsTrackBg;
+
+  @override
+  ClinicalVitalityColors copyWith({
+    Color? brandPrimary,
+    Color? brandSecondary,
+    Color? brandAccent,
+    Color? brandCyan,
+    Color? brandEmerald,
+    Color? brandSlate,
+    LinearGradient? brandGradient,
+    Color? statusClearedBg,
+    Color? statusClearedText,
+    Color? statusClearedBorder,
+    Color? statusReviewBg,
+    Color? statusReviewText,
+    Color? statusReviewBorder,
+    Color? statusUrgentBg,
+    Color? statusUrgentText,
+    Color? statusUrgentBorder,
+    Color? cardBorder,
+    Color? accentCleared,
+    Color? accentMonitoring,
+    Color? accentAttention,
+    Color? vitalsTrackBg,
+  }) {
+    return ClinicalVitalityColors(
+      brandPrimary: brandPrimary ?? this.brandPrimary,
+      brandSecondary: brandSecondary ?? this.brandSecondary,
+      brandAccent: brandAccent ?? this.brandAccent,
+      brandCyan: brandCyan ?? this.brandCyan,
+      brandEmerald: brandEmerald ?? this.brandEmerald,
+      brandSlate: brandSlate ?? this.brandSlate,
+      brandGradient: brandGradient ?? this.brandGradient,
+      statusClearedBg: statusClearedBg ?? this.statusClearedBg,
+      statusClearedText: statusClearedText ?? this.statusClearedText,
+      statusClearedBorder: statusClearedBorder ?? this.statusClearedBorder,
+      statusReviewBg: statusReviewBg ?? this.statusReviewBg,
+      statusReviewText: statusReviewText ?? this.statusReviewText,
+      statusReviewBorder: statusReviewBorder ?? this.statusReviewBorder,
+      statusUrgentBg: statusUrgentBg ?? this.statusUrgentBg,
+      statusUrgentText: statusUrgentText ?? this.statusUrgentText,
+      statusUrgentBorder: statusUrgentBorder ?? this.statusUrgentBorder,
+      cardBorder: cardBorder ?? this.cardBorder,
+      accentCleared: accentCleared ?? this.accentCleared,
+      accentMonitoring: accentMonitoring ?? this.accentMonitoring,
+      accentAttention: accentAttention ?? this.accentAttention,
+      vitalsTrackBg: vitalsTrackBg ?? this.vitalsTrackBg,
+    );
+  }
+
+  @override
+  ClinicalVitalityColors lerp(
+    ThemeExtension<ClinicalVitalityColors>? other,
+    double t,
+  ) {
+    if (other is! ClinicalVitalityColors) {
+      return this;
+    }
+    return ClinicalVitalityColors(
+      brandPrimary: Color.lerp(brandPrimary, other.brandPrimary, t)!,
+      brandSecondary: Color.lerp(brandSecondary, other.brandSecondary, t)!,
+      brandAccent: Color.lerp(brandAccent, other.brandAccent, t)!,
+      brandCyan: Color.lerp(brandCyan, other.brandCyan, t)!,
+      brandEmerald: Color.lerp(brandEmerald, other.brandEmerald, t)!,
+      brandSlate: Color.lerp(brandSlate, other.brandSlate, t)!,
+      brandGradient: brandGradient,
+      statusClearedBg: Color.lerp(statusClearedBg, other.statusClearedBg, t)!,
+      statusClearedText: Color.lerp(
+        statusClearedText,
+        other.statusClearedText,
+        t,
+      )!,
+      statusClearedBorder: Color.lerp(
+        statusClearedBorder,
+        other.statusClearedBorder,
+        t,
+      )!,
+      statusReviewBg: Color.lerp(statusReviewBg, other.statusReviewBg, t)!,
+      statusReviewText: Color.lerp(
+        statusReviewText,
+        other.statusReviewText,
+        t,
+      )!,
+      statusReviewBorder: Color.lerp(
+        statusReviewBorder,
+        other.statusReviewBorder,
+        t,
+      )!,
+      statusUrgentBg: Color.lerp(statusUrgentBg, other.statusUrgentBg, t)!,
+      statusUrgentText: Color.lerp(
+        statusUrgentText,
+        other.statusUrgentText,
+        t,
+      )!,
+      statusUrgentBorder: Color.lerp(
+        statusUrgentBorder,
+        other.statusUrgentBorder,
+        t,
+      )!,
+      cardBorder: Color.lerp(cardBorder, other.cardBorder, t)!,
+      accentCleared: Color.lerp(accentCleared, other.accentCleared, t)!,
+      accentMonitoring: Color.lerp(
+        accentMonitoring,
+        other.accentMonitoring,
+        t,
+      )!,
+      accentAttention: Color.lerp(accentAttention, other.accentAttention, t)!,
+      vitalsTrackBg: Color.lerp(vitalsTrackBg, other.vitalsTrackBg, t)!,
+    );
+  }
+}
+
 class AppTheme {
   const AppTheme._();
 
-  static const String urduFontFamily = 'NotoNastaliqUrdu';
+  static const Color brandPrimary = DesignTokens.lightPrimary;
+  static const Color brandCyan = DesignTokens.lightSecondary;
+  static const Color brandEmerald = DesignTokens.lightSuccess;
 
-  // Core Palette Tokens
-  static const Color primaryColor = Color(0xFF006A71);
-  static const Color onPrimaryColor = Color(0xFFFFFFFF);
-  static const Color primaryContainer = Color(0xFF9EF2FA);
-  static const Color onPrimaryContainer = Color(0xFF002022);
+  static ThemeData lightTheme({Locale? locale}) =>
+      _build(Brightness.light, locale);
+  static ThemeData darkTheme({Locale? locale}) =>
+      _build(Brightness.dark, locale);
 
-  static const Color secondaryColor = Color(0xFF4A6264);
-  static const Color onSecondaryColor = Color(0xFFFFFFFF);
-  static const Color secondaryContainer = Color(0xFFCDE7E9);
-  static const Color onSecondaryContainer = Color(0xFF051F21);
-
-  static const Color tertiaryColor = Color(0xFF4B607B);
-  static const Color surfaceColor = Color(0xFFFAFDFC);
-  static const Color onSurfaceColor = Color(0xFF191C1C);
-  static const Color surfaceContainerLow = Color(0xFFF1F5F4);
-  static const Color surfaceContainer = Color(0xFFEBF0EF);
-
-  static const Color outlineColor = Color(0xFF6F7979);
-  static const Color outlineVariant = Color(0xFFBFC8C8);
-  static const Color errorColor = Color(0xFFBA1A1A);
-
-  /// Generates the light theme, conditionally applying [urduFontFamily]
-  /// only when the current locale is Urdu (Arabic script).
-  static ThemeData lightTheme({Locale? locale}) {
-    final isUrdu = locale?.languageCode == 'ur' && locale?.scriptCode != 'Latn';
-    final fontFamily = isUrdu ? urduFontFamily : null;
-
-    const colorScheme = ColorScheme.light(
-      primary: primaryColor,
-      primaryContainer: primaryContainer,
-      onPrimaryContainer: onPrimaryContainer,
-      secondary: secondaryColor,
-      secondaryContainer: secondaryContainer,
-      onSecondaryContainer: onSecondaryContainer,
-      tertiary: tertiaryColor,
-      surface: surfaceColor,
-      onSurface: onSurfaceColor,
-      outline: outlineColor,
-      outlineVariant: outlineVariant,
-      error: errorColor,
-    );
-
-    // Apply adjusted height for Urdu Nastaliq font to avoid vertical clipping
-    var baseTextTheme = Typography.material2021().black;
-    if (isUrdu) {
-      baseTextTheme = baseTextTheme.apply(
-        fontFamily: urduFontFamily,
-      ).copyWith(
-        displayLarge: baseTextTheme.displayLarge?.copyWith(fontFamily: urduFontFamily, height: 1.8),
-        displayMedium: baseTextTheme.displayMedium?.copyWith(fontFamily: urduFontFamily, height: 1.8),
-        displaySmall: baseTextTheme.displaySmall?.copyWith(fontFamily: urduFontFamily, height: 1.8),
-        headlineLarge: baseTextTheme.headlineLarge?.copyWith(fontFamily: urduFontFamily, height: 1.8),
-        headlineMedium: baseTextTheme.headlineMedium?.copyWith(fontFamily: urduFontFamily, height: 1.8),
-        headlineSmall: baseTextTheme.headlineSmall?.copyWith(fontFamily: urduFontFamily, height: 1.8),
-        titleLarge: baseTextTheme.titleLarge?.copyWith(fontFamily: urduFontFamily, height: 1.7),
-        titleMedium: baseTextTheme.titleMedium?.copyWith(fontFamily: urduFontFamily, height: 1.7),
-        titleSmall: baseTextTheme.titleSmall?.copyWith(fontFamily: urduFontFamily, height: 1.7),
-        bodyLarge: baseTextTheme.bodyLarge?.copyWith(fontFamily: urduFontFamily, height: 1.7),
-        bodyMedium: baseTextTheme.bodyMedium?.copyWith(fontFamily: urduFontFamily, height: 1.7),
-        bodySmall: baseTextTheme.bodySmall?.copyWith(fontFamily: urduFontFamily, height: 1.7),
-        labelLarge: baseTextTheme.labelLarge?.copyWith(fontFamily: urduFontFamily, height: 1.7),
-        labelMedium: baseTextTheme.labelMedium?.copyWith(fontFamily: urduFontFamily, height: 1.7),
-        labelSmall: baseTextTheme.labelSmall?.copyWith(fontFamily: urduFontFamily, height: 1.7),
+  static ThemeData _build(Brightness brightness, Locale? locale) {
+    final c = brightness == Brightness.dark
+        ? DesignTokens.dark
+        : DesignTokens.light;
+    final urdu = locale?.languageCode == 'ur';
+    final family = urdu ? DesignTokens.urduFont : DesignTokens.latinFont;
+    TextStyle type(String key) {
+      final scale = DesignTokens.typeScale[key]!;
+      return TextStyle(
+        fontFamily: family,
+        fontSize: scale.size,
+        height: (urdu ? scale.urduLine : scale.line) / scale.size,
+        fontWeight: FontWeight
+            .values[(urdu ? scale.urduWeight : scale.weight) ~/ 100 - 1],
+        color: c['text-primary'],
       );
     }
 
+    final text = TextTheme(
+      displayLarge: type('display'),
+      displayMedium: type('h1'),
+      displaySmall: type('h2'),
+      headlineLarge: type('h1'),
+      headlineMedium: type('h2'),
+      headlineSmall: type('h3'),
+      titleLarge: type('h3'),
+      titleMedium: type('body'),
+      titleSmall: type('body-small'),
+      bodyLarge: type('body'),
+      bodyMedium: type('body'),
+      bodySmall: type('body-small'),
+      labelLarge: type('body-small'),
+      labelMedium: type('caption'),
+      labelSmall: type('caption'),
+    );
+    final scheme = ColorScheme(
+      brightness: brightness,
+      primary: c['primary']!,
+      onPrimary: c['primary-foreground']!,
+      secondary: c['secondary']!,
+      onSecondary: c['secondary-foreground']!,
+      secondaryContainer: c['accent'],
+      onSecondaryContainer: c['accent-foreground'],
+      tertiary: c['info'],
+      onTertiary: c['surface'],
+      error: c['destructive-fill']!,
+      onError: c['destructive-foreground']!,
+      errorContainer: c['danger-background'],
+      onErrorContainer: c['danger'],
+      surface: c['surface']!,
+      onSurface: c['text-primary']!,
+      onSurfaceVariant: c['text-secondary'],
+      surfaceContainerLowest: c['surface'],
+      surfaceContainerLow: c['surface-muted'],
+      surfaceContainer: c['surface-muted'],
+      surfaceContainerHigh: c['surface-muted'],
+      surfaceContainerHighest: c['surface-muted'],
+      outline: c['border'],
+      outlineVariant: c['border'],
+    );
+    final radius = BorderRadius.circular(DesignTokens.radius['medium']!);
+    final border = OutlineInputBorder(
+      borderRadius: radius,
+      borderSide: BorderSide(color: c['border']!),
+    );
+    final buttonShape = RoundedRectangleBorder(borderRadius: radius);
+    const target = Size(DesignTokens.touchTarget, DesignTokens.touchTarget);
     return ThemeData(
-      colorScheme: colorScheme,
-      scaffoldBackgroundColor: surfaceColor,
-      fontFamily: fontFamily,
-      textTheme: baseTextTheme,
+      colorScheme: scheme,
+      fontFamily: family,
+      textTheme: text,
+      scaffoldBackgroundColor: c['background'],
+      disabledColor: c['text-disabled'],
       appBarTheme: AppBarTheme(
-        backgroundColor: surfaceColor,
-        foregroundColor: onSurfaceColor,
-        elevation: 0,
-        centerTitle: false,
-        titleTextStyle: (baseTextTheme.titleLarge ?? const TextStyle()).copyWith(
-          color: onSurfaceColor,
-          fontWeight: FontWeight.w600,
-          fontFamily: fontFamily,
-        ),
+        backgroundColor: c['surface'],
+        foregroundColor: c['text-primary'],
       ),
-      cardTheme: CardThemeData(
-        color: surfaceContainerLow,
-        elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: outlineVariant, width: 0.5),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: c['surface'],
+        border: border,
+        enabledBorder: border,
+        focusedBorder: border.copyWith(
+          borderSide: BorderSide(
+            color: c['focus-ring']!,
+            width: DesignTokens.focusWidth,
+          ),
         ),
-      ),
-      navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: surfaceColor,
-        indicatorColor: primaryContainer,
-        labelTextStyle: WidgetStateProperty.resolveWith((states) {
-          final isSelected = states.contains(WidgetState.selected);
-          return TextStyle(
-            fontSize: 12,
-            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-            color: isSelected ? primaryColor : secondaryColor,
-            fontFamily: fontFamily,
-            height: isUrdu ? 1.6 : 1.2,
-          );
-        }),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: primaryColor,
-          foregroundColor: onPrimaryColor,
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-          textStyle: TextStyle(
-            fontWeight: FontWeight.w600,
-            fontFamily: fontFamily,
-          ),
+          backgroundColor: scheme.primary,
+          foregroundColor: scheme.onPrimary,
+          shape: buttonShape,
+          minimumSize: target,
         ),
       ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          shape: buttonShape,
+          minimumSize: target,
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          shape: buttonShape,
+          minimumSize: target,
+          side: BorderSide(color: c['border']!),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(minimumSize: target),
+      ),
+      extensions: [_clinicalColors(c)],
     );
   }
+
+  static ClinicalVitalityColors _clinicalColors(Map<String, Color> c) =>
+      ClinicalVitalityColors(
+        brandPrimary: c['primary']!,
+        brandSecondary: c['secondary']!,
+        brandAccent: c['accent']!,
+        brandCyan: c['secondary']!,
+        brandEmerald: c['success']!,
+        brandSlate: c['text-primary']!,
+        brandGradient: LinearGradient(colors: [c['primary']!, c['secondary']!]),
+        statusClearedBg: c['success-background']!,
+        statusClearedText: c['success']!,
+        statusClearedBorder: c['success']!,
+        statusReviewBg: c['warning-background']!,
+        statusReviewText: c['warning']!,
+        statusReviewBorder: c['warning']!,
+        statusUrgentBg: c['danger-background']!,
+        statusUrgentText: c['danger']!,
+        statusUrgentBorder: c['danger']!,
+        cardBorder: c['border']!,
+        accentCleared: c['success']!,
+        accentMonitoring: c['info']!,
+        accentAttention: c['warning']!,
+        vitalsTrackBg: c['surface-muted']!,
+      );
+}
+
+extension VitalityThemeContext on BuildContext {
+  ClinicalVitalityColors get vitality =>
+      Theme.of(this).extension<ClinicalVitalityColors>() ??
+      AppTheme._clinicalColors(DesignTokens.light);
 }

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:healthdastaan/core/error/app_exception.dart';
 
@@ -11,19 +13,35 @@ class ErrorMapper {
     final statusCode = response?.statusCode;
 
     // Check request ID from response header or request options
-    final headerRequestId = response?.headers.value('x-request-id') ??
+    final headerRequestId =
+        response?.headers.value('x-request-id') ??
         dioException.requestOptions.headers['X-Request-Id']?.toString();
 
     // Check if backend returned structured JSON error:
     // { statusCode, errorCode, message, requestId }
-    final data = response?.data;
+    dynamic rawData = response?.data;
+    if (rawData is List<int> && rawData.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(utf8.decode(rawData));
+        if (decoded is Map<String, dynamic>) {
+          rawData = decoded;
+        }
+      } on FormatException catch (_) {
+        // Non-JSON binary payload (leave rawData untouched).
+      }
+    }
+    final data = rawData;
     if (data is Map<String, dynamic>) {
-      final parsedStatusCode = (data['statusCode'] as num?)?.toInt() ?? statusCode;
+      final parsedStatusCode =
+          (data['statusCode'] as num?)?.toInt() ?? statusCode;
       final parsedErrorCode = data['errorCode']?.toString() ?? 'API_ERROR';
-      final dynamic rawMessage = data['message'];
+      final dynamic rawMessage =
+          data['message'] ?? data['error'] ?? data['details'] ?? data['reason'];
       final message = switch (rawMessage) {
         final List<dynamic> list => list.map((e) => e.toString()).join(', '),
         final String str => str,
+        final Map<String, dynamic> map =>
+          map.entries.map((e) => '${e.key}: ${e.value}').join(', '),
         null => response?.statusMessage ?? 'An unexpected error occurred.',
         _ => rawMessage.toString(),
       };
@@ -51,6 +69,13 @@ class ErrorMapper {
             errorCode: parsedErrorCode,
             requestId: requestId,
           );
+        case 503:
+          return ServiceUnavailableException(
+            message: message,
+            statusCode: parsedStatusCode,
+            errorCode: parsedErrorCode,
+            requestId: requestId,
+          );
         default:
           if (parsedStatusCode != null && parsedStatusCode >= 500) {
             return ServerException(
@@ -65,7 +90,7 @@ class ErrorMapper {
             statusCode: parsedStatusCode,
             errorCode: parsedErrorCode,
             requestId: requestId,
-            details: data['details'],
+            details: data['errors'] ?? data['details'],
           );
       }
     }
@@ -78,12 +103,15 @@ class ErrorMapper {
       case DioExceptionType.transformTimeout:
         return NetworkException(
           message: 'Connection timed out. Please try again.',
+          errorCode: 'REQUEST_TIMEOUT',
           statusCode: statusCode,
           requestId: headerRequestId,
         );
       case DioExceptionType.connectionError:
         return NetworkException(
-          message: 'Cannot connect to backend server. Check your network or server status.',
+          message:
+              'Cannot connect to backend server. Check your network or server status.',
+          errorCode: 'SERVER_UNREACHABLE',
           statusCode: statusCode,
           requestId: headerRequestId,
         );
@@ -96,6 +124,34 @@ class ErrorMapper {
       case DioExceptionType.badResponse:
         final status = statusCode ?? 500;
         final msg = response?.statusMessage ?? 'Server returned error $status';
+        if (status == 401) {
+          return UnauthorizedException(
+            message: msg,
+            statusCode: status,
+            requestId: headerRequestId,
+          );
+        }
+        if (status == 403) {
+          return ForbiddenException(
+            message: msg,
+            statusCode: status,
+            requestId: headerRequestId,
+          );
+        }
+        if (status == 404) {
+          return NotFoundException(
+            message: msg,
+            statusCode: status,
+            requestId: headerRequestId,
+          );
+        }
+        if (status == 503) {
+          return ServiceUnavailableException(
+            message: msg,
+            statusCode: status,
+            requestId: headerRequestId,
+          );
+        }
         if (status >= 500) {
           return ServerException(
             message: msg,
@@ -116,7 +172,8 @@ class ErrorMapper {
         );
       case DioExceptionType.unknown:
         return UnknownException(
-          message: dioException.message ?? 'An unexpected network error occurred.',
+          message:
+              dioException.message ?? 'An unexpected network error occurred.',
           statusCode: statusCode,
           requestId: headerRequestId,
           cause: dioException.error,

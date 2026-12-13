@@ -14,21 +14,36 @@ class AppConfig {
     const rawEnv = String.fromEnvironment('ENV_NAME', defaultValue: 'dev');
     final environment = AppEnvironment.fromString(rawEnv);
 
-    // Default base URL fallback based on environment
-    final defaultUrl = switch (environment) {
-      AppEnvironment.dev => 'http://10.0.2.2:3000/v1',
-      AppEnvironment.staging => 'https://staging-api.healthdastaan.com/v1',
-      AppEnvironment.prod => 'https://api.healthdastaan.com/v1',
-    };
+    // Default base URL pointing to official production API gateway endpoint https://api.healthdastaan.com/v1
+    const defaultUrl = 'https://api.healthdastaan.com/v1';
 
     const rawBaseUrl = String.fromEnvironment('API_BASE_URL');
-    final apiBaseUrl = rawBaseUrl.isNotEmpty ? rawBaseUrl : defaultUrl;
+    final configuredUrl = rawBaseUrl.trim();
+    if (configuredUrl.isEmpty && !environment.isProd) {
+      throw StateError(
+        'API_BASE_URL is required for dev and staging. Pass it with --dart-define-from-file.',
+      );
+    }
+    final apiBaseUrl = configuredUrl.isEmpty ? defaultUrl : configuredUrl;
 
-    final appName = switch (environment) {
-      AppEnvironment.dev => 'HealthDastaan Dev',
-      AppEnvironment.staging => 'HealthDastaan Staging',
-      AppEnvironment.prod => 'HealthDastaan',
-    };
+    final uri = Uri.tryParse(apiBaseUrl);
+    final isDevLoopback =
+        environment.isDev &&
+        uri?.scheme == 'http' &&
+        (uri?.host == '10.0.2.2' || uri?.host == 'localhost') &&
+        uri?.port == 3000;
+    if (uri == null ||
+        uri.host.isEmpty ||
+        uri.userInfo.isNotEmpty ||
+        uri.hasQuery ||
+        uri.hasFragment ||
+        (uri.scheme != 'https' && !isDevLoopback)) {
+      throw StateError(
+        'API_BASE_URL must use HTTPS or the dev loopback gateway on port 3000.',
+      );
+    }
+
+    const appName = 'HealthDastaan';
 
     return AppConfig(
       environment: environment,

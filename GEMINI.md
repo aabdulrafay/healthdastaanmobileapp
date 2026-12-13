@@ -2,7 +2,7 @@
 
 # Agent Rules for HealthDastaan Mobile Application
 
-Follow AGENTS.md in this repository. It is mandatory.
+Follow AGENTS.md in this repository. It is mandatory, including its Authorship rule: do not commit, push, merge or open pull requests unless the developer asks, do not change the Git identity, and do not add AI co-author trailers or attribution.
 
 ## Mandatory Security Rule
 Before undertaking any task, reading, creating, or modifying code, configuration, manifests, or dependencies in this repository:

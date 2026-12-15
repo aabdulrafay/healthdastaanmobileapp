@@ -2802,4 +2802,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noAccountPrompt => 'Don\'t have an account?';
+
+  @override
+  String get homeFindDoctorsSubtitle => 'Book visits & view slots';
+
+  @override
+  String get c1Done => 'Done';
+
+  @override
+  String get c1ViewAppointments => 'View my appointments';
+
+  @override
+  String get appointmentsCancelRefundHint =>
+      'Appointment cancelled. Check Past to see refund details.';
+
+  @override
+  String get appointmentsViewPastAction => 'View Past';
+
+  @override
+  String get c1PasswordRequired => 'Enter your current password.';
+
+  @override
+  String get c1AccountVerifiedSignIn =>
+      'Account verified. Sign in to continue.';
+
+  @override
+  String get consentDurationSevenDays => '7 days (recommended)';
+
+  @override
+  String consentRegistrationPrefix(String registrationNumber) {
+    return 'Registration #: $registrationNumber';
+  }
 }

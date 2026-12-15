@@ -427,7 +427,11 @@ void main() {
             reason: 'Travel conflict',
           ),
         ).called(1);
-        expect(find.text('Appointment cancelled.'), findsOneWidget);
+        expect(
+          find.text('Appointment cancelled. Check Past to see refund details.'),
+          findsOneWidget,
+        );
+        expect(find.text('View Past'), findsOneWidget);
       },
     );
 

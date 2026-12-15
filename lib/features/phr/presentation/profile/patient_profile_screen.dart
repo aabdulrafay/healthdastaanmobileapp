@@ -15,6 +15,7 @@ import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 import 'package:healthdastaan/features/auth/application/auth_controller.dart';
 import 'package:healthdastaan/features/auth/domain/auth_state.dart';
+import 'package:healthdastaan/features/auth/presentation/cnic_reveal.dart';
 import 'package:healthdastaan/features/phr/application/patient_profile_controller.dart';
 import 'package:healthdastaan/features/phr/data/models/patient_profile_model.dart';
 
@@ -471,15 +472,19 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
-                                context.l10n.mobileNationalIdentifiersCnic,
-                                style: textTheme.titleSmall?.copyWith(
-                                  fontWeight: FontWeight.w700,
+                              Expanded(
+                                child: Text(
+                                  context.l10n.mobileNationalIdentifiersCnic,
+                                  style: textTheme.titleSmall?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
                               ),
-                              AppStatusBadge(
-                                label: context.l10n.mobileCnicVerified,
-                              ),
+                              if (displayVal.isNotEmpty &&
+                                  displayVal != 'XXXXX-XXXXXXX-X')
+                                AppStatusBadge(
+                                  label: context.l10n.mobileCnicVerified,
+                                ),
                             ],
                           ),
                           const SizedBox(height: DesignTokens.space12),
@@ -511,6 +516,7 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                                       const SizedBox(height: 2),
                                       Text(
                                         displayVal,
+                                        textDirection: TextDirection.ltr,
                                         style: textTheme.titleSmall?.copyWith(
                                           fontWeight: FontWeight.w700,
                                           letterSpacing: 0.5,
@@ -519,6 +525,22 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                                     ],
                                   ),
                                 ),
+                                if (canRevealCnic &&
+                                    displayVal.isNotEmpty &&
+                                    displayVal != 'XXXXX-XXXXXXX-X')
+                                  TextButton.icon(
+                                    onPressed: () => showDialog<void>(
+                                      context: context,
+                                      builder: (_) => CnicRevealDialog(
+                                        masked: displayVal,
+                                      ),
+                                    ),
+                                    icon: const Icon(
+                                      Icons.visibility_outlined,
+                                      size: 18,
+                                    ),
+                                    label: Text(context.l10n.c1RevealCnic),
+                                  ),
                               ],
                             ),
                           ),

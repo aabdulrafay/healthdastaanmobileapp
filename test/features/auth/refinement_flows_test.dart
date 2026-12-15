@@ -188,6 +188,9 @@ void main() {
         _build(const CnicRevealDialog(masked: '*****-*******-1'), auth, api),
       );
       expect(find.text(_Api.number), findsNothing);
+      await tester.tap(find.widgetWithText(FilledButton, 'Reveal your CNIC'));
+      await tester.pumpAndSettle();
+      expect(find.text('Enter your current password.'), findsOneWidget);
       Future<void> reveal() async {
         await tester.enterText(find.byType(TextField), 'synthetic password');
         await tester.tap(find.widgetWithText(FilledButton, 'Reveal your CNIC'));
@@ -320,6 +323,8 @@ void main() {
       await tester.tap(find.text(action));
       await tester.pumpAndSettle();
       expect(find.text(result), findsOneWidget);
+      expect(find.text('View my appointments'), findsOneWidget);
+      expect(find.text('Done'), findsOneWidget);
       expect(api.calls.first.$2?['idempotencyKey'], 'appointment');
       expect(api.calls.last.$2?['outcome'], outcome);
     });

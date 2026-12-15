@@ -286,13 +286,19 @@ class _RecordMutationDialog extends StatefulWidget {
   State<_RecordMutationDialog> createState() => _RecordMutationDialogState();
 }
 
+String _formatNumericInput(double? value) {
+  if (value == null) return '';
+  if (value == value.roundToDouble()) return value.round().toString();
+  return value.toString();
+}
+
 class _RecordMutationDialogState extends State<_RecordMutationDialog> {
   late final _value = TextEditingController(text: widget.value);
   late final _systolic = TextEditingController(
-    text: widget.bloodPressure?.$1.toString(),
+    text: _formatNumericInput(widget.bloodPressure?.$1),
   );
   late final _diastolic = TextEditingController(
-    text: widget.bloodPressure?.$2.toString(),
+    text: _formatNumericInput(widget.bloodPressure?.$2),
   );
   final _reason = TextEditingController();
   final _form = GlobalKey<FormState>();
@@ -436,7 +442,13 @@ class _RecordMutationDialogState extends State<_RecordMutationDialog> {
             if (_error case final error?)
               Semantics(
                 liveRegion: true,
-                child: Text(localizedError(context, error)),
+                child: Text(
+                  localizedError(context, error),
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.error,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
           ],
         ),

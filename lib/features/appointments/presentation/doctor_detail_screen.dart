@@ -374,6 +374,7 @@ class _BookSlotSheetState extends ConsumerState<_BookSlotSheet> {
       ref.invalidate(publicDoctorSlotsProvider(widget.doctor.id));
     }
     if (confirmed != null) {
+      if (mounted) setState(() => _submitting = false);
       if (online && created != null) {
         final appointment = created!;
         await showModalBottomSheet<void>(
@@ -386,7 +387,7 @@ class _BookSlotSheetState extends ConsumerState<_BookSlotSheet> {
           ..invalidate(myPatientAppointmentsControllerProvider)
           ..invalidate(publicDoctorSlotsProvider(widget.doctor.id));
       }
-      Navigator.of(context).pop(!online);
+      Navigator.of(context).pop(created != null);
     }
   }
 
@@ -474,13 +475,15 @@ class _BookSlotSheetState extends ConsumerState<_BookSlotSheet> {
               icon: Icons.check_circle_outline_rounded,
               label: l10n.c1PayClinic,
             ),
-            if (!bookingDisabled && flags?['payments'] == true)
+            if (!bookingDisabled && flags?['payments'] == true) ...[
+              const SizedBox(height: DesignTokens.space12),
               AppPrimaryButton(
                 onPressed: _submitting
                     ? null
                     : () => _submitBooking(online: true),
                 label: l10n.c1PayNow,
               ),
+            ],
           ],
         ),
       ),

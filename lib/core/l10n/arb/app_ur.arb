@@ -863,5 +863,14 @@
   "c1Specialization": "تخصص",
   "c1PracticeAddress": "مطب کا پتہ",
   "clearFilters": "فلٹر صاف کریں",
-  "noAccountPrompt": "اکاؤنٹ نہیں ہے؟"
+  "noAccountPrompt": "اکاؤنٹ نہیں ہے؟",
+  "homeFindDoctorsSubtitle": "ملاقات بک کریں اور دستیاب اوقات دیکھیں",
+  "c1Done": "مکمل",
+  "c1ViewAppointments": "میری ملاقاتیں دیکھیں",
+  "appointmentsCancelRefundHint": "ملاقات منسوخ کر دی گئی۔ رقم واپسی دیکھنے کے لیے گزشتہ پر جائیں۔",
+  "appointmentsViewPastAction": "گزشتہ دیکھیں",
+  "c1PasswordRequired": "اپنا موجودہ پاس ورڈ درج کریں۔",
+  "c1AccountVerifiedSignIn": "اکاؤنٹ کی تصدیق ہو گئی۔ جاری رکھنے کے لیے سائن ان کریں۔",
+  "consentDurationSevenDays": "7 دن (تجویز کردہ)",
+  "consentRegistrationPrefix": "رجسٹریشن نمبر: {registrationNumber}"
 }

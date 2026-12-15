@@ -230,7 +230,7 @@ class _GrantConsentScreenState extends ConsumerState<GrantConsentScreen> {
             },
           );
         },
-      ),
+      ).whenComplete(searchController.dispose),
     );
   }
 
@@ -250,9 +250,28 @@ class _GrantConsentScreenState extends ConsumerState<GrantConsentScreen> {
             dataType: _dataType,
             accessType: _accessType,
             purpose: _purpose,
-            periodEnd: _periodEnd.toIso8601String(),
+            periodEnd: _periodEnd.toUtc().toIso8601String(),
             notes: _notesController.text.trim(),
           );
+
+      if (res == null && mounted) {
+        final controllerError = ref.read(grantConsentControllerProvider).error;
+        if (controllerError is AppException &&
+            controllerError.statusCode == 404) {
+          setState(
+            () => _errorMessage = localizedError(context, controllerError),
+          );
+        } else if (controllerError != null) {
+          setState(
+            () => _errorMessage = localizedError(context, controllerError),
+          );
+        } else {
+          setState(
+            () => _errorMessage = context.l10n.errorFallback,
+          );
+        }
+        return;
+      }
 
       if (res != null && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -579,6 +598,22 @@ class _GrantConsentScreenState extends ConsumerState<GrantConsentScreen> {
               const SizedBox(height: 18),
 
               // 5. Expiry Date Picker
+              Wrap(
+                spacing: DesignTokens.space8,
+                children: [
+                  ActionChip(
+                    label: Text(context.l10n.consentDurationSevenDays),
+                    onPressed: () {
+                      setState(() {
+                        _periodEnd = DateTime.now().add(
+                          const Duration(days: 7),
+                        );
+                      });
+                    },
+                  ),
+                ],
+              ),
+              const SizedBox(height: DesignTokens.space8),
               InkWell(
                 onTap: _selectExpiryDate,
                 borderRadius: BorderRadius.circular(DesignTokens.radiusLarge),

@@ -383,6 +383,11 @@ class _BookOfLifeTabScreenState extends ConsumerState<BookOfLifeTabScreen> {
                               ),
                               child: AppCard(
                                 child: ListTile(
+                                  onTap: () =>
+                                      context.push('/phr/observations'),
+                                  trailing: const Icon(
+                                    Icons.chevron_right_rounded,
+                                  ),
                                   title: Text(
                                     observationLabel(
                                       context,

@@ -297,7 +297,7 @@ class HomeTabScreen extends ConsumerWidget {
                   icon: Icons.calendar_month_rounded,
                   iconColor: vitality.brandPrimary,
                   title: context.l10n.homeFindDoctors,
-                  subtitle: context.l10n.plannedUnavailable,
+                  subtitle: context.l10n.homeFindDoctorsSubtitle,
                   onTap: () => context.push('/doctors'),
                 ),
                 _QuickActionCard(

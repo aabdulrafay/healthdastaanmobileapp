@@ -81,14 +81,12 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   }
 
   void _startAnimations() {
-    _logoAnimController.forward();
-    unawaited(
-      Future.delayed(const Duration(milliseconds: 300), () {
-        if (mounted) {
-          _textAnimController.forward();
-        }
-      }),
-    );
+    _logoAnimController.forward().ignore();
+    Future.delayed(const Duration(milliseconds: 300), () {
+      if (mounted) {
+        _textAnimController.forward().ignore();
+      }
+    }).ignore();
   }
 
   @override

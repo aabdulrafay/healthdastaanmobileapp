@@ -84,8 +84,7 @@ class AppDrawer extends ConsumerWidget {
     final l10n = context.l10n;
 
     final authState = ref.watch(authControllerProvider);
-    final themeMode = ref.watch(themeModeProvider);
-    final isDark = themeMode == ThemeMode.dark;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final currentLocation = GoRouterState.of(context).matchedLocation;
     final user = authState is Authenticated ? authState.user : null;
@@ -210,7 +209,7 @@ class AppDrawer extends ConsumerWidget {
                     onTap: () => _navigateTo(context, '/home'),
                   ),
                   _DrawerMenuItem(
-                    icon: Icons.auto_stories_rounded,
+                    icon: Icons.description_rounded,
                     label: l10n.tabBookOfLife,
                     isSelected: currentLocation == '/book-of-life',
                     onTap: () => _navigateTo(context, '/book-of-life'),
@@ -289,9 +288,9 @@ class AppDrawer extends ConsumerWidget {
                       onTap: () => _navigateTo(context, '/consent/received'),
                     ),
                     _DrawerMenuItem(
-                      icon: Icons.verified_user_rounded,
+                      icon: Icons.badge_outlined,
                       label: context.l10n.drawerDoctorCredentials,
-                      isSelected: currentLocation == '/profile',
+                      isSelected: currentLocation == '/doctor/credentials',
                       onTap: () => _navigateTo(context, '/profile'),
                     ),
                   ],
@@ -322,12 +321,14 @@ class AppDrawer extends ConsumerWidget {
                           ? Icons.light_mode_rounded
                           : Icons.dark_mode_rounded,
                       color: isDark
-                          ? const Color(0xFFABC7FE)
+                          ? DesignTokens.paletteOf(context)['info']
                           : vitality.brandPrimary,
                       size: 22,
                     ),
                     title: Text(
-                      isDark ? 'Light Mode' : 'Dark Mode',
+                      isDark
+                          ? context.l10n.switchToLightMode
+                          : context.l10n.switchToDarkMode,
                       style: textTheme.labelLarge?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
@@ -373,7 +374,9 @@ class AppDrawer extends ConsumerWidget {
               color: colorScheme.surfaceContainerLow,
               child: Row(
                 children: [
-                  AppAssets.logoWidget(isDark: isDark, height: 24),
+                  ExcludeSemantics(
+                    child: AppAssets.emblemWidget(isDark: isDark, size: 24),
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(

@@ -72,16 +72,20 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
 
     _startAnimations();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && MediaQuery.disableAnimationsOf(context)) {
+        _logoAnimController.value = 1.0;
+        _textAnimController.value = 1.0;
+      }
       if (mounted) unawaited(_initializeAndNavigate());
     });
   }
 
   void _startAnimations() {
-    unawaited(_logoAnimController.forward());
+    _logoAnimController.forward();
     unawaited(
       Future.delayed(const Duration(milliseconds: 300), () {
         if (mounted) {
-          unawaited(_textAnimController.forward());
+          _textAnimController.forward();
         }
       }),
     );
@@ -180,7 +184,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                     scale: _logoScale,
                     child: FadeTransition(
                       opacity: _logoFade,
-                      child: Image.asset(AppAssets.emblem, height: 80),
+                      child: ExcludeSemantics(
+                        child: AppAssets.logoWidget(isDark: isDark, height: 52),
+                      ),
                     ),
                   ),
                 ),

@@ -780,6 +780,16 @@ class _RegisterPractitionerScreenState
                                 color: vitality.brandCyan,
                               ),
                             ),
+                            validator: (value) =>
+                                AuthValidator.validatePasswordField(
+                                  value,
+                                  requiredMessage:
+                                      context.l10n.passwordRequiredHint,
+                                  minimumMessage:
+                                      context.l10n.passwordMinimumHint,
+                                  complexityMessage:
+                                      context.l10n.passwordComplexityHint,
+                                ),
                           ),
                           const SizedBox(height: 10),
                           ClipRRect(
@@ -858,12 +868,12 @@ class _RegisterPractitionerScreenState
                                 child: ElevatedButton(
                                   onPressed: isLoading ? null : _handleRegister,
                                   child: isLoading
-                                      ? const SizedBox(
+                                      ? SizedBox(
                                           width: 22,
                                           height: 22,
                                           child: CircularProgressIndicator(
                                             strokeWidth: 2.2,
-                                            color: Colors.white,
+                                            color: colorScheme.onPrimary,
                                           ),
                                         )
                                       : Text(
@@ -916,6 +926,8 @@ class _StepIndicator extends StatelessWidget {
               ? vitality.brandPrimary
               : colorScheme.outline.withValues(alpha: 0.5));
 
+    final circleFg = colorScheme.onPrimary;
+
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -924,9 +936,9 @@ class _StepIndicator extends StatelessWidget {
           backgroundColor: color,
           child: Text(
             '$stepNumber',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: DesignTokens.captionSize,
-              color: Colors.white,
+              color: circleFg,
               fontWeight: FontWeight.bold,
             ),
           ),

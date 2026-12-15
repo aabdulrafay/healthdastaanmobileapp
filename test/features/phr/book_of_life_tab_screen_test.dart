@@ -103,7 +103,7 @@ void main() {
       await tester.pumpWidget(createWidgetUnderTest());
       await tester.pumpAndSettle();
 
-      expect(find.text('Book of Life'), findsWidgets);
+      expect(find.text('Health record'), findsWidgets);
       expect(find.text('Test Patient'), findsOneWidget);
       expect(find.textContaining('Not recorded'), findsOneWidget);
       expect(find.textContaining('O+'), findsNothing);

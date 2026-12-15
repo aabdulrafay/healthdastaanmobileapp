@@ -124,13 +124,13 @@ void main() {
 
       // Verify all 5 bottom navigation tabs are visible
       expect(find.text('Home'), findsWidgets);
-      expect(find.text('Book of Life'), findsWidgets);
+      expect(find.text('Health record'), findsWidgets);
       expect(find.text('Mental Health'), findsWidgets);
       expect(find.text('Doctors'), findsOneWidget);
       expect(find.text('Profile'), findsOneWidget);
 
-      // Tap on the Book of Life tab and verify navigation succeeds
-      await tester.tap(find.text('Book of Life').last);
+      // Tap on the Health record tab and verify navigation succeeds
+      await tester.tap(find.text('Health record').last);
       await tester.pumpAndSettle();
       expect(find.text('Patient Test'), findsOneWidget);
 
@@ -170,7 +170,7 @@ void main() {
 
     // Verify English text rendered for tabs
     expect(find.text('Home'), findsWidgets);
-    expect(find.text('Book of Life'), findsWidgets);
+    expect(find.text('Health record'), findsWidgets);
     expect(find.text('Mental Health'), findsWidgets);
     expect(find.text('Doctors'), findsOneWidget);
     expect(find.text('Profile'), findsOneWidget);

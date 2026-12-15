@@ -34,8 +34,7 @@ class HomeTabScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final themeMode = ref.watch(themeModeProvider);
-    final isDark = themeMode == ThemeMode.dark;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final vitality = context.vitality;
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
@@ -58,7 +57,9 @@ class HomeTabScreen extends ConsumerWidget {
         ),
         title: Row(
           children: [
-            AppAssets.logoWidget(isDark: isDark, height: 26),
+            ExcludeSemantics(
+              child: AppAssets.logoWidget(isDark: isDark, height: 26),
+            ),
             const SizedBox(width: DesignTokens.space8),
             Text(
               l10n.appTitle,

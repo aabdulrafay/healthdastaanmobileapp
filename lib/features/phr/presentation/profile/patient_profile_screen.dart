@@ -87,7 +87,9 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
       _selectedGender = profile.gender ?? 'female';
 
       if (authState is Authenticated && authState.user.phoneNumber != null) {
-        _phoneController.text = authState.user.phoneNumber!;
+        _phoneController.text = DisplayFormats.phone(
+          authState.user.phoneNumber!,
+        );
       }
 
       if (profile.bloodType != null &&

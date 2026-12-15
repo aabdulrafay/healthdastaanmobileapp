@@ -1,4 +1,4 @@
-> Status: Current | Last updated: 2026-12-08
+> Status: Current | Last updated: 2026-12-14
 
 # Mobile design implementation
 
@@ -51,3 +51,11 @@ The final label pass verified 684 paired English and Urdu messages. Flutter anal
 ## C1 refinement controls
 
 Practitioner registration puts authority and country on separate rows so long labels can wrap or use the full field width. Searchable reference pickers use the server's active options and category mappings. Account verification groups each code, status and resend control by contact channel. Clinical and payment actions use localized labels, semantic error announcements and the shared theme.
+
+## U1 cross-client contrast and heuristic pass (2026-12-14)
+
+- **Tokens, radii, motion & fonts**: Control radius uses `DesignTokens.radiusLarge` (`12px`), `labelLarge` uses `type('label')`, motion tokens (`120/200/300/0ms`) drive reduced-motion checks (`SplashScreen` honours `MediaQuery.disableAnimationsOf`), `ThemeMode` defaults to `ThemeMode.system` persisted in secure storage (`hd_theme_mode`), and Urdu themes set `fontFamilyFallback: [DesignTokens.latinFont]` so embedded Latin text and Western digits stay legible.
+- **WCAG 2.2 AA contrast**: Removed hardcoded dark-failing `Colors.white` and `palette['danger']` surfaces across `ProfileTabScreen`, `MyConsentsScreen`, `ConsentDetailScreen`, `ObservationsListScreen`, `DocumentsListScreen`, `BookOfLifeTabScreen`, `AddObservationScreen`, `GrantConsentScreen`, `LoginScreen`, `RegisterScreen`, `RegisterPractitionerScreen`, `ForgotPasswordScreen`, `ResetPasswordScreen`, and `ClinicalAvatarImage`, replacing them with `colorScheme.onPrimary`, `destructive-fill`/`destructive-foreground`, and `success-background`/`success`.
+- **Brand placement (U-20)**: Added `emblem-white.png` and `AppAssets.emblemWidget` for compact drawers alongside `'HealthDastaan v1.0.0'` (`ExcludeSemantics`), and `AppAssets.logoWidget(isDark: Theme.of(context).brightness == Brightness.dark)` on `SplashScreen`, `LoginScreen`, `RegisterScreen`, `RegisterPractitionerScreen`, and `HomeTabScreen`.
+- **Consistency & polish**: Updated `"tabBookOfLife"` to `"Health record"` (`Icons.description_outlined`/`rounded`), normalized `DisplayFormats` to `'—'` fallback + `email()` masking + Western numerals + PKT conversion on `ConsentModel`, `AccessLogModel`, and `GrantConsentScreen`, fixed `MyConsentsScreen` overflow and `48dp` revoke button target, surfaced visible grantee validation via `FormField`, added signup password validation and reset OTP resend countdown, localized `AppDrawer` theme toggle and `LoginScreen` signup prompt, and updated `ClinicalCard` accent stripe to `PositionedDirectional`.
+- **Automated checks**: `test/core/widgets/u1_contrast_and_screens_test.dart` verifies `DesignTokens` contrast ratios (4.5:1 / 3:1) plus live FAB contrast and button targets across 13 core screens in English/Urdu and light/dark themes. Windows host runs Flutter 3.50.0 while Linux CI runs Flutter 3.44.8 (`design_system_golden_test.dart` Linux goldens are verified on Ubuntu CI).

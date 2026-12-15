@@ -196,5 +196,12 @@ abstract final class DesignTokens {
       Theme.of(context).brightness == Brightness.dark ? dark : light;
 
   static const focusWidth = 2.0;
+  static const focusOffset = 2.0;
   static const touchTarget = 48.0;
+
+  static const motionFastMs = 120;
+  static const motionStandardMs = 200;
+  static const motionEmphasisMs = 300;
+  static const motionReducedMs = 0;
+  static const motionCurve = Cubic(0.2, 0, 0, 1);
 }

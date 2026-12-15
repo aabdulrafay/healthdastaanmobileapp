@@ -83,19 +83,21 @@ class ClinicalAvatarImage extends StatelessWidget {
     final vitality = context.vitality;
     final textTheme = Theme.of(context).textTheme;
 
+    final colorScheme = Theme.of(context).colorScheme;
+
     final fallbackWidget = Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
         gradient: vitality.brandGradient,
         shape: BoxShape.circle,
-        border: Border.all(color: Colors.white, width: 2),
+        border: Border.all(color: colorScheme.surfaceContainerLowest, width: 2),
       ),
       child: Center(
         child: Text(
           initials,
           style: textTheme.titleMedium?.copyWith(
-            color: Colors.white,
+            color: colorScheme.onPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),
@@ -115,7 +117,7 @@ class ClinicalAvatarImage extends StatelessWidget {
         height: size,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          border: Border.all(color: Colors.white, width: 2),
+          border: Border.all(color: colorScheme.surfaceContainerLowest, width: 2),
           image: DecorationImage(
             image: imageProvider,
             fit: BoxFit.cover,

@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:healthdastaan/app/theme/design_tokens.dart';
 import 'package:healthdastaan/core/l10n/error_message.dart';
 import 'package:healthdastaan/core/l10n/l10n.dart';
 import 'package:healthdastaan/core/utils/auth_validator.dart';
+import 'package:healthdastaan/core/utils/display_formats.dart';
 import 'package:healthdastaan/core/widgets/app_design_system_components.dart';
 import 'package:healthdastaan/core/widgets/app_form_components.dart';
 import 'package:healthdastaan/features/auth/application/auth_controller.dart';
@@ -156,21 +158,50 @@ class _VerifyOtpScreenState extends ConsumerState<VerifyOtpScreen> {
                     : strings.c1VerifyEmail,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
+              if (_targets[channel] case final target?
+                  when target.trim().isNotEmpty) ...[
+                const SizedBox(height: DesignTokens.space4),
+                Text(
+                  channel == 'phone'
+                      ? DisplayFormats.phone(target)
+                      : DisplayFormats.email(target),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
               if (_verified.contains(channel))
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.check_circle_outline),
+                  leading: Icon(
+                    Icons.check_circle_outline,
+                    color: DesignTokens.paletteOf(context)['success'],
+                  ),
                   title: Text(strings.c1Verified),
                 )
               else ...[
+                const SizedBox(height: DesignTokens.space8),
                 AppOtpInput(
                   key: ValueKey('otp-$channel'),
                   controller: _codes[channel]!,
                   enabled: _busy == null,
                   onSubmitted: (_) => unawaited(_verify(channel)),
                 ),
-                if (_errors[channel] case final message?)
-                  Semantics(liveRegion: true, child: Text(message)),
+                if (_errors[channel] case final message?) ...[
+                  const SizedBox(height: DesignTokens.space8),
+                  Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      message,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: DesignTokens.paletteOf(context)['danger'],
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: DesignTokens.space12),
                 AppPrimaryButton(
                   label: strings.otpVerify,
                   onPressed: _busy == null ? () => _verify(channel) : null,

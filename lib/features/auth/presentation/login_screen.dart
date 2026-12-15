@@ -163,20 +163,28 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            backgroundColor: DesignTokens.paletteOf(context)['success'],
+            backgroundColor: DesignTokens.paletteOf(
+              context,
+            )['success-background'],
             behavior: SnackBarBehavior.floating,
             content: Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.check_circle_rounded,
-                  color: Colors.white,
+                  color: DesignTokens.paletteOf(context)['success'],
                   size: 20,
                 ),
                 const SizedBox(width: 10),
-                Text(
-                  context
-                      .l10n
-                      .mobileAuthenticationVerifiedWelcomeToHealthdastaan,
+                Expanded(
+                  child: Text(
+                    context
+                        .l10n
+                        .mobileAuthenticationVerifiedWelcomeToHealthdastaan,
+                    style: TextStyle(
+                      color: DesignTokens.paletteOf(context)['success'],
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -255,8 +263,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final vitality = context.vitality;
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
-    final themeMode = ref.watch(themeModeProvider);
-    final isDark = themeMode == ThemeMode.dark;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final authState = ref.watch(authControllerProvider);
     final isLoading = authState is AuthLoading;
 
@@ -581,7 +588,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
-                        "Don't have an account?",
+                        context.l10n.noAccountPrompt,
                         style: textTheme.bodyMedium?.copyWith(
                           color: colorScheme.outline,
                         ),

@@ -8,9 +8,9 @@
   "@tabHome": {
     "description": "Home bottom navigation tab"
   },
-  "tabBookOfLife": "Book of Life",
+  "tabBookOfLife": "Health record",
   "@tabBookOfLife": {
-    "description": "Book of Life bottom navigation tab"
+    "description": "Health record bottom navigation tab"
   },
   "tabMentalHealth": "Mental Health",
   "@tabMentalHealth": {
@@ -1064,5 +1064,13 @@
   "c1Edit": "Edit",
   "c1Remove": "Remove",
   "c1Specialization": "Specialization",
-  "c1PracticeAddress": "Practice address"
+  "c1PracticeAddress": "Practice address",
+  "clearFilters": "Clear filters",
+  "@clearFilters": {
+    "description": "Button label to clear active list filters"
+  },
+  "noAccountPrompt": "Don't have an account?",
+  "@noAccountPrompt": {
+    "description": "Prompt text above registration links on sign-in"
+  }
 }

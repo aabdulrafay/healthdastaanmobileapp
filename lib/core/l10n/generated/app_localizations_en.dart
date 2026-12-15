@@ -15,7 +15,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabHome => 'Home';
 
   @override
-  String get tabBookOfLife => 'Book of Life';
+  String get tabBookOfLife => 'Health record';
 
   @override
   String get tabMentalHealth => 'Mental Health';
@@ -2796,4 +2796,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get c1PracticeAddress => 'Practice address';
+
+  @override
+  String get clearFilters => 'Clear filters';
+
+  @override
+  String get noAccountPrompt => 'Don\'t have an account?';
 }

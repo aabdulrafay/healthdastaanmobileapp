@@ -70,7 +70,7 @@ class _GlobalErrorBoundaryState extends State<GlobalErrorBoundary> {
                     const Icon(
                       Icons.healing_outlined,
                       size: 64,
-                      color: Color(0xFFBA1A1A),
+                      color: Color(0xFF93000A),
                     ),
                     const SizedBox(height: 16),
                     const Text(
@@ -78,6 +78,7 @@ class _GlobalErrorBoundaryState extends State<GlobalErrorBoundary> {
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
+                        color: Color(0xFF121D27),
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -86,7 +87,7 @@ class _GlobalErrorBoundaryState extends State<GlobalErrorBoundary> {
                       _sanitizeErrorMessage(details),
                       style: const TextStyle(
                         fontSize: 13,
-                        color: Colors.black54,
+                        color: Color(0xFF434750),
                       ),
                       textAlign: TextAlign.center,
                       maxLines: 4,

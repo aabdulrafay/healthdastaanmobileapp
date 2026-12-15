@@ -30,7 +30,7 @@ class ProfileTabScreen extends ConsumerWidget {
           children: [
             Icon(
               Icons.logout_rounded,
-              color: DesignTokens.paletteOf(context)['danger'],
+              color: DesignTokens.paletteOf(context)['destructive-fill'],
             ),
             const SizedBox(width: 10),
             Text(context.l10n.mobileSignOut),
@@ -48,13 +48,15 @@ class ProfileTabScreen extends ConsumerWidget {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: DesignTokens.paletteOf(context)['danger'],
+              backgroundColor: DesignTokens.paletteOf(
+                context,
+              )['destructive-fill'],
+              foregroundColor: DesignTokens.paletteOf(
+                context,
+              )['destructive-foreground'],
             ),
             onPressed: () => Navigator.of(dialogCtx).pop(true),
-            child: Text(
-              context.l10n.mobileSignOut,
-              style: const TextStyle(color: Colors.white),
-            ),
+            child: Text(context.l10n.mobileSignOut),
           ),
         ],
       ),
@@ -73,7 +75,7 @@ class ProfileTabScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final config = ref.watch(appConfigProvider);
     final themeMode = ref.watch(themeModeProvider);
-    final isDark = themeMode == ThemeMode.dark;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final vitality = context.vitality;
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;

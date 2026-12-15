@@ -39,8 +39,8 @@ class HomeShellScreen extends StatelessWidget {
             label: l10n.tabHome,
           ),
           NavigationDestination(
-            icon: const Icon(Icons.auto_stories_outlined),
-            selectedIcon: const Icon(Icons.auto_stories_rounded),
+            icon: const Icon(Icons.description_outlined),
+            selectedIcon: const Icon(Icons.description_rounded),
             label: l10n.tabBookOfLife,
           ),
           NavigationDestination(

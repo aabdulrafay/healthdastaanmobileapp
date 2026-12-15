@@ -177,15 +177,13 @@ class DocumentsListScreen extends ConsumerWidget {
         ),
       ),
       floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: vitality.brandPrimary,
+        backgroundColor: colorScheme.primary,
+        foregroundColor: colorScheme.onPrimary,
         onPressed: () => context.push('/phr/documents/upload'),
-        icon: const Icon(Icons.cloud_upload_rounded, color: Colors.white),
+        icon: const Icon(Icons.cloud_upload_rounded),
         label: Text(
           context.l10n.mobileUploadReport,
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w700,
-          ),
+          style: const TextStyle(fontWeight: FontWeight.w700),
         ),
       ),
     );

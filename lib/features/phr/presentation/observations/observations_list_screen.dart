@@ -132,9 +132,22 @@ class _ObservationsListScreenState
                               .l10n
                               .mobileLogYourFirstHeartRateBloodPressureOrLabFinding,
                           icon: Icons.speed_rounded,
-                          actionLabel: context.l10n.mobileLogVitalReading,
-                          onActionPressed: () =>
-                              context.push('/phr/observations/add'),
+                          actionLabel: _selectedCategory != null
+                              ? context.l10n.clearFilters
+                              : context.l10n.mobileLogVitalReading,
+                          onActionPressed: _selectedCategory != null
+                              ? () {
+                                  setState(() => _selectedCategory = null);
+                                  unawaited(
+                                    ref
+                                        .read(
+                                          observationsControllerProvider
+                                              .notifier,
+                                        )
+                                        .filterByCategory(null),
+                                  );
+                                }
+                              : () => context.push('/phr/observations/add'),
                         ),
                       ],
                     );
@@ -274,15 +287,13 @@ class _ObservationsListScreenState
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: vitality.brandPrimary,
+        backgroundColor: colorScheme.primary,
+        foregroundColor: colorScheme.onPrimary,
         onPressed: () => context.push('/phr/observations/add'),
-        icon: const Icon(Icons.add_rounded, color: Colors.white),
+        icon: const Icon(Icons.add_rounded),
         label: Text(
           context.l10n.mobileLogVital,
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w700,
-          ),
+          style: const TextStyle(fontWeight: FontWeight.w700),
         ),
       ),
     );

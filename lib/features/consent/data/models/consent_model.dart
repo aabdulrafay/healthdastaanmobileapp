@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
+import 'package:healthdastaan/core/utils/display_formats.dart';
 import 'package:healthdastaan/features/consent/data/models/grantee_model.dart';
-import 'package:intl/intl.dart';
 
 /// Clinical Data Access Consent model representing a patient's authorization policy.
 @immutable
@@ -130,33 +130,20 @@ class ConsentModel {
   }
 
   String get formattedPeriodStart {
-    if (periodStart.isEmpty) return 'N/A';
-    try {
-      final dt = DateTime.parse(periodStart);
-      return DateFormat('dd MMM yyyy').format(dt);
-    } on FormatException {
-      return periodStart;
-    }
+    if (periodStart.isEmpty) return '—';
+    return DisplayFormats.date(periodStart, 'en');
   }
 
   String get formattedPeriodEnd {
-    if (periodEnd.isEmpty) return 'N/A';
-    try {
-      final dt = DateTime.parse(periodEnd);
-      return DateFormat('dd MMM yyyy').format(dt);
-    } on FormatException {
-      return periodEnd;
-    }
+    if (periodEnd.isEmpty) return '—';
+    return DisplayFormats.date(periodEnd, 'en');
   }
 
   String get formattedGrantedAt {
-    if (grantedAt == null || grantedAt!.isEmpty) return 'N/A';
-    try {
-      final dt = DateTime.parse(grantedAt!);
-      return DateFormat('dd MMM yyyy, hh:mm a').format(dt);
-    } on FormatException {
-      return grantedAt!;
-    }
+    if (grantedAt == null || grantedAt!.isEmpty) return '—';
+    final dt = DateTime.tryParse(grantedAt!);
+    if (dt == null) return grantedAt!;
+    return DisplayFormats.pakistanDateTime(dt, 'en', includeTimezone: true);
   }
 
   Map<String, dynamic> toJson() {

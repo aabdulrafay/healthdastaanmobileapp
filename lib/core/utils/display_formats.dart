@@ -20,14 +20,31 @@ abstract final class DisplayFormats {
     return 'XXXXXXXX';
   }
 
+  static String email(String value) {
+    final trimmed = value.trim();
+    final at = trimmed.indexOf('@');
+    if (at <= 0 || at >= trimmed.length - 1) return '***@***';
+    return '${trimmed[0]}***${trimmed.substring(at)}';
+  }
+
   static String date(String? value, String languageCode) {
-    if (value == null) return '?';
+    if (value == null) return '—';
     final parsed = DateTime.tryParse(value);
-    if (parsed == null) return '?';
+    if (parsed == null) return '—';
     final date = value.length == 10
         ? parsed
         : parsed.toUtc().add(const Duration(hours: 5));
-    return DateFormat('dd MMM yyyy', languageCode).format(date);
+    return _westernDigits(DateFormat('dd MMM yyyy', languageCode).format(date));
+  }
+
+  static String _westernDigits(String input) {
+    const eastern = '۰۱۲۳۴۵۶۷۸۹';
+    const arabicIndic = '٠١٢٣٤٥٦٧٨٩';
+    var out = input;
+    for (var i = 0; i < 10; i++) {
+      out = out.replaceAll(eastern[i], '$i').replaceAll(arabicIndic[i], '$i');
+    }
+    return out;
   }
 
   static DateTime toPakistanTime(DateTime instant) =>
@@ -55,7 +72,9 @@ abstract final class DisplayFormats {
 
   static String pakistanDayHeader(DateTime instant, String languageCode) {
     final local = toPakistanTime(instant);
-    return DateFormat('dd MMM yyyy', languageCode).format(local);
+    return _westernDigits(
+      DateFormat('dd MMM yyyy', languageCode).format(local),
+    );
   }
 
   static String pakistanTime(DateTime instant, String languageCode) {

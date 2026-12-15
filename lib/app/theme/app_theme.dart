@@ -190,6 +190,7 @@ class AppTheme {
       final scale = DesignTokens.typeScale[key]!;
       return TextStyle(
         fontFamily: family,
+        fontFamilyFallback: urdu ? const [DesignTokens.latinFont] : null,
         fontSize: scale.size,
         height: (urdu ? scale.urduLine : scale.line) / scale.size,
         fontWeight: FontWeight
@@ -211,7 +212,7 @@ class AppTheme {
       bodyLarge: type('body'),
       bodyMedium: type('body'),
       bodySmall: type('body-small'),
-      labelLarge: type('body-small'),
+      labelLarge: type('label'),
       labelMedium: type('caption'),
       labelSmall: type('caption'),
     );
@@ -240,7 +241,7 @@ class AppTheme {
       outline: c['border'],
       outlineVariant: c['border'],
     );
-    final radius = BorderRadius.circular(DesignTokens.radius['medium']!);
+    final radius = BorderRadius.circular(DesignTokens.radius['large']!);
     final border = OutlineInputBorder(
       borderRadius: radius,
       borderSide: BorderSide(color: c['border']!),
@@ -260,6 +261,7 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: c['surface'],
+        hintStyle: TextStyle(color: c['text-disabled']),
         border: border,
         enabledBorder: border,
         focusedBorder: border.copyWith(
@@ -267,6 +269,21 @@ class AppTheme {
             color: c['focus-ring']!,
             width: DesignTokens.focusWidth,
           ),
+        ),
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: scheme.primary,
+        foregroundColor: scheme.onPrimary,
+      ),
+      tooltipTheme: TooltipThemeData(
+        decoration: BoxDecoration(
+          color: c['primary'],
+          borderRadius: BorderRadius.circular(DesignTokens.radiusMedium),
+        ),
+        textStyle: TextStyle(
+          color: c['primary-foreground'],
+          fontSize: DesignTokens.captionSize,
+          fontWeight: FontWeight.w500,
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(

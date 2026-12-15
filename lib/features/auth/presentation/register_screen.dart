@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/app/theme/app_theme.dart';
 import 'package:healthdastaan/app/theme/design_tokens.dart';
-import 'package:healthdastaan/app/theme/theme_provider.dart';
 import 'package:healthdastaan/core/constants/app_assets.dart';
 import 'package:healthdastaan/core/error/app_exception.dart';
 import 'package:healthdastaan/core/l10n/error_message.dart';
@@ -224,8 +223,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final vitality = context.vitality;
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
-    final themeMode = ref.watch(themeModeProvider);
-    final isDark = themeMode == ThemeMode.dark;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final authState = ref.watch(authControllerProvider);
     final isLoading = authState is AuthLoading;
 
@@ -695,6 +693,16 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                 color: vitality.brandCyan,
                               ),
                             ),
+                            validator: (value) =>
+                                AuthValidator.validatePasswordField(
+                                  value,
+                                  requiredMessage:
+                                      context.l10n.passwordRequiredHint,
+                                  minimumMessage:
+                                      context.l10n.passwordMinimumHint,
+                                  complexityMessage:
+                                      context.l10n.passwordComplexityHint,
+                                ),
                           ),
                           const SizedBox(height: 10),
                           ClipRRect(
@@ -773,12 +781,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                 child: ElevatedButton(
                                   onPressed: isLoading ? null : _handleRegister,
                                   child: isLoading
-                                      ? const SizedBox(
+                                      ? SizedBox(
                                           width: 22,
                                           height: 22,
                                           child: CircularProgressIndicator(
                                             strokeWidth: 2.2,
-                                            color: Colors.white,
+                                            color: colorScheme.onPrimary,
                                           ),
                                         )
                                       : Text(
@@ -831,6 +839,8 @@ class _StepIndicator extends StatelessWidget {
               ? vitality.brandPrimary
               : colorScheme.outline.withValues(alpha: 0.5));
 
+    final circleFg = colorScheme.onPrimary;
+
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -839,9 +849,9 @@ class _StepIndicator extends StatelessWidget {
           backgroundColor: color,
           child: Text(
             '$stepNumber',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: DesignTokens.captionSize,
-              color: Colors.white,
+              color: circleFg,
               fontWeight: FontWeight.bold,
             ),
           ),

@@ -446,12 +446,12 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
                 onPressed: _isLoading ? null : _handleSave,
                 icon: const Icon(Icons.save_rounded),
                 label: _isLoading
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 20,
                         height: 20,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: Colors.white,
+                          color: Theme.of(context).colorScheme.onPrimary,
                         ),
                       )
                     : Text(

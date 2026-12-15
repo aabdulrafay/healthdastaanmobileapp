@@ -1,4 +1,4 @@
-> Status: Current | Last updated: 2026-12-14
+> Status: Current | Last updated: 2026-12-15
 
 # Mobile documentation
 
@@ -17,7 +17,7 @@
 | [Mobile defects](DEFECTS.md) | Current | 2026-12-14 |
 | [Deployment](DEPLOYMENT.md) | Current | 2026-12-06 |
 | [Local development](LOCAL_DEVELOPMENT.md) | Current | 2026-12-13 |
-| [Changelog](../CHANGELOG.md) | Current | 2026-12-14 |
+| [Changelog](../CHANGELOG.md) | Current | 2026-12-15 |
 | [Archive](archive) | Historical | 2026-12-05 |
 
 [Backend documentation hub](https://github.com/aabdulrafay/healthdastaanbackend/blob/development/docs/README.md)

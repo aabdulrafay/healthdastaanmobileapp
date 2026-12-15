@@ -5257,6 +5257,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Don\'t have an account?'**
   String get noAccountPrompt;
+
+  /// No description provided for @homeFindDoctorsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Book visits & view slots'**
+  String get homeFindDoctorsSubtitle;
+
+  /// No description provided for @c1Done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get c1Done;
+
+  /// No description provided for @c1ViewAppointments.
+  ///
+  /// In en, this message translates to:
+  /// **'View my appointments'**
+  String get c1ViewAppointments;
+
+  /// No description provided for @appointmentsCancelRefundHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment cancelled. Check Past to see refund details.'**
+  String get appointmentsCancelRefundHint;
+
+  /// No description provided for @appointmentsViewPastAction.
+  ///
+  /// In en, this message translates to:
+  /// **'View Past'**
+  String get appointmentsViewPastAction;
+
+  /// No description provided for @c1PasswordRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your current password.'**
+  String get c1PasswordRequired;
+
+  /// No description provided for @c1AccountVerifiedSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Account verified. Sign in to continue.'**
+  String get c1AccountVerifiedSignIn;
+
+  /// No description provided for @consentDurationSevenDays.
+  ///
+  /// In en, this message translates to:
+  /// **'7 days (recommended)'**
+  String get consentDurationSevenDays;
+
+  /// No description provided for @consentRegistrationPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration #: {registrationNumber}'**
+  String consentRegistrationPrefix(String registrationNumber);
 }
 
 class _AppLocalizationsDelegate

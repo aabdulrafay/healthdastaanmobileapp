@@ -2788,4 +2788,36 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get noAccountPrompt => 'اکاؤنٹ نہیں ہے؟';
+
+  @override
+  String get homeFindDoctorsSubtitle =>
+      'ملاقات بک کریں اور دستیاب اوقات دیکھیں';
+
+  @override
+  String get c1Done => 'مکمل';
+
+  @override
+  String get c1ViewAppointments => 'میری ملاقاتیں دیکھیں';
+
+  @override
+  String get appointmentsCancelRefundHint =>
+      'ملاقات منسوخ کر دی گئی۔ رقم واپسی دیکھنے کے لیے گزشتہ پر جائیں۔';
+
+  @override
+  String get appointmentsViewPastAction => 'گزشتہ دیکھیں';
+
+  @override
+  String get c1PasswordRequired => 'اپنا موجودہ پاس ورڈ درج کریں۔';
+
+  @override
+  String get c1AccountVerifiedSignIn =>
+      'اکاؤنٹ کی تصدیق ہو گئی۔ جاری رکھنے کے لیے سائن ان کریں۔';
+
+  @override
+  String get consentDurationSevenDays => '7 دن (تجویز کردہ)';
+
+  @override
+  String consentRegistrationPrefix(String registrationNumber) {
+    return 'رجسٹریشن نمبر: $registrationNumber';
+  }
 }

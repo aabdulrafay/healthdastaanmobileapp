@@ -29,8 +29,10 @@ class _CnicRevealDialogState extends ConsumerState<CnicRevealDialog>
   ModalRoute<dynamic>? _route;
   Timer? _timer;
   String? _visible;
+  String? _validationMessage;
   Object? _error;
   bool _busy = false;
+  bool _obscurePassword = true;
   int _revision = 0;
 
   @override
@@ -56,6 +58,7 @@ class _CnicRevealDialogState extends ConsumerState<CnicRevealDialog>
     if (mounted) {
       setState(() {
         _visible = null;
+        _validationMessage = null;
         _error = null;
         _busy = false;
       });
@@ -74,10 +77,11 @@ class _CnicRevealDialogState extends ConsumerState<CnicRevealDialog>
   void didPop() => _clear();
 
   Future<void> _confirm() async {
-    if (_busy ||
-        _password.text.isEmpty ||
-        !canRevealCnic ||
-        ref.read(authControllerProvider) is! Authenticated) {
+    if (_busy || !canRevealCnic || ref.read(authControllerProvider) is! Authenticated) {
+      return;
+    }
+    if (_password.text.isEmpty) {
+      setState(() => _validationMessage = context.l10n.c1PasswordRequired);
       return;
     }
     final revision = ++_revision;
@@ -85,6 +89,7 @@ class _CnicRevealDialogState extends ConsumerState<CnicRevealDialog>
     _password.clear();
     setState(() {
       _busy = true;
+      _validationMessage = null;
       _error = null;
     });
     try {
@@ -142,18 +147,44 @@ class _CnicRevealDialogState extends ConsumerState<CnicRevealDialog>
           if (_visible == null)
             TextField(
               controller: _password,
-              obscureText: true,
+              obscureText: _obscurePassword,
               enableInteractiveSelection: false,
               enableSuggestions: false,
               autocorrect: false,
               enabled: !_busy,
-              decoration: InputDecoration(labelText: l10n.c1CurrentPassword),
+              decoration: InputDecoration(
+                labelText: l10n.c1CurrentPassword,
+                errorText: _validationMessage,
+                suffixIcon: IconButton(
+                  tooltip: _obscurePassword
+                      ? l10n.showPassword
+                      : l10n.hidePassword,
+                  icon: Icon(
+                    _obscurePassword
+                        ? Icons.visibility_outlined
+                        : Icons.visibility_off_outlined,
+                  ),
+                  onPressed: _busy
+                      ? null
+                      : () => setState(
+                          () => _obscurePassword = !_obscurePassword,
+                        ),
+                ),
+              ),
+              onChanged: (_) {
+                if (_validationMessage != null) {
+                  setState(() => _validationMessage = null);
+                }
+              },
               onSubmitted: (_) => unawaited(_confirm()),
             ),
           if (_error case final error?)
             Semantics(
               liveRegion: true,
-              child: Text(localizedError(context, error)),
+              child: Text(
+                localizedError(context, error),
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
             ),
         ],
       ),

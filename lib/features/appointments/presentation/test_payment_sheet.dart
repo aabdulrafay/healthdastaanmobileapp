@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:healthdastaan/app/theme/design_tokens.dart';
 import 'package:healthdastaan/core/l10n/error_message.dart';
 import 'package:healthdastaan/core/l10n/l10n.dart';
 import 'package:healthdastaan/core/network/refinement_api.dart';
@@ -127,10 +129,30 @@ class _TestPaymentSheetState extends ConsumerState<TestPaymentSheet> {
               ),
             ),
             if (_status != null) ...[
+              const SizedBox(height: DesignTokens.space12),
               Text(l10n.c1PaymentResult),
+              const SizedBox(height: DesignTokens.space4),
               Semantics(
                 liveRegion: true,
-                child: Text(paymentStatusLabel(context, _status)),
+                child: Text(
+                  paymentStatusLabel(context, _status),
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              const SizedBox(height: DesignTokens.space16),
+              FilledButton(
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  context.go('/appointments');
+                },
+                child: Text(l10n.c1ViewAppointments),
+              ),
+              const SizedBox(height: DesignTokens.space8),
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: Text(l10n.c1Done),
               ),
             ] else ...[
               if (_remaining > Duration.zero)

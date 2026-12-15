@@ -12,6 +12,7 @@ import 'package:healthdastaan/core/utils/display_formats.dart';
 import 'package:healthdastaan/core/widgets/app_design_system_components.dart';
 import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
+import 'package:healthdastaan/features/home/presentation/book_timeline.dart';
 import 'package:healthdastaan/features/phr/application/observations_controller.dart';
 import 'package:healthdastaan/features/phr/presentation/record_actions.dart';
 
@@ -40,7 +41,7 @@ class _ObservationsListScreenState
         title: Text(context.l10n.mobileVitalsLabFindings),
         actions: [
           IconButton(
-            tooltip: 'Log Vital Sign',
+            tooltip: context.l10n.addVital,
             icon: const Icon(Icons.add_rounded),
             onPressed: () => context.push('/phr/observations/add'),
           ),
@@ -205,9 +206,14 @@ class _ObservationsListScreenState
                                   diastolic != null
                               ? (systolic.value, diastolic.value)
                               : null,
-                          onChanged: () => ref
-                              .read(observationsControllerProvider.notifier)
-                              .refresh(),
+                          onChanged: () {
+                            unawaited(
+                              ref
+                                  .read(observationsControllerProvider.notifier)
+                                  .refresh(),
+                            );
+                            ref.invalidate(patientTimelineProvider);
+                          },
                         ),
                         telemetryState: obs.category == 'vital_signs'
                             ? ClinicalTelemetryState.cleared

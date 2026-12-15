@@ -43,9 +43,17 @@ class _MyAppointmentsScreenState extends ConsumerState<MyAppointmentsScreen> {
       },
     );
     if (reason != null && mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(l10n.appointmentsCancelSuccess)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.appointmentsCancelRefundHint),
+          action: SnackBarAction(
+            label: l10n.appointmentsViewPastAction,
+            onPressed: () {
+              if (mounted) setState(() => _showUpcoming = false);
+            },
+          ),
+        ),
+      );
     }
   }
 

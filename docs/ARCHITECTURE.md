@@ -1,4 +1,4 @@
-> Status: Current | Last updated: 2026-12-07
+> Status: Current | Last updated: 2026-12-14
 
 # Mobile architecture
 
@@ -13,7 +13,7 @@ Backend paths below are relative to the configured `/v1` base. Routes in the ind
 | `/splash` | Startup and session restoration | `GET /auth/me` when restoring a session |
 | `/onboarding` | Introduction | None |
 | `/home` | Summary and workflow shortcuts | `GET /phr/me`, `GET /phr/observations` |
-| `/book-of-life` | Patient record overview and export | `GET /phr/me`, `GET /phr/observations`, `GET /phr/conditions`, `GET /phr/documents`, `GET /fhir/me/$everything` |
+| `/book-of-life` | Patient health record overview (`Health record` tab), timeline, and FHIR export | `GET /phr/me`, `GET /phr/me/timeline`, `GET /phr/observations`, `GET /phr/conditions`, `GET /phr/documents`, `GET /fhir/me/$everything` |
 | `/mental-health` | Local assessment UI | None. Backend mental-health integration is Planned (not implemented). |
 | `/doctors` | Practitioner directory, booking shortcuts, and access to shared patients | `GET /directory/practitioners` |
 | `/doctors/:id` | Doctor profile, day/night fees, and free future slots grouped by PKT day with booking & confirmation | `GET /directory/practitioners/:id`, `GET /directory/practitioners/:id/slots`, `POST /appointments` |

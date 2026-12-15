@@ -1,10 +1,11 @@
 # Mobile refinement defects
 
-Reviewed 2026-12-12. This ledger covers mobile C1.
+Reviewed 2026-12-14 (updated for U1 contrast & heuristic refinement). This ledger covers mobile C1 and U1.
 
 | ID | Mobile disposition | Remaining evidence |
 | --- | --- | --- |
-| U-09 | Shared action styles provide minimum touch targets. Profile edit uses a 48 dp control. | Physical device sampling across changed flows. |
+| U-01..U-08, U-10, U-11, U-13..U-15, U-18..U-20, U-22 | Closed in mobile U1 code and verified across 52 light/dark EN/UR screen widget configurations. | Physical device visual walkthrough (`G4-INFRA-01`). |
+| U-09 | Shared action styles provide 48 dp touch targets (`MyConsents` Revoke raised from 36 dp to 48 dp); automated widget height check passes >= 44 dp. | Physical device sampling across changed flows. |
 | U-12 | The existing upload sends the selected file and exposes upload progress. | Verify upload and download with approved storage and a synthetic document. |
 | U-17 | C1 uses the bilingual catalogue and request references. Signup renders supported server errors next to their fields. | Check hosted error responses with both app locales. |
 | U-21 | C1 adds English and Urdu localization and uses Flutter locale direction. | Verify long labels and RTL navigation at narrow widths and enlarged text. |

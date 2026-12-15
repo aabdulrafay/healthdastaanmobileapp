@@ -2782,4 +2782,10 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get c1PracticeAddress => 'مطب کا پتہ';
+
+  @override
+  String get clearFilters => 'فلٹر صاف کریں';
+
+  @override
+  String get noAccountPrompt => 'اکاؤنٹ نہیں ہے؟';
 }

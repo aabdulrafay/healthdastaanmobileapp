@@ -226,27 +226,31 @@ class _ConsentDetailScreenState extends ConsumerState<ConsentDetailScreen> {
           if (_currentConsent.isActive) ...[
             ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                backgroundColor: DesignTokens.paletteOf(context)['danger'],
+                backgroundColor: DesignTokens.paletteOf(
+                  context,
+                )['destructive-fill'],
+                foregroundColor: DesignTokens.paletteOf(
+                  context,
+                )['destructive-foreground'],
                 minimumSize: const Size(double.infinity, 50),
               ),
               icon: _isWithdrawing
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 20,
                       height: 20,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: Colors.white,
+                        color: DesignTokens.paletteOf(
+                          context,
+                        )['destructive-foreground'],
                       ),
                     )
-                  : const Icon(Icons.block_rounded, color: Colors.white),
+                  : const Icon(Icons.block_rounded),
               label: Text(
                 _isWithdrawing
                     ? context.l10n.mobileProcessingWithdrawal
                     : context.l10n.mobileRevokeWithdrawConsent,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: const TextStyle(fontWeight: FontWeight.w700),
               ),
               onPressed: _isWithdrawing ? null : _showWithdrawDialog,
             ),

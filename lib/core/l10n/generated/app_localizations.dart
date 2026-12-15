@@ -110,10 +110,10 @@ abstract class AppLocalizations {
   /// **'Home'**
   String get tabHome;
 
-  /// Book of Life bottom navigation tab
+  /// Health record bottom navigation tab
   ///
   /// In en, this message translates to:
-  /// **'Book of Life'**
+  /// **'Health record'**
   String get tabBookOfLife;
 
   /// Mental Health bottom navigation tab
@@ -5245,6 +5245,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Practice address'**
   String get c1PracticeAddress;
+
+  /// Button label to clear active list filters
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get clearFilters;
+
+  /// Prompt text above registration links on sign-in
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t have an account?'**
+  String get noAccountPrompt;
 }
 
 class _AppLocalizationsDelegate

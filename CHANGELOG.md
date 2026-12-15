@@ -1,6 +1,12 @@
-> Status: Current | Last updated: 2026-12-13
+> Status: Current | Last updated: 2026-12-14
 
 # Mobile changelog
+
+## 2026-12-14
+
+- Completed U1 cross-client contrast & UX heuristic polish: replaced hardcoded `Colors.white` / `palette['danger']` button and FAB surfaces with theme `colorScheme.onPrimary`, `destructive-fill`/`destructive-foreground`, and `success-background`/`success` tokens; fixed `MyConsentsScreen` `0.534px` RenderFlex overflow, raised Revoke button to `48dp` target height, replaced `'?'` with `'—'` / middle dot, added `StatusDomain.consentAccess` chip, Clear filters empty-state CTA, and `AppErrorState` retry.
+- Aligned `12px` field/button radii (`DesignTokens.radiusLarge`), motion tokens (`120/200/300/0ms`), OS-default persisted `ThemeMode.system` (`U-03`), `Brightness.dark` swap for `logoWidget`/`emblemWidget` (`U-20` with `ExcludeSemantics`), Urdu `PlusJakartaSans` fallback for embedded Latin digits/text, `"Health record"` tab label (`U-01`) with `Icons.description`, `DisplayFormats` PKT conversions on `ConsentModel`, `AccessLogModel`, and `GrantConsentScreen`, visible grantee `FormField` error, password validator on signup, masked targets + resend cooldown on `VerifyOtpScreen` and `ResetPasswordScreen`, and RTL `PositionedDirectional` accent bar in `ClinicalCard`.
+- Expanded `test/core/widgets/u1_contrast_and_screens_test.dart` to enforce WCAG 2.2 AA token ratios, live FAB contrast, and minimum 44 dp interactive button heights across 52 key screen cases (`13` screens × `en/ur` × `light/dark`) with AFTER captures in `healthdastaanbackend/docs/05-quality/reports/ui-review/u1/`.
 
 ## 2026-12-13
 

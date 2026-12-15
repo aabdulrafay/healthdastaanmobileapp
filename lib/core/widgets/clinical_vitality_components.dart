@@ -33,6 +33,10 @@ class ClinicalCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final vitality = context.vitality;
     final colorScheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final shadow = isDark
+        ? DesignTokens.darkShadows['raised']
+        : DesignTokens.lightShadows['raised'];
 
     Color? accentColor;
     if (telemetryState != null) {
@@ -51,13 +55,7 @@ class ClinicalCard extends StatelessWidget {
         color: colorScheme.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(DesignTokens.radiusXLarge),
         border: Border.all(color: vitality.cardBorder),
-        boxShadow: [
-          BoxShadow(
-            color: vitality.brandPrimary.withValues(alpha: 0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        boxShadow: shadow != null ? [shadow] : null,
       ),
       clipBehavior: Clip.antiAlias,
       child: Material(
@@ -71,8 +69,8 @@ class ClinicalCard extends StatelessWidget {
                 child: child,
               ),
               if (accentColor != null)
-                Positioned(
-                  left: 0,
+                PositionedDirectional(
+                  start: 0,
                   top: 0,
                   bottom: 0,
                   child: Container(

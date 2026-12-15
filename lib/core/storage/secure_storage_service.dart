@@ -115,6 +115,12 @@ class TokenStorage {
   static const String _refreshTokenKey = 'hd_refresh_token';
   static const String _userSessionKey = 'hd_user_session';
   static const String _onboardingCompletedKey = 'hd_onboarding_completed';
+  static const String _themeModeKey = 'hd_theme_mode';
+
+  Future<void> saveThemeMode(String mode) =>
+      _storage.write(key: _themeModeKey, value: mode);
+
+  Future<String?> getThemeMode() => _storage.read(key: _themeModeKey);
 
   Future<void> saveTokens({
     required String accessToken,

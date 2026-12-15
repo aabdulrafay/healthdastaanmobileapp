@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:healthdastaan/core/utils/display_formats.dart';
 import 'package:intl/intl.dart';
 
 /// Access Audit Log model representing a recorded privacy evaluation or clinical data access event.
@@ -92,13 +93,11 @@ class AccessLogModel {
   }
 
   String get formattedRecordedAt {
-    if (recordedAt.isEmpty) return 'N/A';
-    try {
-      final dt = DateTime.parse(recordedAt);
-      return DateFormat('dd MMM yyyy, hh:mm:ss a').format(dt);
-    } on FormatException {
-      return recordedAt;
-    }
+    if (recordedAt.isEmpty) return '—';
+    final dt = DateTime.tryParse(recordedAt);
+    if (dt == null) return recordedAt;
+    final pkt = DisplayFormats.toPakistanTime(dt);
+    return '${DateFormat('dd MMM yyyy, h:mm:ss a', 'en').format(pkt)} PKT';
   }
 
   Map<String, dynamic> toJson() {

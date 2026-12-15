@@ -8,6 +8,7 @@ import 'package:healthdastaan/app/theme/design_tokens.dart';
 import 'package:healthdastaan/core/l10n/error_message.dart';
 import 'package:healthdastaan/core/l10n/l10n.dart';
 import 'package:healthdastaan/core/utils/display_formats.dart';
+import 'package:healthdastaan/core/widgets/app_design_system_components.dart';
 import 'package:healthdastaan/core/widgets/app_form_components.dart';
 import 'package:healthdastaan/core/widgets/app_status_chip.dart';
 import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
@@ -29,8 +30,6 @@ class _MyConsentsScreenState extends ConsumerState<MyConsentsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final vitality = context.vitality;
-    final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
     final consentsAsync = ref.watch(myConsentsControllerProvider);
 
@@ -46,14 +45,12 @@ class _MyConsentsScreenState extends ConsumerState<MyConsentsScreen> {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: vitality.brandPrimary,
-        icon: const Icon(Icons.add_moderator_rounded, color: Colors.white),
+        backgroundColor: colorScheme.primary,
+        foregroundColor: colorScheme.onPrimary,
+        icon: const Icon(Icons.add_moderator_rounded),
         label: Text(
           context.l10n.mobileGrantNewAccess,
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w700,
-          ),
+          style: const TextStyle(fontWeight: FontWeight.w700),
         ),
         onPressed: () => context.push('/consent/grant'),
       ),
@@ -138,29 +135,28 @@ class _MyConsentsScreenState extends ConsumerState<MyConsentsScreen> {
                     child: ListView(
                       padding: const EdgeInsets.all(DesignTokens.space32),
                       children: [
-                        const SizedBox(height: 60),
-                        Icon(
-                          Icons.shield_outlined,
-                          size: 72,
-                          color: colorScheme.outline.withValues(alpha: 0.5),
-                        ),
-                        const SizedBox(height: DesignTokens.space16),
-                        Text(
-                          context.l10n.mobileNoConsentsGrantedYet,
-                          style: textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                        const SizedBox(height: DesignTokens.space8),
-                        Text(
-                          context
+                        const SizedBox(height: 40),
+                        AppEmptyState(
+                          icon: Icons.shield_outlined,
+                          title: context.l10n.mobileNoConsentsGrantedYet,
+                          description: context
                               .l10n
                               .mobileYouHoldAbsoluteControlOverYourHealthRecordsGrantAccessToTrustedDoctorsOrHealthcareFacilitiesWhenYouNeedMedicalCare,
-                          style: textTheme.bodyMedium?.copyWith(
-                            color: colorScheme.outline,
-                          ),
-                          textAlign: TextAlign.center,
+                          actionLabel: _selectedStatus != null
+                              ? context.l10n.clearFilters
+                              : context.l10n.mobileGrantNewAccess,
+                          onActionPressed: _selectedStatus != null
+                              ? () {
+                                  setState(() => _selectedStatus = null);
+                                  unawaited(
+                                    ref
+                                        .read(
+                                          myConsentsControllerProvider.notifier,
+                                        )
+                                        .filterByStatus(null),
+                                  );
+                                }
+                              : () => context.push('/consent/grant'),
                         ),
                       ],
                     ),
@@ -205,27 +201,12 @@ class _MyConsentsScreenState extends ConsumerState<MyConsentsScreen> {
                 child: ListView(
                   padding: const EdgeInsets.all(DesignTokens.space24),
                   children: [
-                    const SizedBox(height: 60),
-                    Icon(
-                      Icons.error_outline_rounded,
-                      size: 64,
-                      color: colorScheme.error,
-                    ),
-                    const SizedBox(height: DesignTokens.space16),
-                    Text(
-                      context.l10n.mobileFailedToLoadConsents,
-                      style: textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: DesignTokens.space8),
-                    Text(
-                      localizedError(context, err),
-                      style: textTheme.bodySmall?.copyWith(
-                        color: colorScheme.outline,
-                      ),
-                      textAlign: TextAlign.center,
+                    const SizedBox(height: 40),
+                    AppErrorState(
+                      errorMessage: localizedError(context, err),
+                      onRetry: () => ref
+                          .read(myConsentsControllerProvider.notifier)
+                          .refresh(),
                     ),
                   ],
                 ),
@@ -278,7 +259,6 @@ class _ConsentCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final vitality = context.vitality;
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
 
@@ -324,6 +304,7 @@ class _ConsentCard extends ConsumerWidget {
               Wrap(
                 spacing: 6,
                 runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Container(
                     padding: const EdgeInsets.symmetric(
@@ -331,7 +312,7 @@ class _ConsentCard extends ConsumerWidget {
                       vertical: DesignTokens.space4,
                     ),
                     decoration: BoxDecoration(
-                      color: vitality.brandPrimary.withValues(alpha: 0.1),
+                      color: colorScheme.primaryContainer,
                       borderRadius: BorderRadius.circular(
                         DesignTokens.radiusSmall,
                       ),
@@ -339,7 +320,7 @@ class _ConsentCard extends ConsumerWidget {
                     child: Text(
                       consentGranteeLabel(context, consent.granteeType),
                       style: textTheme.labelSmall?.copyWith(
-                        color: vitality.brandPrimary,
+                        color: colorScheme.onPrimaryContainer,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -362,13 +343,21 @@ class _ConsentCard extends ConsumerWidget {
                       ),
                     ),
                   ),
+                  AppStatusChip(
+                    domain: StatusDomain.consentAccess,
+                    value: consent.accessType,
+                  ),
                 ],
               ),
               const SizedBox(height: DesignTokens.space12),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              Wrap(
+                spacing: DesignTokens.space12,
+                runSpacing: DesignTokens.space4,
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
                         Icons.health_and_safety_outlined,
@@ -385,6 +374,7 @@ class _ConsentCard extends ConsumerWidget {
                     ],
                   ),
                   Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
                         Icons.calendar_month_outlined,
@@ -393,7 +383,7 @@ class _ConsentCard extends ConsumerWidget {
                       ),
                       const SizedBox(width: DesignTokens.space4),
                       Text(
-                        '${context.l10n.mobilePeriodEnd} ? ${DisplayFormats.date(consent.periodEnd, Localizations.localeOf(context).languageCode)}',
+                        '${context.l10n.mobilePeriodEnd} · ${DisplayFormats.date(consent.periodEnd, Localizations.localeOf(context).languageCode)}',
                         style: textTheme.bodySmall?.copyWith(
                           color: colorScheme.outline,
                           fontWeight: FontWeight.w600,
@@ -414,7 +404,7 @@ class _ConsentCard extends ConsumerWidget {
                         horizontal: DesignTokens.space12,
                         vertical: DesignTokens.space4,
                       ),
-                      minimumSize: const Size(100, 36),
+                      minimumSize: const Size(100, DesignTokens.touchTarget),
                     ),
                     icon: const Icon(Icons.block_rounded, size: 16),
                     label: Text(

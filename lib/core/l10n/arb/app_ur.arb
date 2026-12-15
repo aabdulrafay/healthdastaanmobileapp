@@ -861,5 +861,7 @@
   "c1Edit": "ترمیم کریں",
   "c1Remove": "ہٹائیں",
   "c1Specialization": "تخصص",
-  "c1PracticeAddress": "مطب کا پتہ"
+  "c1PracticeAddress": "مطب کا پتہ",
+  "clearFilters": "فلٹر صاف کریں",
+  "noAccountPrompt": "اکاؤنٹ نہیں ہے؟"
 }

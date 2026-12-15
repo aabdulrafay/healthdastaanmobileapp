@@ -9,6 +9,7 @@ import 'package:healthdastaan/core/error/app_exception.dart';
 import 'package:healthdastaan/core/l10n/error_message.dart';
 import 'package:healthdastaan/core/l10n/l10n.dart';
 import 'package:healthdastaan/core/utils/auth_validator.dart';
+import 'package:healthdastaan/core/utils/display_formats.dart';
 import 'package:healthdastaan/core/widgets/app_form_components.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 import 'package:healthdastaan/features/auth/application/auth_controller.dart';
@@ -41,6 +42,9 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
   final _confirmPasswordController = TextEditingController();
 
   String? _errorMessage;
+  int _resendSeconds = 0;
+  bool _isResending = false;
+  Timer? _resendTimer;
 
   @override
   void initState() {
@@ -50,6 +54,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
 
   @override
   void dispose() {
+    _resendTimer?.cancel();
     _otpController.dispose();
     _newPasswordController.dispose();
     _confirmPasswordController.dispose();
@@ -59,19 +64,56 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
   String get _otpCode => _otpController.text;
 
   String get _displayIdentifier {
-    final raw = widget.identifier;
+    final raw = widget.identifier?.trim();
     final digits = raw?.replaceAll('-', '');
     if (digits != null && AuthValidator.isValidCnic(digits)) {
-      return '${digits.substring(0, 5)}-*******-${digits.substring(12)}';
+      return DisplayFormats.cnic(digits);
     }
     if (raw != null && raw.isNotEmpty) {
-      if (raw.contains('@') ||
-          raw.startsWith('+') ||
-          RegExp(r'^\d+$').hasMatch(raw)) {
-        return raw;
+      if (raw.contains('@')) return DisplayFormats.email(raw);
+      if (raw.startsWith('+') || RegExp(r'^\d+$').hasMatch(raw)) {
+        return DisplayFormats.phone(raw);
       }
     }
-    return 'your registered Email or Mobile';
+    return '—';
+  }
+
+  void _startResendCooldown() {
+    _resendTimer?.cancel();
+    setState(() => _resendSeconds = 60);
+    _resendTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      if (_resendSeconds <= 1) {
+        timer.cancel();
+        setState(() => _resendSeconds = 0);
+      } else {
+        setState(() => _resendSeconds--);
+      }
+    });
+  }
+
+  Future<void> _handleResendCode() async {
+    final id = widget.identifier?.trim() ?? '';
+    if (id.isEmpty || _isResending || _resendSeconds > 0) return;
+    setState(() {
+      _isResending = true;
+      _errorMessage = null;
+    });
+    try {
+      await ref.read(authControllerProvider.notifier).forgotPassword(identifier: id);
+      if (mounted) {
+        _startResendCooldown();
+      }
+    } on AppException catch (e) {
+      if (mounted) setState(() => _errorMessage = localizedError(context, e));
+    } on Object catch (e) {
+      if (mounted) setState(() => _errorMessage = localizedError(context, e));
+    } finally {
+      if (mounted) setState(() => _isResending = false);
+    }
   }
 
   PasswordValidationResult get _pwValidation =>
@@ -113,20 +155,28 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            backgroundColor: DesignTokens.paletteOf(context)['success'],
+            backgroundColor: DesignTokens.paletteOf(
+              context,
+            )['success-background'],
             behavior: SnackBarBehavior.floating,
             content: Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.check_circle_rounded,
-                  color: Colors.white,
+                  color: DesignTokens.paletteOf(context)['success'],
                   size: 20,
                 ),
                 const SizedBox(width: 10),
-                Text(
-                  context
-                      .l10n
-                      .mobilePasswordResetSuccessfullyPleaseLogInWithYourNewCredentials,
+                Expanded(
+                  child: Text(
+                    context
+                        .l10n
+                        .mobilePasswordResetSuccessfullyPleaseLogInWithYourNewCredentials,
+                    style: TextStyle(
+                      color: DesignTokens.paletteOf(context)['success'],
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -188,11 +238,11 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                               gradient: vitality.brandGradient,
                               shape: BoxShape.circle,
                             ),
-                            child: const Center(
+                            child: Center(
                               child: Icon(
                                 Icons.password_rounded,
                                 size: 36,
-                                color: Colors.white,
+                                color: colorScheme.onPrimary,
                               ),
                             ),
                           ),
@@ -331,12 +381,12 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                         ElevatedButton(
                           onPressed: isLoading ? null : _handleReset,
                           child: isLoading
-                              ? const SizedBox(
+                              ? SizedBox(
                                   width: 22,
                                   height: 22,
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2.2,
-                                    color: Colors.white,
+                                    color: colorScheme.onPrimary,
                                   ),
                                 )
                               : Text(
@@ -346,6 +396,20 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                                   ),
                                 ),
                         ),
+                        if ((widget.identifier ?? '').trim().isNotEmpty) ...[
+                          const SizedBox(height: DesignTokens.space8),
+                          TextButton(
+                            onPressed:
+                                !isLoading && !_isResending && _resendSeconds == 0
+                                    ? _handleResendCode
+                                    : null,
+                            child: Text(
+                              _resendSeconds > 0
+                                  ? context.l10n.otpResendCountdown(_resendSeconds)
+                                  : context.l10n.otpResend,
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),

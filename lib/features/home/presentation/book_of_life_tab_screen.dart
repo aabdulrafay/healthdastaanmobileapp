@@ -229,8 +229,9 @@ class _BookOfLifeTabScreenState extends ConsumerState<BookOfLifeTabScreen> {
         ],
       ),
       floatingActionButton: FloatingActionButton(
-        backgroundColor: vitality.brandPrimary,
-        child: const Icon(Icons.add_rounded, color: Colors.white, size: 28),
+        backgroundColor: colorScheme.primary,
+        foregroundColor: colorScheme.onPrimary,
+        child: const Icon(Icons.add_rounded, size: 28),
         onPressed: () => _showQuickActionSpeedDial(context),
       ),
       body: Column(

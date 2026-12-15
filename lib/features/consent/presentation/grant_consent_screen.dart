@@ -8,12 +8,12 @@ import 'package:healthdastaan/app/theme/design_tokens.dart';
 import 'package:healthdastaan/core/error/app_exception.dart';
 import 'package:healthdastaan/core/l10n/error_message.dart';
 import 'package:healthdastaan/core/l10n/l10n.dart';
+import 'package:healthdastaan/core/utils/display_formats.dart';
 import 'package:healthdastaan/core/widgets/app_design_system_components.dart';
 import 'package:healthdastaan/core/widgets/app_form_components.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 import 'package:healthdastaan/features/consent/application/grant_consent_controller.dart';
 import 'package:healthdastaan/features/consent/application/shared_patients_controller.dart';
-import 'package:intl/intl.dart';
 
 /// Form screen allowing patients to grant time-bound and purpose-restricted clinical consent.
 /// Features an HCI-focused Searchable Practitioner/Facility Selector Modal.
@@ -257,17 +257,27 @@ class _GrantConsentScreenState extends ConsumerState<GrantConsentScreen> {
       if (res != null && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            backgroundColor: DesignTokens.paletteOf(context)['success'],
+            backgroundColor: DesignTokens.paletteOf(
+              context,
+            )['success-background'],
             behavior: SnackBarBehavior.floating,
             content: Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.check_circle_rounded,
-                  color: Colors.white,
+                  color: DesignTokens.paletteOf(context)['success'],
                   size: 20,
                 ),
                 const SizedBox(width: 10),
-                Text(context.l10n.mobileConsentPolicyGrantedSuccessfully),
+                Expanded(
+                  child: Text(
+                    context.l10n.mobileConsentPolicyGrantedSuccessfully,
+                    style: TextStyle(
+                      color: DesignTokens.paletteOf(context)['success'],
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
@@ -421,51 +431,46 @@ class _GrantConsentScreenState extends ConsumerState<GrantConsentScreen> {
               const SizedBox(height: 18),
 
               // 2. Searchable Grantee Selection Field
-              InkWell(
-                onTap: _showGranteeSearchModal,
-                borderRadius: BorderRadius.circular(DesignTokens.radiusLarge),
-                child: InputDecorator(
-                  decoration: InputDecoration(
-                    labelText: _granteeType == 'practitioner'
-                        ? context.l10n.mobileSelectDoctorPractitioner
-                        : context.l10n.mobileSelectFacilityInstitution,
-                    prefixIcon: Icon(
-                      _granteeType == 'practitioner'
-                          ? Icons.badge_outlined
-                          : Icons.business_outlined,
+              FormField<String>(
+                key: ValueKey('grantee-${_granteeIdController.text}'),
+                initialValue: _granteeIdController.text,
+                validator: (_) {
+                  if (_granteeIdController.text.trim().isEmpty) {
+                    return context.l10n.invalidGrantee;
+                  }
+                  return null;
+                },
+                builder: (field) => InkWell(
+                  onTap: _showGranteeSearchModal,
+                  borderRadius: BorderRadius.circular(DesignTokens.radiusLarge),
+                  child: InputDecorator(
+                    decoration: InputDecoration(
+                      labelText: _granteeType == 'practitioner'
+                          ? context.l10n.mobileSelectDoctorPractitioner
+                          : context.l10n.mobileSelectFacilityInstitution,
+                      errorText: field.errorText,
+                      prefixIcon: Icon(
+                        _granteeType == 'practitioner'
+                            ? Icons.badge_outlined
+                            : Icons.business_outlined,
+                      ),
+                      suffixIcon: const Icon(Icons.search_rounded),
                     ),
-                    suffixIcon: const Icon(Icons.search_rounded),
-                  ),
-                  child: Text(
-                    _selectedGranteeName ??
-                        (_granteeType == 'practitioner'
-                            ? context.l10n.mobileSelectDoctorPractitioner
-                            : context.l10n.mobileSelectFacilityInstitution),
-                    style: textTheme.bodyLarge?.copyWith(
-                      fontWeight: _selectedGranteeName != null
-                          ? FontWeight.w700
-                          : FontWeight.w400,
-                      color: _selectedGranteeName != null
-                          ? colorScheme.onSurface
-                          : colorScheme.outline,
+                    child: Text(
+                      _selectedGranteeName ??
+                          (_granteeType == 'practitioner'
+                              ? context.l10n.mobileSelectDoctorPractitioner
+                              : context.l10n.mobileSelectFacilityInstitution),
+                      style: textTheme.bodyLarge?.copyWith(
+                        fontWeight: _selectedGranteeName != null
+                            ? FontWeight.w700
+                            : FontWeight.w400,
+                        color: _selectedGranteeName != null
+                            ? colorScheme.onSurface
+                            : colorScheme.outline,
+                      ),
                     ),
                   ),
-                ),
-              ),
-              const SizedBox(height: 18),
-
-              // Hidden text field holding actual UUID validator
-              Visibility(
-                visible: false,
-                maintainState: true,
-                child: AppTextField(
-                  controller: _granteeIdController,
-                  validator: (v) {
-                    if (v == null || v.trim().isEmpty) {
-                      return context.l10n.invalidGrantee;
-                    }
-                    return null;
-                  },
                 ),
               ),
 
@@ -584,7 +589,10 @@ class _GrantConsentScreenState extends ConsumerState<GrantConsentScreen> {
                     suffixIcon: const Icon(Icons.edit_calendar_rounded),
                   ),
                   child: Text(
-                    DateFormat('dd MMMM yyyy').format(_periodEnd),
+                    DisplayFormats.pakistanDayHeader(
+                      _periodEnd,
+                      Localizations.localeOf(context).languageCode,
+                    ),
                     style: textTheme.bodyLarge?.copyWith(
                       fontWeight: FontWeight.w600,
                     ),

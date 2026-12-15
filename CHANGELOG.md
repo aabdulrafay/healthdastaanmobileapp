@@ -1,6 +1,12 @@
-> Status: Current | Last updated: 2026-12-14
+> Status: Current | Last updated: 2026-12-15
 
 # Mobile changelog
+
+## 2026-12-15
+
+- Fixed Home `"Find doctors"` subtitle (removed `"Planned – not available yet"`), `DoctorDetailScreen` booking confirmation return/spacing and `_submitting` reset, added `"View my appointments"` + `"Done"` buttons on `TestPaymentSheet`, and added `"View Past"` refund guidance on appointment cancellation.
+- Fixed silent error swallowing on `GrantConsentScreen`, added 7-day quick chip + `.toUtc()` expiry serialization, search controller disposal, and localized consent registration prefix.
+- Added tap-to-open vitals on `BookOfLifeTabScreen`, `patientTimelineProvider` invalidation after vital add/edit/remove, localized `"Log Vital Sign"` title/tooltip, clean whole-number blood pressure edit prefill, direct CNIC reveal action on `PatientProfileScreen`, password validation/toggle on `CnicRevealDialog`, and timer stop + verification toast on `VerifyOtpScreen`.
 
 ## 2026-12-14
 

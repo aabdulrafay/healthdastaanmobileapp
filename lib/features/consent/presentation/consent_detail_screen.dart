@@ -122,7 +122,9 @@ class _ConsentDetailScreenState extends ConsumerState<ConsentDetailScreen> {
                 if (_currentConsent.grantee?.registrationNumber != null) ...[
                   const SizedBox(height: 2),
                   Text(
-                    'Registration #: ${_currentConsent.grantee!.registrationNumber}',
+                    context.l10n.consentRegistrationPrefix(
+                      _currentConsent.grantee!.registrationNumber!,
+                    ),
                     style: textTheme.bodySmall?.copyWith(
                       color: colorScheme.outline,
                       fontWeight: FontWeight.w600,

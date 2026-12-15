@@ -9,6 +9,7 @@ import 'package:healthdastaan/core/l10n/l10n.dart';
 import 'package:healthdastaan/core/utils/refinement_validation.dart';
 import 'package:healthdastaan/core/widgets/app_form_components.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
+import 'package:healthdastaan/features/home/presentation/book_timeline.dart';
 import 'package:healthdastaan/features/phr/application/observations_controller.dart';
 
 /// Screen for recording new clinical vitals with reference guidance ranges.
@@ -166,6 +167,7 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
       }
 
       if (mounted) {
+        ref.invalidate(patientTimelineProvider);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             backgroundColor: DesignTokens.paletteOf(context)['success'],
@@ -204,7 +206,7 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Log Vital Sign'),
+        title: Text(l10n.addVital),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(DesignTokens.space20),

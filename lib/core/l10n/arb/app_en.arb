@@ -1072,5 +1072,21 @@
   "noAccountPrompt": "Don't have an account?",
   "@noAccountPrompt": {
     "description": "Prompt text above registration links on sign-in"
+  },
+  "homeFindDoctorsSubtitle": "Book visits & view slots",
+  "c1Done": "Done",
+  "c1ViewAppointments": "View my appointments",
+  "appointmentsCancelRefundHint": "Appointment cancelled. Check Past to see refund details.",
+  "appointmentsViewPastAction": "View Past",
+  "c1PasswordRequired": "Enter your current password.",
+  "c1AccountVerifiedSignIn": "Account verified. Sign in to continue.",
+  "consentDurationSevenDays": "7 days (recommended)",
+  "consentRegistrationPrefix": "Registration #: {registrationNumber}",
+  "@consentRegistrationPrefix": {
+    "placeholders": {
+      "registrationNumber": {
+        "type": "String"
+      }
+    }
   }
 }

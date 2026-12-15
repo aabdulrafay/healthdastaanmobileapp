@@ -52,7 +52,15 @@ class _VerifyOtpScreenState extends ConsumerState<VerifyOtpScreen> {
       _targets[identifier.contains('@') ? 'email' : 'phone'] = identifier;
     }
     _channels = _targets.isEmpty ? ['phone', 'email'] : _targets.keys.toList();
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) => setState(() {}));
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      if (_channels.every((c) => _remaining(c) == 0)) {
+        _timer?.cancel();
+        _timer = null;
+        return;
+      }
+      setState(() {});
+    });
   }
 
   @override
@@ -99,6 +107,11 @@ class _VerifyOtpScreenState extends ConsumerState<VerifyOtpScreen> {
       if (remaining == null || remaining.isEmpty) {
         final hasApplication = await auth.hasApplicationSession();
         if (mounted) {
+          if (!hasApplication) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(context.l10n.c1AccountVerifiedSignIn)),
+            );
+          }
           context.go(
             hasApplication ? '/auth/awaiting-approval' : '/auth/login',
           );
@@ -127,7 +140,18 @@ class _VerifyOtpScreenState extends ConsumerState<VerifyOtpScreen> {
             identifier: _targets[channel],
             channel: channel,
           );
-      if (mounted) _codes[channel]!.clear();
+      if (mounted) {
+        _codes[channel]!.clear();
+        _timer ??= Timer.periodic(const Duration(seconds: 1), (_) {
+          if (!mounted) return;
+          if (_channels.every((c) => _remaining(c) == 0)) {
+            _timer?.cancel();
+            _timer = null;
+            return;
+          }
+          setState(() {});
+        });
+      }
     } on Object catch (error) {
       if (mounted) {
         setState(() => _errors[channel] = localizedError(context, error));

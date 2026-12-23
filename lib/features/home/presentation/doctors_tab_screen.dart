@@ -60,7 +60,8 @@ class _DoctorsTabScreenState extends ConsumerState<DoctorsTabScreen> {
       ),
       body: Column(
         children: [
-          if (isPractitioner)
+          if (isPractitioner &&
+              ref.watch(activeModeProvider) == 'practitioner')
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 DesignTokens.space16,

@@ -33,7 +33,7 @@ class _RegisterPractitionerScreenState
       0; // 0: Medical License, 1: Personal & Bio, 2: Security & Terms
 
   final _regNumController = TextEditingController();
-  String _selectedCategory = 'general_physician';
+  String _selectedCategory = 'psychiatrist';
   String? _referenceCategory;
   String? _referenceQualification;
   String? _referenceSpecialization;

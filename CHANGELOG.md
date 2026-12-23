@@ -2,6 +2,11 @@
 
 # Mobile changelog
 
+## 2026-12-23
+
+- Replaced the vital-type dropdown on `AddObservationScreen` with a responsive tile grid (`2` columns on phones, `3` on wider screens) showing icon, name, unit, latest reading/date or `"No reading yet"`, and `"View trend"`, with EN/UR RTL support and widget tests.
+- Defaulted practitioner registration category to `psychiatrist` and added `PRACTITIONER_CATEGORY_INACTIVE` English/Urdu messages in `contract_errors.dart`.
+
 ## 2026-12-15
 
 - Fixed Home `"Find doctors"` subtitle (removed `"Planned – not available yet"`), `DoctorDetailScreen` booking confirmation return/spacing and `_submitting` reset, added `"View my appointments"` + `"Done"` buttons on `TestPaymentSheet`, and added `"View Past"` refund guidance on appointment cancellation.

@@ -2833,4 +2833,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String consentRegistrationPrefix(String registrationNumber) {
     return 'Registration #: $registrationNumber';
   }
+
+  @override
+  String get mobileNoReadingYet => 'No reading yet';
+
+  @override
+  String get mobileViewTrend => 'View trend';
+
+  @override
+  String get mobileChooseVitalToLog => 'Choose a vital to log';
+
+  @override
+  String get mobileChangeVital => 'Change vital';
 }

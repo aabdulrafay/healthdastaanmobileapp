@@ -12,6 +12,7 @@ import 'package:healthdastaan/core/utils/display_formats.dart';
 import 'package:healthdastaan/core/widgets/app_design_system_components.dart';
 import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
+import 'package:healthdastaan/core/widgets/paginated_list_footer.dart';
 import 'package:healthdastaan/features/home/presentation/book_timeline.dart';
 import 'package:healthdastaan/features/phr/application/observations_controller.dart';
 import 'package:healthdastaan/features/phr/presentation/record_actions.dart';
@@ -156,22 +157,26 @@ class _ObservationsListScreenState
 
                   return ListView.separated(
                     padding: const EdgeInsets.all(DesignTokens.space16),
-                    itemCount:
-                        paginated.items.length +
-                        (paginated.meta.hasNextPage ? 1 : 0),
+                    itemCount: paginated.items.length + 1,
                     separatorBuilder: (ctx, i) =>
                         const SizedBox(height: DesignTokens.space12),
                     itemBuilder: (ctx, index) {
                       if (index == paginated.items.length) {
-                        unawaited(
-                          ref
-                              .read(observationsControllerProvider.notifier)
-                              .loadNextPage(),
-                        );
-                        return const Center(
-                          child: Padding(
-                            padding: EdgeInsets.all(DesignTokens.space16),
-                            child: CircularProgressIndicator(),
+                        if (paginated.meta.hasNextPage) {
+                          unawaited(
+                            ref
+                                .read(observationsControllerProvider.notifier)
+                                .loadNextPage(),
+                          );
+                        }
+                        return PaginatedListFooter(
+                          hasMore: paginated.meta.hasNextPage,
+                          isLoadingMore: paginated.meta.hasNextPage,
+                          itemCount: paginated.items.length,
+                          onLoadMore: () => unawaited(
+                            ref
+                                .read(observationsControllerProvider.notifier)
+                                .loadNextPage(),
                           ),
                         );
                       }

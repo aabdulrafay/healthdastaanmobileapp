@@ -12,6 +12,7 @@ import 'package:healthdastaan/core/widgets/app_status_chip.dart';
 import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 import 'package:healthdastaan/features/appointments/application/appointments_controller.dart';
+import 'package:healthdastaan/features/appointments/data/availability_requests_api.dart';
 import 'package:healthdastaan/features/appointments/data/models/appointment_model.dart';
 import 'package:healthdastaan/features/appointments/presentation/appointment_labels.dart';
 import 'package:healthdastaan/features/appointments/presentation/test_payment_sheet.dart';
@@ -27,6 +28,74 @@ class MyAppointmentsScreen extends ConsumerStatefulWidget {
 
 class _MyAppointmentsScreenState extends ConsumerState<MyAppointmentsScreen> {
   bool _showUpcoming = true;
+  List<AppointmentRequestDto> _timeRequests = const [];
+  String? _busyRequestId;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadTimeRequests();
+  }
+
+  Future<void> _loadTimeRequests() async {
+    try {
+      final list = await ref
+          .read(availabilityRequestsApiProvider)
+          .listPatientAppointmentRequests();
+      if (!mounted) return;
+      setState(() {
+        _timeRequests = list
+            .where(
+              (r) =>
+                  r.status == 'pending_doctor' ||
+                  r.status == 'proposed_by_doctor',
+            )
+            .toList();
+      });
+    } catch (_) {}
+  }
+
+  Future<void> _handleProposal(String id, {required bool accept}) async {
+    setState(() => _busyRequestId = id);
+    try {
+      final api = ref.read(availabilityRequestsApiProvider);
+      if (accept) {
+        await api.acceptProposedAppointmentTime(id);
+        await ref
+            .read(myPatientAppointmentsControllerProvider.notifier)
+            .refresh();
+      } else {
+        await api.declineProposedAppointmentTime(id);
+      }
+      await _loadTimeRequests();
+    } on Object catch (err) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(localizedError(context, err))),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busyRequestId = null);
+    }
+  }
+
+  Future<void> _cancelTimeRequest(String id) async {
+    setState(() => _busyRequestId = id);
+    try {
+      await ref
+          .read(availabilityRequestsApiProvider)
+          .cancelAppointmentRequest(id);
+      await _loadTimeRequests();
+    } on Object catch (err) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(localizedError(context, err))),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busyRequestId = null);
+    }
+  }
 
   Future<void> _confirmCancel(AppointmentModel appt) async {
     final l10n = context.l10n;
@@ -97,6 +166,87 @@ class _MyAppointmentsScreenState extends ConsumerState<MyAppointmentsScreen> {
               ),
             ),
           ),
+          if (_timeRequests.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: DesignTokens.space16,
+              ),
+              child: Column(
+                children: [
+                  for (final req in _timeRequests)
+                    Padding(
+                      padding: const EdgeInsets.only(
+                        bottom: DesignTokens.space8,
+                      ),
+                      child: AppCard(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              req.status == 'proposed_by_doctor'
+                                  ? (lang == 'ur'
+                                        ? '${req.counterpartName ?? 'ڈاکٹر'} نے نیا وقت تجویز کیا ہے'
+                                        : '${req.counterpartName ?? 'Doctor'} proposed a new time')
+                                  : (lang == 'ur'
+                                        ? '${req.counterpartName ?? 'ڈاکٹر'} کی تصدیق کا انتظار ہے'
+                                        : 'Pending – waiting for ${req.counterpartName ?? 'doctor'}'),
+                              style: Theme.of(context).textTheme.titleSmall
+                                  ?.copyWith(fontWeight: FontWeight.w700),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              DisplayFormats.pakistanDateTime(
+                                req.proposedStartTime ?? req.requestedStartTime,
+                                lang,
+                              ),
+                            ),
+                            const SizedBox(height: DesignTokens.space8),
+                            if (req.status == 'proposed_by_doctor')
+                              Row(
+                                children: [
+                                  FilledButton(
+                                    onPressed: _busyRequestId == req.id
+                                        ? null
+                                        : () => _handleProposal(
+                                            req.id,
+                                            accept: true,
+                                          ),
+                                    child: Text(
+                                      lang == 'ur' ? 'قبول کریں' : 'Accept',
+                                    ),
+                                  ),
+                                  const SizedBox(width: DesignTokens.space8),
+                                  OutlinedButton(
+                                    onPressed: _busyRequestId == req.id
+                                        ? null
+                                        : () => _handleProposal(
+                                            req.id,
+                                            accept: false,
+                                          ),
+                                    child: Text(
+                                      lang == 'ur' ? 'مسترد کریں' : 'Decline',
+                                    ),
+                                  ),
+                                ],
+                              )
+                            else
+                              TextButton(
+                                onPressed: _busyRequestId == req.id
+                                    ? null
+                                    : () => _cancelTimeRequest(req.id),
+                                child: Text(
+                                  lang == 'ur'
+                                      ? 'درخواست منسوخ کریں'
+                                      : 'Cancel request',
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
           Expanded(
             child: RefreshIndicator(
               onRefresh: () => ref

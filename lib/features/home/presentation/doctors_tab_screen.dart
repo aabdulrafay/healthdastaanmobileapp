@@ -8,6 +8,7 @@ import 'package:healthdastaan/core/widgets/app_design_system_components.dart';
 import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 import 'package:healthdastaan/features/appointments/presentation/appointment_labels.dart';
+import 'package:healthdastaan/features/appointments/presentation/available_now_and_requests_sheets.dart';
 import 'package:healthdastaan/features/auth/application/auth_controller.dart';
 import 'package:healthdastaan/features/auth/domain/auth_state.dart';
 import 'package:healthdastaan/features/consent/application/shared_patients_controller.dart';
@@ -123,6 +124,8 @@ class _DoctorsTabScreenState extends ConsumerState<DoctorsTabScreen> {
               onChanged: (_) => setState(() {}),
             ),
           ),
+          if (!isPractitioner || ref.watch(activeModeProvider) != 'practitioner')
+            const AvailableNowSection(),
           Expanded(
             child: RefreshIndicator(
               onRefresh: () async =>

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,13 +9,14 @@ import 'package:healthdastaan/core/l10n/l10n.dart';
 import 'package:healthdastaan/core/utils/display_formats.dart';
 import 'package:healthdastaan/core/widgets/app_design_system_components.dart';
 import 'package:healthdastaan/features/appointments/application/appointments_controller.dart';
+import 'package:healthdastaan/features/appointments/data/availability_requests_api.dart';
 import 'package:healthdastaan/features/appointments/data/models/appointment_model.dart';
 import 'package:healthdastaan/features/auth/application/auth_controller.dart';
 import 'package:healthdastaan/features/auth/domain/auth_state.dart';
 import 'package:healthdastaan/features/home/presentation/home_shell_screen.dart';
 
-/// Redesigned Doctor Mode Home tab (G2 & G5).
-class DoctorHomeTab extends ConsumerWidget {
+/// Redesigned Doctor Mode Home tab (G2, G4 & G5).
+class DoctorHomeTab extends ConsumerStatefulWidget {
   const DoctorHomeTab({
     required this.onSelectTab,
     super.key,
@@ -22,13 +25,189 @@ class DoctorHomeTab extends ConsumerWidget {
   final ValueChanged<int> onSelectTab;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DoctorHomeTab> createState() => _DoctorHomeTabState();
+}
+
+class _DoctorHomeTabState extends ConsumerState<DoctorHomeTab>
+    with WidgetsBindingObserver {
+  AvailabilityStatusDto? _availability;
+  List<ConsultationRequestDto> _incomingInstant = const [];
+  bool _loadingAvail = true;
+  bool _toggling = false;
+  bool _dismissedGoOnlinePrompt = false;
+  bool _isForeground = true;
+  String? _busyReqId;
+  Timer? _heartbeatTimer;
+  Timer? _pollTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _loadAvailability();
+    _heartbeatTimer = Timer.periodic(const Duration(seconds: 60), (_) {
+      if (!_isForeground ||
+          _availability == null ||
+          _availability!.status == 'offline') {
+        return;
+      }
+      ref
+          .read(availabilityRequestsApiProvider)
+          .sendHeartbeat()
+          .then((updated) {
+            if (mounted) setState(() => _availability = updated);
+          })
+          .catchError((_) {});
+    });
+    _pollTimer = Timer.periodic(const Duration(seconds: 10), (_) {
+      if (!_isForeground ||
+          _availability == null ||
+          _availability!.status != 'online') {
+        return;
+      }
+      _loadIncoming();
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _isForeground = state == AppLifecycleState.resumed;
+    if (_isForeground) {
+      _loadAvailability();
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _heartbeatTimer?.cancel();
+    _pollTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _loadAvailability() async {
+    try {
+      final api = ref.read(availabilityRequestsApiProvider);
+      final avail = await api.getMyAvailability();
+      if (!mounted) return;
+      setState(() {
+        _availability = avail;
+        _loadingAvail = false;
+      });
+      if (avail.status == 'online') {
+        await _loadIncoming();
+      }
+    } catch (_) {
+      if (mounted) setState(() => _loadingAvail = false);
+    }
+  }
+
+  Future<void> _loadIncoming() async {
+    try {
+      final list = await ref
+          .read(availabilityRequestsApiProvider)
+          .listDoctorConsultationRequests();
+      if (!mounted) return;
+      setState(() {
+        _incomingInstant =
+            list.where((r) => r.status == 'requested').toList();
+      });
+    } catch (_) {}
+  }
+
+  Future<void> _setOnline(bool online) async {
+    setState(() => _toggling = true);
+    try {
+      final updated = await ref
+          .read(availabilityRequestsApiProvider)
+          .updateMyAvailability(online ? 'online' : 'offline');
+      if (!mounted) return;
+      setState(() {
+        _availability = updated;
+        _dismissedGoOnlinePrompt = true;
+      });
+      if (online) {
+        await _loadIncoming();
+      } else {
+        setState(() => _incomingInstant = const []);
+      }
+    } on Object catch (err) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(localizedError(context, err))),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _toggling = false);
+    }
+  }
+
+  Future<void> _respondInstant(String id, {required bool accept}) async {
+    setState(() => _busyReqId = id);
+    try {
+      final api = ref.read(availabilityRequestsApiProvider);
+      if (accept) {
+        await api.acceptConsultationRequest(id);
+        await ref
+            .read(doctorAppointmentsControllerProvider.notifier)
+            .refresh();
+      } else {
+        await api.declineConsultationRequest(
+          id,
+          reason: 'Unavailable right now',
+        );
+      }
+      await _loadAvailability();
+      await _loadIncoming();
+    } on Object catch (err) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(localizedError(context, err))),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busyReqId = null);
+    }
+  }
+
+  String? _offlineReasonText(bool isUr, String? reason) {
+    switch (reason) {
+      case 'heartbeat_timeout':
+        return isUr
+            ? 'آپ آف لائن ہیں – 10 منٹ کی غیر فعالیت کی وجہ سے۔'
+            : 'You are offline – you were inactive for 10 minutes.';
+      case 'busy_timeout':
+        return isUr
+            ? 'آپ آف لائن ہیں – پچھلی مشاورت مکمل نہ ہونے کی وجہ سے۔'
+            : 'You are offline – your previous consultation timed out.';
+      case 'switched_to_patient_mode':
+        return isUr
+            ? 'مریض موڈ میں جانے کی وجہ سے آپ آف لائن ہیں۔'
+            : 'You are now offline because you switched to Patient mode.';
+      case 'signed_out':
+        return isUr
+            ? 'سائن آؤٹ ہونے کی وجہ سے آپ آف لائن ہیں۔'
+            : 'You are offline – you signed out.';
+      default:
+        return null;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final authState = ref.watch(authControllerProvider);
     final user = authState is Authenticated ? authState.user : null;
     final appointmentsAsync = ref.watch(doctorAppointmentsControllerProvider);
     final isUr = Localizations.localeOf(context).languageCode == 'ur';
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final status = _availability?.status ?? 'offline';
+    final isOnline = status == 'online';
+    final isBusy = status == 'busy';
+    final offlineReasonBanner =
+        status == 'offline'
+            ? _offlineReasonText(isUr, _availability?.offlineReason)
+            : null;
 
     return Scaffold(
       appBar: AppBar(
@@ -77,47 +256,174 @@ class DoctorHomeTab extends ConsumerWidget {
         ],
       ),
       body: RefreshIndicator(
-        onRefresh: () =>
+        onRefresh: () async {
+          await Future.wait([
+            _loadAvailability(),
             ref.read(doctorAppointmentsControllerProvider.notifier).refresh(),
+          ]);
+        },
         child: ListView(
           padding: const EdgeInsets.all(DesignTokens.space16),
           children: [
-            // Availability card (wired to live G4 toggle in Part C)
-            AppCard(
-              child: Row(
-                children: [
-                  CircleAvatar(
-                    backgroundColor: colorScheme.surfaceContainerHighest,
-                    child: Icon(
-                      Icons.circle,
-                      size: 14,
-                      color: colorScheme.outline,
-                    ),
-                  ),
-                  const SizedBox(width: DesignTokens.space12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          isUr ? 'دستیابی: آف لائن' : 'Availability: Offline',
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
+            if (!_loadingAvail &&
+                status == 'offline' &&
+                !_dismissedGoOnlinePrompt &&
+                (_availability?.instantConsultationEnabled ?? true))
+              Padding(
+                padding: const EdgeInsets.only(bottom: DesignTokens.space12),
+                child: AppCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        isUr
+                            ? 'کیا آپ ابھی آن لائن آنا چاہتے ہیں؟'
+                            : 'Do you want to go online?',
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: DesignTokens.space8),
+                      Row(
+                        children: [
+                          FilledButton(
+                            onPressed: _toggling ? null : () => _setOnline(true),
+                            child: Text(isUr ? 'آن لائن ہوں' : 'Go online'),
                           ),
+                          const SizedBox(width: DesignTokens.space8),
+                          TextButton(
+                            onPressed: () => setState(
+                              () => _dismissedGoOnlinePrompt = true,
+                            ),
+                            child: Text(isUr ? 'بعد میں' : 'Not now'),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            AppCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      CircleAvatar(
+                        backgroundColor: isOnline
+                            ? Colors.green.withValues(alpha: 0.15)
+                            : isBusy
+                            ? Colors.amber.withValues(alpha: 0.15)
+                            : colorScheme.surfaceContainerHighest,
+                        child: Icon(
+                          Icons.circle,
+                          size: 14,
+                          color: isOnline
+                              ? Colors.green
+                              : isBusy
+                              ? Colors.amber.shade700
+                              : colorScheme.outline,
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          isUr
-                              ? 'فوری مشاورت کی دستیابی اگلے مرحلے میں فعال ہوگی۔'
-                              : 'Instant consultation availability activates in the next step.',
-                          style: theme.textTheme.bodySmall,
+                      ),
+                      const SizedBox(width: DesignTokens.space12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              isOnline
+                                  ? (isUr ? 'دستیابی: آن لائن' : 'Availability: Online')
+                                  : isBusy
+                                  ? (isUr ? 'دستیابی: مصروف' : 'Availability: Busy')
+                                  : (isUr ? 'دستیابی: آف لائن' : 'Availability: Offline'),
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            if (offlineReasonBanner != null) ...[
+                              const SizedBox(height: 2),
+                              Text(
+                                offlineReasonBanner,
+                                style: theme.textTheme.bodySmall,
+                              ),
+                            ],
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                      Switch(
+                        value: isOnline,
+                        onChanged: (_toggling || isBusy)
+                            ? null
+                            : (val) => _setOnline(val),
+                      ),
+                    ],
                   ),
                 ],
               ),
             ),
+            if (_incomingInstant.isNotEmpty) ...[
+              const SizedBox(height: DesignTokens.space12),
+              for (final req in _incomingInstant)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: DesignTokens.space8),
+                  child: AppCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              req.counterpartName ??
+                                  (isUr ? 'فوری مشاورت کی درخواست' : 'Instant request'),
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            Chip(
+                              label: Text(
+                                '${req.expiresAt.difference(DateTime.now()).inSeconds.clamp(0, 60)}s',
+                              ),
+                              visualDensity: VisualDensity.compact,
+                            ),
+                          ],
+                        ),
+                        if (req.reason != null && req.reason!.isNotEmpty) ...[
+                          const SizedBox(height: 4),
+                          Text(req.reason!, style: theme.textTheme.bodySmall),
+                        ],
+                        const SizedBox(height: 4),
+                        Text(
+                          '${req.feeCurrency} ${req.feeAmount.toStringAsFixed(0)} (${req.feeBand})',
+                          style: theme.textTheme.labelMedium,
+                        ),
+                        const SizedBox(height: DesignTokens.space8),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: FilledButton(
+                                onPressed: _busyReqId == req.id
+                                    ? null
+                                    : () => _respondInstant(req.id, accept: true),
+                                child: Text(isUr ? 'قبول کریں' : 'Accept'),
+                              ),
+                            ),
+                            const SizedBox(width: DesignTokens.space8),
+                            Expanded(
+                              child: OutlinedButton(
+                                onPressed: _busyReqId == req.id
+                                    ? null
+                                    : () => _respondInstant(req.id, accept: false),
+                                child: Text(isUr ? 'مسترد کریں' : 'Decline'),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
             const SizedBox(height: DesignTokens.space16),
 
             // Today's appointments highlight
@@ -156,13 +462,13 @@ class DoctorHomeTab extends ConsumerWidget {
                             ? 'نئے اوقات شامل کرنے کے لیے شیڈول کھولیں۔'
                             : 'Open Schedule to publish availability slots.',
                         actionLabel: isUr ? 'شیڈول دیکھیں' : 'Open Schedule',
-                        onActionPressed: () => onSelectTab(3),
+                        onActionPressed: () => widget.onSelectTab(3),
                       )
                     else
                       _NextAppointmentCard(
                         appointment: next,
                         isUr: isUr,
-                        onOpenAppointments: () => onSelectTab(2),
+                        onOpenAppointments: () => widget.onSelectTab(2),
                       ),
                     const SizedBox(height: DesignTokens.space16),
                     Row(
@@ -209,7 +515,7 @@ class DoctorHomeTab extends ConsumerWidget {
                 _QuickActionTile(
                   icon: Icons.inbox_rounded,
                   label: isUr ? 'درخواستیں' : 'Requests',
-                  onTap: () => onSelectTab(1),
+                  onTap: () => widget.onSelectTab(1),
                 ),
                 _QuickActionTile(
                   icon: Icons.people_outline_rounded,

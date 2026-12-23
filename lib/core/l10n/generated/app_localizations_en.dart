@@ -2386,10 +2386,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appointmentsFeeTbd => 'Fee set by clinic';
 
   @override
-  String get appointmentsDayFeeLabel => 'Day fee (6:00 AM–10:00 PM)';
+  String get appointmentsDayFeeLabel => 'Day fee (08:00–20:00)';
 
   @override
-  String get appointmentsNightFeeLabel => 'Night fee (10:00 PM–6:00 AM)';
+  String get appointmentsNightFeeLabel => 'Night fee (20:00–08:00)';
 
   @override
   String get appointmentsBookSlotTitle => 'Book appointment';
@@ -2592,7 +2592,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get doctorFeesSubtitle =>
-      'Configure Day (6 AM–10 PM) and Night (10 PM–6 AM) PKT fees';
+      'Configure Day (08:00–20:00) and Night (20:00–08:00) PKT fees';
 
   @override
   String get doctorDayFeeInput => 'Day consultation fee (PKR)';

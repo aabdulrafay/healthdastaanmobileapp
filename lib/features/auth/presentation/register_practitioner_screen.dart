@@ -46,7 +46,7 @@ class _RegisterPractitionerScreenState
   final _familyNameController = TextEditingController();
   final _qualificationController = TextEditingController();
   final _bioController = TextEditingController();
-  final String _selectedGender = 'male';
+  String _selectedGender = 'male';
 
   final _emailController = TextEditingController();
   final _phoneController = TextEditingController();
@@ -196,13 +196,16 @@ class _RegisterPractitionerScreenState
     }
 
     final normalizedPhone = RefinementValidation.phone(rawPhone);
+    final requiresReg = _requiresRegistrationNumber(
+      ref.read(practitionerReferencesProvider).asData?.value,
+    );
 
     try {
       await ref
           .read(authControllerProvider.notifier)
           .registerPractitioner(
             password: _passwordController.text,
-            registrationNumber: _regNumController.text.trim(),
+            registrationNumber: requiresReg ? _regNumController.text.trim() : '',
             category: _referenceCategory ?? _selectedCategory,
             categoryReferenceCode: _referenceCategory,
             qualificationCodes: [
@@ -221,7 +224,7 @@ class _RegisterPractitionerScreenState
             dateOfBirth: _birthDate?.toIso8601String().split('T').first,
             givenName: _givenNameController.text.trim(),
             familyName: _familyNameController.text.trim(),
-            registrationAuthority: _registrationAuthority,
+            registrationAuthority: requiresReg ? _registrationAuthority : 'NONE',
             registrationCountry: _registrationCountry,
             qualification: _qualificationController.text.trim(),
             bio: _bioController.text.trim(),
@@ -243,6 +246,19 @@ class _RegisterPractitionerScreenState
     }
   }
 
+  bool _requiresRegistrationNumber(PractitionerReferences? references) {
+    final code = _referenceCategory ?? _selectedCategory;
+    if (references != null) {
+      for (final item in references.categories) {
+        if (item['code'] == code) {
+          return item['requiresRegistrationNumber'] as bool? ??
+              (code == 'psychiatrist');
+        }
+      }
+    }
+    return code == 'psychiatrist';
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -253,6 +269,7 @@ class _RegisterPractitionerScreenState
     final authState = ref.watch(authControllerProvider);
     final referencesAsync = ref.watch(practitionerReferencesProvider);
     final references = referencesAsync.asData?.value;
+    final requiresReg = _requiresRegistrationNumber(references);
     final isLoading = authState is AuthLoading;
     final pwResult = _pwValidation;
 
@@ -369,33 +386,35 @@ class _RegisterPractitionerScreenState
                             ),
                           ),
                           const SizedBox(height: DesignTokens.space12),
-                          AppTextField(
-                            controller: _regNumController,
-                            onChanged: (_) => setState(() {
-                              _serverFields.remove('registrationNumber');
-                            }),
-                            validator: (value) =>
-                                _registrationAuthority.toUpperCase() ==
-                                        'PMDC' &&
-                                    !RefinementValidation.pmdc(value)
-                                ? localizedErrorCode(
-                                    context,
-                                    'PMDC_NUMBER_INVALID',
-                                  )
-                                : null,
-                            decoration: InputDecoration(
-                              errorText: _fieldError('registrationNumber'),
-                              labelText: context
-                                  .l10n
-                                  .mobileCouncilRegistrationNumberRequired,
-                              hintText: l10n.c1PmdcHint,
-                              prefixIcon: Icon(
-                                Icons.badge_rounded,
-                                color: vitality.brandCyan,
+                          if (requiresReg) ...[
+                            AppTextField(
+                              controller: _regNumController,
+                              onChanged: (_) => setState(() {
+                                _serverFields.remove('registrationNumber');
+                              }),
+                              validator: (value) =>
+                                  _registrationAuthority.toUpperCase() ==
+                                          'PMDC' &&
+                                      !RefinementValidation.pmdc(value)
+                                  ? localizedErrorCode(
+                                      context,
+                                      'PMDC_NUMBER_INVALID',
+                                    )
+                                  : null,
+                              decoration: InputDecoration(
+                                errorText: _fieldError('registrationNumber'),
+                                labelText: context
+                                    .l10n
+                                    .mobileCouncilRegistrationNumberRequired,
+                                hintText: l10n.c1PmdcHint,
+                                prefixIcon: Icon(
+                                  Icons.badge_rounded,
+                                  color: vitality.brandCyan,
+                                ),
                               ),
                             ),
-                          ),
-                          const SizedBox(height: DesignTokens.space12),
+                            const SizedBox(height: DesignTokens.space12),
+                          ],
                           if (references != null &&
                               references.categories.isNotEmpty)
                             ReferencePicker(
@@ -520,6 +539,32 @@ class _RegisterPractitionerScreenState
                             style: textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w700,
                             ),
+                          ),
+                          const SizedBox(height: DesignTokens.space12),
+                          DropdownButtonFormField<String>(
+                            initialValue: _selectedGender,
+                            decoration: InputDecoration(
+                              labelText: l10n.mobileGender,
+                            ),
+                            items: [
+                              DropdownMenuItem(
+                                value: 'male',
+                                child: Text(l10n.mobileMale),
+                              ),
+                              DropdownMenuItem(
+                                value: 'female',
+                                child: Text(l10n.mobileFemale),
+                              ),
+                              DropdownMenuItem(
+                                value: 'other',
+                                child: Text(l10n.mobileOther),
+                              ),
+                            ],
+                            onChanged: (val) {
+                              if (val != null) {
+                                setState(() => _selectedGender = val);
+                              }
+                            },
                           ),
                           const SizedBox(height: DesignTokens.space12),
                           Row(

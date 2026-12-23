@@ -14,6 +14,7 @@ import 'package:healthdastaan/features/appointments/application/appointments_con
 import 'package:healthdastaan/features/appointments/data/models/appointment_model.dart';
 import 'package:healthdastaan/features/appointments/data/models/availability_slot_model.dart';
 import 'package:healthdastaan/features/appointments/presentation/appointment_labels.dart';
+import 'package:healthdastaan/features/appointments/presentation/available_now_and_requests_sheets.dart';
 import 'package:healthdastaan/features/appointments/presentation/test_payment_sheet.dart';
 import 'package:healthdastaan/features/consent/data/models/directory_practitioner_model.dart';
 
@@ -156,6 +157,35 @@ class DoctorDetailScreen extends ConsumerWidget {
                       ),
                       icon: Icons.shield_outlined,
                       label: l10n.mobileGrantConsent,
+                    ),
+                    const SizedBox(height: DesignTokens.space8),
+                    AppSecondaryButton(
+                      onPressed: () async {
+                        final sent = await showModalBottomSheet<bool>(
+                          context: context,
+                          isScrollControlled: true,
+                          useSafeArea: true,
+                          builder: (_) => RequestAppointmentTimeSheet(
+                            practitionerId: doctor.id,
+                            doctorName: doctor.fullName,
+                          ),
+                        );
+                        if (sent == true && context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                lang == 'ur'
+                                    ? 'وقت کی درخواست بھیج دی گئی – ڈاکٹر کی تصدیق کا انتظار ہے'
+                                    : 'Pending – waiting for doctor confirmation',
+                              ),
+                            ),
+                          );
+                        }
+                      },
+                      icon: Icons.schedule_send_rounded,
+                      label: lang == 'ur'
+                          ? 'ملاقات کے وقت کی درخواست کریں'
+                          : 'Request an appointment',
                     ),
                   ],
                 ),

@@ -42,6 +42,8 @@ class RecordActions extends ConsumerWidget {
     this.loinc,
     this.unitCode,
     this.bloodPressure,
+    this.effectiveTime,
+    this.patientDob,
   });
 
   final RecordKind kind;
@@ -53,6 +55,8 @@ class RecordActions extends ConsumerWidget {
   final String? loinc;
   final String? unitCode;
   final (double, double)? bloodPressure;
+  final DateTime? effectiveTime;
+  final DateTime? patientDob;
 
   String get _historyPath => '/phr/records/${kind.code}/$id';
 
@@ -144,6 +148,10 @@ class RecordActions extends ConsumerWidget {
         editing: owned && !remove,
         numeric: numeric || bloodPressure != null,
         bloodPressure: bloodPressure,
+        loinc: loinc,
+        unitCode: unitCode,
+        initialEffectiveTime: effectiveTime,
+        patientDob: patientDob,
         removal: remove,
         needsReason: !owned || !recent,
         inputValid: (text) {
@@ -155,7 +163,7 @@ class RecordActions extends ConsumerWidget {
           }
           return true;
         },
-        onSubmit: (value, reason, pressure) async {
+        onSubmit: (value, reason, pressure, updatedTime) async {
           if (!owned) {
             await api.request(
               '$_historyPath/correction-requests',
@@ -182,18 +190,24 @@ class RecordActions extends ConsumerWidget {
                   {
                     'code': '8480-6',
                     'codeSystem': 'http://loinc.org',
+                    'unit': 'mmHg',
                     'unitCode': 'mm[Hg]',
-                    'value': pressure.$1,
+                    'valueNumeric': pressure.$1,
                   },
                   {
                     'code': '8462-4',
                     'codeSystem': 'http://loinc.org',
+                    'unit': 'mmHg',
                     'unitCode': 'mm[Hg]',
-                    'value': pressure.$2,
+                    'valueNumeric': pressure.$2,
                   },
                 ]
               else
                 field: numeric ? double.parse(value) : value,
+              if (!remove &&
+                  kind == RecordKind.observation &&
+                  updatedTime != null)
+                'effectiveTime': updatedTime.toUtc().toIso8601String(),
               if (reason.isNotEmpty) 'reason': reason,
             },
           );
@@ -262,6 +276,10 @@ class _RecordMutationDialog extends StatefulWidget {
     required this.editing,
     required this.numeric,
     required this.bloodPressure,
+    required this.loinc,
+    required this.unitCode,
+    required this.initialEffectiveTime,
+    required this.patientDob,
     required this.removal,
     required this.needsReason,
     required this.inputValid,
@@ -272,6 +290,10 @@ class _RecordMutationDialog extends StatefulWidget {
   final bool editing;
   final bool numeric;
   final (double, double)? bloodPressure;
+  final String? loinc;
+  final String? unitCode;
+  final DateTime? initialEffectiveTime;
+  final DateTime? patientDob;
   final bool removal;
   final bool needsReason;
   final bool Function(String) inputValid;
@@ -279,6 +301,7 @@ class _RecordMutationDialog extends StatefulWidget {
     String value,
     String reason,
     (double, double)? pressure,
+    DateTime? effectiveTime,
   )
   onSubmit;
 
@@ -303,6 +326,8 @@ class _RecordMutationDialogState extends State<_RecordMutationDialog> {
   final _reason = TextEditingController();
   final _form = GlobalKey<FormState>();
   late bool _needsReason = widget.needsReason;
+  late DateTime? _effectiveTime = widget.initialEffectiveTime;
+  String? _timeError;
   Object? _error;
   bool _busy = false;
 
@@ -315,7 +340,55 @@ class _RecordMutationDialogState extends State<_RecordMutationDialog> {
     super.dispose();
   }
 
+  Future<void> _pickTime() async {
+    final base = _effectiveTime ?? DateTime.now();
+    final pickedDate = await showDatePicker(
+      context: context,
+      initialDate: base.isAfter(DateTime.now()) ? DateTime.now() : base,
+      firstDate: widget.patientDob ?? DateTime(1900),
+      lastDate: DateTime.now(),
+    );
+    if (pickedDate == null || !mounted) return;
+    final pickedTime = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(base),
+    );
+    if (!mounted) return;
+    final combined = DateTime(
+      pickedDate.year,
+      pickedDate.month,
+      pickedDate.day,
+      pickedTime?.hour ?? base.hour,
+      pickedTime?.minute ?? base.minute,
+    );
+    setState(() {
+      _effectiveTime = combined;
+      _timeError = RefinementValidation.measurementTime(
+        combined,
+        DateTime.now(),
+        widget.patientDob,
+      )
+          ? null
+          : localizedErrorCode(context, 'VITAL_MEASUREMENT_TIME_INVALID');
+    });
+  }
+
   Future<void> _save() async {
+    setState(() => _timeError = null);
+    if (_effectiveTime != null &&
+        !RefinementValidation.measurementTime(
+          _effectiveTime!,
+          DateTime.now(),
+          widget.patientDob,
+        )) {
+      setState(
+        () => _timeError = localizedErrorCode(
+          context,
+          'VITAL_MEASUREMENT_TIME_INVALID',
+        ),
+      );
+      return;
+    }
     if (!(_form.currentState?.validate() ?? false)) return;
     setState(() {
       _busy = true;
@@ -328,7 +401,12 @@ class _RecordMutationDialogState extends State<_RecordMutationDialog> {
               double.parse(_diastolic.text.trim()),
             )
           : null;
-      await widget.onSubmit(_value.text.trim(), _reason.text.trim(), pressure);
+      await widget.onSubmit(
+        _value.text.trim(),
+        _reason.text.trim(),
+        pressure,
+        _effectiveTime,
+      );
       if (mounted) Navigator.of(context).pop(true);
     } on Object catch (error) {
       if (!mounted) return;
@@ -438,6 +516,23 @@ class _RecordMutationDialogState extends State<_RecordMutationDialog> {
                         'RECORD_AMENDMENT_REASON_REQUIRED',
                       ),
               ),
+            if (widget.editing && _effectiveTime != null) ...[
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: _busy ? null : _pickTime,
+                icon: const Icon(Icons.schedule_rounded),
+                label: Text(
+                  _effectiveTime!.toLocal().toString().substring(0, 16),
+                ),
+              ),
+              if (_timeError != null)
+                Text(
+                  _timeError!,
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.error,
+                  ),
+                ),
+            ],
             if (_busy) const LinearProgressIndicator(),
             if (_error case final error?)
               Semantics(

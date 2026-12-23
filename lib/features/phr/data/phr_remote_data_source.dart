@@ -38,6 +38,7 @@ abstract class PhrRemoteDataSource {
     int page = 1,
     int limit = 20,
   });
+  Future<Map<String, ObservationModel>> getLatestVitals();
   Future<ObservationModel> createObservation(Map<String, dynamic> body);
   Future<ObservationModel> updateObservation(
     String id,
@@ -275,6 +276,42 @@ class PhrRemoteDataSourceImpl implements PhrRemoteDataSource {
       );
       final items = rawList.map(ObservationModel.fromJson).toList();
       return PhrPaginatedList(items: items, meta: meta);
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDioException(e);
+    } on Object catch (e) {
+      throw ErrorMapper.fromObject(e);
+    }
+  }
+
+  @override
+  Future<Map<String, ObservationModel>> getLatestVitals() async {
+    try {
+      final response = await dio.get<Map<String, dynamic>>(
+        '/phr/observations/latest',
+      );
+      final data = _extractEnvelopeData(response);
+      final result = <String, ObservationModel>{};
+      if (data is Map<String, dynamic>) {
+        final byCode = data['byCode'];
+        if (byCode is Map<String, dynamic>) {
+          for (final entry in byCode.entries) {
+            if (entry.value is Map<String, dynamic>) {
+              result[entry.key] = ObservationModel.fromJson(
+                entry.value as Map<String, dynamic>,
+              );
+            }
+          }
+        } else {
+          final items = data['items'];
+          if (items is List) {
+            for (final raw in items.whereType<Map<String, dynamic>>()) {
+              final model = ObservationModel.fromJson(raw);
+              if (model.code.isNotEmpty) result[model.code] = model;
+            }
+          }
+        }
+      }
+      return result;
     } on DioException catch (e) {
       throw ErrorMapper.fromDioException(e);
     } on Object catch (e) {

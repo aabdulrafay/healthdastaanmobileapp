@@ -200,6 +200,9 @@ class _ObservationsListScreenState
                           numeric: obs.valueNumeric != null,
                           loinc: obs.code,
                           unitCode: obs.unitCode,
+                          effectiveTime: obs.effectiveTime != null
+                              ? DateTime.tryParse(obs.effectiveTime!)
+                              : null,
                           bloodPressure:
                               obs.code == '85354-9' &&
                                   systolic != null &&

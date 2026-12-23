@@ -80,6 +80,11 @@ class PhrRepositoryImpl implements PhrRepository {
   }
 
   @override
+  Future<Map<String, ObservationModel>> getLatestVitals() {
+    return remoteDataSource.getLatestVitals();
+  }
+
+  @override
   Future<ObservationModel> createObservation({
     required String category,
     required String code,

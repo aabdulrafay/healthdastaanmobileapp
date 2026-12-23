@@ -257,7 +257,16 @@ class _DoctorsTabScreenState extends ConsumerState<DoctorsTabScreen> {
                             ),
                             const SizedBox(height: DesignTokens.space8),
                             AppSecondaryButton(
-                              onPressed: () => context.push('/consent/grant'),
+                              onPressed: () => context.push(
+                                Uri(
+                                  path: '/consent/grant',
+                                  queryParameters: {
+                                    'granteeType': 'practitioner',
+                                    'granteeId': doc.id,
+                                    'granteeName': doc.fullName,
+                                  },
+                                ).toString(),
+                              ),
                               icon: Icons.shield_outlined,
                               label: context.l10n.mobileGrantConsent,
                             ),

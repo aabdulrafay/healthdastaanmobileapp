@@ -1,11 +1,43 @@
+import 'dart:async';
+
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:healthdastaan/core/l10n/l10n.dart';
 
 /// Notifier managing connectivity/offline state.
 class OfflineNotifier extends Notifier<bool> {
+  StreamSubscription<List<ConnectivityResult>>? _subscription;
+
   @override
-  bool build() => false;
+  bool build() {
+    _initConnectivity();
+    ref.onDispose(() => _subscription?.cancel());
+    return false;
+  }
+
+  void _initConnectivity() {
+    try {
+      final connectivity = Connectivity();
+      unawaited(
+        connectivity.checkConnectivity().then(_applyResults).catchError((_) {}),
+      );
+      _subscription = connectivity.onConnectivityChanged.listen(
+        _applyResults,
+        onError: (_) {},
+      );
+    } on Object {
+      // Safe fallback in headless unit/widget test environments without platform channels.
+    }
+  }
+
+  void _applyResults(List<ConnectivityResult> results) {
+    final offline =
+        results.isNotEmpty && results.every((r) => r == ConnectivityResult.none);
+    if (state != offline) {
+      state = offline;
+    }
+  }
 
   bool get isOffline => state;
   set isOffline(bool value) {

@@ -4488,13 +4488,13 @@ abstract class AppLocalizations {
   /// No description provided for @appointmentsDayFeeLabel.
   ///
   /// In en, this message translates to:
-  /// **'Day fee (6:00 AM–10:00 PM)'**
+  /// **'Day fee (08:00–20:00)'**
   String get appointmentsDayFeeLabel;
 
   /// No description provided for @appointmentsNightFeeLabel.
   ///
   /// In en, this message translates to:
-  /// **'Night fee (10:00 PM–6:00 AM)'**
+  /// **'Night fee (20:00–08:00)'**
   String get appointmentsNightFeeLabel;
 
   /// No description provided for @appointmentsBookSlotTitle.
@@ -4847,7 +4847,7 @@ abstract class AppLocalizations {
   /// No description provided for @doctorFeesSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Configure Day (6 AM–10 PM) and Night (10 PM–6 AM) PKT fees'**
+  /// **'Configure Day (08:00–20:00) and Night (20:00–08:00) PKT fees'**
   String get doctorFeesSubtitle;
 
   /// No description provided for @doctorDayFeeInput.

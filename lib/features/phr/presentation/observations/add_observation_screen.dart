@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,15 +8,19 @@ import 'package:healthdastaan/app/theme/design_tokens.dart';
 import 'package:healthdastaan/core/error/app_exception.dart';
 import 'package:healthdastaan/core/l10n/error_message.dart';
 import 'package:healthdastaan/core/l10n/l10n.dart';
+import 'package:healthdastaan/core/utils/display_formats.dart';
 import 'package:healthdastaan/core/utils/refinement_validation.dart';
 import 'package:healthdastaan/core/widgets/app_form_components.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 import 'package:healthdastaan/features/home/presentation/book_timeline.dart';
 import 'package:healthdastaan/features/phr/application/observations_controller.dart';
+import 'package:healthdastaan/features/phr/data/models/observation_model.dart';
 
-/// Screen for recording new clinical vitals with reference guidance ranges.
+/// Screen for recording new clinical vitals with a tile grid and reference guidance ranges.
 class AddObservationScreen extends ConsumerStatefulWidget {
-  const AddObservationScreen({super.key});
+  const AddObservationScreen({super.key, this.initialVitalType});
+
+  final String? initialVitalType;
 
   @override
   ConsumerState<AddObservationScreen> createState() =>
@@ -24,12 +30,22 @@ class AddObservationScreen extends ConsumerStatefulWidget {
 class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
   final _formKey = GlobalKey<FormState>();
 
-  String _selectedVitalType = 'heart_rate';
+  late String? _selectedVitalType = widget.initialVitalType;
   final _valueNumericController = TextEditingController();
   final _systolicController = TextEditingController();
   final _diastolicController = TextEditingController();
   String? _errorMessage;
   bool _isLoading = false;
+
+  static const List<String> _vitalOrder = [
+    'blood_pressure',
+    'heart_rate',
+    'blood_glucose',
+    'body_temp',
+    'spo2',
+    'weight',
+    'height',
+  ];
 
   final Map<String, Map<String, String>> _vitalSpecs = {
     'heart_rate': {
@@ -177,7 +193,10 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
             ),
           ),
         );
-        context.pop();
+        _valueNumericController.clear();
+        _systolicController.clear();
+        _diastolicController.clear();
+        setState(() => _selectedVitalType = null);
       }
     } on AppException catch (e) {
       if (mounted) setState(() => _errorMessage = localizedError(context, e));
@@ -188,10 +207,252 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
     }
   }
 
+  String _vitalLabel(BuildContext context, String key) {
+    final l10n = context.l10n;
+    return switch (key) {
+      'blood_pressure' => l10n.mobileBloodPressureMmhg,
+      'heart_rate' => l10n.mobileHeartRateBpm,
+      'blood_glucose' => l10n.mobileBloodGlucoseMgDl,
+      'body_temp' => l10n.mobileBodyTemperatureC,
+      'spo2' => l10n.mobileOxygenSaturationSpo2,
+      'weight' => l10n.mobileWeightKg,
+      'height' => l10n.mobileHeightCm,
+      _ => key,
+    };
+  }
+
+  IconData _vitalIcon(String key) => switch (key) {
+    'blood_pressure' => Icons.favorite_rounded,
+    'heart_rate' => Icons.monitor_heart_rounded,
+    'blood_glucose' => Icons.bloodtype_rounded,
+    'body_temp' => Icons.thermostat_rounded,
+    'spo2' => Icons.air_rounded,
+    'weight' => Icons.monitor_weight_rounded,
+    'height' => Icons.height_rounded,
+    _ => Icons.monitor_heart_rounded,
+  };
+
+  ObservationModel? _latestForVital(
+    List<ObservationModel> items,
+    String loincCode,
+  ) {
+    for (final item in items) {
+      if (item.isActive && item.code == loincCode) return item;
+    }
+    return null;
+  }
+
+  String _formatLatestReading(ObservationModel obs, String unit) {
+    if (obs.components.isNotEmpty) {
+      final sys = obs.components
+          .where((c) => c.code == '8480-6')
+          .firstOrNull
+          ?.value;
+      final dia = obs.components
+          .where((c) => c.code == '8462-4')
+          .firstOrNull
+          ?.value;
+      if (sys != null && dia != null) {
+        return '${sys.round()}/${dia.round()} $unit';
+      }
+    }
+    if (obs.valueNumeric != null) {
+      final numVal = obs.valueNumeric!;
+      final formatted = numVal == numVal.roundToDouble()
+          ? numVal.round().toString()
+          : numVal.toStringAsFixed(1);
+      return '$formatted $unit';
+    }
+    if (obs.valueString != null && obs.valueString!.isNotEmpty) {
+      return obs.valueString!;
+    }
+    return '';
+  }
+
+  Widget _buildVitalGrid(BuildContext context) {
+    final l10n = context.l10n;
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+    final vitality = context.vitality;
+    final observations =
+        ref.watch(observationsControllerProvider).asData?.value.items ??
+        const <ObservationModel>[];
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final crossAxisCount = constraints.maxWidth >= 600 ? 3 : 2;
+        return SingleChildScrollView(
+          padding: const EdgeInsets.all(DesignTokens.space16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                l10n.mobileChooseVitalToLog,
+                style: textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: DesignTokens.space12),
+              GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: crossAxisCount,
+                  crossAxisSpacing: DesignTokens.space12,
+                  mainAxisSpacing: DesignTokens.space12,
+                  mainAxisExtent:
+                      Localizations.localeOf(context).languageCode == 'ur'
+                      ? 248
+                      : 216,
+                ),
+                itemCount: _vitalOrder.length,
+                itemBuilder: (context, index) {
+                  final key = _vitalOrder[index];
+                  final spec = _vitalSpecs[key]!;
+                  final title = _vitalLabel(context, key);
+                  final unit = spec['unit']!;
+                  final latest = _latestForVital(observations, spec['code']!);
+                  final readingValue = latest == null
+                      ? ''
+                      : _formatLatestReading(latest, unit);
+                  final dateText = latest?.effectiveTime == null
+                      ? ''
+                      : DisplayFormats.date(
+                          latest!.effectiveTime,
+                          Localizations.localeOf(context).languageCode,
+                        );
+                  final readingText = readingValue.isNotEmpty
+                      ? (dateText.isNotEmpty
+                            ? '$readingValue · $dateText'
+                            : readingValue)
+                      : l10n.mobileNoReadingYet;
+
+                  return Semantics(
+                    button: true,
+                    label: '$title, $unit, $readingText',
+                    child: Card(
+                      elevation: 0,
+                      margin: EdgeInsets.zero,
+                      color: colorScheme.surfaceContainerLow,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(
+                          DesignTokens.radiusLarge,
+                        ),
+                        side: BorderSide(color: colorScheme.outlineVariant),
+                      ),
+                      child: InkWell(
+                        key: ValueKey('vital-tile-$key'),
+                        borderRadius: BorderRadius.circular(
+                          DesignTokens.radiusLarge,
+                        ),
+                        onTap: () {
+                          setState(() {
+                            _errorMessage = null;
+                            _selectedVitalType = key;
+                          });
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.all(DesignTokens.space12),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Icon(
+                                    _vitalIcon(key),
+                                    color: vitality.brandCyan,
+                                    size: 22,
+                                  ),
+                                  const SizedBox(width: DesignTokens.space8),
+                                  Flexible(
+                                    child: Text(
+                                      unit,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: textTheme.labelSmall?.copyWith(
+                                        color: colorScheme.onSurfaceVariant,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: DesignTokens.space8),
+                              Text(
+                                title,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  color: colorScheme.onSurface,
+                                ),
+                              ),
+                              Expanded(
+                                child: Align(
+                                  alignment: AlignmentDirectional.bottomStart,
+                                  child: Text(
+                                    readingText,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: textTheme.bodySmall?.copyWith(
+                                      color: readingValue.isNotEmpty
+                                          ? colorScheme.onSurface
+                                          : colorScheme.onSurfaceVariant,
+                                      fontWeight: readingValue.isNotEmpty
+                                          ? FontWeight.w600
+                                          : FontWeight.w400,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: DesignTokens.space4),
+                              SizedBox(
+                                height: 32,
+                                child: TextButton(
+                                  style: TextButton.styleFrom(
+                                    padding: EdgeInsets.zero,
+                                    minimumSize: const Size(48, 32),
+                                    tapTargetSize:
+                                        MaterialTapTargetSize.shrinkWrap,
+                                    alignment: AlignmentDirectional.centerStart,
+                                  ),
+                                  onPressed: () {
+                                    if (GoRouter.maybeOf(context) != null) {
+                                      unawaited(
+                                        context.push('/phr/observations'),
+                                      );
+                                    }
+                                  },
+                                  child: Text(l10n.mobileViewTrend),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final reference = switch (_selectedVitalType) {
+    final selectedKey = _selectedVitalType;
+    if (selectedKey == null) {
+      return Scaffold(
+        appBar: AppBar(title: Text(l10n.addVital)),
+        body: _buildVitalGrid(context),
+      );
+    }
+
+    final reference = switch (selectedKey) {
       'heart_rate' => l10n.referenceHeartRate,
       'blood_pressure' => l10n.referenceBloodPressure,
       'spo2' => l10n.referenceOxygen,
@@ -202,7 +463,7 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
     final vitality = context.vitality;
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
-    final spec = _vitalSpecs[_selectedVitalType]!;
+    final spec = _vitalSpecs[selectedKey]!;
 
     return Scaffold(
       appBar: AppBar(
@@ -216,62 +477,24 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               ClinicalCard(
-                telemetryState: ClinicalTelemetryState.monitoring,
-                padding: const EdgeInsets.all(DesignTokens.space20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                child: Row(
                   children: [
-                    Text(
-                      context.l10n.mobileSelectVitalSignType,
-                      style: textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
+                    Icon(_vitalIcon(selectedKey), color: vitality.brandCyan),
+                    const SizedBox(width: DesignTokens.space12),
+                    Expanded(
+                      child: Text(
+                        _vitalLabel(context, selectedKey),
+                        style: textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
-                    const SizedBox(height: DesignTokens.space12),
-                    DropdownButtonFormField<String>(
-                      isExpanded: true,
-                      initialValue: _selectedVitalType,
-                      decoration: InputDecoration(
-                        prefixIcon: Icon(
-                          Icons.monitor_heart_rounded,
-                          color: vitality.brandCyan,
-                        ),
-                      ),
-                      items: [
-                        DropdownMenuItem(
-                          value: 'heart_rate',
-                          child: Text(context.l10n.mobileHeartRateBpm),
-                        ),
-                        DropdownMenuItem(
-                          value: 'blood_pressure',
-                          child: Text(context.l10n.mobileBloodPressureMmhg),
-                        ),
-                        DropdownMenuItem(
-                          value: 'spo2',
-                          child: Text(context.l10n.mobileOxygenSaturationSpo2),
-                        ),
-                        DropdownMenuItem(
-                          value: 'body_temp',
-                          child: Text(context.l10n.mobileBodyTemperatureC),
-                        ),
-                        DropdownMenuItem(
-                          value: 'blood_glucose',
-                          child: Text(context.l10n.mobileBloodGlucoseMgDl),
-                        ),
-                        DropdownMenuItem(
-                          value: 'weight',
-                          child: Text(context.l10n.mobileWeightKg),
-                        ),
-                        DropdownMenuItem(
-                          value: 'height',
-                          child: Text(context.l10n.mobileHeightCm),
-                        ),
-                      ],
-                      onChanged: (val) {
-                        if (val != null) {
-                          setState(() => _selectedVitalType = val);
-                        }
-                      },
+                    TextButton(
+                      onPressed: () => setState(() {
+                        _errorMessage = null;
+                        _selectedVitalType = null;
+                      }),
+                      child: Text(l10n.mobileChangeVital),
                     ),
                   ],
                 ),

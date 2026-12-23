@@ -313,6 +313,10 @@ const contractErrorMessages = <String, (String, String)>{
     'This profile is unavailable for the proposed change.',
     'اس پروفائل میں مجوزہ تبدیلی دستیاب نہیں ہے۔',
   ),
+  'PRACTITIONER_CATEGORY_INACTIVE': (
+    'This category is not available yet. Please choose another category.',
+    'یہ زمرہ ابھی دستیاب نہیں ہے۔ براہِ کرم کوئی دوسرا زمرہ منتخب کریں۔',
+  ),
   'PRACTITIONER_REFERENCE_UNAVAILABLE': (
     'Select an active practitioner category.',
     'معالج کا فعال زمرہ منتخب کریں۔',

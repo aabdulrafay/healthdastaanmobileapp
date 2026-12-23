@@ -120,7 +120,7 @@ class HomeTabScreen extends ConsumerWidget {
                   onTap: () => context.push(
                     authState.user.profileStatus == 'pending_review' &&
                             authState.user.isPractitioner
-                        ? '/doctor/awaiting-approval'
+                        ? '/auth/awaiting-approval'
                         : '/profile/complete',
                   ),
                 ),
@@ -222,7 +222,8 @@ class HomeTabScreen extends ConsumerWidget {
               const SizedBox(height: DesignTokens.space20),
             ],
             if (authState is Authenticated &&
-                authState.user.isPractitioner) ...[
+                authState.user.isPractitioner &&
+                ref.watch(activeModeProvider) == 'practitioner') ...[
               AppCard(
                 telemetryState: ClinicalTelemetryState.monitoring,
                 child: Row(

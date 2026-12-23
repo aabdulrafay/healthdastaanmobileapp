@@ -250,6 +250,19 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<UserEntity> switchRole({required String role}) async {
+    final newAccessToken = await remoteDataSource.switchRole(role: role);
+    final refreshToken = await tokenStorage.getRefreshToken();
+    await tokenStorage.saveTokens(
+      accessToken: newAccessToken,
+      refreshToken: refreshToken ?? '',
+    );
+    final profile = await remoteDataSource.getProfile();
+    await tokenStorage.saveUserSession(jsonEncode(profile.toJson()));
+    return profile;
+  }
+
+  @override
   Future<void> logout() async {
     try {
       final refreshToken = await tokenStorage.getRefreshToken();

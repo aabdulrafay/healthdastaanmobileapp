@@ -303,6 +303,15 @@ class AuthController extends Notifier<AuthState> {
     } on Object catch (_) {}
   }
 
+  /// Switches the active mode ('patient' or 'practitioner') via backend /v1/auth/switch-role.
+  Future<UserEntity> switchRole(String targetRole) async {
+    final repository = ref.read(authRepositoryProvider);
+    final updated = await repository.switchRole(role: targetRole);
+    _invalidateUserScopedProviders();
+    state = Authenticated(updated);
+    return updated;
+  }
+
   /// Logs out user and destroys tokens locally and remotely.
   Future<void> logout() async {
     state = const AuthLoading(message: 'Signing out...');
@@ -355,3 +364,19 @@ class AuthController extends Notifier<AuthState> {
 final authControllerProvider = NotifierProvider<AuthController, AuthState>(
   AuthController.new,
 );
+
+/// Active UI mode derived from the server-verified activeRole ('practitioner' or 'patient').
+final activeModeProvider = Provider<String>((ref) {
+  final authState = ref.watch(authControllerProvider);
+  if (authState is Authenticated) {
+    final active = authState.user.activeRole?.toLowerCase();
+    if (active == 'practitioner' || active == 'doctor') {
+      return 'practitioner';
+    }
+    if (active == 'patient') return 'patient';
+    if (authState.user.isPractitioner && !authState.user.isPatient) {
+      return 'practitioner';
+    }
+  }
+  return 'patient';
+});

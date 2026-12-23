@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:healthdastaan/app/theme/design_tokens.dart';
@@ -20,19 +22,19 @@ class _DoctorRequestsTabState extends ConsumerState<DoctorRequestsTab> {
   List<ConsultationRequestDto> _instant = const [];
   List<AppointmentRequestDto> _timeRequests = const [];
   bool _loading = true;
-  String? _error;
+  Object? _errorObj;
   String? _busyId;
 
   @override
   void initState() {
     super.initState();
-    _load();
+    unawaited(_load());
   }
 
   Future<void> _load() async {
     setState(() {
       _loading = true;
-      _error = null;
+      _errorObj = null;
     });
     try {
       final api = ref.read(availabilityRequestsApiProvider);
@@ -49,7 +51,7 @@ class _DoctorRequestsTabState extends ConsumerState<DoctorRequestsTab> {
     } on Object catch (err) {
       if (mounted) {
         setState(() {
-          _error = localizedError(context, err);
+          _errorObj = err;
           _loading = false;
         });
       }
@@ -212,8 +214,11 @@ class _DoctorRequestsTabState extends ConsumerState<DoctorRequestsTab> {
         ),
         body: _loading
             ? const Center(child: CircularProgressIndicator())
-            : _error != null
-            ? AppErrorState(errorMessage: _error!, onRetry: _load)
+            : _errorObj != null
+            ? AppErrorState(
+                errorMessage: localizedError(context, _errorObj!),
+                onRetry: _load,
+              )
             : TabBarView(
                 children: [
                   RefreshIndicator(

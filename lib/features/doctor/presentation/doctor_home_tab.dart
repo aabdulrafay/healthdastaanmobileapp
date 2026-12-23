@@ -44,20 +44,22 @@ class _DoctorHomeTabState extends ConsumerState<DoctorHomeTab>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _loadAvailability();
+    unawaited(_loadAvailability());
     _heartbeatTimer = Timer.periodic(const Duration(seconds: 60), (_) {
       if (!_isForeground ||
           _availability == null ||
           _availability!.status == 'offline') {
         return;
       }
-      ref
-          .read(availabilityRequestsApiProvider)
-          .sendHeartbeat()
-          .then((updated) {
-            if (mounted) setState(() => _availability = updated);
-          })
-          .catchError((_) {});
+      unawaited(
+        ref
+            .read(availabilityRequestsApiProvider)
+            .sendHeartbeat()
+            .then((updated) {
+              if (mounted) setState(() => _availability = updated);
+            })
+            .catchError((_) {}),
+      );
     });
     _pollTimer = Timer.periodic(const Duration(seconds: 10), (_) {
       if (!_isForeground ||
@@ -65,7 +67,7 @@ class _DoctorHomeTabState extends ConsumerState<DoctorHomeTab>
           _availability!.status != 'online') {
         return;
       }
-      _loadIncoming();
+      unawaited(_loadIncoming());
     });
   }
 
@@ -73,7 +75,7 @@ class _DoctorHomeTabState extends ConsumerState<DoctorHomeTab>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _isForeground = state == AppLifecycleState.resumed;
     if (_isForeground) {
-      _loadAvailability();
+      unawaited(_loadAvailability());
     }
   }
 
@@ -97,7 +99,7 @@ class _DoctorHomeTabState extends ConsumerState<DoctorHomeTab>
       if (avail.status == 'online') {
         await _loadIncoming();
       }
-    } catch (_) {
+    } on Object catch (_) {
       if (mounted) setState(() => _loadingAvail = false);
     }
   }
@@ -112,7 +114,7 @@ class _DoctorHomeTabState extends ConsumerState<DoctorHomeTab>
         _incomingInstant =
             list.where((r) => r.status == 'requested').toList();
       });
-    } catch (_) {}
+    } on Object catch (_) {}
   }
 
   Future<void> _setOnline(bool online) async {
@@ -352,9 +354,7 @@ class _DoctorHomeTabState extends ConsumerState<DoctorHomeTab>
                       ),
                       Switch(
                         value: isOnline,
-                        onChanged: (_toggling || isBusy)
-                            ? null
-                            : (val) => _setOnline(val),
+                        onChanged: (_toggling || isBusy) ? null : _setOnline,
                       ),
                     ],
                   ),

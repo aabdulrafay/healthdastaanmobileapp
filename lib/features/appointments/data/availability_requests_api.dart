@@ -12,12 +12,6 @@ class AvailabilityStatusDto {
     this.instantConsultationEnabled = true,
   });
 
-  final String status;
-  final DateTime? lastHeartbeatAt;
-  final DateTime? availabilityChangedAt;
-  final String? offlineReason;
-  final bool instantConsultationEnabled;
-
   factory AvailabilityStatusDto.fromJson(Map<String, dynamic> json) {
     return AvailabilityStatusDto(
       status: json['status']?.toString() ?? 'offline',
@@ -32,6 +26,12 @@ class AvailabilityStatusDto {
           json['instantConsultationEnabled'] as bool? ?? true,
     );
   }
+
+  final String status;
+  final DateTime? lastHeartbeatAt;
+  final DateTime? availabilityChangedAt;
+  final String? offlineReason;
+  final bool instantConsultationEnabled;
 }
 
 class AvailableDoctorDto {
@@ -53,25 +53,6 @@ class AvailableDoctorDto {
     this.ratingAverage,
     this.ratingCount = 0,
   });
-
-  final String practitionerId;
-  final String practitionerRoleId;
-  final String givenName;
-  final String familyName;
-  final String category;
-  final String serviceMode;
-  final String feeBand;
-  final String feeCurrency;
-  final double? currentFee;
-  final double? dayFee;
-  final double? nightFee;
-  final List<String> specializations;
-  final List<String> languages;
-  final String? organizationName;
-  final double? ratingAverage;
-  final int ratingCount;
-
-  String get fullName => 'Dr. $givenName $familyName'.trim();
 
   factory AvailableDoctorDto.fromJson(Map<String, dynamic> json) {
     return AvailableDoctorDto(
@@ -97,6 +78,25 @@ class AvailableDoctorDto {
       ratingCount: (json['ratingCount'] as num?)?.toInt() ?? 0,
     );
   }
+
+  final String practitionerId;
+  final String practitionerRoleId;
+  final String givenName;
+  final String familyName;
+  final String category;
+  final String serviceMode;
+  final String feeBand;
+  final String feeCurrency;
+  final double? currentFee;
+  final double? dayFee;
+  final double? nightFee;
+  final List<String> specializations;
+  final List<String> languages;
+  final String? organizationName;
+  final double? ratingAverage;
+  final int ratingCount;
+
+  String get fullName => 'Dr. $givenName $familyName'.trim();
 }
 
 class ConsultationRequestDto {
@@ -116,21 +116,6 @@ class ConsultationRequestDto {
     this.jitsiLink,
     this.counterpartName,
   });
-
-  final String id;
-  final String practitionerId;
-  final String patientId;
-  final String appointmentType;
-  final double feeAmount;
-  final String feeCurrency;
-  final String feeBand;
-  final String status;
-  final DateTime expiresAt;
-  final String? reason;
-  final String? declineReason;
-  final String? appointmentId;
-  final String? jitsiLink;
-  final String? counterpartName;
 
   factory ConsultationRequestDto.fromJson(Map<String, dynamic> json) {
     final pat = json['patient'] as Map<String, dynamic>?;
@@ -162,6 +147,21 @@ class ConsultationRequestDto {
       counterpartName: name,
     );
   }
+
+  final String id;
+  final String practitionerId;
+  final String patientId;
+  final String appointmentType;
+  final double feeAmount;
+  final String feeCurrency;
+  final String feeBand;
+  final String status;
+  final DateTime expiresAt;
+  final String? reason;
+  final String? declineReason;
+  final String? appointmentId;
+  final String? jitsiLink;
+  final String? counterpartName;
 }
 
 class AppointmentRequestDto {
@@ -182,22 +182,6 @@ class AppointmentRequestDto {
     this.appointmentId,
     this.counterpartName,
   });
-
-  final String id;
-  final String practitionerId;
-  final String patientId;
-  final String appointmentType;
-  final DateTime requestedStartTime;
-  final DateTime? proposedStartTime;
-  final double feeAmount;
-  final String feeCurrency;
-  final String feeBand;
-  final String status;
-  final DateTime expiresAt;
-  final String? reason;
-  final String? declineReason;
-  final String? appointmentId;
-  final String? counterpartName;
 
   factory AppointmentRequestDto.fromJson(Map<String, dynamic> json) {
     final pat = json['patient'] as Map<String, dynamic>?;
@@ -233,6 +217,22 @@ class AppointmentRequestDto {
       counterpartName: name,
     );
   }
+
+  final String id;
+  final String practitionerId;
+  final String patientId;
+  final String appointmentType;
+  final DateTime requestedStartTime;
+  final DateTime? proposedStartTime;
+  final double feeAmount;
+  final String feeCurrency;
+  final String feeBand;
+  final String status;
+  final DateTime expiresAt;
+  final String? reason;
+  final String? declineReason;
+  final String? appointmentId;
+  final String? counterpartName;
 }
 
 class AvailabilityRequestsApi {
@@ -298,7 +298,7 @@ class AvailabilityRequestsApi {
           if (q != null && q.isNotEmpty) 'q': q,
         },
       );
-      final items = (_dataMap(res.data)['items'] as List<dynamic>? ?? []);
+      final items = _dataMap(res.data)['items'] as List<dynamic>? ?? [];
       return items
           .whereType<Map<String, dynamic>>()
           .map(AvailableDoctorDto.fromJson)
@@ -334,7 +334,7 @@ class AvailabilityRequestsApi {
       final res = await _dio.get<Map<String, dynamic>>(
         '/consultation-requests/me',
       );
-      final items = (_dataMap(res.data)['items'] as List<dynamic>? ?? []);
+      final items = _dataMap(res.data)['items'] as List<dynamic>? ?? [];
       return items
           .whereType<Map<String, dynamic>>()
           .map(ConsultationRequestDto.fromJson)
@@ -359,7 +359,7 @@ class AvailabilityRequestsApi {
       final res = await _dio.get<Map<String, dynamic>>(
         '/practitioners/me/consultation-requests',
       );
-      final items = (_dataMap(res.data)['items'] as List<dynamic>? ?? []);
+      final items = _dataMap(res.data)['items'] as List<dynamic>? ?? [];
       return items
           .whereType<Map<String, dynamic>>()
           .map(ConsultationRequestDto.fromJson)
@@ -419,7 +419,7 @@ class AvailabilityRequestsApi {
       final res = await _dio.get<Map<String, dynamic>>(
         '/appointment-requests/me',
       );
-      final items = (_dataMap(res.data)['items'] as List<dynamic>? ?? []);
+      final items = _dataMap(res.data)['items'] as List<dynamic>? ?? [];
       return items
           .whereType<Map<String, dynamic>>()
           .map(AppointmentRequestDto.fromJson)
@@ -434,7 +434,7 @@ class AvailabilityRequestsApi {
       final res = await _dio.get<Map<String, dynamic>>(
         '/practitioners/me/appointment-requests',
       );
-      final items = (_dataMap(res.data)['items'] as List<dynamic>? ?? []);
+      final items = _dataMap(res.data)['items'] as List<dynamic>? ?? [];
       return items
           .whereType<Map<String, dynamic>>()
           .map(AppointmentRequestDto.fromJson)

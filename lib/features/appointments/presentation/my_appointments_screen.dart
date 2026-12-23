@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -34,7 +36,7 @@ class _MyAppointmentsScreenState extends ConsumerState<MyAppointmentsScreen> {
   @override
   void initState() {
     super.initState();
-    _loadTimeRequests();
+    unawaited(_loadTimeRequests());
   }
 
   Future<void> _loadTimeRequests() async {
@@ -52,7 +54,7 @@ class _MyAppointmentsScreenState extends ConsumerState<MyAppointmentsScreen> {
             )
             .toList();
       });
-    } catch (_) {}
+    } on Object catch (_) {}
   }
 
   Future<void> _handleProposal(String id, {required bool accept}) async {

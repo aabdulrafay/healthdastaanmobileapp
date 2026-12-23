@@ -7,7 +7,6 @@ import 'package:healthdastaan/app/theme/design_tokens.dart';
 import 'package:healthdastaan/core/l10n/error_message.dart';
 import 'package:healthdastaan/core/utils/display_formats.dart';
 import 'package:healthdastaan/core/widgets/app_design_system_components.dart';
-import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 import 'package:healthdastaan/features/appointments/data/availability_requests_api.dart';
 
 const String _instantSafetyNoteEn =
@@ -32,7 +31,7 @@ class _AvailableNowSectionState extends ConsumerState<AvailableNowSection> {
   @override
   void initState() {
     super.initState();
-    _load();
+    unawaited(_load());
   }
 
   Future<void> _load() async {
@@ -65,10 +64,7 @@ class _AvailableNowSectionState extends ConsumerState<AvailableNowSection> {
     final theme = Theme.of(context);
 
     if (_loading) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(horizontal: DesignTokens.space16, vertical: 8),
-        child: LinearProgressIndicator(),
-      );
+      return const SizedBox.shrink();
     }
 
     if (_error != null) {
@@ -157,7 +153,6 @@ class _AvailableNowSectionState extends ConsumerState<AvailableNowSection> {
                           ),
                           AppStatusBadge(
                             label: isUr ? 'آن لائن' : 'Online now',
-                            type: ClinicalChipType.normal,
                           ),
                         ],
                       ),
@@ -189,7 +184,7 @@ class _AvailableNowSectionState extends ConsumerState<AvailableNowSection> {
                               builder: (_) =>
                                   InstantConsultationRequestSheet(doctor: doc),
                             );
-                            if (mounted) _load();
+                            if (mounted) unawaited(_load());
                           },
                           child: Text(
                             isUr
@@ -271,7 +266,7 @@ class _InstantConsultationRequestSheetState
           .clamp(0, 60);
       setState(() => _secondsLeft = rem);
       if (rem == 0 && _activeRequest!.status == 'requested') {
-        _pollOnce();
+        unawaited(_pollOnce());
       }
     });
     _pollTimer = Timer.periodic(const Duration(seconds: 5), (_) {
@@ -281,7 +276,7 @@ class _InstantConsultationRequestSheetState
         _countdownTimer?.cancel();
         return;
       }
-      _pollOnce();
+      unawaited(_pollOnce());
     });
   }
 
@@ -299,7 +294,7 @@ class _InstantConsultationRequestSheetState
           _countdownTimer?.cancel();
         }
       }
-    } catch (_) {}
+    } on Object catch (_) {}
   }
 
   Future<void> _submit() async {
@@ -472,15 +467,17 @@ class _InstantConsultationRequestSheetState
               FilledButton.icon(
                 onPressed: () {
                   Navigator.of(context).pop();
-                  context.push(
-                    Uri(
-                      path: '/consent/grant',
-                      queryParameters: {
-                        'granteeType': 'practitioner',
-                        'granteeId': doc.practitionerId,
-                        'granteeName': doc.fullName,
-                      },
-                    ).toString(),
+                  unawaited(
+                    context.push(
+                      Uri(
+                        path: '/consent/grant',
+                        queryParameters: {
+                          'granteeType': 'practitioner',
+                          'granteeId': doc.practitionerId,
+                          'granteeName': doc.fullName,
+                        },
+                      ).toString(),
+                    ),
                   );
                 },
                 icon: const Icon(Icons.shield_outlined),
@@ -494,7 +491,7 @@ class _InstantConsultationRequestSheetState
               OutlinedButton(
                 onPressed: () {
                   Navigator.of(context).pop();
-                  context.push('/appointments');
+                  unawaited(context.push('/appointments'));
                 },
                 child: Text(isUr ? 'ملاقاتیں دیکھیں' : 'View appointments'),
               ),

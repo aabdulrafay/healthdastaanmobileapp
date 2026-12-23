@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:healthdastaan/core/l10n/generated/app_localizations.dart';
 import 'package:healthdastaan/features/appointments/application/appointments_controller.dart';
+import 'package:healthdastaan/features/appointments/data/availability_requests_api.dart';
 import 'package:healthdastaan/features/appointments/data/models/appointment_model.dart';
 import 'package:healthdastaan/features/auth/application/auth_controller.dart';
 import 'package:healthdastaan/features/auth/data/auth_repository_impl.dart';
@@ -26,6 +27,17 @@ class _TestAuthController extends AuthController {
 
   @override
   AuthState build() => _initial;
+}
+
+class _FakeAvailabilityRequestsApi extends Fake
+    implements AvailabilityRequestsApi {
+  @override
+  Future<List<ConsultationRequestDto>> listDoctorConsultationRequests() async =>
+      const [];
+
+  @override
+  Future<List<AppointmentRequestDto>> listDoctorAppointmentRequests() async =>
+      const [];
 }
 
 void main() {
@@ -82,13 +94,20 @@ void main() {
 
   testWidgets('DoctorRequestsTab renders Instant and Time Requests tabs in Urdu RTL', (tester) async {
     await tester.pumpWidget(
-      const MaterialApp(
-        locale: Locale('ur'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Directionality(
-          textDirection: TextDirection.rtl,
-          child: DoctorRequestsTab(),
+      ProviderScope(
+        overrides: [
+          availabilityRequestsApiProvider.overrideWithValue(
+            _FakeAvailabilityRequestsApi(),
+          ),
+        ],
+        child: const MaterialApp(
+          locale: Locale('ur'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: DoctorRequestsTab(),
+          ),
         ),
       ),
     );

@@ -1,6 +1,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:healthdastaan/features/phr/data/models/record_origin.dart';
 
+double? _parseObservationNumber(Object? raw) {
+  if (raw is num) return raw.toDouble();
+  if (raw is String) return double.tryParse(raw.trim());
+  return null;
+}
+
 /// Single component value for compound observations (e.g. Systolic & Diastolic BP).
 @immutable
 class ObservationComponentModel {
@@ -12,15 +18,15 @@ class ObservationComponentModel {
   });
 
   factory ObservationComponentModel.fromJson(Map<String, dynamic> json) {
-    var val = 0.0;
     final valQuantity = json['valueQuantity'];
-
-    if (json['value'] is num) {
-      val = (json['value'] as num).toDouble();
-    } else if (valQuantity is Map<String, dynamic> &&
-        valQuantity['value'] is num) {
-      val = (valQuantity['value'] as num).toDouble();
-    }
+    final val =
+        _parseObservationNumber(json['valueNumeric']) ??
+        _parseObservationNumber(json['value_numeric']) ??
+        _parseObservationNumber(json['value']) ??
+        (valQuantity is Map<String, dynamic>
+            ? _parseObservationNumber(valQuantity['value'])
+            : null) ??
+        0.0;
 
     final unitStr =
         json['unit']?.toString() ??
@@ -78,19 +84,14 @@ class ObservationModel {
           .toList();
     }
 
-    double? valNum;
     final valQuantity = json['valueQuantity'];
-
-    if (json['valueNumeric'] is num) {
-      valNum = (json['valueNumeric'] as num).toDouble();
-    } else if (json['value_numeric'] is num) {
-      valNum = (json['value_numeric'] as num).toDouble();
-    } else if (json['value'] is num) {
-      valNum = (json['value'] as num).toDouble();
-    } else if (valQuantity is Map<String, dynamic> &&
-        valQuantity['value'] is num) {
-      valNum = (valQuantity['value'] as num).toDouble();
-    }
+    final valNum =
+        _parseObservationNumber(json['valueNumeric']) ??
+        _parseObservationNumber(json['value_numeric']) ??
+        _parseObservationNumber(json['value']) ??
+        (valQuantity is Map<String, dynamic>
+            ? _parseObservationNumber(valQuantity['value'])
+            : null);
 
     final unitStr =
         json['unit']?.toString() ??

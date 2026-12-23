@@ -35,6 +35,7 @@ class ObservationsController
   Future<void> refresh() async {
     state = const AsyncLoading();
     state = await AsyncValue.guard(_fetch);
+    ref.invalidate(latestVitalsProvider);
   }
 
   Future<void> loadNextPage() async {
@@ -69,6 +70,7 @@ class ObservationsController
     String? unit,
     String? unitCode,
     String? codeSystem,
+    String? effectiveTime,
     List<Map<String, dynamic>>? components,
   }) async {
     final repository = ref.read<PhrRepository>(phrRepositoryProvider);
@@ -81,11 +83,20 @@ class ObservationsController
       unit: unit,
       unitCode: unitCode,
       codeSystem: codeSystem,
+      effectiveTime: effectiveTime,
       components: components,
     );
     await refresh();
   }
 }
+
+/// Provider for the latest active observation per vital sign LOINC code.
+final latestVitalsProvider = FutureProvider<Map<String, ObservationModel>>((
+  ref,
+) {
+  final repository = ref.read<PhrRepository>(phrRepositoryProvider);
+  return repository.getLatestVitals();
+});
 
 /// Provider for [ObservationsController].
 final observationsControllerProvider =

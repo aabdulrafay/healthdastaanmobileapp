@@ -34,6 +34,7 @@ import 'package:healthdastaan/features/home/presentation/home_shell_screen.dart'
 import 'package:healthdastaan/features/home/presentation/home_tab_screen.dart';
 import 'package:healthdastaan/features/home/presentation/mental_health_tab_screen.dart';
 import 'package:healthdastaan/features/home/presentation/profile_tab_screen.dart';
+import 'package:healthdastaan/features/mental_health/presentation/ai_assistant_preview_screen.dart';
 import 'package:healthdastaan/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:healthdastaan/features/onboarding/presentation/splash_screen.dart';
 import 'package:healthdastaan/features/phr/data/models/document_reference_model.dart';
@@ -259,9 +260,28 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/consent/grant',
         name: 'grantConsent',
         parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) {
+          final qp = state.uri.queryParameters;
+          final extra = state.extra is Map<String, String>
+              ? state.extra! as Map<String, String>
+              : const <String, String>{};
+          return PublicFeatureGate(
+            feature: 'consents.grant',
+            child: GrantConsentScreen(
+              initialGranteeType: qp['granteeType'] ?? extra['granteeType'],
+              initialGranteeId: qp['granteeId'] ?? extra['granteeId'],
+              initialGranteeName: qp['granteeName'] ?? extra['granteeName'],
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: '/ai-assistant-preview',
+        name: 'aiAssistantPreview',
+        parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const PublicFeatureGate(
-          feature: 'consents.grant',
-          child: GrantConsentScreen(),
+          feature: 'ai_assistant_preview',
+          child: AiAssistantPreviewScreen(),
         ),
       ),
       GoRoute(

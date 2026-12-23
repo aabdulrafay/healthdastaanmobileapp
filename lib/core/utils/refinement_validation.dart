@@ -88,4 +88,21 @@ abstract final class RefinementValidation {
     DateTime now,
     DateTime? birth,
   ) => !measured.isAfter(now) && (birth == null || !measured.isBefore(birth));
+
+  /// Returns an unusual-value warning key when a finite vital is outside
+  /// typical resting ranges while remaining within possible physiological bounds.
+  static bool isUnusualVital(String code, double value, String unit) {
+    return switch (code) {
+      '8480-6' => value >= 140 || value < 90,
+      '8462-4' => value >= 90 || value < 60,
+      '8867-4' => value > 100 || value < 50,
+      '8310-5' =>
+        unit == '[degF]'
+            ? (value >= 100.4 || value < 95.9)
+            : (value >= 38.0 || value < 35.5),
+      '59408-5' => value < 95,
+      '2339-0' => value > 180 || value < 70,
+      _ => false,
+    };
+  }
 }

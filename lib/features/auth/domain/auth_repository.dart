@@ -82,6 +82,9 @@ abstract class AuthRepository {
   /// Fetches the fresh user profile from GET /v1/auth/me.
   Future<UserEntity> getProfile();
 
+  /// Switches the active role ('patient' or 'practitioner') on the backend.
+  Future<UserEntity> switchRole({required String role});
+
   /// Revokes refresh token on backend and clears local secure storage.
   Future<void> logout();
 }

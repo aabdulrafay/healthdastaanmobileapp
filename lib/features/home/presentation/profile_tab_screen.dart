@@ -359,7 +359,31 @@ class ProfileTabScreen extends ConsumerWidget {
             const SizedBox(height: 14),
 
             // Role-Based Expansion: Doctor Portal vs Link Doctor Profile
-            if (authState.user.isPractitioner) ...[
+            if (authState.user.isDualRole) ...[
+              ClinicalCard(
+                telemetryState: ClinicalTelemetryState.cleared,
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(
+                    Icons.swap_horiz_rounded,
+                    color: vitality.brandCyan,
+                  ),
+                  title: Text(
+                    Localizations.localeOf(context).languageCode == 'ur'
+                        ? 'ڈاکٹر موڈ میں جائیں'
+                        : 'Switch to Doctor mode',
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => ref
+                      .read(authControllerProvider.notifier)
+                      .switchRole('practitioner'),
+                ),
+              ),
+              const SizedBox(height: 14),
+            ],
+            if (authState.user.isPractitioner &&
+                ref.watch(activeModeProvider) == 'practitioner') ...[
               ClinicalCard(
                 telemetryState: ClinicalTelemetryState.cleared,
                 child: Column(

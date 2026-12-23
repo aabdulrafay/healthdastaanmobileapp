@@ -42,6 +42,7 @@ abstract class AuthRemoteDataSource {
     String? deviceToken,
   });
   Future<UserEntity> getProfile();
+  Future<String> switchRole({required String role});
   Future<void> logout({required String refreshToken});
 }
 
@@ -335,6 +336,29 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
           : body;
 
       return UserEntity.fromJson(payloadData);
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDioException(e);
+    } on Object catch (e) {
+      throw ErrorMapper.fromObject(e);
+    }
+  }
+
+  @override
+  Future<String> switchRole({required String role}) async {
+    try {
+      final response = await dio.post<Map<String, dynamic>>(
+        '/auth/switch-role',
+        data: {'role': role},
+      );
+      final body = response.data ?? {};
+      final payloadData = (body['data'] is Map<String, dynamic>)
+          ? body['data'] as Map<String, dynamic>
+          : body;
+      final token = payloadData['accessToken']?.toString() ?? '';
+      if (token.isEmpty) {
+        throw const FormatException('Missing accessToken from switch-role');
+      }
+      return token;
     } on DioException catch (e) {
       throw ErrorMapper.fromDioException(e);
     } on Object catch (e) {

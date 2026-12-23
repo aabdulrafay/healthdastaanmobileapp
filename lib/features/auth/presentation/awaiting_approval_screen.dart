@@ -130,10 +130,25 @@ class _AwaitingApprovalScreenState
         ? rawCredentials.whereType<Map<String, dynamic>>().toList()
         : <Map<String, dynamic>>[];
     final editable = !_busy && (status == 'pending' || status == 'rejected');
-    final kinds = {
-      'pmdc_license': l10n.pmdcCredential,
-      'degree': l10n.degreeCredential,
-      'national_id': l10n.cnicCredential,
+    final isUr = Localizations.localeOf(context).languageCode == 'ur';
+    final rawReqs = _application?['credentialRequirements'];
+    final reqList = rawReqs is List
+        ? rawReqs.whereType<Map<String, dynamic>>().toList()
+        : <Map<String, dynamic>>[];
+    final kinds = reqList.isNotEmpty
+        ? {
+            for (final req in reqList)
+              (req['docType'] as String? ?? 'other'): (isUr
+                  ? (req['labelUr'] as String? ?? req['labelEn'] as String? ?? '')
+                  : (req['labelEn'] as String? ?? '')),
+          }
+        : {
+            'pmdc_license': l10n.pmdcCredential,
+            'degree': l10n.degreeCredential,
+            'national_id': l10n.cnicCredential,
+          };
+    final reqByDocType = {
+      for (final req in reqList) (req['docType'] as String? ?? ''): req,
     };
     String canonicalType(Object? type) => switch (type) {
       'cnic_front' || 'cnic_back' => 'national_id',
@@ -141,7 +156,14 @@ class _AwaitingApprovalScreenState
       final String value => value,
       _ => '',
     };
-    final complete = kinds.keys.every(
+    final requiredTypes = reqList.isNotEmpty
+        ? reqList
+            .where((r) => r['required'] == true)
+            .map((r) => r['docType'] as String? ?? '')
+            .where((t) => t.isNotEmpty)
+            .toList()
+        : kinds.keys.toList();
+    final complete = requiredTypes.every(
       (kind) => credentials.any(
         (item) =>
             canonicalType(item['docType']) == kind &&
@@ -178,11 +200,47 @@ class _AwaitingApprovalScreenState
                   Text(reason!),
                 if (status == 'pending')
                   Text(complete ? l10n.reviewReady : l10n.reviewIncomplete),
+                Padding(
+                  padding: const EdgeInsets.only(top: 8, bottom: 4),
+                  child: Text(
+                    isUr
+                        ? 'دستاویزات جو ہمیں درکار ہیں (PDF، JPEG، PNG · زیادہ سے زیادہ 5 MiB)'
+                        : 'Documents we need from you (PDF, JPEG, PNG · max 5 MiB)',
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
+                ),
                 for (final kind in kinds.entries)
                   AppCard(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        if (reqByDocType[kind.key] case final req?) ...[
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  kind.value,
+                                  style: Theme.of(context).textTheme.titleSmall,
+                                ),
+                              ),
+                              Chip(
+                                label: Text(
+                                  req['required'] == true
+                                      ? (isUr ? 'لازمی' : 'Required')
+                                      : (isUr ? 'اختیاری' : 'Optional'),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            isUr
+                                ? (req['helpTextUr'] as String? ?? '')
+                                : (req['helpTextEn'] as String? ?? ''),
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                          const SizedBox(height: 8),
+                        ],
                         AppFileUpload(
                           label: kind.value,
                           progress: _uploading == kind.key ? _progress : null,

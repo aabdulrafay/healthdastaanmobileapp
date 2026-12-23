@@ -12,11 +12,8 @@ import 'package:healthdastaan/core/network/error_mapper.dart';
 import 'package:healthdastaan/core/network/refinement_api.dart';
 import 'package:healthdastaan/core/utils/auth_validator.dart';
 import 'package:healthdastaan/core/utils/refinement_validation.dart';
-import 'package:healthdastaan/core/widgets/clinical_file_picker.dart';
 import 'package:healthdastaan/features/auth/application/auth_controller.dart';
 import 'package:healthdastaan/features/auth/domain/auth_state.dart';
-import 'package:healthdastaan/features/phr/data/phr_repository_impl.dart';
-import 'package:healthdastaan/features/phr/domain/phr_repository.dart';
 
 class CompleteProfileScreen extends ConsumerStatefulWidget {
   const CompleteProfileScreen({super.key});
@@ -45,6 +42,7 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
   final _specializationCtrl = TextEditingController();
   final _practiceAddressCtrl = TextEditingController();
   final _feeCtrl = TextEditingController();
+  final _nightFeeCtrl = TextEditingController();
 
   // Contact verification fields
   final _phoneValueCtrl = TextEditingController();
@@ -56,7 +54,6 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
 
   bool _initializedFromUser = false;
   bool _saving = false;
-  bool _uploadingDoc = false;
   Object? _error;
   String? _statusMessage;
   bool _lockedDemographicHint = false;
@@ -73,6 +70,7 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
     _specializationCtrl.dispose();
     _practiceAddressCtrl.dispose();
     _feeCtrl.dispose();
+    _nightFeeCtrl.dispose();
     _phoneValueCtrl.dispose();
     _phoneOtpCtrl.dispose();
     _emailValueCtrl.dispose();
@@ -188,6 +186,9 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
       }
       if (fields.contains('fee') && _feeCtrl.text.trim().isNotEmpty) {
         body['feeAmount'] = int.parse(_feeCtrl.text.trim());
+        if (_nightFeeCtrl.text.trim().isNotEmpty) {
+          body['feeNightAmount'] = int.parse(_nightFeeCtrl.text.trim());
+        }
         body['feeCurrency'] = 'PKR';
       }
 
@@ -209,34 +210,6 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
       });
     } finally {
       if (mounted) setState(() => _saving = false);
-    }
-  }
-
-  Future<void> _uploadCredentialDocument() async {
-    final file = await ClinicalFile.pick();
-    if (file == null) return;
-
-    setState(() {
-      _uploadingDoc = true;
-      _error = null;
-      _statusMessage = null;
-    });
-    try {
-      await ref
-          .read<PhrRepository>(phrRepositoryProvider)
-          .uploadDocument(
-            bytes: file.bytes,
-            fileName: file.name,
-            docType: 'pmdc_license',
-          );
-      await ref.read(authControllerProvider.notifier).refreshProfile();
-      if (!mounted) return;
-      setState(() => _statusMessage = context.l10n.mobileSave);
-      _handlePostRefreshNavigation();
-    } on Object catch (err) {
-      if (mounted) setState(() => _error = err);
-    } finally {
-      if (mounted) setState(() => _uploadingDoc = false);
     }
   }
 
@@ -639,15 +612,24 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
                     ),
                   ),
                 ),
-              if (fields.contains('fee'))
+              if (fields.contains('fee')) ...[
                 Padding(
                   padding: const EdgeInsets.only(bottom: DesignTokens.space12),
                   child: TextFormField(
                     controller: _feeCtrl,
                     keyboardType: TextInputType.number,
-                    decoration: InputDecoration(labelText: l10n.doctorFeesTitle),
+                    decoration: InputDecoration(labelText: l10n.doctorDayFeeInput),
                   ),
                 ),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: DesignTokens.space12),
+                  child: TextFormField(
+                    controller: _nightFeeCtrl,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(labelText: l10n.doctorNightFeeInput),
+                  ),
+                ),
+              ],
               FilledButton(
                 onPressed:
                     _saving ? null : () => _savePractitionerFields(fields),
@@ -655,16 +637,14 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
               ),
               const SizedBox(height: DesignTokens.space16),
             ],
-            if (fields.contains('credential_documents'))
+            if (fields.contains('credential_documents') && !auth.user.isPractitioner)
               Card(
                 child: ListTile(
                   leading: const Icon(Icons.upload_file_rounded),
                   title: Text(l10n.documentsTitle),
                   trailing: FilledButton(
-                    onPressed: _uploadingDoc ? null : _uploadCredentialDocument,
-                    child: Text(
-                      _uploadingDoc ? l10n.mobileSave : l10n.uploadDocument,
-                    ),
+                    onPressed: () => context.push('/auth/awaiting-approval'),
+                    child: Text(l10n.uploadDocument),
                   ),
                 ),
               ),

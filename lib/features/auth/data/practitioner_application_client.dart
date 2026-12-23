@@ -66,14 +66,23 @@ class PractitionerApplicationClient {
   }
 }
 
+bool _isPrivateDevHost(String host) {
+  if (host == '10.0.2.2' || host == 'localhost' || host == '127.0.0.1') {
+    return true;
+  }
+  final parts = host.split('.');
+  if (parts.length != 4) return false;
+  final a = int.tryParse(parts[0]);
+  final b = int.tryParse(parts[1]);
+  if (a == null || b == null) return false;
+  return a == 10 || (a == 192 && b == 168) || (a == 172 && b >= 16 && b <= 31);
+}
+
 final practitionerApplicationClientProvider =
     Provider<PractitionerApplicationClient>((ref) {
       final config = ref.watch(appConfigProvider);
       final base = Uri.parse(config.apiBaseUrl);
-      final local =
-          config.isDev &&
-          (base.host == '10.0.2.2' || base.host == 'localhost') &&
-          base.port == 3000;
+      final local = config.isDev && _isPrivateDevHost(base.host);
       if (base.host.isEmpty ||
           base.userInfo.isNotEmpty ||
           base.hasQuery ||

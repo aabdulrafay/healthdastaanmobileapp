@@ -51,7 +51,8 @@ class RegisterPractitionerRequest {
   Map<String, dynamic> toJson() {
     final map = <String, dynamic>{
       'password': password,
-      'registrationNumber': registrationNumber.trim(),
+      if (registrationNumber.trim().isNotEmpty)
+        'registrationNumber': registrationNumber.trim(),
       'category': category.trim(),
       if (categoryReferenceCode != null)
         'categoryReferenceCode': categoryReferenceCode,

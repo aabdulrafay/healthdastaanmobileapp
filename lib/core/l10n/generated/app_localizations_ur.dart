@@ -2373,10 +2373,10 @@ class AppLocalizationsUr extends AppLocalizations {
   String get appointmentsFeeTbd => 'فیس کلینک طے کرے گا';
 
   @override
-  String get appointmentsDayFeeLabel => 'دن کی فیس (صبح 6 سے رات 10)';
+  String get appointmentsDayFeeLabel => 'دن کی فیس (08:00–20:00 PKT)';
 
   @override
-  String get appointmentsNightFeeLabel => 'رات کی فیس (رات 10 سے صبح 6)';
+  String get appointmentsNightFeeLabel => 'رات کی فیس (20:00–08:00 PKT)';
 
   @override
   String get appointmentsBookSlotTitle => 'اپائنٹمنٹ طے کریں';
@@ -2578,7 +2578,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get doctorFeesSubtitle =>
-      'دن (صبح 6 سے رات 10) اور رات (رات 10 سے صبح 6) کی فیس مقرر کریں';
+      'دن (08:00–20:00) اور رات (20:00–08:00 PKT) کی فیس مقرر کریں';
 
   @override
   String get doctorDayFeeInput => 'دن کے مشورے کی فیس (PKR)';

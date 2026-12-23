@@ -2820,4 +2820,17 @@ class AppLocalizationsUr extends AppLocalizations {
   String consentRegistrationPrefix(String registrationNumber) {
     return 'رجسٹریشن نمبر: $registrationNumber';
   }
+
+  @override
+  String get mobileNoReadingYet => 'ابھی کوئی ریڈنگ نہیں';
+
+  @override
+  String get mobileViewTrend => 'رجحان دیکھیں';
+
+  @override
+  String get mobileChooseVitalToLog =>
+      'درج کرنے کے لیے حیاتیاتی علامت منتخب کریں';
+
+  @override
+  String get mobileChangeVital => 'حیاتیاتی علامت تبدیل کریں';
 }

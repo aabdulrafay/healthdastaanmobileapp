@@ -1088,5 +1088,9 @@
         "type": "String"
       }
     }
-  }
+  },
+  "mobileNoReadingYet": "No reading yet",
+  "mobileViewTrend": "View trend",
+  "mobileChooseVitalToLog": "Choose a vital to log",
+  "mobileChangeVital": "Change vital"
 }

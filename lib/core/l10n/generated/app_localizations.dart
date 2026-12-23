@@ -5311,6 +5311,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Registration #: {registrationNumber}'**
   String consentRegistrationPrefix(String registrationNumber);
+
+  /// No description provided for @mobileNoReadingYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No reading yet'**
+  String get mobileNoReadingYet;
+
+  /// No description provided for @mobileViewTrend.
+  ///
+  /// In en, this message translates to:
+  /// **'View trend'**
+  String get mobileViewTrend;
+
+  /// No description provided for @mobileChooseVitalToLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a vital to log'**
+  String get mobileChooseVitalToLog;
+
+  /// No description provided for @mobileChangeVital.
+  ///
+  /// In en, this message translates to:
+  /// **'Change vital'**
+  String get mobileChangeVital;
 }
 
 class _AppLocalizationsDelegate

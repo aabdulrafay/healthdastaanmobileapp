@@ -8,6 +8,7 @@ import 'package:healthdastaan/core/constants/app_assets.dart';
 import 'package:healthdastaan/core/l10n/error_message.dart';
 import 'package:healthdastaan/core/l10n/l10n.dart';
 import 'package:healthdastaan/core/l10n/record_labels.dart';
+import 'package:healthdastaan/core/network/refinement_api.dart';
 import 'package:healthdastaan/core/widgets/app_design_system_components.dart';
 import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
@@ -116,7 +117,12 @@ class HomeTabScreen extends ConsumerWidget {
                         ? l10n.c1CompleteProfile
                         : l10n.c1PendingReview,
                   ),
-                  onTap: () => context.push('/profile/complete'),
+                  onTap: () => context.push(
+                    authState.user.profileStatus == 'pending_review' &&
+                            authState.user.isPractitioner
+                        ? '/doctor/awaiting-approval'
+                        : '/profile/complete',
+                  ),
                 ),
               ),
             if (authState is Authenticated &&
@@ -169,6 +175,52 @@ class HomeTabScreen extends ConsumerWidget {
             const SizedBox(height: DesignTokens.space20),
 
             // Practitioner Care Portal Banner
+            if (authState is Authenticated &&
+                authState.user.isPatient &&
+                ref.watch(publicFeaturesProvider).asData?.value['ai_assistant_preview'] !=
+                    false) ...[
+              Builder(
+                builder: (context) {
+                  final isUrdu =
+                      Localizations.localeOf(context).languageCode == 'ur';
+                  final aiTitle = isUrdu
+                      ? 'اے آئی اسسٹنٹ (پیش نظارہ)'
+                      : 'AI Assistant (Preview)';
+                  final aiSubtitle = isUrdu
+                      ? 'پیش نظارہ – ابھی فعال نہیں ہے۔'
+                      : 'Preview – not active yet.';
+                  return Semantics(
+                    button: true,
+                    label: '$aiTitle. $aiSubtitle',
+                    child: AppCard(
+                      child: ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: Icon(
+                          Icons.psychology_alt_rounded,
+                          color: vitality.brandCyan,
+                          size: 28,
+                        ),
+                        title: Text(
+                          aiTitle,
+                          style: textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        subtitle: Text(
+                          aiSubtitle,
+                          style: textTheme.bodySmall?.copyWith(
+                            color: colorScheme.outline,
+                          ),
+                        ),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: () => context.push('/ai-assistant-preview'),
+                      ),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: DesignTokens.space20),
+            ],
             if (authState is Authenticated &&
                 authState.user.isPractitioner) ...[
               AppCard(

@@ -32,6 +32,7 @@ class _FakeObservationsController extends ObservationsController {
     String? unit,
     String? unitCode,
     String? codeSystem,
+    String? effectiveTime,
     List<Map<String, dynamic>>? components,
   }) async {
     final created = ObservationModel(
@@ -69,6 +70,13 @@ Widget _buildTestApp({
       observationsControllerProvider.overrideWith(
         () => _FakeObservationsController(items),
       ),
+      latestVitalsProvider.overrideWith((ref) async {
+        final map = <String, ObservationModel>{};
+        for (final item in items) {
+          map.putIfAbsent(item.code, () => item);
+        }
+        return map;
+      }),
     ],
     child: MaterialApp(
       locale: locale,

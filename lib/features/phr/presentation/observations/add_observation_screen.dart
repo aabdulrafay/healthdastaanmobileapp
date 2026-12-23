@@ -34,7 +34,9 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
   final _valueNumericController = TextEditingController();
   final _systolicController = TextEditingController();
   final _diastolicController = TextEditingController();
+  DateTime _effectiveTime = DateTime.now();
   String? _errorMessage;
+  String? _timeErrorMessage;
   bool _isLoading = false;
 
   static const List<String> _vitalOrder = [
@@ -113,8 +115,56 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
     super.dispose();
   }
 
+  Future<void> _pickMeasurementTime() async {
+    final pickedDate = await showDatePicker(
+      context: context,
+      initialDate: _effectiveTime,
+      firstDate: DateTime(1900),
+      lastDate: DateTime.now(),
+    );
+    if (pickedDate == null || !mounted) return;
+    final pickedTime = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(_effectiveTime),
+    );
+    if (!mounted) return;
+    final combined = DateTime(
+      pickedDate.year,
+      pickedDate.month,
+      pickedDate.day,
+      pickedTime?.hour ?? _effectiveTime.hour,
+      pickedTime?.minute ?? _effectiveTime.minute,
+    );
+    setState(() {
+      _effectiveTime = combined;
+      _timeErrorMessage = RefinementValidation.measurementTime(
+        combined,
+        DateTime.now(),
+        null,
+      )
+          ? null
+          : localizedErrorCode(context, 'VITAL_MEASUREMENT_TIME_INVALID');
+    });
+  }
+
   Future<void> _handleSave() async {
-    setState(() => _errorMessage = null);
+    setState(() {
+      _errorMessage = null;
+      _timeErrorMessage = null;
+    });
+    if (!RefinementValidation.measurementTime(
+      _effectiveTime,
+      DateTime.now(),
+      null,
+    )) {
+      setState(
+        () => _timeErrorMessage = localizedErrorCode(
+          context,
+          'VITAL_MEASUREMENT_TIME_INVALID',
+        ),
+      );
+      return;
+    }
     if (!_formKey.currentState!.validate()) return;
 
     final spec = _vitalSpecs[_selectedVitalType]!;
@@ -148,11 +198,12 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
               unitCode: spec['unitCode'],
               codeDisplay: codeDisplay,
               unit: unit,
+              effectiveTime: _effectiveTime.toUtc().toIso8601String(),
               components: [
                 {
                   'code': '8480-6',
                   'display': 'Systolic',
-                  'value': sys,
+                  'valueNumeric': sys,
                   'unit': unit,
                   'unitCode': 'mm[Hg]',
                   'codeSystem': 'http://loinc.org',
@@ -160,7 +211,7 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
                 {
                   'code': '8462-4',
                   'display': 'Diastolic',
-                  'value': dia,
+                  'valueNumeric': dia,
                   'unit': unit,
                   'unitCode': 'mm[Hg]',
                   'codeSystem': 'http://loinc.org',
@@ -179,11 +230,14 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
               codeDisplay: codeDisplay,
               valueNumeric: val,
               unit: unit,
+              effectiveTime: _effectiveTime.toUtc().toIso8601String(),
             );
       }
 
       if (mounted) {
-        ref.invalidate(patientTimelineProvider);
+        ref
+          ..invalidate(patientTimelineProvider)
+          ..invalidate(latestVitalsProvider);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             backgroundColor: DesignTokens.paletteOf(context)['success'],
@@ -196,7 +250,10 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
         _valueNumericController.clear();
         _systolicController.clear();
         _diastolicController.clear();
-        setState(() => _selectedVitalType = null);
+        setState(() {
+          _effectiveTime = DateTime.now();
+          _selectedVitalType = null;
+        });
       }
     } on AppException catch (e) {
       if (mounted) setState(() => _errorMessage = localizedError(context, e));
@@ -274,9 +331,18 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
     final vitality = context.vitality;
-    final observations =
-        ref.watch(observationsControllerProvider).asData?.value.items ??
-        const <ObservationModel>[];
+    final latestAsync = ref.watch(latestVitalsProvider);
+    final observationsAsync = ref.watch(observationsControllerProvider);
+    final latestMap = latestAsync.asData?.value ?? const <String, ObservationModel>{};
+    final fallbackItems =
+        observationsAsync.asData?.value.items ?? const <ObservationModel>[];
+    final isInitialLoading =
+        latestAsync.isLoading &&
+        latestMap.isEmpty &&
+        fallbackItems.isEmpty;
+    final loadError = latestAsync.hasError && latestMap.isEmpty && fallbackItems.isEmpty
+        ? latestAsync.error
+        : null;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -292,6 +358,42 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
                   fontWeight: FontWeight.w700,
                 ),
               ),
+              if (isInitialLoading) ...[
+                const SizedBox(height: DesignTokens.space8),
+                const LinearProgressIndicator(),
+              ],
+              if (loadError != null) ...[
+                const SizedBox(height: DesignTokens.space12),
+                Card(
+                  color: colorScheme.errorContainer.withValues(alpha: 0.7),
+                  child: Padding(
+                    padding: const EdgeInsets.all(DesignTokens.space12),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            localizedError(context, loadError),
+                            style: textTheme.bodySmall?.copyWith(
+                              color: colorScheme.onErrorContainer,
+                            ),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            ref.invalidate(latestVitalsProvider);
+                            unawaited(
+                              ref
+                                  .read(observationsControllerProvider.notifier)
+                                  .refresh(),
+                            );
+                          },
+                          child: Text(l10n.retry),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
               const SizedBox(height: DesignTokens.space12),
               GridView.builder(
                 shrinkWrap: true,
@@ -311,7 +413,10 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
                   final spec = _vitalSpecs[key]!;
                   final title = _vitalLabel(context, key);
                   final unit = spec['unit']!;
-                  final latest = _latestForVital(observations, spec['code']!);
+                  final loincCode = spec['code']!;
+                  final latest =
+                      latestMap[loincCode] ??
+                      _latestForVital(fallbackItems, loincCode);
                   final readingValue = latest == null
                       ? ''
                       : _formatLatestReading(latest, unit);
@@ -630,6 +735,7 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
                         keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
                         ),
+                        onChanged: (_) => setState(() {}),
                         decoration: InputDecoration(
                           labelText:
                               context.l10n.mobileMeasurementValueRequired,
@@ -663,6 +769,104 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
                         },
                       ),
                     ],
+                    const SizedBox(height: DesignTokens.space12),
+                    Builder(
+                      builder: (context) {
+                        var unusual = false;
+                        if (selectedKey == 'blood_pressure') {
+                          final sys = double.tryParse(
+                            _systolicController.text.trim(),
+                          );
+                          final dia = double.tryParse(
+                            _diastolicController.text.trim(),
+                          );
+                          unusual =
+                              (sys != null &&
+                                  RefinementValidation.vital(
+                                    '8480-6',
+                                    sys,
+                                    'mm[Hg]',
+                                  ) &&
+                                  RefinementValidation.isUnusualVital(
+                                    '8480-6',
+                                    sys,
+                                    'mm[Hg]',
+                                  )) ||
+                              (dia != null &&
+                                  RefinementValidation.vital(
+                                    '8462-4',
+                                    dia,
+                                    'mm[Hg]',
+                                  ) &&
+                                  RefinementValidation.isUnusualVital(
+                                    '8462-4',
+                                    dia,
+                                    'mm[Hg]',
+                                  ));
+                        } else {
+                          final val = double.tryParse(
+                            _valueNumericController.text.trim(),
+                          );
+                          unusual =
+                              val != null &&
+                              RefinementValidation.vital(
+                                spec['code']!,
+                                val,
+                                spec['unitCode']!,
+                              ) &&
+                              RefinementValidation.isUnusualVital(
+                                spec['code']!,
+                                val,
+                                spec['unitCode']!,
+                              );
+                        }
+                        if (!unusual) return const SizedBox.shrink();
+                        return Padding(
+                          padding: const EdgeInsets.only(
+                            bottom: DesignTokens.space12,
+                          ),
+                          child: Container(
+                            padding: const EdgeInsets.all(DesignTokens.space12),
+                            decoration: BoxDecoration(
+                              color: DesignTokens.paletteOf(
+                                context,
+                              )['warning']!.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(
+                                DesignTokens.radiusMedium,
+                              ),
+                            ),
+                            child: Text(
+                              reference ?? l10n.mobileMeasurementInput,
+                              style: textTheme.bodySmall?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: _pickMeasurementTime,
+                      icon: const Icon(Icons.schedule_rounded),
+                      label: Text(
+                        DisplayFormats.pakistanDateTime(
+                          _effectiveTime,
+                          Localizations.localeOf(context).languageCode,
+                        ),
+                      ),
+                    ),
+                    if (_timeErrorMessage != null)
+                      Padding(
+                        padding: const EdgeInsets.only(
+                          top: DesignTokens.space4,
+                        ),
+                        child: Text(
+                          _timeErrorMessage!,
+                          style: textTheme.bodySmall?.copyWith(
+                            color: colorScheme.error,
+                          ),
+                        ),
+                      ),
                   ],
                 ),
               ),

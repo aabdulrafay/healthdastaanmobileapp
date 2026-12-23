@@ -144,7 +144,16 @@ class DoctorDetailScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: DesignTokens.space12),
                     AppSecondaryButton(
-                      onPressed: () => context.push('/consent/grant'),
+                      onPressed: () => context.push(
+                        Uri(
+                          path: '/consent/grant',
+                          queryParameters: {
+                            'granteeType': 'practitioner',
+                            'granteeId': doctor.id,
+                            'granteeName': doctor.fullName,
+                          },
+                        ).toString(),
+                      ),
                       icon: Icons.shield_outlined,
                       label: l10n.mobileGrantConsent,
                     ),

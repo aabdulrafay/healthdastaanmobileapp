@@ -18,7 +18,16 @@ import 'package:healthdastaan/features/consent/application/shared_patients_contr
 /// Form screen allowing patients to grant time-bound and purpose-restricted clinical consent.
 /// Features an HCI-focused Searchable Practitioner/Facility Selector Modal.
 class GrantConsentScreen extends ConsumerStatefulWidget {
-  const GrantConsentScreen({super.key});
+  const GrantConsentScreen({
+    super.key,
+    this.initialGranteeType,
+    this.initialGranteeId,
+    this.initialGranteeName,
+  });
+
+  final String? initialGranteeType;
+  final String? initialGranteeId;
+  final String? initialGranteeName;
 
   @override
   ConsumerState<GrantConsentScreen> createState() => _GrantConsentScreenState();
@@ -27,9 +36,12 @@ class GrantConsentScreen extends ConsumerStatefulWidget {
 class _GrantConsentScreenState extends ConsumerState<GrantConsentScreen> {
   final _formKey = GlobalKey<FormState>();
 
-  String _granteeType = 'practitioner';
-  final _granteeIdController = TextEditingController();
-  String? _selectedGranteeName;
+  late String _granteeType =
+      widget.initialGranteeType == 'organization' ? 'organization' : 'practitioner';
+  late final _granteeIdController = TextEditingController(
+    text: widget.initialGranteeId ?? '',
+  );
+  late String? _selectedGranteeName = widget.initialGranteeName;
 
   String _dataType = 'all';
   String _accessType = 'read';

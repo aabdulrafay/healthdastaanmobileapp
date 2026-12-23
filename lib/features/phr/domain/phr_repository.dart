@@ -38,6 +38,7 @@ abstract class PhrRepository {
     int page = 1,
     int limit = 20,
   });
+  Future<Map<String, ObservationModel>> getLatestVitals();
   Future<ObservationModel> createObservation({
     required String category,
     required String code,

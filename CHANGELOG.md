@@ -4,6 +4,8 @@
 
 ## 2026-12-23
 
+- Fixed vital-sign logging (`valueNumeric` on BP components, `effectiveTime` validation, and `GET /v1/phr/observations/latest`), string `valueNumeric` parsing in `ObservationModel`, shared edit validation in `RecordActions`, and loading/error/`"No reading yet"` tile states.
+- Unified `CompleteProfileScreen` with inline fields, contact OTP verification, and separated `"Waiting for approval"` stage; pre-selected doctor on `/consent/grant`; added local-only `AiAssistantPreviewScreen` gated by `ai_assistant_preview`.
 - Replaced the vital-type dropdown on `AddObservationScreen` with a responsive tile grid (`2` columns on phones, `3` on wider screens) showing icon, name, unit, latest reading/date or `"No reading yet"`, and `"View trend"`, with EN/UR RTL support and widget tests.
 - Defaulted practitioner registration category to `psychiatrist` and added `PRACTITIONER_CATEGORY_INACTIVE` English/Urdu messages in `contract_errors.dart`.
 

@@ -169,7 +169,7 @@ class ProfileTabScreen extends ConsumerWidget {
                             Text(
                               profileContact(context, authState.user),
                               style: textTheme.bodySmall?.copyWith(
-                                color: colorScheme.outline,
+                                color: colorScheme.onSurfaceVariant,
                               ),
                             ),
                             const SizedBox(height: 6),
@@ -209,7 +209,7 @@ class ProfileTabScreen extends ConsumerWidget {
                         Text(
                           context.l10n.mobileNationalIdCnic,
                           style: textTheme.bodySmall?.copyWith(
-                            color: colorScheme.outline,
+                            color: colorScheme.onSurfaceVariant,
                           ),
                         ),
                         Text(
@@ -293,9 +293,9 @@ class ProfileTabScreen extends ConsumerWidget {
                       Icons.history_rounded,
                       color: vitality.brandPrimary,
                     ),
-                    title: const Text(
-                      'Access Audit Trail',
-                      style: TextStyle(fontWeight: FontWeight.w700),
+                    title: Text(
+                      context.l10n.uxAudit,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                     subtitle: Text(
                       context
@@ -312,9 +312,9 @@ class ProfileTabScreen extends ConsumerWidget {
                       Icons.contact_emergency_outlined,
                       color: vitality.brandAccent,
                     ),
-                    title: const Text(
-                      'Emergency Contacts (ICE)',
-                      style: TextStyle(fontWeight: FontWeight.w700),
+                    title: Text(
+                      context.l10n.uxEmergency,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                     subtitle: Text(
                       context
@@ -331,14 +331,12 @@ class ProfileTabScreen extends ConsumerWidget {
                       Icons.translate_rounded,
                       color: vitality.brandPrimary,
                     ),
-                    title: const Text(
-                      'Language / زبان',
-                      style: TextStyle(fontWeight: FontWeight.w700),
+                    title: Text(
+                      context.l10n.uxLanguage,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                     subtitle: Text(
-                      ref.watch(localeProvider).languageCode == 'ur'
-                          ? 'اردو (RTL)'
-                          : 'English (LTR)',
+                      context.l10n.uxCurrentLanguage,
                     ),
                     trailing: SegmentedButton<String>(
                       segments: const [
@@ -369,9 +367,7 @@ class ProfileTabScreen extends ConsumerWidget {
                     color: vitality.brandCyan,
                   ),
                   title: Text(
-                    Localizations.localeOf(context).languageCode == 'ur'
-                        ? 'ڈاکٹر موڈ میں جائیں'
-                        : 'Switch to Doctor mode',
+                    context.l10n.uxDoctor,
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                   trailing: const Icon(Icons.chevron_right_rounded),
@@ -432,7 +428,7 @@ class ProfileTabScreen extends ConsumerWidget {
                           .l10n
                           .mobileAccessLongitudinalPatientRecordsElectronicPrescriptionsAndTeleconsultationSessions,
                       style: textTheme.bodySmall?.copyWith(
-                        color: colorScheme.outline,
+                        color: colorScheme.onSurfaceVariant,
                       ),
                     ),
                     const Divider(height: 20),
@@ -522,7 +518,7 @@ class ProfileTabScreen extends ConsumerWidget {
                                 .l10n
                                 .mobileLinkYourMedicalLicenseToUnlockDoctorToolsOnYourUnifiedLogin,
                             style: textTheme.bodySmall?.copyWith(
-                              color: colorScheme.outline,
+                              color: colorScheme.onSurfaceVariant,
                             ),
                           ),
                         ],
@@ -548,7 +544,7 @@ class ProfileTabScreen extends ConsumerWidget {
                     child: Icon(
                       Icons.person_outline_rounded,
                       size: 32,
-                      color: colorScheme.outline,
+                      color: colorScheme.onSurfaceVariant,
                     ),
                   ),
                   const SizedBox(width: DesignTokens.space16),
@@ -568,7 +564,7 @@ class ProfileTabScreen extends ConsumerWidget {
                               .l10n
                               .mobileSignInToSyncMedicalRecordsTelemetry,
                           style: textTheme.bodySmall?.copyWith(
-                            color: colorScheme.outline,
+                            color: colorScheme.onSurfaceVariant,
                           ),
                         ),
                       ],
@@ -606,7 +602,7 @@ class ProfileTabScreen extends ConsumerWidget {
                 Text(
                   context.l10n.mobileSelectClinicalVitalityAppearanceMode,
                   style: textTheme.bodySmall?.copyWith(
-                    color: colorScheme.outline,
+                    color: colorScheme.onSurfaceVariant,
                   ),
                 ),
                 const SizedBox(height: DesignTokens.space12),
@@ -674,7 +670,7 @@ class ProfileTabScreen extends ConsumerWidget {
                       Text(
                         '${config.environment.displayName} • ${config.apiBaseUrl}',
                         style: textTheme.bodySmall?.copyWith(
-                          color: colorScheme.outline,
+                          color: colorScheme.onSurfaceVariant,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,

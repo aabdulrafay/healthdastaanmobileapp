@@ -12,6 +12,7 @@ import 'package:healthdastaan/core/utils/display_formats.dart';
 import 'package:healthdastaan/core/widgets/app_design_system_components.dart';
 import 'package:healthdastaan/core/widgets/app_form_components.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
+import 'package:healthdastaan/core/widgets/step_progress.dart';
 import 'package:healthdastaan/features/consent/application/grant_consent_controller.dart';
 import 'package:healthdastaan/features/consent/application/shared_patients_controller.dart';
 
@@ -34,10 +35,23 @@ class GrantConsentScreen extends ConsumerStatefulWidget {
 }
 
 class _GrantConsentScreenState extends ConsumerState<GrantConsentScreen> {
+  int _step = 0;
+  final _scroll = ScrollController();
+  void _go(int step) {
+    if (step > _step && !_formKey.currentState!.validate()) return;
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _step = step;
+      _errorMessage = null;
+    });
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+  }
+
   final _formKey = GlobalKey<FormState>();
 
-  late String _granteeType =
-      widget.initialGranteeType == 'organization' ? 'organization' : 'practitioner';
+  late String _granteeType = widget.initialGranteeType == 'organization'
+      ? 'organization'
+      : 'practitioner';
   late final _granteeIdController = TextEditingController(
     text: widget.initialGranteeId ?? '',
   );
@@ -54,6 +68,7 @@ class _GrantConsentScreenState extends ConsumerState<GrantConsentScreen> {
   @override
   void dispose() {
     _granteeIdController.dispose();
+    _scroll.dispose();
     _notesController.dispose();
     super.dispose();
   }
@@ -341,350 +356,400 @@ class _GrantConsentScreenState extends ConsumerState<GrantConsentScreen> {
     final grantState = ref.watch(grantConsentControllerProvider);
     final isLoading = grantState is AsyncLoading;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(context.l10n.mobileGrantNewAccessConsent),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(DesignTokens.space20),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ClinicalCard(
-                telemetryState: _errorMessage != null
-                    ? ClinicalTelemetryState.attention
-                    : ClinicalTelemetryState.cleared,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.shield_outlined,
-                          color: vitality.brandEmerald,
-                          size: 28,
-                        ),
-                        const SizedBox(width: DesignTokens.space12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                context.l10n.mobilePatientPrivacyAuthorization,
-                                style: textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              Text(
-                                context
-                                    .l10n
-                                    .mobileServerEnforcedAccessBoundaryWithCryptographicAuditing,
-                                style: textTheme.bodySmall?.copyWith(
-                                  color: colorScheme.outline,
-                                ),
-                              ),
-                            ],
+    return PopScope(
+      canPop: _step == 0,
+      onPopInvokedWithResult: (popped, result) {
+        if (!popped && !isLoading && _step > 0) _go(_step - 1);
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(context.l10n.mobileGrantNewAccessConsent),
+        ),
+        body: SingleChildScrollView(
+          controller: _scroll,
+          padding: const EdgeInsets.all(DesignTokens.space20),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ClinicalCard(
+                  telemetryState: _errorMessage != null
+                      ? ClinicalTelemetryState.attention
+                      : ClinicalTelemetryState.cleared,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.shield_outlined,
+                            color: vitality.brandEmerald,
+                            size: 28,
                           ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: DesignTokens.space20),
-
-              if (_errorMessage != null) ...[
-                Container(
-                  padding: const EdgeInsets.all(DesignTokens.space12),
-                  decoration: BoxDecoration(
-                    color: colorScheme.errorContainer,
-                    borderRadius: BorderRadius.circular(
-                      DesignTokens.radiusMedium,
-                    ),
-                  ),
-                  child: Text(
-                    _errorMessage!,
-                    style: TextStyle(color: colorScheme.onErrorContainer),
-                  ),
-                ),
-                const SizedBox(height: DesignTokens.space16),
-              ],
-
-              // 1. Grantee Type Choice
-              Text(
-                context.l10n.mobileTargetGranteeType,
-                style: textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: DesignTokens.space8),
-              Row(
-                children: [
-                  Expanded(
-                    child: ChoiceChip(
-                      label: Center(
-                        child: Text(context.l10n.mobilePractitioner),
+                          const SizedBox(width: DesignTokens.space12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  context
+                                      .l10n
+                                      .mobilePatientPrivacyAuthorization,
+                                  style: textTheme.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                Text(
+                                  context
+                                      .l10n
+                                      .mobileServerEnforcedAccessBoundaryWithCryptographicAuditing,
+                                  style: textTheme.bodySmall?.copyWith(
+                                    color: colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
-                      selected: _granteeType == 'practitioner',
-                      onSelected: (selected) {
-                        if (selected) {
-                          setState(() {
-                            _granteeType = 'practitioner';
-                            _granteeIdController.clear();
-                            _selectedGranteeName = null;
-                          });
-                        }
-                      },
-                    ),
+                    ],
                   ),
-                  const SizedBox(width: DesignTokens.space12),
-                  Expanded(
-                    child: ChoiceChip(
-                      label: Center(
-                        child: Text(context.l10n.mobileInstitutionFacility),
-                      ),
-                      selected: _granteeType == 'organization',
-                      onSelected: (selected) {
-                        if (selected) {
-                          setState(() {
-                            _granteeType = 'organization';
-                            _granteeIdController.clear();
-                            _selectedGranteeName = null;
-                          });
-                        }
-                      },
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 18),
+                ),
+                const SizedBox(height: DesignTokens.space20),
 
-              // 2. Searchable Grantee Selection Field
-              FormField<String>(
-                key: ValueKey('grantee-${_granteeIdController.text}'),
-                initialValue: _granteeIdController.text,
-                validator: (_) {
-                  if (_granteeIdController.text.trim().isEmpty) {
-                    return context.l10n.invalidGrantee;
-                  }
-                  return null;
-                },
-                builder: (field) => InkWell(
-                  onTap: _showGranteeSearchModal,
-                  borderRadius: BorderRadius.circular(DesignTokens.radiusLarge),
-                  child: InputDecorator(
-                    decoration: InputDecoration(
-                      labelText: _granteeType == 'practitioner'
-                          ? context.l10n.mobileSelectDoctorPractitioner
-                          : context.l10n.mobileSelectFacilityInstitution,
-                      errorText: field.errorText,
-                      prefixIcon: Icon(
-                        _granteeType == 'practitioner'
-                            ? Icons.badge_outlined
-                            : Icons.business_outlined,
+                if (_errorMessage != null) ...[
+                  Container(
+                    padding: const EdgeInsets.all(DesignTokens.space12),
+                    decoration: BoxDecoration(
+                      color: colorScheme.errorContainer,
+                      borderRadius: BorderRadius.circular(
+                        DesignTokens.radiusMedium,
                       ),
-                      suffixIcon: const Icon(Icons.search_rounded),
                     ),
                     child: Text(
-                      _selectedGranteeName ??
-                          (_granteeType == 'practitioner'
-                              ? context.l10n.mobileSelectDoctorPractitioner
-                              : context.l10n.mobileSelectFacilityInstitution),
-                      style: textTheme.bodyLarge?.copyWith(
-                        fontWeight: _selectedGranteeName != null
-                            ? FontWeight.w700
-                            : FontWeight.w400,
-                        color: _selectedGranteeName != null
-                            ? colorScheme.onSurface
-                            : colorScheme.outline,
-                      ),
+                      _errorMessage!,
+                      style: TextStyle(color: colorScheme.onErrorContainer),
                     ),
                   ),
-                ),
-              ),
-
-              // 3. Clinical Data Scope
-              DropdownButtonFormField<String>(
-                isExpanded: true,
-                initialValue: _dataType,
-                decoration: InputDecoration(
-                  labelText: context.l10n.mobileClinicalDataScope,
-                  prefixIcon: const Icon(Icons.folder_special_outlined),
-                ),
-                items: [
-                  DropdownMenuItem(
-                    value: 'all',
-                    child: Text(context.l10n.mobileAllClinicalRecords),
-                  ),
-                  DropdownMenuItem(
-                    value: 'vitals',
-                    child: Text(context.l10n.mobileVitalSignsTelemetry),
-                  ),
-                  DropdownMenuItem(
-                    value: 'allergies',
-                    child: Text(context.l10n.mobileAllergiesIntolerances),
-                  ),
-                  DropdownMenuItem(
-                    value: 'conditions',
-                    child: Text(context.l10n.mobileDiagnosesActiveConditions),
-                  ),
-                  DropdownMenuItem(
-                    value: 'medications',
-                    child: Text(context.l10n.mobileMedications),
-                  ),
-                  DropdownMenuItem(
-                    value: 'labs',
-                    child: Text(context.l10n.mobileLaboratoryDiagnosticReports),
-                  ),
-                  DropdownMenuItem(
-                    value: 'documents',
-                    child: Text(context.l10n.mobileClinicalAttachments),
-                  ),
-                  DropdownMenuItem(
-                    value: 'mental_health',
-                    child: Text(context.l10n.mobileMentalHealthScreening),
-                  ),
+                  const SizedBox(height: DesignTokens.space16),
                 ],
-                onChanged: (val) {
-                  if (val != null) setState(() => _dataType = val);
-                },
-              ),
-              const SizedBox(height: 18),
 
-              // 3b. Access Type (Read vs Write)
-              DropdownButtonFormField<String>(
-                isExpanded: true,
-                initialValue: _accessType,
-                decoration: InputDecoration(
-                  labelText: context.l10n.mobileAccessType,
-                  prefixIcon: const Icon(Icons.lock_open_outlined),
-                ),
-                items: [
-                  DropdownMenuItem(
-                    value: 'read',
-                    child: Text(context.l10n.mobileReadOnlyViewRecords),
-                  ),
-                  DropdownMenuItem(
-                    value: 'write',
-                    child: Text(context.l10n.mobileWriteSubmitClinicRecords),
-                  ),
-                ],
-                onChanged: (val) {
-                  if (val != null) setState(() => _accessType = val);
-                },
-              ),
-              const SizedBox(height: 18),
-
-              // 4. Authorized Purpose
-              DropdownButtonFormField<String>(
-                isExpanded: true,
-                initialValue: _purpose,
-                decoration: InputDecoration(
-                  labelText: context.l10n.mobileAuthorizedPurpose,
-                  prefixIcon: const Icon(Icons.verified_outlined),
-                ),
-                items: [
-                  DropdownMenuItem(
-                    value: 'treatment',
-                    child: Text(context.l10n.mobileMedicalTreatment),
-                  ),
-                  DropdownMenuItem(
-                    value: 'care_coordination',
-                    child: Text(context.l10n.mobileCareTeamCoordination),
-                  ),
-                  DropdownMenuItem(
-                    value: 'ai_recommendation',
-                    child: Text(context.l10n.mobileAiDiagnosticRecommendation),
-                  ),
-                  DropdownMenuItem(
-                    value: 'emergency_access',
-                    child: Text(context.l10n.mobileEmergencyAccess),
-                  ),
-                ],
-                onChanged: (val) {
-                  if (val != null) setState(() => _purpose = val);
-                },
-              ),
-              const SizedBox(height: 18),
-
-              // 5. Expiry Date Picker
-              Wrap(
-                spacing: DesignTokens.space8,
-                children: [
-                  ActionChip(
-                    label: Text(context.l10n.consentDurationSevenDays),
-                    onPressed: () {
-                      setState(() {
-                        _periodEnd = DateTime.now().add(
-                          const Duration(days: 7),
-                        );
-                      });
-                    },
-                  ),
-                ],
-              ),
-              const SizedBox(height: DesignTokens.space8),
-              InkWell(
-                onTap: _selectExpiryDate,
-                borderRadius: BorderRadius.circular(DesignTokens.radiusLarge),
-                child: InputDecorator(
-                  decoration: InputDecoration(
-                    labelText: context.l10n.mobileConsentExpiryDate,
-                    prefixIcon: const Icon(Icons.calendar_month_rounded),
-                    suffixIcon: const Icon(Icons.edit_calendar_rounded),
-                  ),
-                  child: Text(
-                    DisplayFormats.pakistanDayHeader(
-                      _periodEnd,
-                      Localizations.localeOf(context).languageCode,
-                    ),
-                    style: textTheme.bodyLarge?.copyWith(
-                      fontWeight: FontWeight.w600,
+                StepProgress(_step, [
+                  context.l10n.uxWho,
+                  context.l10n.uxWhich,
+                  context.l10n.uxWhen,
+                ]),
+                if (_step == 0) ...[
+                  Text(
+                    context.l10n.mobileTargetGranteeType,
+                    style: textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
-                ),
-              ),
-              const SizedBox(height: 18),
-
-              // 6. Optional Notes
-              AppTextField(
-                controller: _notesController,
-                maxLines: 3,
-                maxLength: 500,
-                decoration: InputDecoration(
-                  labelText:
-                      context.l10n.mobileConsentAuthorizationNotesOptional,
-                  hintText: context
-                      .l10n
-                      .mobileEGConsentGrantedForOngoingCardiologyConsultation,
-                  prefixIcon: const Icon(Icons.note_alt_outlined),
-                ),
-              ),
-              const SizedBox(height: DesignTokens.space24),
-
-              // Submit Button
-              ElevatedButton(
-                onPressed: isLoading ? null : _submitGrant,
-                style: ElevatedButton.styleFrom(
-                  minimumSize: const Size(double.infinity, 50),
-                ),
-                child: isLoading
-                    ? const SizedBox(
-                        width: 24,
-                        height: 24,
-                        child: CircularProgressIndicator(strokeWidth: 2.5),
-                      )
-                    : Text(
-                        context.l10n.mobileAuthorizeGrantConsent,
-                        style: const TextStyle(
-                          fontSize: DesignTokens.bodySize,
-                          fontWeight: FontWeight.w700,
+                  const SizedBox(height: DesignTokens.space8),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ChoiceChip(
+                          label: Center(
+                            child: Text(context.l10n.mobilePractitioner),
+                          ),
+                          selected: _granteeType == 'practitioner',
+                          onSelected: (selected) {
+                            if (selected) {
+                              setState(() {
+                                _granteeType = 'practitioner';
+                                _granteeIdController.clear();
+                                _selectedGranteeName = null;
+                              });
+                            }
+                          },
                         ),
                       ),
-              ),
-            ],
+                      const SizedBox(width: DesignTokens.space12),
+                      Expanded(
+                        child: ChoiceChip(
+                          label: Center(
+                            child: Text(context.l10n.mobileInstitutionFacility),
+                          ),
+                          selected: _granteeType == 'organization',
+                          onSelected: (selected) {
+                            if (selected) {
+                              setState(() {
+                                _granteeType = 'organization';
+                                _granteeIdController.clear();
+                                _selectedGranteeName = null;
+                              });
+                            }
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+
+                  // 2. Searchable Grantee Selection Field
+                  FormField<String>(
+                    key: ValueKey('grantee-${_granteeIdController.text}'),
+                    initialValue: _granteeIdController.text,
+                    validator: (_) {
+                      if (_granteeIdController.text.trim().isEmpty) {
+                        return context.l10n.invalidGrantee;
+                      }
+                      return null;
+                    },
+                    builder: (field) => InkWell(
+                      onTap: _showGranteeSearchModal,
+                      borderRadius: BorderRadius.circular(
+                        DesignTokens.radiusLarge,
+                      ),
+                      child: InputDecorator(
+                        decoration: InputDecoration(
+                          labelText: _granteeType == 'practitioner'
+                              ? context.l10n.mobileSelectDoctorPractitioner
+                              : context.l10n.mobileSelectFacilityInstitution,
+                          errorText: field.errorText,
+                          prefixIcon: Icon(
+                            _granteeType == 'practitioner'
+                                ? Icons.badge_outlined
+                                : Icons.business_outlined,
+                          ),
+                          suffixIcon: const Icon(Icons.search_rounded),
+                        ),
+                        child: Text(
+                          _selectedGranteeName ??
+                              (_granteeType == 'practitioner'
+                                  ? context.l10n.mobileSelectDoctorPractitioner
+                                  : context
+                                        .l10n
+                                        .mobileSelectFacilityInstitution),
+                          style: textTheme.bodyLarge?.copyWith(
+                            fontWeight: _selectedGranteeName != null
+                                ? FontWeight.w700
+                                : FontWeight.w400,
+                            color: _selectedGranteeName != null
+                                ? colorScheme.onSurface
+                                : colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+                if (_step == 1) ...[
+                  Text(context.l10n.mobileClinicalDataScope),
+                  const SizedBox(height: 8),
+                  DropdownButtonFormField<String>(
+                    key: const ValueKey('_dataType'),
+                    isExpanded: true,
+                    initialValue: _dataType,
+                    decoration: const InputDecoration(
+                      prefixIcon: Icon(Icons.folder_special_outlined),
+                    ),
+                    items: [
+                      DropdownMenuItem(
+                        value: 'all',
+                        child: Text(context.l10n.mobileAllClinicalRecords),
+                      ),
+                      DropdownMenuItem(
+                        value: 'vitals',
+                        child: Text(context.l10n.uxVitals),
+                      ),
+                      DropdownMenuItem(
+                        value: 'allergies',
+                        child: Text(context.l10n.uxAllergies),
+                      ),
+                      DropdownMenuItem(
+                        value: 'conditions',
+                        child: Text(context.l10n.uxDiagnoses),
+                      ),
+                      DropdownMenuItem(
+                        value: 'medications',
+                        child: Text(context.l10n.uxMedicines),
+                      ),
+                      DropdownMenuItem(
+                        value: 'labs',
+                        child: Text(
+                          context.l10n.mobileLaboratoryDiagnosticReports,
+                        ),
+                      ),
+                      DropdownMenuItem(
+                        value: 'documents',
+                        child: Text(context.l10n.uxDocs),
+                      ),
+                      DropdownMenuItem(
+                        value: 'mental_health',
+                        child: Text(context.l10n.mobileMentalHealthScreening),
+                      ),
+                    ],
+                    onChanged: (val) {
+                      if (val != null) setState(() => _dataType = val);
+                    },
+                  ),
+                  const SizedBox(height: 18),
+
+                  // 3b. Access Type (Read vs Write)
+                  DropdownButtonFormField<String>(
+                    key: const ValueKey('_accessType'),
+                    isExpanded: true,
+                    initialValue: _accessType,
+                    decoration: InputDecoration(
+                      labelText: context.l10n.mobileAccessType,
+                      prefixIcon: const Icon(Icons.lock_open_outlined),
+                    ),
+                    items: [
+                      DropdownMenuItem(
+                        value: 'read',
+                        child: Text(context.l10n.mobileReadOnlyViewRecords),
+                      ),
+                      DropdownMenuItem(
+                        value: 'write',
+                        child: Text(
+                          context.l10n.mobileWriteSubmitClinicRecords,
+                        ),
+                      ),
+                    ],
+                    onChanged: (val) {
+                      if (val != null) setState(() => _accessType = val);
+                    },
+                  ),
+                  const SizedBox(height: 18),
+                ],
+                if (_step == 2) ...[
+                  DropdownButtonFormField<String>(
+                    key: const ValueKey('_purpose'),
+                    isExpanded: true,
+                    initialValue: _purpose,
+                    decoration: InputDecoration(
+                      labelText: context.l10n.mobileAuthorizedPurpose,
+                      prefixIcon: const Icon(Icons.verified_outlined),
+                    ),
+                    items: [
+                      DropdownMenuItem(
+                        value: 'treatment',
+                        child: Text(context.l10n.mobileMedicalTreatment),
+                      ),
+                      DropdownMenuItem(
+                        value: 'care_coordination',
+                        child: Text(context.l10n.mobileCareTeamCoordination),
+                      ),
+                      DropdownMenuItem(
+                        value: 'ai_recommendation',
+                        child: Text(
+                          context.l10n.mobileAiDiagnosticRecommendation,
+                        ),
+                      ),
+                      DropdownMenuItem(
+                        value: 'emergency_access',
+                        child: Text(context.l10n.mobileEmergencyAccess),
+                      ),
+                    ],
+                    onChanged: (val) {
+                      if (val != null) setState(() => _purpose = val);
+                    },
+                  ),
+                  const SizedBox(height: 18),
+
+                  // 5. Expiry Date Picker
+                  Wrap(
+                    spacing: DesignTokens.space8,
+                    children: [
+                      for (final days in [30, 90])
+                        ActionChip(
+                          label: Text(context.l10n.uxDays(days)),
+                          onPressed: () => setState(
+                            () => _periodEnd = DateTime.now().add(
+                              Duration(days: days),
+                            ),
+                          ),
+                        ),
+                      ActionChip(
+                        label: Text(context.l10n.consentDurationSevenDays),
+                        onPressed: () {
+                          setState(() {
+                            _periodEnd = DateTime.now().add(
+                              const Duration(days: 7),
+                            );
+                          });
+                        },
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: DesignTokens.space8),
+                  InkWell(
+                    onTap: _selectExpiryDate,
+                    borderRadius: BorderRadius.circular(
+                      DesignTokens.radiusLarge,
+                    ),
+                    child: InputDecorator(
+                      decoration: InputDecoration(
+                        labelText: context.l10n.mobileConsentExpiryDate,
+                        prefixIcon: const Icon(Icons.calendar_month_rounded),
+                        suffixIcon: const Icon(Icons.edit_calendar_rounded),
+                      ),
+                      child: Text(
+                        DisplayFormats.pakistanDayHeader(
+                          _periodEnd,
+                          Localizations.localeOf(context).languageCode,
+                        ),
+                        style: textTheme.bodyLarge?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+
+                  // 6. Optional Notes
+                  AppTextField(
+                    controller: _notesController,
+                    maxLines: 3,
+                    maxLength: 500,
+                    decoration: InputDecoration(
+                      labelText:
+                          context.l10n.mobileConsentAuthorizationNotesOptional,
+                      hintText: context
+                          .l10n
+                          .mobileEGConsentGrantedForOngoingCardiologyConsultation,
+                      prefixIcon: const Icon(Icons.note_alt_outlined),
+                    ),
+                  ),
+                  const SizedBox(height: DesignTokens.space24),
+                ],
+                const SizedBox(height: DesignTokens.space16),
+                if (_step > 0)
+                  OutlinedButton(
+                    onPressed: isLoading ? null : () => _go(_step - 1),
+                    child: Text(context.l10n.mobileBack),
+                  ),
+                if (_step < 2)
+                  FilledButton(
+                    onPressed: () => _go(_step + 1),
+                    child: Text(context.l10n.uxNext),
+                  )
+                else
+                  ElevatedButton(
+                    onPressed: isLoading ? null : _submitGrant,
+                    style: ElevatedButton.styleFrom(
+                      minimumSize: const Size(double.infinity, 50),
+                    ),
+                    child: isLoading
+                        ? const SizedBox(
+                            width: 24,
+                            height: 24,
+                            child: CircularProgressIndicator(strokeWidth: 2.5),
+                          )
+                        : Text(
+                            context.l10n.mobileAuthorizeGrantConsent,
+                            style: const TextStyle(
+                              fontSize: DesignTokens.bodySize,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),

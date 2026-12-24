@@ -98,6 +98,234 @@ abstract class AppLocalizations {
     Locale('ur'),
   ];
 
+  /// No description provided for @uxRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get uxRequired;
+
+  /// No description provided for @uxPractice.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice details'**
+  String get uxPractice;
+
+  /// No description provided for @uxStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}'**
+  String uxStep(Object step, Object total);
+
+  /// No description provided for @uxNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get uxNext;
+
+  /// No description provided for @uxWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'What caused the reaction?'**
+  String get uxWhat;
+
+  /// No description provided for @uxMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get uxMore;
+
+  /// No description provided for @uxWho.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can access your records?'**
+  String get uxWho;
+
+  /// No description provided for @uxWhich.
+  ///
+  /// In en, this message translates to:
+  /// **'Records and access'**
+  String get uxWhich;
+
+  /// No description provided for @uxWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'Purpose and duration'**
+  String get uxWhen;
+
+  /// No description provided for @uxVitals.
+  ///
+  /// In en, this message translates to:
+  /// **'Vitals and measurements'**
+  String get uxVitals;
+
+  /// No description provided for @uxDiagnoses.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnoses'**
+  String get uxDiagnoses;
+
+  /// No description provided for @uxAllergies.
+  ///
+  /// In en, this message translates to:
+  /// **'Allergies'**
+  String get uxAllergies;
+
+  /// No description provided for @uxMedicines.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicines'**
+  String get uxMedicines;
+
+  /// No description provided for @uxDocs.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get uxDocs;
+
+  /// No description provided for @uxDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days'**
+  String uxDays(Object days);
+
+  /// No description provided for @uxDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Your details'**
+  String get uxDetails;
+
+  /// No description provided for @uxVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify contact'**
+  String get uxVerify;
+
+  /// No description provided for @uxCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Credentials'**
+  String get uxCredentials;
+
+  /// No description provided for @uxRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests'**
+  String get uxRequests;
+
+  /// No description provided for @uxVisits.
+  ///
+  /// In en, this message translates to:
+  /// **'Visits'**
+  String get uxVisits;
+
+  /// No description provided for @uxPatients.
+  ///
+  /// In en, this message translates to:
+  /// **'Patients'**
+  String get uxPatients;
+
+  /// No description provided for @uxRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'Records'**
+  String get uxRecords;
+
+  /// No description provided for @uxWellness.
+  ///
+  /// In en, this message translates to:
+  /// **'Wellness'**
+  String get uxWellness;
+
+  /// No description provided for @uxMyVisits.
+  ///
+  /// In en, this message translates to:
+  /// **'My Visits'**
+  String get uxMyVisits;
+
+  /// No description provided for @uxVisitHint.
+  ///
+  /// In en, this message translates to:
+  /// **'View appointments'**
+  String get uxVisitHint;
+
+  /// No description provided for @uxSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get uxSchedule;
+
+  /// No description provided for @uxFees.
+  ///
+  /// In en, this message translates to:
+  /// **'Fees'**
+  String get uxFees;
+
+  /// No description provided for @uxConsents.
+  ///
+  /// In en, this message translates to:
+  /// **'Consents'**
+  String get uxConsents;
+
+  /// No description provided for @uxOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get uxOnline;
+
+  /// No description provided for @uxOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get uxOffline;
+
+  /// No description provided for @uxBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Busy'**
+  String get uxBusy;
+
+  /// No description provided for @uxAudit.
+  ///
+  /// In en, this message translates to:
+  /// **'Access Audit Trail'**
+  String get uxAudit;
+
+  /// No description provided for @uxEmergency.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency Contacts (ICE)'**
+  String get uxEmergency;
+
+  /// No description provided for @uxLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get uxLanguage;
+
+  /// No description provided for @uxCurrentLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'English (LTR)'**
+  String get uxCurrentLanguage;
+
+  /// No description provided for @uxPatient.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to Patient mode'**
+  String get uxPatient;
+
+  /// No description provided for @uxDoctor.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to Doctor mode'**
+  String get uxDoctor;
+
+  /// No description provided for @uxTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Precision Health & Proactive Vitality'**
+  String get uxTagline;
+
   /// The title of the application
   ///
   /// In en, this message translates to:

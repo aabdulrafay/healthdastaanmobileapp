@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:healthdastaan/app/app.dart';
 import 'package:healthdastaan/core/config/app_config.dart';
 import 'package:healthdastaan/core/config/app_environment.dart';
+import 'package:healthdastaan/core/l10n/l10n.dart';
 import 'package:healthdastaan/features/auth/application/auth_controller.dart';
 import 'package:healthdastaan/features/auth/domain/auth_state.dart';
 import 'package:healthdastaan/features/auth/domain/user_entity.dart';
@@ -124,13 +125,13 @@ void main() {
 
       // Verify all 5 bottom navigation tabs are visible
       expect(find.text('Home'), findsWidgets);
-      expect(find.text('Health record'), findsWidgets);
-      expect(find.text('Mental Health'), findsWidgets);
+      expect(find.text('Records'), findsWidgets);
+      expect(find.text('Wellness'), findsWidgets);
       expect(find.text('Doctors'), findsOneWidget);
       expect(find.text('Profile'), findsOneWidget);
 
       // Tap on the Health record tab and verify navigation succeeds
-      await tester.tap(find.text('Health record').last);
+      await tester.tap(find.text('Records').last);
       await tester.pumpAndSettle();
       expect(find.text('Patient Test'), findsOneWidget);
 
@@ -138,6 +139,48 @@ void main() {
       await tester.tap(find.text('Doctors'));
       await tester.pumpAndSettle();
       expect(find.byIcon(Icons.search_rounded), findsWidgets);
+      for (final tab in ['Profile', 'Wellness', 'Home']) {
+        final bar = find.byType(NavigationBar);
+        await tester.tap(find.descendant(of: bar, matching: find.text(tab)));
+        await tester.pumpAndSettle();
+        expect(
+          tester.widget<NavigationBar>(bar).selectedIndex,
+          ['Home', 'Records', 'Wellness', 'Doctors', 'Profile'].indexOf(tab),
+        );
+      }
+      expect(find.text('My Visits'), findsOneWidget);
+      final nav = find.byType(NavigationBar);
+      final container = ProviderScope.containerOf(
+        tester.element(nav),
+        listen: false,
+      );
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      for (final width in [360.0, 390.0]) {
+        await tester.binding.setSurfaceSize(Size(width, 800));
+        for (final lang in AppLanguage.values) {
+          container.read(localeProvider.notifier).language = lang;
+          await tester.pump();
+          await tester.pump(const Duration(seconds: 2));
+          await tester.pumpAndSettle();
+          final copy = AppLocalizations.of(tester.element(nav));
+          final labels = [
+            copy.tabHome,
+            copy.uxRecords,
+            copy.uxWellness,
+            copy.tabDoctors,
+            copy.tabProfile,
+          ];
+          for (final index in [1, 2, 3, 4, 0]) {
+            final label = find.descendant(
+              of: nav,
+              matching: find.text(labels[index]),
+            );
+            await tester.tap(label);
+            await tester.pumpAndSettle();
+            expect(tester.widget<NavigationBar>(nav).selectedIndex, index);
+          }
+        }
+      }
     },
   );
 
@@ -170,8 +213,8 @@ void main() {
 
     // Verify English text rendered for tabs
     expect(find.text('Home'), findsWidgets);
-    expect(find.text('Health record'), findsWidgets);
-    expect(find.text('Mental Health'), findsWidgets);
+    expect(find.text('Records'), findsWidgets);
+    expect(find.text('Wellness'), findsWidgets);
     expect(find.text('Doctors'), findsOneWidget);
     expect(find.text('Profile'), findsOneWidget);
 

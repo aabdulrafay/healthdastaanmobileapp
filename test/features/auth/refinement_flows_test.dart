@@ -91,7 +91,58 @@ Widget _build(Widget child, _Auth auth, _Api api) => ProviderScope(
   ),
 );
 
+class _ProfileAuth extends _Auth {
+  _ProfileAuth()
+    : super(
+        const Authenticated(
+          UserEntity(
+            id: 'patient',
+            profileStatus: 'incomplete',
+            missingFields: ['full_name', 'verified_email'],
+          ),
+        ),
+      );
+  @override
+  Future<void> refreshProfile() async {
+    state = const Authenticated(
+      UserEntity(
+        id: 'patient',
+        profileStatus: 'incomplete',
+        missingFields: ['verified_email'],
+      ),
+    );
+  }
+}
+
 void main() {
+  testWidgets('profile validates details and keeps the contact draft on Back', (
+    tester,
+  ) async {
+    final api = _Api();
+    await tester.pumpWidget(
+      _build(const CompleteProfileScreen(), _ProfileAuth(), api),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Step 1 of 2'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField), '1');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(api.calls, isEmpty);
+    await tester.enterText(find.byType(TextFormField), 'Test Patient');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(api.calls.single.$1, '/phr/me/profile');
+    expect(find.text('Step 2 of 2'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField), 'draft@example.test');
+    await tester.tap(find.text('Back'));
+    await tester.pumpAndSettle();
+    expect(find.text('Step 1 of 2'), findsOneWidget);
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('draft@example.test'), findsOneWidget);
+    expect(api.calls, hasLength(1));
+  });
+
   testWidgets('signup keeps email verification open after the phone succeeds', (
     tester,
   ) async {

@@ -9,6 +9,124 @@ class AppLocalizationsUr extends AppLocalizations {
   AppLocalizationsUr([String locale = 'ur']) : super(locale);
 
   @override
+  String get uxRequired => 'ضروری ہے';
+
+  @override
+  String get uxPractice => 'پیشہ ورانہ تفصیلات';
+
+  @override
+  String uxStep(Object step, Object total) {
+    return 'مرحلہ $step از $total';
+  }
+
+  @override
+  String get uxNext => 'اگلا';
+
+  @override
+  String get uxWhat => 'ردعمل کس چیز سے ہوا؟';
+
+  @override
+  String get uxMore => 'تفصیلات';
+
+  @override
+  String get uxWho => 'آپ کا ریکارڈ کون دیکھ سکتا ہے؟';
+
+  @override
+  String get uxWhich => 'ریکارڈ اور رسائی';
+
+  @override
+  String get uxWhen => 'مقصد اور مدت';
+
+  @override
+  String get uxVitals => 'اہم علامات اور پیمائشیں';
+
+  @override
+  String get uxDiagnoses => 'تشخیصات';
+
+  @override
+  String get uxAllergies => 'الرجی';
+
+  @override
+  String get uxMedicines => 'دوائیں';
+
+  @override
+  String get uxDocs => 'دستاویزات';
+
+  @override
+  String uxDays(Object days) {
+    return '$days دن';
+  }
+
+  @override
+  String get uxDetails => 'آپ کی تفصیلات';
+
+  @override
+  String get uxVerify => 'رابطے کی تصدیق';
+
+  @override
+  String get uxCredentials => 'اسناد';
+
+  @override
+  String get uxRequests => 'درخواستیں';
+
+  @override
+  String get uxVisits => 'ملاقاتیں';
+
+  @override
+  String get uxPatients => 'مریض';
+
+  @override
+  String get uxRecords => 'ریکارڈ';
+
+  @override
+  String get uxWellness => 'تندرستی';
+
+  @override
+  String get uxMyVisits => 'میری ملاقاتیں';
+
+  @override
+  String get uxVisitHint => 'ملاقاتیں دیکھیں';
+
+  @override
+  String get uxSchedule => 'شیڈول';
+
+  @override
+  String get uxFees => 'فیس';
+
+  @override
+  String get uxConsents => 'اجازتیں';
+
+  @override
+  String get uxOnline => 'آن لائن';
+
+  @override
+  String get uxOffline => 'آف لائن';
+
+  @override
+  String get uxBusy => 'مصروف';
+
+  @override
+  String get uxAudit => 'رسائی کی تاریخ';
+
+  @override
+  String get uxEmergency => 'ہنگامی رابطے';
+
+  @override
+  String get uxLanguage => 'زبان';
+
+  @override
+  String get uxCurrentLanguage => 'اردو (RTL)';
+
+  @override
+  String get uxPatient => 'مریض موڈ میں جائیں';
+
+  @override
+  String get uxDoctor => 'ڈاکٹر موڈ میں جائیں';
+
+  @override
+  String get uxTagline => 'درست نگہداشت، بہتر صحت';
+
+  @override
   String get appTitle => 'ہیلتھ داستان';
 
   @override

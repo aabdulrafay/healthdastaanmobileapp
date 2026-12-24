@@ -9,6 +9,7 @@ import 'package:healthdastaan/core/l10n/l10n.dart';
 import 'package:healthdastaan/core/widgets/app_design_system_components.dart';
 import 'package:healthdastaan/core/widgets/app_form_components.dart';
 import 'package:healthdastaan/core/widgets/app_status_chip.dart';
+import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -22,6 +23,64 @@ void main() {
   });
 
   for (final brightness in Brightness.values) {
+    testWidgets('card accents clear corners in ${brightness.name}', (
+      tester,
+    ) async {
+      final theme = brightness == Brightness.light
+          ? AppTheme.lightTheme()
+          : AppTheme.darkTheme();
+      final scheme = theme.colorScheme;
+      final surfaces = {
+        scheme.surfaceContainerLowest,
+        scheme.surfaceContainerLow,
+        scheme.surfaceContainer,
+        scheme.surfaceContainerHigh,
+        scheme.surfaceContainerHighest,
+      };
+      expect(surfaces, hasLength(5));
+      for (final surface in surfaces) {
+        final a = surface.computeLuminance() + 0.05;
+        final b = scheme.onSurfaceVariant.computeLuminance() + 0.05;
+        expect(a > b ? a / b : b / a, greaterThanOrEqualTo(4.5));
+      }
+      for (final direction in TextDirection.values) {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: theme,
+            home: Directionality(
+              textDirection: direction,
+              child: const Center(
+                child: ClinicalCard(
+                  telemetryState: ClinicalTelemetryState.cleared,
+                  child: SizedBox(width: 200, height: 64),
+                ),
+              ),
+            ),
+          ),
+        );
+        final card = tester.getRect(find.byType(ClinicalCard));
+        final stripe = tester.getRect(
+          find.descendant(
+            of: find.byType(ClinicalCard),
+            matching: find.byWidgetPredicate(
+              (w) => w is Container && w.constraints?.maxWidth == 4,
+            ),
+          ),
+        );
+        expect(
+          stripe.top - card.top,
+          greaterThanOrEqualTo(DesignTokens.radiusXLarge),
+        );
+        expect(
+          card.bottom - stripe.bottom,
+          greaterThanOrEqualTo(DesignTokens.radiusXLarge),
+        );
+        expect(
+          stripe.center.dx < card.center.dx,
+          direction == TextDirection.ltr,
+        );
+      }
+    });
     testWidgets('shared design components in ${brightness.name}', (
       tester,
     ) async {

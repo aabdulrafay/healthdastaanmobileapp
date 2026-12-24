@@ -27,7 +27,8 @@ class DoctorProfileTab extends ConsumerWidget {
         leading: IconButton(
           icon: const Icon(Icons.menu_rounded),
           tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
-          onPressed: () => HomeShellScreen.scaffoldKey.currentState?.openDrawer(),
+          onPressed: () =>
+              HomeShellScreen.scaffoldKey.currentState?.openDrawer(),
         ),
         title: Text(isUr ? 'پروفائل اور ترتیبات' : 'Doctor Profile & Settings'),
       ),
@@ -41,8 +42,8 @@ class DoctorProfileTab extends ConsumerWidget {
                 Text(
                   user?.fullName ?? (isUr ? 'معالج' : 'Practitioner'),
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -62,7 +63,9 @@ class DoctorProfileTab extends ConsumerWidget {
             AppCard(
               child: ListTile(
                 leading: const Icon(Icons.swap_horiz_rounded),
-                title: Text(isUr ? 'مریض موڈ میں جائیں' : 'Switch to Patient mode'),
+                title: Text(
+                  isUr ? 'مریض موڈ میں جائیں' : 'Switch to Patient mode',
+                ),
                 subtitle: Text(
                   isUr
                       ? 'اپنا ہیلتھ ریکارڈ، وائٹلز اور رضامندی دیکھیں'
@@ -90,6 +93,13 @@ class DoctorProfileTab extends ConsumerWidget {
             child: Column(
               children: [
                 ListTile(
+                  leading: const Icon(Icons.edit_calendar_outlined),
+                  title: Text(l10n.uxSchedule),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => context.push('/doctor/schedule'),
+                ),
+                const Divider(height: 1),
+                ListTile(
                   leading: const Icon(Icons.payments_outlined),
                   title: Text(l10n.doctorFeesTitle),
                   subtitle: Text(l10n.doctorFeesSubtitle),
@@ -106,14 +116,16 @@ class DoctorProfileTab extends ConsumerWidget {
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.verified_user_outlined),
-                  title: Text(l10n.drawerReceivedConsent),
+                  title: Text(l10n.uxConsents),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => context.push('/consent/received'),
                 ),
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.edit_note_rounded),
-                  title: Text(isUr ? 'تبدیلی کی درخواستیں' : 'Profile Change Requests'),
+                  title: Text(
+                    isUr ? 'تبدیلی کی درخواستیں' : 'Profile Change Requests',
+                  ),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => context.push('/profile/change-requests'),
                 ),
@@ -126,7 +138,9 @@ class DoctorProfileTab extends ConsumerWidget {
               children: [
                 ListTile(
                   leading: const Icon(Icons.language_rounded),
-                  title: Text(isUr ? 'زبان: اردو / English' : 'Language: English / اردو'),
+                  title: Text(
+                    isUr ? 'زبان: اردو / English' : 'Language: English / اردو',
+                  ),
                   onTap: () {
                     final next = isUr ? 'en' : 'ur';
                     ref.read(localeProvider.notifier).locale = Locale(next);
@@ -140,7 +154,8 @@ class DoctorProfileTab extends ConsumerWidget {
                         : Icons.light_mode_rounded,
                   ),
                   title: Text(isUr ? 'تھیم تبدیل کریں' : 'Toggle Theme'),
-                  onTap: () => ref.read(themeModeProvider.notifier).toggleTheme(),
+                  onTap: () =>
+                      ref.read(themeModeProvider.notifier).toggleTheme(),
                 ),
                 const Divider(height: 1),
                 ListTile(
@@ -150,9 +165,12 @@ class DoctorProfileTab extends ConsumerWidget {
                   ),
                   title: Text(
                     l10n.drawerSignOut,
-                    style: TextStyle(color: Theme.of(context).colorScheme.error),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
                   ),
-                  onTap: () => ref.read(authControllerProvider.notifier).logout(),
+                  onTap: () =>
+                      ref.read(authControllerProvider.notifier).logout(),
                 ),
               ],
             ),

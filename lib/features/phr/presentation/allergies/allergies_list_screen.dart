@@ -9,6 +9,7 @@ import 'package:healthdastaan/core/widgets/app_form_components.dart';
 import 'package:healthdastaan/core/widgets/app_status_chip.dart';
 import 'package:healthdastaan/core/widgets/clinical_shimmer_loaders.dart';
 import 'package:healthdastaan/core/widgets/clinical_vitality_components.dart';
+import 'package:healthdastaan/core/widgets/step_progress.dart';
 import 'package:healthdastaan/features/phr/application/allergies_controller.dart';
 import 'package:healthdastaan/features/phr/presentation/record_actions.dart';
 
@@ -29,153 +30,210 @@ class AllergiesListScreen extends ConsumerWidget {
     var criticality = 'high';
     var severity = 'moderate';
 
-    final saved = await showDialog<bool>(
+    var step = 0;
+    final saved = await showModalBottomSheet<bool>(
       context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setState) => AlertDialog(
-          title: Text(context.l10n.mobileRecordAllergyIntolerance),
-          content: SingleChildScrollView(
+        builder: (ctx, setState) => PopScope(
+          canPop: step == 0,
+          onPopInvokedWithResult: (popped, result) {
+            if (!popped && step > 0) setState(() => step = 0);
+          },
+          child: SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(
+              20,
+              0,
+              20,
+              24 + MediaQuery.viewInsetsOf(ctx).bottom,
+            ),
             child: Form(
               key: formKey,
               child: Column(
+                key: ValueKey(step),
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  AppTextField(
-                    controller: substanceCtrl,
-                    decoration: InputDecoration(
-                      labelText: context.l10n.mobileSubstanceEGPenicillin,
-                    ),
-                    validator: (v) =>
-                        (v == null || v.trim().isEmpty) ? 'Required' : null,
+                  Text(
+                    context.l10n.mobileRecordAllergyIntolerance,
+                    style: Theme.of(ctx).textTheme.titleLarge,
                   ),
-                  const SizedBox(height: 10),
-                  AppTextField(
-                    controller: codeCtrl,
-                    decoration: InputDecoration(
-                      labelText: context.l10n.mobileSnomedCode,
+                  StepProgress(step, [
+                    context.l10n.uxWhat,
+                    context.l10n.uxMore,
+                  ]),
+                  if (step == 0) ...[
+                    AppTextField(
+                      controller: substanceCtrl,
+                      decoration: InputDecoration(
+                        labelText: context.l10n.mobileSubstanceEGPenicillin,
+                      ),
+                      validator: (v) => (v == null || v.trim().isEmpty)
+                          ? context.l10n.uxRequired
+                          : null,
                     ),
-                    validator: (v) =>
-                        (v == null || v.trim().isEmpty) ? 'Required' : null,
-                  ),
-                  const SizedBox(height: 10),
-                  DropdownButtonFormField<String>(
-                    initialValue: category,
-                    decoration: InputDecoration(
-                      labelText: context.l10n.mobileCategory,
+                    const SizedBox(height: 10),
+                    AppTextField(
+                      controller: reactionCtrl,
+                      decoration: InputDecoration(
+                        labelText: context.l10n.mobileReactionOptional,
+                      ),
                     ),
-                    items: [
-                      DropdownMenuItem(
-                        value: 'medication',
-                        child: Text(context.l10n.mobileMedication),
+                    const SizedBox(height: 12),
+                    DropdownButtonFormField<String>(
+                      key: const ValueKey('type'),
+                      isExpanded: true,
+                      initialValue: type,
+                      decoration: InputDecoration(
+                        labelText: context.l10n.mobileType,
                       ),
-                      DropdownMenuItem(
-                        value: 'food',
-                        child: Text(context.l10n.mobileFood),
+                      items: [
+                        DropdownMenuItem(
+                          value: 'allergy',
+                          child: Text(context.l10n.mobileAllergy),
+                        ),
+                        DropdownMenuItem(
+                          value: 'intolerance',
+                          child: Text(context.l10n.mobileIntolerance),
+                        ),
+                      ],
+                      onChanged: (v) => setState(() => type = v ?? 'allergy'),
+                    ),
+                    const SizedBox(height: 10),
+                    DropdownButtonFormField<String>(
+                      key: const ValueKey('severity'),
+                      isExpanded: true,
+                      initialValue: severity,
+                      decoration: InputDecoration(
+                        labelText: context.l10n.mobileSeverity,
                       ),
-                      DropdownMenuItem(
-                        value: 'environment',
-                        child: Text(context.l10n.mobileEnvironment),
+                      items: [
+                        DropdownMenuItem(
+                          value: 'mild',
+                          child: Text(context.l10n.mobileMild),
+                        ),
+                        DropdownMenuItem(
+                          value: 'moderate',
+                          child: Text(context.l10n.mobileModerate),
+                        ),
+                        DropdownMenuItem(
+                          value: 'severe',
+                          child: Text(context.l10n.mobileSevere),
+                        ),
+                      ],
+                      onChanged: (v) =>
+                          setState(() => severity = v ?? 'moderate'),
+                    ),
+                    const SizedBox(height: 10),
+                  ] else ...[
+                    AppTextField(
+                      controller: codeCtrl,
+                      decoration: InputDecoration(
+                        labelText: context.l10n.mobileSnomedCode,
                       ),
-                      DropdownMenuItem(
-                        value: 'biologic',
-                        child: Text(context.l10n.mobileBiologic),
+                      validator: (v) => (v == null || v.trim().isEmpty)
+                          ? context.l10n.uxRequired
+                          : null,
+                    ),
+                    const SizedBox(height: 10),
+                    DropdownButtonFormField<String>(
+                      key: const ValueKey('category'),
+                      isExpanded: true,
+                      initialValue: category,
+                      decoration: InputDecoration(
+                        labelText: context.l10n.mobileCategory,
+                      ),
+                      items: [
+                        DropdownMenuItem(
+                          value: 'medication',
+                          child: Text(context.l10n.mobileMedication),
+                        ),
+                        DropdownMenuItem(
+                          value: 'food',
+                          child: Text(context.l10n.mobileFood),
+                        ),
+                        DropdownMenuItem(
+                          value: 'environment',
+                          child: Text(context.l10n.mobileEnvironment),
+                        ),
+                        DropdownMenuItem(
+                          value: 'biologic',
+                          child: Text(context.l10n.mobileBiologic),
+                        ),
+                      ],
+                      onChanged: (v) =>
+                          setState(() => category = v ?? 'medication'),
+                    ),
+                    const SizedBox(height: 10),
+                    DropdownButtonFormField<String>(
+                      key: const ValueKey('criticality'),
+                      isExpanded: true,
+                      initialValue: criticality,
+                      decoration: InputDecoration(
+                        labelText: context.l10n.mobileCriticality,
+                      ),
+                      items: [
+                        DropdownMenuItem(
+                          value: 'high',
+                          child: Text(context.l10n.mobileHigh),
+                        ),
+                        DropdownMenuItem(
+                          value: 'low',
+                          child: Text(context.l10n.mobileLow),
+                        ),
+                        DropdownMenuItem(
+                          value: 'unable_to_assess',
+                          child: Text(context.l10n.mobileUnableToAssess),
+                        ),
+                      ],
+                      onChanged: (v) =>
+                          setState(() => criticality = v ?? 'high'),
+                    ),
+                    const SizedBox(height: 10),
+                  ],
+                  Row(
+                    children: [
+                      TextButton(
+                        onPressed: () {
+                          if (step == 0) {
+                            Navigator.of(ctx).pop(false);
+                          } else {
+                            setState(() => step = 0);
+                          }
+                        },
+                        child: Text(
+                          step == 0
+                              ? context.l10n.mobileCancel
+                              : context.l10n.mobileBack,
+                        ),
+                      ),
+                      const Spacer(),
+                      ElevatedButton(
+                        onPressed: () {
+                          if (!formKey.currentState!.validate()) return;
+                          if (step == 0) {
+                            setState(() => step = 1);
+                          } else {
+                            Navigator.of(ctx).pop(true);
+                          }
+                        },
+                        child: Text(
+                          step == 0
+                              ? context.l10n.uxNext
+                              : context.l10n.mobileSave,
+                        ),
                       ),
                     ],
-                    onChanged: (v) =>
-                        setState(() => category = v ?? 'medication'),
-                  ),
-                  const SizedBox(height: 10),
-                  DropdownButtonFormField<String>(
-                    initialValue: type,
-                    decoration: InputDecoration(
-                      labelText: context.l10n.mobileType,
-                    ),
-                    items: [
-                      DropdownMenuItem(
-                        value: 'allergy',
-                        child: Text(context.l10n.mobileAllergy),
-                      ),
-                      DropdownMenuItem(
-                        value: 'intolerance',
-                        child: Text(context.l10n.mobileIntolerance),
-                      ),
-                    ],
-                    onChanged: (v) => setState(() => type = v ?? 'allergy'),
-                  ),
-                  const SizedBox(height: 10),
-                  DropdownButtonFormField<String>(
-                    initialValue: criticality,
-                    decoration: InputDecoration(
-                      labelText: context.l10n.mobileCriticality,
-                    ),
-                    items: [
-                      DropdownMenuItem(
-                        value: 'high',
-                        child: Text(context.l10n.mobileHigh),
-                      ),
-                      DropdownMenuItem(
-                        value: 'low',
-                        child: Text(context.l10n.mobileLow),
-                      ),
-                      DropdownMenuItem(
-                        value: 'unable_to_assess',
-                        child: Text(context.l10n.mobileUnableToAssess),
-                      ),
-                    ],
-                    onChanged: (v) => setState(() => criticality = v ?? 'high'),
-                  ),
-                  const SizedBox(height: 10),
-                  DropdownButtonFormField<String>(
-                    initialValue: severity,
-                    decoration: InputDecoration(
-                      labelText: context.l10n.mobileSeverity,
-                    ),
-                    items: [
-                      DropdownMenuItem(
-                        value: 'mild',
-                        child: Text(context.l10n.mobileMild),
-                      ),
-                      DropdownMenuItem(
-                        value: 'moderate',
-                        child: Text(context.l10n.mobileModerate),
-                      ),
-                      DropdownMenuItem(
-                        value: 'severe',
-                        child: Text(context.l10n.mobileSevere),
-                      ),
-                    ],
-                    onChanged: (v) =>
-                        setState(() => severity = v ?? 'moderate'),
-                  ),
-                  const SizedBox(height: 10),
-                  AppTextField(
-                    controller: reactionCtrl,
-                    decoration: InputDecoration(
-                      labelText: context.l10n.mobileReactionOptional,
-                    ),
                   ),
                 ],
               ),
             ),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(false),
-              child: Text(context.l10n.mobileCancel),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                if (formKey.currentState!.validate()) {
-                  Navigator.of(ctx).pop(true);
-                }
-              },
-              child: Text(context.l10n.mobileSave),
-            ),
-          ],
         ),
       ),
     );
-
     if (saved == true) {
       await ref
           .read(allergiesControllerProvider.notifier)

@@ -19,9 +19,13 @@ import 'package:healthdastaan/features/home/presentation/home_shell_screen.dart'
 class DoctorHomeTab extends ConsumerStatefulWidget {
   const DoctorHomeTab({
     required this.onSelectTab,
+    this.selectedIndex = 0,
+    this.otherTabs = const [],
     super.key,
   });
 
+  final int selectedIndex;
+  final List<Widget> otherTabs;
   final ValueChanged<int> onSelectTab;
 
   @override
@@ -111,8 +115,7 @@ class _DoctorHomeTabState extends ConsumerState<DoctorHomeTab>
           .listDoctorConsultationRequests();
       if (!mounted) return;
       setState(() {
-        _incomingInstant =
-            list.where((r) => r.status == 'requested').toList();
+        _incomingInstant = list.where((r) => r.status == 'requested').toList();
       });
     } on Object catch (_) {}
   }
@@ -150,9 +153,7 @@ class _DoctorHomeTabState extends ConsumerState<DoctorHomeTab>
       final api = ref.read(availabilityRequestsApiProvider);
       if (accept) {
         await api.acceptConsultationRequest(id);
-        await ref
-            .read(doctorAppointmentsControllerProvider.notifier)
-            .refresh();
+        await ref.read(doctorAppointmentsControllerProvider.notifier).refresh();
       } else {
         await api.declineConsultationRequest(
           id,
@@ -206,17 +207,43 @@ class _DoctorHomeTabState extends ConsumerState<DoctorHomeTab>
     final status = _availability?.status ?? 'offline';
     final isOnline = status == 'online';
     final isBusy = status == 'busy';
-    final offlineReasonBanner =
-        status == 'offline'
-            ? _offlineReasonText(isUr, _availability?.offlineReason)
-            : null;
+    final offlineReasonBanner = status == 'offline'
+        ? _offlineReasonText(isUr, _availability?.offlineReason)
+        : null;
 
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(Icons.menu_rounded),
           tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
-          onPressed: () => HomeShellScreen.scaffoldKey.currentState?.openDrawer(),
+          onPressed: () =>
+              HomeShellScreen.scaffoldKey.currentState?.openDrawer(),
+        ),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(48),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                isOnline
+                    ? context.l10n.uxOnline
+                    : isBusy
+                    ? context.l10n.uxBusy
+                    : context.l10n.uxOffline,
+              ),
+              const SizedBox(width: 8),
+              if (_loadingAvail)
+                const SizedBox.square(
+                  dimension: 20,
+                  child: CircularProgressIndicator(),
+                )
+              else
+                Switch(
+                  value: isOnline,
+                  onChanged: (_toggling || isBusy) ? null : _setOnline,
+                ),
+            ],
+          ),
         ),
         title: Row(
           children: [
@@ -257,285 +284,326 @@ class _DoctorHomeTabState extends ConsumerState<DoctorHomeTab>
             ),
         ],
       ),
-      body: RefreshIndicator(
-        onRefresh: () async {
-          await Future.wait([
-            _loadAvailability(),
-            ref.read(doctorAppointmentsControllerProvider.notifier).refresh(),
-          ]);
-        },
-        child: ListView(
-          padding: const EdgeInsets.all(DesignTokens.space16),
-          children: [
-            if (!_loadingAvail &&
-                status == 'offline' &&
-                !_dismissedGoOnlinePrompt &&
-                (_availability?.instantConsultationEnabled ?? true))
-              Padding(
-                padding: const EdgeInsets.only(bottom: DesignTokens.space12),
-                child: AppCard(
+      body: IndexedStack(
+        index: widget.selectedIndex,
+        children: [
+          RefreshIndicator(
+            onRefresh: () async {
+              await Future.wait([
+                _loadAvailability(),
+                ref
+                    .read(doctorAppointmentsControllerProvider.notifier)
+                    .refresh(),
+              ]);
+            },
+            child: ListView(
+              padding: const EdgeInsets.all(DesignTokens.space16),
+              children: [
+                if (!_loadingAvail &&
+                    status == 'offline' &&
+                    !_dismissedGoOnlinePrompt &&
+                    (_availability?.instantConsultationEnabled ?? true))
+                  Padding(
+                    padding: const EdgeInsets.only(
+                      bottom: DesignTokens.space12,
+                    ),
+                    child: AppCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            isUr
+                                ? 'کیا آپ ابھی آن لائن آنا چاہتے ہیں؟'
+                                : 'Do you want to go online?',
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: DesignTokens.space8),
+                          Wrap(
+                            spacing: DesignTokens.space8,
+                            children: [
+                              FilledButton(
+                                onPressed: _toggling
+                                    ? null
+                                    : () => _setOnline(true),
+                                child: Text(isUr ? 'آن لائن ہوں' : 'Go online'),
+                              ),
+                              TextButton(
+                                onPressed: () => setState(
+                                  () => _dismissedGoOnlinePrompt = true,
+                                ),
+                                child: Text(isUr ? 'بعد میں' : 'Not now'),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                AppCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        isUr
-                            ? 'کیا آپ ابھی آن لائن آنا چاہتے ہیں؟'
-                            : 'Do you want to go online?',
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: DesignTokens.space8),
                       Row(
                         children: [
-                          FilledButton(
-                            onPressed: _toggling ? null : () => _setOnline(true),
-                            child: Text(isUr ? 'آن لائن ہوں' : 'Go online'),
-                          ),
-                          const SizedBox(width: DesignTokens.space8),
-                          TextButton(
-                            onPressed: () => setState(
-                              () => _dismissedGoOnlinePrompt = true,
+                          CircleAvatar(
+                            backgroundColor: isOnline
+                                ? Colors.green.withValues(alpha: 0.15)
+                                : isBusy
+                                ? Colors.amber.withValues(alpha: 0.15)
+                                : colorScheme.surfaceContainerHighest,
+                            child: Icon(
+                              Icons.circle,
+                              size: 14,
+                              color: isOnline
+                                  ? Colors.green
+                                  : isBusy
+                                  ? Colors.amber.shade700
+                                  : colorScheme.outline,
                             ),
-                            child: Text(isUr ? 'بعد میں' : 'Not now'),
+                          ),
+                          const SizedBox(width: DesignTokens.space12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  isOnline
+                                      ? (isUr
+                                            ? 'دستیابی: آن لائن'
+                                            : 'Availability: Online')
+                                      : isBusy
+                                      ? (isUr
+                                            ? 'دستیابی: مصروف'
+                                            : 'Availability: Busy')
+                                      : (isUr
+                                            ? 'دستیابی: آف لائن'
+                                            : 'Availability: Offline'),
+                                  style: theme.textTheme.titleSmall?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                if (offlineReasonBanner != null) ...[
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    offlineReasonBanner,
+                                    style: theme.textTheme.bodySmall,
+                                  ),
+                                ],
+                              ],
+                            ),
                           ),
                         ],
                       ),
                     ],
                   ),
                 ),
-              ),
-            AppCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      CircleAvatar(
-                        backgroundColor: isOnline
-                            ? Colors.green.withValues(alpha: 0.15)
-                            : isBusy
-                            ? Colors.amber.withValues(alpha: 0.15)
-                            : colorScheme.surfaceContainerHighest,
-                        child: Icon(
-                          Icons.circle,
-                          size: 14,
-                          color: isOnline
-                              ? Colors.green
-                              : isBusy
-                              ? Colors.amber.shade700
-                              : colorScheme.outline,
-                        ),
+                if (_incomingInstant.isNotEmpty) ...[
+                  const SizedBox(height: DesignTokens.space12),
+                  for (final req in _incomingInstant)
+                    Padding(
+                      padding: const EdgeInsets.only(
+                        bottom: DesignTokens.space8,
                       ),
-                      const SizedBox(width: DesignTokens.space12),
-                      Expanded(
+                      child: AppCard(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              isOnline
-                                  ? (isUr ? 'دستیابی: آن لائن' : 'Availability: Online')
-                                  : isBusy
-                                  ? (isUr ? 'دستیابی: مصروف' : 'Availability: Busy')
-                                  : (isUr ? 'دستیابی: آف لائن' : 'Availability: Offline'),
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.w700,
-                              ),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  req.counterpartName ??
+                                      (isUr
+                                          ? 'فوری مشاورت کی درخواست'
+                                          : 'Instant request'),
+                                  style: theme.textTheme.titleSmall?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                Chip(
+                                  label: Text(
+                                    '${req.expiresAt.difference(DateTime.now()).inSeconds.clamp(0, 60)}s',
+                                  ),
+                                  visualDensity: VisualDensity.compact,
+                                ),
+                              ],
                             ),
-                            if (offlineReasonBanner != null) ...[
-                              const SizedBox(height: 2),
+                            if (req.reason != null &&
+                                req.reason!.isNotEmpty) ...[
+                              const SizedBox(height: 4),
                               Text(
-                                offlineReasonBanner,
+                                req.reason!,
                                 style: theme.textTheme.bodySmall,
                               ),
                             ],
-                          ],
-                        ),
-                      ),
-                      Switch(
-                        value: isOnline,
-                        onChanged: (_toggling || isBusy) ? null : _setOnline,
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            if (_incomingInstant.isNotEmpty) ...[
-              const SizedBox(height: DesignTokens.space12),
-              for (final req in _incomingInstant)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: DesignTokens.space8),
-                  child: AppCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
+                            const SizedBox(height: 4),
                             Text(
-                              req.counterpartName ??
-                                  (isUr ? 'فوری مشاورت کی درخواست' : 'Instant request'),
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.w700,
-                              ),
+                              '${req.feeCurrency} ${req.feeAmount.toStringAsFixed(0)} (${req.feeBand})',
+                              style: theme.textTheme.labelMedium,
                             ),
-                            Chip(
-                              label: Text(
-                                '${req.expiresAt.difference(DateTime.now()).inSeconds.clamp(0, 60)}s',
-                              ),
-                              visualDensity: VisualDensity.compact,
-                            ),
-                          ],
-                        ),
-                        if (req.reason != null && req.reason!.isNotEmpty) ...[
-                          const SizedBox(height: 4),
-                          Text(req.reason!, style: theme.textTheme.bodySmall),
-                        ],
-                        const SizedBox(height: 4),
-                        Text(
-                          '${req.feeCurrency} ${req.feeAmount.toStringAsFixed(0)} (${req.feeBand})',
-                          style: theme.textTheme.labelMedium,
-                        ),
-                        const SizedBox(height: DesignTokens.space8),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: FilledButton(
-                                onPressed: _busyReqId == req.id
-                                    ? null
-                                    : () => _respondInstant(req.id, accept: true),
-                                child: Text(isUr ? 'قبول کریں' : 'Accept'),
-                              ),
-                            ),
-                            const SizedBox(width: DesignTokens.space8),
-                            Expanded(
-                              child: OutlinedButton(
-                                onPressed: _busyReqId == req.id
-                                    ? null
-                                    : () => _respondInstant(req.id, accept: false),
-                                child: Text(isUr ? 'مسترد کریں' : 'Decline'),
-                              ),
+                            const SizedBox(height: DesignTokens.space8),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: FilledButton(
+                                    onPressed: _busyReqId == req.id
+                                        ? null
+                                        : () => _respondInstant(
+                                            req.id,
+                                            accept: true,
+                                          ),
+                                    child: Text(isUr ? 'قبول کریں' : 'Accept'),
+                                  ),
+                                ),
+                                const SizedBox(width: DesignTokens.space8),
+                                Expanded(
+                                  child: OutlinedButton(
+                                    onPressed: _busyReqId == req.id
+                                        ? null
+                                        : () => _respondInstant(
+                                            req.id,
+                                            accept: false,
+                                          ),
+                                    child: Text(
+                                      isUr ? 'مسترد کریں' : 'Decline',
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         ),
-                      ],
+                      ),
                     ),
+                ],
+                const SizedBox(height: DesignTokens.space16),
+
+                // Today's appointments highlight
+                Text(
+                  isUr ? 'آج کی ملاقاتیں' : "Today's Appointments",
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
-            ],
-            const SizedBox(height: DesignTokens.space16),
+                const SizedBox(height: DesignTokens.space8),
+                appointmentsAsync.when(
+                  loading: () =>
+                      const Center(child: CircularProgressIndicator()),
+                  error: (err, _) => AppErrorState(
+                    errorMessage: localizedError(context, err),
+                    onRetry: () => ref
+                        .read(doctorAppointmentsControllerProvider.notifier)
+                        .refresh(),
+                  ),
+                  data: (items) {
+                    final upcoming =
+                        items
+                            .where(
+                              (a) =>
+                                  a.status == 'booked' || a.status == 'arrived',
+                            )
+                            .toList()
+                          ..sort((a, b) => a.startTime.compareTo(b.startTime));
+                    final next = upcoming.firstOrNull;
+                    final completedCount = items
+                        .where((a) => a.status == 'fulfilled')
+                        .length;
 
-            // Today's appointments highlight
-            Text(
-              isUr ? 'آج کی ملاقاتیں' : "Today's Appointments",
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: DesignTokens.space8),
-            appointmentsAsync.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (err, _) => AppErrorState(
-                errorMessage: localizedError(context, err),
-                onRetry: () => ref
-                    .read(doctorAppointmentsControllerProvider.notifier)
-                    .refresh(),
-              ),
-              data: (items) {
-                final upcoming = items
-                    .where((a) => a.status == 'booked' || a.status == 'arrived')
-                    .toList()
-                  ..sort((a, b) => a.startTime.compareTo(b.startTime));
-                final next = upcoming.firstOrNull;
-                final completedCount =
-                    items.where((a) => a.status == 'fulfilled').length;
-
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (next == null)
-                      AppEmptyState(
-                        icon: Icons.event_available_rounded,
-                        title: isUr ? 'آج کوئی ملاقات نہیں' : 'No upcoming appointments',
-                        description: isUr
-                            ? 'نئے اوقات شامل کرنے کے لیے شیڈول کھولیں۔'
-                            : 'Open Schedule to publish availability slots.',
-                        actionLabel: isUr ? 'شیڈول دیکھیں' : 'Open Schedule',
-                        onActionPressed: () => widget.onSelectTab(3),
-                      )
-                    else
-                      _NextAppointmentCard(
-                        appointment: next,
-                        isUr: isUr,
-                        onOpenAppointments: () => widget.onSelectTab(2),
-                      ),
-                    const SizedBox(height: DesignTokens.space16),
-                    Row(
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Expanded(
-                          child: _StatTile(
-                            label: isUr ? 'طے شدہ' : 'Upcoming',
-                            value: '${upcoming.length}',
-                            icon: Icons.calendar_today_rounded,
+                        if (next == null)
+                          AppEmptyState(
+                            icon: Icons.event_available_rounded,
+                            title: isUr
+                                ? 'آج کوئی ملاقات نہیں'
+                                : 'No upcoming appointments',
+                            description: isUr
+                                ? 'نئے اوقات شامل کرنے کے لیے شیڈول کھولیں۔'
+                                : 'Open Schedule to publish availability slots.',
+                            actionLabel: isUr
+                                ? 'شیڈول دیکھیں'
+                                : 'Open Schedule',
+                            onActionPressed: () =>
+                                context.push('/doctor/schedule'),
+                          )
+                        else
+                          _NextAppointmentCard(
+                            appointment: next,
+                            isUr: isUr,
+                            onOpenAppointments: () => widget.onSelectTab(2),
                           ),
-                        ),
-                        const SizedBox(width: DesignTokens.space12),
-                        Expanded(
-                          child: _StatTile(
-                            label: isUr ? 'مکمل' : 'Completed',
-                            value: '$completedCount',
-                            icon: Icons.check_circle_outline_rounded,
-                          ),
+                        const SizedBox(height: DesignTokens.space16),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _StatTile(
+                                label: isUr ? 'طے شدہ' : 'Upcoming',
+                                value: '${upcoming.length}',
+                                icon: Icons.calendar_today_rounded,
+                              ),
+                            ),
+                            const SizedBox(width: DesignTokens.space12),
+                            Expanded(
+                              child: _StatTile(
+                                label: isUr ? 'مکمل' : 'Completed',
+                                value: '$completedCount',
+                                icon: Icons.check_circle_outline_rounded,
+                              ),
+                            ),
+                          ],
                         ),
                       ],
+                    );
+                  },
+                ),
+                const SizedBox(height: DesignTokens.space20),
+
+                // Quick Actions
+                Text(
+                  isUr ? 'فوری رسائی' : 'Quick Actions',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: DesignTokens.space8),
+                GridView.count(
+                  crossAxisCount: 2,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  mainAxisSpacing: DesignTokens.space12,
+                  crossAxisSpacing: DesignTokens.space12,
+                  childAspectRatio: 1.9,
+                  children: [
+                    _QuickActionTile(
+                      icon: Icons.inbox_rounded,
+                      label: isUr ? 'درخواستیں' : 'Requests',
+                      onTap: () => widget.onSelectTab(1),
+                    ),
+                    _QuickActionTile(
+                      icon: Icons.edit_calendar_outlined,
+                      label: context.l10n.uxSchedule,
+                      onTap: () => context.push('/doctor/schedule'),
+                    ),
+                    _QuickActionTile(
+                      icon: Icons.payments_outlined,
+                      label: context.l10n.uxFees,
+                      onTap: () => context.push('/doctor/fees'),
+                    ),
+                    _QuickActionTile(
+                      icon: Icons.verified_user_outlined,
+                      label: context.l10n.uxConsents,
+                      onTap: () => context.push('/consent/received'),
                     ),
                   ],
-                );
-              },
-            ),
-            const SizedBox(height: DesignTokens.space20),
-
-            // Quick Actions
-            Text(
-              isUr ? 'فوری رسائی' : 'Quick Actions',
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: DesignTokens.space8),
-            GridView.count(
-              crossAxisCount: 2,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: DesignTokens.space12,
-              crossAxisSpacing: DesignTokens.space12,
-              childAspectRatio: 1.9,
-              children: [
-                _QuickActionTile(
-                  icon: Icons.inbox_rounded,
-                  label: isUr ? 'درخواستیں' : 'Requests',
-                  onTap: () => widget.onSelectTab(1),
-                ),
-                _QuickActionTile(
-                  icon: Icons.people_outline_rounded,
-                  label: context.l10n.mobileSharedPatients,
-                  onTap: () => context.push('/shared/patients'),
-                ),
-                _QuickActionTile(
-                  icon: Icons.payments_outlined,
-                  label: context.l10n.doctorFeesTitle,
-                  onTap: () => context.push('/doctor/fees'),
-                ),
-                _QuickActionTile(
-                  icon: Icons.verified_user_outlined,
-                  label: context.l10n.drawerReceivedConsent,
-                  onTap: () => context.push('/consent/received'),
                 ),
               ],
             ),
-          ],
-        ),
+          ),
+          ...widget.otherTabs,
+        ],
       ),
     );
   }
@@ -587,7 +655,9 @@ class _NextAppointmentCard extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             appointment.patient?.displayName ?? (isUr ? 'مریض' : 'Patient'),
-            style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
           ),
           const SizedBox(height: 10),
           Align(
@@ -622,17 +692,26 @@ class _StatTile extends StatelessWidget {
         children: [
           Icon(icon, color: theme.colorScheme.primary),
           const SizedBox(width: DesignTokens.space12),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                value,
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w800,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  value,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
-              ),
-              Text(label, style: theme.textTheme.bodySmall),
-            ],
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -664,18 +743,23 @@ class _QuickActionTile extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+            border: Border.all(
+              color: Theme.of(context).colorScheme.outlineVariant,
+            ),
           ),
           child: Row(
             children: [
               Icon(icon, color: Theme.of(context).colorScheme.primary),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(
-                  label,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.labelLarge,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    style: Theme.of(context).textTheme.labelLarge,
+                  ),
                 ),
               ),
             ],

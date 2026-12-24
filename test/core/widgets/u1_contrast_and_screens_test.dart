@@ -16,6 +16,7 @@ import 'package:healthdastaan/core/config/app_environment.dart';
 import 'package:healthdastaan/core/l10n/l10n.dart';
 import 'package:healthdastaan/core/network/refinement_api.dart';
 import 'package:healthdastaan/features/appointments/data/appointments_repository_impl.dart';
+import 'package:healthdastaan/features/appointments/data/availability_requests_api.dart';
 import 'package:healthdastaan/features/appointments/data/models/appointment_model.dart';
 import 'package:healthdastaan/features/appointments/data/models/availability_slot_model.dart';
 import 'package:healthdastaan/features/appointments/domain/appointments_repository.dart';
@@ -53,6 +54,12 @@ class _MockAuthRepository extends Mock implements AuthRepository {}
 class _MockPhrRepository extends Mock implements PhrRepository {}
 
 class _MockConsentRepository extends Mock implements ConsentRepository {}
+
+class _EmptyTimeRequests extends Fake implements AvailabilityRequestsApi {
+  @override
+  Future<List<AppointmentRequestDto>> listPatientAppointmentRequests() async =>
+      const [];
+}
 
 class _MockAppointmentsRepository extends Mock
     implements AppointmentsRepository {}
@@ -159,8 +166,10 @@ void main() {
       DesignTokens.latinFont,
     )..addFont(rootBundle.load('assets/fonts/PlusJakartaSans.ttf'))).load();
     await (FontLoader(
-      DesignTokens.urduFont,
-    )..addFont(rootBundle.load('assets/fonts/NotoNastaliqUrdu-Regular.ttf')))
+          DesignTokens.urduFont,
+        )..addFont(
+          rootBundle.load('assets/fonts/NotoNastaliqUrdu-Regular.ttf'),
+        ))
         .load();
     await (FontLoader(
       'MaterialIcons',
@@ -349,7 +358,8 @@ void main() {
         expect(
           ratio,
           greaterThanOrEqualTo(minRatio),
-          reason: '$themeName: $fgKey on $bgKey was ${ratio.toStringAsFixed(2)}:1',
+          reason:
+              '$themeName: $fgKey on $bgKey was ${ratio.toStringAsFixed(2)}:1',
         );
       }
     }
@@ -468,6 +478,9 @@ void main() {
                   authRepositoryProvider.overrideWithValue(mockAuthRepo),
                   phrRepositoryProvider.overrideWithValue(mockPhrRepo),
                   consentRepositoryProvider.overrideWithValue(mockConsentRepo),
+                  availabilityRequestsApiProvider.overrideWithValue(
+                    _EmptyTimeRequests(),
+                  ),
                   appointmentsRepositoryProvider.overrideWithValue(
                     mockApptRepo,
                   ),
@@ -476,6 +489,7 @@ void main() {
                 child: RepaintBoundary(
                   key: captureKey,
                   child: MaterialApp.router(
+                    debugShowCheckedModeBanner: false,
                     theme: theme,
                     locale: locale,
                     localizationsDelegates:
@@ -503,14 +517,15 @@ void main() {
                   reason: '$screenName (${brightness.name}) FAB contrast',
                 );
               }
-              for (final element in find
-                  .byWidgetPredicate(
-                    (w) =>
-                        w is ElevatedButton ||
-                        w is FilledButton ||
-                        w is OutlinedButton,
-                  )
-                  .evaluate()) {
+              for (final element
+                  in find
+                      .byWidgetPredicate(
+                        (w) =>
+                            w is ElevatedButton ||
+                            w is FilledButton ||
+                            w is OutlinedButton,
+                      )
+                      .evaluate()) {
                 final size = element.size;
                 if (size != null && size.height > 0) {
                   expect(

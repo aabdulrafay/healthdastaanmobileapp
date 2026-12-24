@@ -56,20 +56,25 @@ class HomeTabScreen extends ConsumerWidget {
           onPressed: () =>
               HomeShellScreen.scaffoldKey.currentState?.openDrawer(),
         ),
-        title: Row(
-          children: [
-            ExcludeSemantics(
-              child: AppAssets.logoWidget(isDark: isDark, height: 26),
-            ),
-            const SizedBox(width: DesignTokens.space8),
-            Text(
-              l10n.appTitle,
-              style: textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.5,
+        title: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ExcludeSemantics(
+                child: AppAssets.logoWidget(isDark: isDark, height: 26),
               ),
-            ),
-          ],
+              const SizedBox(width: DesignTokens.space8),
+              Text(
+                l10n.appTitle,
+                style: textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.5,
+                ),
+              ),
+            ],
+          ),
         ),
         actions: [
           IconButton(
@@ -163,7 +168,7 @@ class HomeTabScreen extends ConsumerWidget {
                         Text(
                           context.l10n.homeSubtitle,
                           style: textTheme.bodySmall?.copyWith(
-                            color: colorScheme.outline,
+                            color: colorScheme.onSurfaceVariant,
                           ),
                         ),
                       ],
@@ -177,7 +182,10 @@ class HomeTabScreen extends ConsumerWidget {
             // Practitioner Care Portal Banner
             if (authState is Authenticated &&
                 authState.user.isPatient &&
-                ref.watch(publicFeaturesProvider).asData?.value['ai_assistant_preview'] !=
+                ref
+                        .watch(publicFeaturesProvider)
+                        .asData
+                        ?.value['ai_assistant_preview'] !=
                     false) ...[
               Builder(
                 builder: (context) {
@@ -209,7 +217,7 @@ class HomeTabScreen extends ConsumerWidget {
                         subtitle: Text(
                           aiSubtitle,
                           style: textTheme.bodySmall?.copyWith(
-                            color: colorScheme.outline,
+                            color: colorScheme.onSurfaceVariant,
                           ),
                         ),
                         trailing: const Icon(Icons.chevron_right_rounded),
@@ -248,7 +256,7 @@ class HomeTabScreen extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            context.l10n.drawerReceivedConsent,
+                            context.l10n.uxConsents,
                             style: textTheme.titleSmall?.copyWith(
                               fontWeight: FontWeight.w700,
                             ),
@@ -257,7 +265,7 @@ class HomeTabScreen extends ConsumerWidget {
                           Text(
                             context.l10n.homeConsentHint,
                             style: textTheme.bodySmall?.copyWith(
-                              color: colorScheme.outline,
+                              color: colorScheme.onSurfaceVariant,
                             ),
                           ),
                         ],
@@ -287,45 +295,58 @@ class HomeTabScreen extends ConsumerWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          context.l10n.bloodTypeLabel,
-                          style: textTheme.bodySmall?.copyWith(
-                            color: colorScheme.outline,
-                          ),
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              context.l10n.bloodTypeLabel,
+                              style: textTheme.bodySmall?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              profile.bloodType ??
+                                  context.l10n.unrecordedBloodType,
+                              style: textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w800,
+                                color: vitality.brandPrimary,
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          profile.bloodType ?? context.l10n.unrecordedBloodType,
-                          style: textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            color: vitality.brandPrimary,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
                     const SizedBox(height: 24, child: VerticalDivider()),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          context.l10n.activeIdentifiers,
-                          style: textTheme.bodySmall?.copyWith(
-                            color: colorScheme.outline,
-                          ),
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              context.l10n.activeIdentifiers,
+                              style: textTheme.bodySmall?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              context.l10n.homeIdentifierCount(
+                                profile.identifiers.length,
+                              ),
+                              style: textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          context.l10n.homeIdentifierCount(
-                            profile.identifiers.length,
-                          ),
-                          style: textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
                   ],
                 ),
@@ -342,30 +363,33 @@ class HomeTabScreen extends ConsumerWidget {
               crossAxisCount: 2,
               crossAxisSpacing: 12,
               mainAxisSpacing: 12,
-              childAspectRatio: 1.4,
+              mainAxisExtent:
+                  Localizations.localeOf(context).languageCode == 'ur'
+                  ? 160
+                  : 136,
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               children: [
                 _QuickActionCard(
-                  icon: Icons.calendar_month_rounded,
+                  icon: Icons.person_search_rounded,
                   iconColor: vitality.brandPrimary,
                   title: context.l10n.homeFindDoctors,
                   subtitle: context.l10n.homeFindDoctorsSubtitle,
                   onTap: () => context.push('/doctors'),
                 ),
                 _QuickActionCard(
-                  icon: Icons.psychology_rounded,
+                  icon: Icons.calendar_month_rounded,
                   iconColor: vitality.brandCyan,
-                  title: context.l10n.tabMentalHealth,
-                  subtitle: context.l10n.homeWellness,
-                  onTap: () => context.push('/mental-health'),
+                  title: context.l10n.uxMyVisits,
+                  subtitle: context.l10n.uxVisitHint,
+                  onTap: () => context.push('/appointments'),
                 ),
                 _QuickActionCard(
-                  icon: Icons.folder_shared_rounded,
+                  icon: Icons.monitor_heart_rounded,
                   iconColor: vitality.brandEmerald,
-                  title: context.l10n.homeRecords,
-                  subtitle: context.l10n.tabBookOfLife,
-                  onTap: () => context.push('/book-of-life'),
+                  title: context.l10n.addVital,
+                  subtitle: context.l10n.vitalsTitle,
+                  onTap: () => context.push('/phr/observations/add'),
                 ),
                 _QuickActionCard(
                   icon: Icons.shield_rounded,
@@ -477,23 +501,29 @@ class _QuickActionCard extends StatelessWidget {
             child: Icon(icon, color: iconColor, size: 22),
           ),
           const SizedBox(height: 10),
-          Text(
-            title,
-            style: textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w700,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              title,
+              style: textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+              maxLines: 1,
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: 2),
-          Text(
-            subtitle,
-            style: textTheme.bodySmall?.copyWith(
-              color: colorScheme.outline,
-              fontSize: DesignTokens.captionSize,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              subtitle,
+              style: textTheme.bodySmall?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+                fontSize: DesignTokens.captionSize,
+              ),
+              maxLines: 1,
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
           ),
         ],
       ),

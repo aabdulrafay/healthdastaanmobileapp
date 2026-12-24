@@ -4,8 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:healthdastaan/core/l10n/l10n.dart';
 import 'package:healthdastaan/core/widgets/app_drawer.dart';
 import 'package:healthdastaan/features/appointments/presentation/doctor_appointments_screen.dart';
-import 'package:healthdastaan/features/appointments/presentation/doctor_schedule_screen.dart';
 import 'package:healthdastaan/features/auth/application/auth_controller.dart';
+import 'package:healthdastaan/features/consent/presentation/shared_patients_screen.dart';
 import 'package:healthdastaan/features/doctor/presentation/doctor_home_tab.dart';
 import 'package:healthdastaan/features/doctor/presentation/doctor_profile_tab.dart';
 import 'package:healthdastaan/features/doctor/presentation/doctor_requests_tab.dart';
@@ -18,8 +18,9 @@ class HomeShellScreen extends ConsumerStatefulWidget {
     super.key,
   });
 
-  static final GlobalKey<ScaffoldState> scaffoldKey =
-      GlobalKey<ScaffoldState>(debugLabel: 'homeShellScaffold');
+  static final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>(
+    debugLabel: 'homeShellScaffold',
+  );
 
   final StatefulNavigationShell navigationShell;
 
@@ -34,58 +35,66 @@ class _HomeShellScreenState extends ConsumerState<HomeShellScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final activeMode = ref.watch(activeModeProvider);
-    final isUr = Localizations.localeOf(context).languageCode == 'ur';
 
     if (activeMode == 'practitioner') {
-      final doctorPages = <Widget>[
-        DoctorHomeTab(
-          onSelectTab: (idx) => setState(() => _doctorTabIndex = idx),
-        ),
-        const DoctorRequestsTab(),
-        const DoctorAppointmentsScreen(),
-        const DoctorScheduleScreen(),
-        const DoctorProfileTab(),
-      ];
-
-      return Scaffold(
-        key: HomeShellScreen.scaffoldKey,
-        drawer: const AppDrawer(),
-        body: IndexedStack(
-          index: _doctorTabIndex,
-          children: doctorPages,
-        ),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _doctorTabIndex,
-          onDestinationSelected: (index) {
-            setState(() => _doctorTabIndex = index);
-          },
-          destinations: [
-            NavigationDestination(
-              icon: const Icon(Icons.home_outlined),
-              selectedIcon: const Icon(Icons.home_rounded),
-              label: l10n.tabHome,
+      return PopScope(
+        canPop: _doctorTabIndex == 0,
+        onPopInvokedWithResult: (didPop, result) {
+          if (!didPop && _doctorTabIndex != 0) {
+            setState(() => _doctorTabIndex = 0);
+          }
+        },
+        child: Scaffold(
+          key: HomeShellScreen.scaffoldKey,
+          drawer: AppDrawer(
+            onDoctorProfile: () => setState(() => _doctorTabIndex = 4),
+          ),
+          body: DoctorHomeTab(
+            selectedIndex: _doctorTabIndex,
+            onSelectTab: (idx) => setState(() => _doctorTabIndex = idx),
+            otherTabs: const [
+              DoctorRequestsTab(),
+              DoctorAppointmentsScreen(),
+              SharedPatientsScreen(),
+              DoctorProfileTab(),
+            ],
+          ),
+          bottomNavigationBar: NavigationBar(
+            labelTextStyle: WidgetStatePropertyAll(
+              Theme.of(context).textTheme.labelSmall,
             ),
-            NavigationDestination(
-              icon: const Icon(Icons.inbox_outlined),
-              selectedIcon: const Icon(Icons.inbox_rounded),
-              label: isUr ? 'درخواستیں' : 'Requests',
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.event_note_outlined),
-              selectedIcon: const Icon(Icons.event_note_rounded),
-              label: isUr ? 'ملاقاتیں' : 'Appointments',
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.edit_calendar_outlined),
-              selectedIcon: const Icon(Icons.edit_calendar_rounded),
-              label: isUr ? 'شیڈول' : 'Schedule',
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.person_outline),
-              selectedIcon: const Icon(Icons.person_rounded),
-              label: l10n.tabProfile,
-            ),
-          ],
+            selectedIndex: _doctorTabIndex,
+            onDestinationSelected: (index) {
+              setState(() => _doctorTabIndex = index);
+            },
+            destinations: [
+              NavigationDestination(
+                icon: const Icon(Icons.home_outlined),
+                selectedIcon: const Icon(Icons.home_rounded),
+                label: l10n.tabHome,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.inbox_outlined),
+                selectedIcon: const Icon(Icons.inbox_rounded),
+                label: l10n.uxRequests,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.event_note_outlined),
+                selectedIcon: const Icon(Icons.event_note_rounded),
+                label: l10n.uxVisits,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.people_outlined),
+                selectedIcon: const Icon(Icons.people_rounded),
+                label: l10n.uxPatients,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.person_outline),
+                selectedIcon: const Icon(Icons.person_rounded),
+                label: l10n.tabProfile,
+              ),
+            ],
+          ),
         ),
       );
     }
@@ -95,6 +104,9 @@ class _HomeShellScreenState extends ConsumerState<HomeShellScreen> {
       drawer: const AppDrawer(),
       body: widget.navigationShell,
       bottomNavigationBar: NavigationBar(
+        labelTextStyle: WidgetStatePropertyAll(
+          Theme.of(context).textTheme.labelSmall,
+        ),
         selectedIndex: widget.navigationShell.currentIndex,
         onDestinationSelected: (index) {
           widget.navigationShell.goBranch(
@@ -111,12 +123,12 @@ class _HomeShellScreenState extends ConsumerState<HomeShellScreen> {
           NavigationDestination(
             icon: const Icon(Icons.description_outlined),
             selectedIcon: const Icon(Icons.description_rounded),
-            label: l10n.tabBookOfLife,
+            label: l10n.uxRecords,
           ),
           NavigationDestination(
             icon: const Icon(Icons.psychology_outlined),
             selectedIcon: const Icon(Icons.psychology_rounded),
-            label: l10n.tabMentalHealth,
+            label: l10n.uxWellness,
           ),
           NavigationDestination(
             icon: const Icon(Icons.medical_services_outlined),

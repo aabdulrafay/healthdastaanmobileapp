@@ -18,7 +18,8 @@ import 'package:healthdastaan/features/auth/presentation/profile_labels.dart';
 /// Implements role-based items, active item highlighting, accessibility targets (>=48dp),
 /// light/dark mode support, and error-preventative sign-out confirmation.
 class AppDrawer extends ConsumerWidget {
-  const AppDrawer({super.key});
+  const AppDrawer({this.onDoctorProfile, super.key});
+  final VoidCallback? onDoctorProfile;
 
   Future<void> _confirmLogout(BuildContext context, WidgetRef ref) async {
     final confirmed = await showDialog<bool>(
@@ -100,7 +101,14 @@ class AppDrawer extends ConsumerWidget {
             // 1. HEADER SECTION (User Avatar, Name, Role Badge)
             // -----------------------------------------------------------------
             InkWell(
-              onTap: () => _navigateTo(context, '/profile'),
+              onTap: () {
+                if (onDoctorProfile != null) {
+                  Navigator.of(context).pop();
+                  onDoctorProfile!();
+                } else {
+                  _navigateTo(context, '/profile');
+                }
+              },
               child: Container(
                 width: double.infinity,
                 padding: const EdgeInsets.fromLTRB(
@@ -201,125 +209,25 @@ class AppDrawer extends ConsumerWidget {
                   vertical: DesignTokens.space12,
                 ),
                 children: [
-                  // Patient Section (only in Patient mode)
-                  if (ref.watch(activeModeProvider) == 'patient') ...[
-                    _SectionHeader(title: l10n.tabBookOfLife.toUpperCase()),
+                  if (ref.watch(activeModeProvider) == 'patient')
                     _DrawerMenuItem(
-                      icon: Icons.home_rounded,
-                      label: l10n.tabHome,
-                      isSelected: currentLocation == '/home',
-                      onTap: () => _navigateTo(context, '/home'),
+                      icon: Icons.contact_emergency_outlined,
+                      label: l10n.uxEmergency,
+                      isSelected: currentLocation == '/phr/contacts',
+                      onTap: () => _navigateTo(context, '/phr/contacts'),
                     ),
-                    _DrawerMenuItem(
-                      icon: Icons.description_rounded,
-                      label: l10n.tabBookOfLife,
-                      isSelected: currentLocation == '/book-of-life',
-                      onTap: () => _navigateTo(context, '/book-of-life'),
-                    ),
-                    _DrawerMenuItem(
-                      icon: Icons.monitor_heart_rounded,
-                      label: l10n.vitalsTitle,
-                      isSelected: currentLocation.startsWith('/phr/observations'),
-                      onTap: () => _navigateTo(context, '/phr/observations'),
-                    ),
-                    _DrawerMenuItem(
-                      icon: Icons.healing_rounded,
-                      label: l10n.conditionsTitle,
-                      isSelected: currentLocation.startsWith('/phr/conditions'),
-                      onTap: () => _navigateTo(context, '/phr/conditions'),
-                    ),
-                    _DrawerMenuItem(
-                      icon: Icons.folder_open_rounded,
-                      label: l10n.documentsTitle,
-                      isSelected: currentLocation.startsWith('/phr/documents'),
-                      onTap: () => _navigateTo(context, '/phr/documents'),
-                    ),
-                    _DrawerMenuItem(
-                      icon: Icons.psychology_rounded,
-                      label: l10n.tabMentalHealth,
-                      isSelected: currentLocation == '/mental-health',
-                      onTap: () => _navigateTo(context, '/mental-health'),
-                    ),
-                    _DrawerMenuItem(
-                      icon: Icons.medical_services_rounded,
-                      label: l10n.tabDoctors,
-                      isSelected: currentLocation == '/doctors',
-                      onTap: () => _navigateTo(context, '/doctors'),
-                    ),
-                    _DrawerMenuItem(
-                      icon: Icons.calendar_month_outlined,
-                      label: l10n.appointmentsMyTitle,
-                      isSelected: currentLocation == '/appointments',
-                      onTap: () => _navigateTo(context, '/appointments'),
-                    ),
-                    _DrawerMenuItem(
-                      icon: Icons.shield_outlined,
-                      label: context.l10n.drawerConsent,
-                      isSelected: currentLocation.startsWith('/consent'),
-                      onTap: () => _navigateTo(context, '/consent'),
-                    ),
-                  ],
-
-                  // Practitioner Section (only in Doctor mode)
-                  if ((user?.isPractitioner ?? false) &&
-                      ref.watch(activeModeProvider) == 'practitioner') ...[
-                    _SectionHeader(
-                      title: context.l10n.doctorToolsSectionLabel.toUpperCase(),
-                    ),
-                    _DrawerMenuItem(
-                      icon: Icons.edit_calendar_outlined,
-                      label: l10n.doctorScheduleTitle,
-                      isSelected: currentLocation == '/doctor/schedule',
-                      onTap: () => _navigateTo(context, '/doctor/schedule'),
-                    ),
-                    _DrawerMenuItem(
-                      icon: Icons.event_note_outlined,
-                      label: l10n.doctorAppointmentsTitle,
-                      isSelected: currentLocation == '/doctor/appointments',
-                      onTap: () => _navigateTo(context, '/doctor/appointments'),
-                    ),
-                    _DrawerMenuItem(
-                      icon: Icons.payments_outlined,
-                      label: l10n.doctorFeesTitle,
-                      isSelected: currentLocation == '/doctor/fees',
-                      onTap: () => _navigateTo(context, '/doctor/fees'),
-                    ),
-                    _DrawerMenuItem(
-                      icon: Icons.shield_outlined,
-                      label: context.l10n.drawerReceivedConsent,
-                      isSelected: currentLocation == '/consent/received',
-                      onTap: () => _navigateTo(context, '/consent/received'),
-                    ),
-                    _DrawerMenuItem(
-                      icon: Icons.people_alt_outlined,
-                      label: l10n.mobileSharedPatients,
-                      isSelected: currentLocation == '/shared/patients',
-                      onTap: () => _navigateTo(context, '/shared/patients'),
-                    ),
-                    _DrawerMenuItem(
-                      icon: Icons.badge_outlined,
-                      label: context.l10n.drawerDoctorCredentials,
-                      isSelected: currentLocation == '/profile/change-requests',
-                      onTap: () => _navigateTo(context, '/profile/change-requests'),
-                    ),
-                  ],
-
                   if (user?.isDualRole ?? false) ...[
                     const Divider(height: 24),
                     _DrawerMenuItem(
                       icon: Icons.swap_horiz_rounded,
                       label: ref.watch(activeModeProvider) == 'practitioner'
-                          ? (Localizations.localeOf(context).languageCode == 'ur'
-                              ? 'مریض موڈ میں جائیں'
-                              : 'Switch to Patient mode')
-                          : (Localizations.localeOf(context).languageCode == 'ur'
-                              ? 'ڈاکٹر موڈ میں جائیں'
-                              : 'Switch to Doctor mode'),
+                          ? (context.l10n.uxPatient)
+                          : (context.l10n.uxDoctor),
                       onTap: () async {
                         final target =
                             ref.read(activeModeProvider) == 'practitioner'
-                                ? 'patient'
-                                : 'practitioner';
+                            ? 'patient'
+                            : 'practitioner';
                         Navigator.of(context).pop();
                         await ref
                             .read(authControllerProvider.notifier)
@@ -422,9 +330,9 @@ class AppDrawer extends ConsumerWidget {
                           ),
                         ),
                         Text(
-                          'Precision Health & Proactive Vitality',
+                          context.l10n.uxTagline,
                           style: textTheme.labelSmall?.copyWith(
-                            color: colorScheme.outline,
+                            color: colorScheme.onSurfaceVariant,
                             fontSize: 10,
                           ),
                         ),
@@ -458,7 +366,7 @@ class _SectionHeader extends StatelessWidget {
       child: Text(
         title,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: Theme.of(context).colorScheme.outline,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
           fontWeight: FontWeight.w700,
           letterSpacing: 1.1,
         ),

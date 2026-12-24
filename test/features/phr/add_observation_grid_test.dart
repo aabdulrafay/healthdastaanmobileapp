@@ -94,38 +94,46 @@ Widget _buildTestApp({
 }
 
 void main() {
-  testWidgets('displays 7 vital tiles with empty state, opens form on tap, and updates tile on save', (
-    tester,
-  ) async {
-    final items = <ObservationModel>[];
-    await tester.pumpWidget(_buildTestApp(items: items));
-    await tester.pumpAndSettle();
+  testWidgets(
+    'displays 7 vital tiles with empty state, opens form on tap, and updates tile on save',
+    (
+      tester,
+    ) async {
+      final items = <ObservationModel>[];
+      await tester.pumpWidget(_buildTestApp(items: items));
+      await tester.pumpAndSettle();
 
-    for (final key in [
-      'blood_pressure',
-      'heart_rate',
-      'blood_glucose',
-      'body_temp',
-      'spo2',
-      'weight',
-      'height',
-    ]) {
-      expect(find.byKey(ValueKey('vital-tile-$key')), findsOneWidget);
-    }
-    expect(find.text('No reading yet'), findsNWidgets(7));
-    expect(find.text('View trend'), findsNWidgets(7));
+      for (final key in [
+        'blood_pressure',
+        'heart_rate',
+        'blood_glucose',
+        'body_temp',
+        'spo2',
+        'weight',
+        'height',
+      ]) {
+        expect(find.byKey(ValueKey('vital-tile-$key')), findsOneWidget);
+      }
+      expect(find.text('No reading yet'), findsNWidgets(7));
+      expect(find.text('View trend'), findsNWidgets(7));
+      final trend = find.widgetWithText(TextButton, 'View trend').first;
+      expect(tester.getSize(trend).height, greaterThanOrEqualTo(48));
 
-    await tester.tap(find.byKey(const ValueKey('vital-tile-heart_rate')));
-    await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('vital-tile-heart_rate')));
+      await tester.pumpAndSettle();
 
-    expect(find.text('Change vital'), findsOneWidget);
-    await tester.enterText(find.byType(TextFormField).first, '76');
-    await tester.tap(find.byType(ElevatedButton));
-    await tester.pumpAndSettle();
+      expect(find.text('Change vital'), findsOneWidget);
+      await tester.enterText(find.byType(TextFormField).first, '76');
+      await tester.tap(find.byType(ElevatedButton));
+      await tester.pumpAndSettle();
 
-    expect(find.byKey(const ValueKey('vital-tile-heart_rate')), findsOneWidget);
-    expect(find.textContaining('76 bpm'), findsOneWidget);
-  });
+      expect(
+        find.byKey(const ValueKey('vital-tile-heart_rate')),
+        findsOneWidget,
+      );
+      expect(find.textContaining('76 bpm'), findsOneWidget);
+    },
+  );
 
   testWidgets('renders vitals grid cleanly in Urdu RTL', (tester) async {
     await tester.pumpWidget(
@@ -135,6 +143,8 @@ void main() {
 
     expect(find.text('ابھی کوئی ریڈنگ نہیں'), findsNWidgets(7));
     expect(find.text('رجحان دیکھیں'), findsNWidgets(7));
+    final trend = find.widgetWithText(TextButton, 'رجحان دیکھیں').first;
+    expect(tester.getSize(trend).height, greaterThanOrEqualTo(48));
     final directionality = tester.widget<Directionality>(
       find.byType(Directionality).first,
     );

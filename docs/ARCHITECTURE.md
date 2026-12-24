@@ -1,4 +1,4 @@
-> Status: Current | Last updated: 2026-12-14
+> Status: Current | Last updated: 2026-12-24
 
 # Mobile architecture
 
@@ -78,3 +78,9 @@ Book of Life loads the patient timeline from `GET /phr/me/timeline` using the PH
 ## C1 contract integration
 
 The mobile app uses the existing authenticated HTTP client for contact verification, profile changes, record history and corrections, and test payments. The public feature catalogue refreshes when the application starts and returns to the foreground. CNIC re-confirmation keeps the backend response in the protected Android view’s transient state, with masking managed by the view lifecycle. See [C1 requirements traceability](REQUIREMENTS_TRACEABILITY_MATRIX.md).
+
+## Navigation and forms
+
+The patient shell retains its five route branches. Records and Wellness use the existing book and mental health routes. Home links to appointments and vital entry. The doctor shell keeps Home mounted to share one availability switch and the existing timers across Requests, Visits, Patients and Profile. Schedule and Fees remain separate routes reachable from Home and Profile.
+
+Allergy and consent drafts live only in widget state. Consent sends the same data type, purpose, recipient and access fields. Complete Profile advances when the refreshed server response no longer lists the current fields as missing. Back shows completed stages without reloading sensitive values.

@@ -338,8 +338,9 @@ class _BookOfLifeTabScreenState extends ConsumerState<BookOfLifeTabScreen> {
                     const SizedBox(height: DesignTokens.space20),
                     const BookTimeline(),
 
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
                           l10n.vitalsTitle,
@@ -411,8 +412,9 @@ class _BookOfLifeTabScreenState extends ConsumerState<BookOfLifeTabScreen> {
 
                   // SEGMENT 1: Active Conditions & Diagnoses
                   if (_activeSegment == 1) ...[
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
                           l10n.conditionsTitle,
@@ -485,8 +487,9 @@ class _BookOfLifeTabScreenState extends ConsumerState<BookOfLifeTabScreen> {
 
                   // SEGMENT 2: Medical Documents & Reports
                   if (_activeSegment == 2) ...[
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
                           l10n.documentsTitle,

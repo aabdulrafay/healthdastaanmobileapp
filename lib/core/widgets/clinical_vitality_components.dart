@@ -14,7 +14,7 @@ enum ClinicalChipType {
   urgent,
 }
 
-/// A clinical card with rounded-lg (16px) corners and an optional 4px left-hand accent bar.
+/// A clinical card with rounded-lg (16px) corners and an optional 4px leading accent bar.
 class ClinicalCard extends StatelessWidget {
   const ClinicalCard({
     required this.child,
@@ -71,11 +71,14 @@ class ClinicalCard extends StatelessWidget {
               if (accentColor != null)
                 PositionedDirectional(
                   start: 0,
-                  top: 0,
-                  bottom: 0,
+                  top: DesignTokens.radiusXLarge,
+                  bottom: DesignTokens.radiusXLarge,
                   child: Container(
                     width: 4,
-                    color: accentColor,
+                    decoration: BoxDecoration(
+                      color: accentColor,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
                   ),
                 ),
             ],
@@ -247,7 +250,7 @@ class ClinicalVitalsTracker extends StatelessWidget {
               Text(
                 unit,
                 style: textTheme.labelSmall?.copyWith(
-                  color: colorScheme.outline,
+                  color: colorScheme.onSurfaceVariant,
                   fontWeight: FontWeight.w600,
                 ),
               ),

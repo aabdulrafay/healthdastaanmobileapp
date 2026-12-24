@@ -1,6 +1,19 @@
-> Status: Current | Last updated: 2026-12-15
+> Status: Current | Last updated: 2026-12-24
 
 # Mobile changelog
+
+## 2026-12-24
+
+### Changed
+
+- Added direct access to visits and shared patients. Kept availability visible across doctor tabs and split allergy, consent and incomplete profile forms into steps.
+
+### Fixed
+
+- Moved profile and drawer labels into the English and Urdu catalogues. The theme uses padded controls and standard density for 48dp touch targets.
+
+- Clinical cards inset the leading stripe by the corner radius. Five surface levels interpolate between surface and muted surface. Vital units use secondary text.
+- Added seven missing consultation and pagination messages in English and Urdu.
 
 ## 2026-12-23
 

@@ -216,6 +216,8 @@ class AppTheme {
       labelMedium: type('caption'),
       labelSmall: type('caption'),
     );
+    Color surfaceTone(double amount) =>
+        Color.lerp(c['surface'], c['surface-muted'], amount)!;
     final scheme = ColorScheme(
       brightness: brightness,
       primary: c['primary']!,
@@ -234,9 +236,9 @@ class AppTheme {
       onSurface: c['text-primary']!,
       onSurfaceVariant: c['text-secondary'],
       surfaceContainerLowest: c['surface'],
-      surfaceContainerLow: c['surface-muted'],
-      surfaceContainer: c['surface-muted'],
-      surfaceContainerHigh: c['surface-muted'],
+      surfaceContainerLow: surfaceTone(0.25),
+      surfaceContainer: surfaceTone(0.5),
+      surfaceContainerHigh: surfaceTone(0.75),
       surfaceContainerHighest: c['surface-muted'],
       outline: c['border'],
       outlineVariant: c['border'],
@@ -249,6 +251,8 @@ class AppTheme {
     final buttonShape = RoundedRectangleBorder(borderRadius: radius);
     const target = Size(DesignTokens.touchTarget, DesignTokens.touchTarget);
     return ThemeData(
+      materialTapTargetSize: MaterialTapTargetSize.padded,
+      visualDensity: VisualDensity.standard,
       colorScheme: scheme,
       fontFamily: family,
       textTheme: text,

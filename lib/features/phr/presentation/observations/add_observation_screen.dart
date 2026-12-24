@@ -137,11 +137,12 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
     );
     setState(() {
       _effectiveTime = combined;
-      _timeErrorMessage = RefinementValidation.measurementTime(
-        combined,
-        DateTime.now(),
-        null,
-      )
+      _timeErrorMessage =
+          RefinementValidation.measurementTime(
+            combined,
+            DateTime.now(),
+            null,
+          )
           ? null
           : localizedErrorCode(context, 'VITAL_MEASUREMENT_TIME_INVALID');
     });
@@ -333,14 +334,14 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
     final vitality = context.vitality;
     final latestAsync = ref.watch(latestVitalsProvider);
     final observationsAsync = ref.watch(observationsControllerProvider);
-    final latestMap = latestAsync.asData?.value ?? const <String, ObservationModel>{};
+    final latestMap =
+        latestAsync.asData?.value ?? const <String, ObservationModel>{};
     final fallbackItems =
         observationsAsync.asData?.value.items ?? const <ObservationModel>[];
     final isInitialLoading =
-        latestAsync.isLoading &&
-        latestMap.isEmpty &&
-        fallbackItems.isEmpty;
-    final loadError = latestAsync.hasError && latestMap.isEmpty && fallbackItems.isEmpty
+        latestAsync.isLoading && latestMap.isEmpty && fallbackItems.isEmpty;
+    final loadError =
+        latestAsync.hasError && latestMap.isEmpty && fallbackItems.isEmpty
         ? latestAsync.error
         : null;
 
@@ -404,8 +405,8 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
                   mainAxisSpacing: DesignTokens.space12,
                   mainAxisExtent:
                       Localizations.localeOf(context).languageCode == 'ur'
-                      ? 248
-                      : 216,
+                      ? 264
+                      : 232,
                 ),
                 itemCount: _vitalOrder.length,
                 itemBuilder: (context, index) {
@@ -483,13 +484,16 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
                                 ],
                               ),
                               const SizedBox(height: DesignTokens.space8),
-                              Text(
-                                title,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: textTheme.titleSmall?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  color: colorScheme.onSurface,
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: AlignmentDirectional.centerStart,
+                                child: Text(
+                                  title,
+                                  maxLines: 1,
+                                  style: textTheme.titleSmall?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                    color: colorScheme.onSurface,
+                                  ),
                                 ),
                               ),
                               Expanded(
@@ -512,13 +516,13 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
                               ),
                               const SizedBox(height: DesignTokens.space4),
                               SizedBox(
-                                height: 32,
+                                height: DesignTokens.touchTarget,
                                 child: TextButton(
                                   style: TextButton.styleFrom(
                                     padding: EdgeInsets.zero,
-                                    minimumSize: const Size(48, 32),
-                                    tapTargetSize:
-                                        MaterialTapTargetSize.shrinkWrap,
+                                    minimumSize: const Size.square(
+                                      DesignTokens.touchTarget,
+                                    ),
                                     alignment: AlignmentDirectional.centerStart,
                                   ),
                                   onPressed: () {

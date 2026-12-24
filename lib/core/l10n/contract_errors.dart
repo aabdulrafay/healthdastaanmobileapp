@@ -1,4 +1,4 @@
-// English and Urdu messages from backend development 818a6d8.
+// English and Urdu messages from the backend error catalogue.
 const contractErrorMessages = <String, (String, String)>{
   'BAD_REQUEST': (
     'Check your entries and try again.',
@@ -384,5 +384,33 @@ const contractErrorMessages = <String, (String, String)>{
   'PAYMENT_WEBHOOK_INVALID': (
     'The payment notification could not be verified.',
     'ادائیگی کی اطلاع کی تصدیق نہیں ہو سکی۔',
+  ),
+  'INSTANT_REQUEST_ALREADY_OPEN': (
+    'You already have an active instant consultation request. Please wait for a response or cancel it first.',
+    'آپ کی فوری مشاورت کی ایک درخواست پہلے سے فعال ہے۔ براہ کرم جواب کا انتظار کریں یا اسے منسوخ کریں۔',
+  ),
+  'PRACTITIONER_NOT_ONLINE': (
+    'This doctor is currently offline or busy. Please choose another available doctor.',
+    'یہ ڈاکٹر فی الحال آف لائن یا مصروف ہیں۔ براہ کرم کسی اور دستیاب ڈاکٹر کا انتخاب کریں۔',
+  ),
+  'REQUEST_EXPIRED': (
+    'This request has expired.',
+    'اس درخواست کی میعاد ختم ہو چکی ہے۔',
+  ),
+  'REQUEST_NOT_ACTIONABLE': (
+    'This request can no longer be modified.',
+    'اس درخواست میں مزید تبدیلی نہیں کی جا سکتی۔',
+  ),
+  'TIME_REQUEST_TOO_SOON': (
+    'Requested time must be at least 2 hours in the future.',
+    'درخواست کردہ وقت کم از کم 2 گھنٹے بعد کا ہونا چاہیے۔',
+  ),
+  'TIME_REQUEST_CONFLICT': (
+    'This time conflicts with an existing appointment or booked slot.',
+    'یہ وقت کسی موجودہ اپائنٹمنٹ یا بک شدہ سلاٹ سے متصادم ہے۔',
+  ),
+  'PAGINATION_LIMIT_EXCEEDED': (
+    'Page size cannot exceed 100 items.',
+    'ایک صفحے میں 100 سے زیادہ آئٹمز کی درخواست نہیں کی جا سکتی۔',
   ),
 };

@@ -12,6 +12,7 @@ import 'package:healthdastaan/core/network/error_mapper.dart';
 import 'package:healthdastaan/core/network/refinement_api.dart';
 import 'package:healthdastaan/core/utils/auth_validator.dart';
 import 'package:healthdastaan/core/utils/refinement_validation.dart';
+import 'package:healthdastaan/core/widgets/step_progress.dart';
 import 'package:healthdastaan/features/auth/application/auth_controller.dart';
 import 'package:healthdastaan/features/auth/domain/auth_state.dart';
 
@@ -24,6 +25,7 @@ class CompleteProfileScreen extends ConsumerStatefulWidget {
 }
 
 class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
+  int? _review;
   final _tracked = <String>{};
   final _formKey = GlobalKey<FormState>();
 
@@ -393,7 +395,7 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
       );
     }
 
-    final hasPatientFields = fields.any(
+    final hasPatientFields = _tracked.any(
       const {
         'full_name',
         'date_of_birth',
@@ -402,7 +404,7 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
         'national_id',
       }.contains,
     );
-    final hasPractitionerFields = fields.any(
+    final hasPractitionerFields = _tracked.any(
       const {
         'category',
         'registration_authority',
@@ -414,6 +416,39 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
       }.contains,
     );
 
+    final steps = <String, List<String>>{
+      if (hasPatientFields)
+        l10n.uxDetails: [
+          'full_name',
+          'date_of_birth',
+          'sex',
+          'nationality',
+          'national_id',
+        ],
+      if (_tracked.contains('verified_phone') ||
+          _tracked.contains('verified_email'))
+        l10n.uxVerify: ['verified_phone', 'verified_email'],
+      if (hasPractitionerFields)
+        l10n.uxPractice: [
+          'category',
+          'registration_authority',
+          'registration_number',
+          'qualification',
+          'specialization',
+          'practice_address',
+          'fee',
+        ],
+      if (_tracked.contains('credential_documents') &&
+          !auth.user.isPractitioner)
+        l10n.uxCredentials: ['credential_documents'],
+    };
+    final current = steps.keys.toList().indexWhere(
+      (title) => steps[title]!.any(fields.contains),
+    );
+    final index = (_review != null && _review! < current) ? _review! : current;
+    final active = index < 0 || index != current
+        ? null
+        : steps.keys.elementAt(current);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.c1CompleteProfile)),
       body: Form(
@@ -421,14 +456,16 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
         child: ListView(
           padding: const EdgeInsets.all(DesignTokens.space16),
           children: [
-            if (_tracked.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(bottom: DesignTokens.space12),
-                child: LinearProgressIndicator(
-                  value: (_tracked.length - fields.length) / _tracked.length,
-                  semanticsLabel: l10n.c1CompleteProfile,
+            if (index >= 0) StepProgress(index, steps.keys.toList()),
+            if (index >= 0 && index < current) ...[
+              const Icon(Icons.check_circle_outline_rounded),
+              FilledButton(
+                onPressed: () => setState(
+                  () => _review = index + 1 == current ? null : index + 1,
                 ),
+                child: Text(l10n.uxNext),
               ),
+            ],
             if (_statusMessage != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: DesignTokens.space12),
@@ -465,7 +502,7 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
                   ),
                 ),
               ),
-            if (hasPatientFields) ...[
+            if (active == l10n.uxDetails) ...[
               if (fields.contains('full_name'))
                 Padding(
                   padding: const EdgeInsets.only(bottom: DesignTokens.space12),
@@ -553,7 +590,7 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
               ),
               const SizedBox(height: DesignTokens.space16),
             ],
-            if (hasPractitionerFields) ...[
+            if (active == l10n.uxPractice) ...[
               if (fields.contains('category'))
                 Padding(
                   padding: const EdgeInsets.only(bottom: DesignTokens.space12),
@@ -618,7 +655,9 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
                   child: TextFormField(
                     controller: _feeCtrl,
                     keyboardType: TextInputType.number,
-                    decoration: InputDecoration(labelText: l10n.doctorDayFeeInput),
+                    decoration: InputDecoration(
+                      labelText: l10n.doctorDayFeeInput,
+                    ),
                   ),
                 ),
                 Padding(
@@ -626,18 +665,21 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
                   child: TextFormField(
                     controller: _nightFeeCtrl,
                     keyboardType: TextInputType.number,
-                    decoration: InputDecoration(labelText: l10n.doctorNightFeeInput),
+                    decoration: InputDecoration(
+                      labelText: l10n.doctorNightFeeInput,
+                    ),
                   ),
                 ),
               ],
               FilledButton(
-                onPressed:
-                    _saving ? null : () => _savePractitionerFields(fields),
+                onPressed: _saving
+                    ? null
+                    : () => _savePractitionerFields(fields),
                 child: Text(l10n.mobileSave),
               ),
               const SizedBox(height: DesignTokens.space16),
             ],
-            if (fields.contains('credential_documents') && !auth.user.isPractitioner)
+            if (active == l10n.uxCredentials)
               Card(
                 child: ListTile(
                   leading: const Icon(Icons.upload_file_rounded),
@@ -648,7 +690,7 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
                   ),
                 ),
               ),
-            if (fields.contains('verified_phone'))
+            if (active == l10n.uxVerify && fields.contains('verified_phone'))
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(DesignTokens.space12),
@@ -694,7 +736,7 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
                   ),
                 ),
               ),
-            if (fields.contains('verified_email'))
+            if (active == l10n.uxVerify && fields.contains('verified_email'))
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(DesignTokens.space12),
@@ -738,6 +780,13 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
                 ),
               ),
             const SizedBox(height: DesignTokens.space16),
+            if (index > 0)
+              TextButton(
+                onPressed: _saving
+                    ? null
+                    : () => setState(() => _review = index - 1),
+                child: Text(l10n.mobileBack),
+              ),
             OutlinedButton(
               onPressed: () {
                 ref.read(authRouterNotifierProvider).continueLater();

@@ -9,6 +9,124 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get uxRequired => 'Required';
+
+  @override
+  String get uxPractice => 'Practice details';
+
+  @override
+  String uxStep(Object step, Object total) {
+    return 'Step $step of $total';
+  }
+
+  @override
+  String get uxNext => 'Next';
+
+  @override
+  String get uxWhat => 'What caused the reaction?';
+
+  @override
+  String get uxMore => 'Details';
+
+  @override
+  String get uxWho => 'Who can access your records?';
+
+  @override
+  String get uxWhich => 'Records and access';
+
+  @override
+  String get uxWhen => 'Purpose and duration';
+
+  @override
+  String get uxVitals => 'Vitals and measurements';
+
+  @override
+  String get uxDiagnoses => 'Diagnoses';
+
+  @override
+  String get uxAllergies => 'Allergies';
+
+  @override
+  String get uxMedicines => 'Medicines';
+
+  @override
+  String get uxDocs => 'Documents';
+
+  @override
+  String uxDays(Object days) {
+    return '$days days';
+  }
+
+  @override
+  String get uxDetails => 'Your details';
+
+  @override
+  String get uxVerify => 'Verify contact';
+
+  @override
+  String get uxCredentials => 'Credentials';
+
+  @override
+  String get uxRequests => 'Requests';
+
+  @override
+  String get uxVisits => 'Visits';
+
+  @override
+  String get uxPatients => 'Patients';
+
+  @override
+  String get uxRecords => 'Records';
+
+  @override
+  String get uxWellness => 'Wellness';
+
+  @override
+  String get uxMyVisits => 'My Visits';
+
+  @override
+  String get uxVisitHint => 'View appointments';
+
+  @override
+  String get uxSchedule => 'Schedule';
+
+  @override
+  String get uxFees => 'Fees';
+
+  @override
+  String get uxConsents => 'Consents';
+
+  @override
+  String get uxOnline => 'Online';
+
+  @override
+  String get uxOffline => 'Offline';
+
+  @override
+  String get uxBusy => 'Busy';
+
+  @override
+  String get uxAudit => 'Access Audit Trail';
+
+  @override
+  String get uxEmergency => 'Emergency Contacts (ICE)';
+
+  @override
+  String get uxLanguage => 'Language';
+
+  @override
+  String get uxCurrentLanguage => 'English (LTR)';
+
+  @override
+  String get uxPatient => 'Switch to Patient mode';
+
+  @override
+  String get uxDoctor => 'Switch to Doctor mode';
+
+  @override
+  String get uxTagline => 'Precision Health & Proactive Vitality';
+
+  @override
   String get appTitle => 'HealthDastaan';
 
   @override

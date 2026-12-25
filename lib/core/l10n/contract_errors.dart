@@ -413,4 +413,12 @@ const contractErrorMessages = <String, (String, String)>{
     'Page size cannot exceed 100 items.',
     'ایک صفحے میں 100 سے زیادہ آئٹمز کی درخواست نہیں کی جا سکتی۔',
   ),
+  'INSUFFICIENT_SCOPE': (
+    'Your API client does not have the required scope for this action.',
+    'آپ کے API کلائنٹ کے پاس اس عمل کے لیے مطلوبہ اجازت (اسکوپ) موجود نہیں ہے۔',
+  ),
+  'FHIR_VALIDATION_ERROR': (
+    'The submitted FHIR resource is invalid or incomplete.',
+    'جمع کرایا گیا FHIR ریسورس درست نہیں یا نامکمل ہے۔',
+  ),
 };

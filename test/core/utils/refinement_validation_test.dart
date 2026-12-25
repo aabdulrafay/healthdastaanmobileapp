@@ -147,8 +147,8 @@ void main() {
     },
   );
 
-  test('all 104 published error codes provide English and Urdu', () {
-    expect(contractErrorMessages, hasLength(104));
+  test('all 106 published error codes provide English and Urdu', () {
+    expect(contractErrorMessages, hasLength(106));
     for (final (english, urdu) in contractErrorMessages.values) {
       expect(english.trim(), isNotEmpty);
       expect(urdu.trim(), isNotEmpty);

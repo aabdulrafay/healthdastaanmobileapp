@@ -377,6 +377,7 @@ void main() {
           findsOneWidget,
         );
         expect(find.text('Day • Rs 1,500'), findsOneWidget);
+        expect(find.textContaining('Care Clinic'), findsWidgets);
 
         await tester.tap(find.text('Cancel appointment'));
         await tester.pumpAndSettle();
@@ -528,6 +529,7 @@ void main() {
 
         // Only the started appointment shows Complete action; future one shows hint
         expect(find.text('Complete appointment'), findsOneWidget);
+        expect(find.textContaining('Care Clinic'), findsWidgets);
         expect(
           find.text('Completion unlocks at the scheduled start time.'),
           findsOneWidget,

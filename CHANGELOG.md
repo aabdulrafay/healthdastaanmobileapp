@@ -2,6 +2,12 @@
 
 # Mobile changelog
 
+## 2026-12-25
+
+### Added
+
+- Added `INSUFFICIENT_SCOPE` and `FHIR_VALIDATION_ERROR` English/Urdu error catalogue entries and verified clinic `organizationName` rendering on patient and doctor appointment screens (`appointments_widget_test.dart`).
+
 ## 2026-12-24
 
 ### Changed

@@ -131,7 +131,7 @@ void main() {
     await tester.enterText(find.byType(TextFormField), 'Test Patient');
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
-    expect(api.calls.single.$1, '/phr/me/profile');
+    expect(api.calls.single.$1, '/phr/me');
     expect(find.text('Step 2 of 2'), findsOneWidget);
     await tester.enterText(find.byType(TextFormField), 'draft@example.test');
     await tester.tap(find.text('Back'));

@@ -44,6 +44,7 @@ import 'package:healthdastaan/features/phr/presentation/contacts/emergency_conta
 import 'package:healthdastaan/features/phr/presentation/documents/document_viewer_screen.dart';
 import 'package:healthdastaan/features/phr/presentation/documents/documents_list_screen.dart';
 import 'package:healthdastaan/features/phr/presentation/documents/upload_document_screen.dart';
+import 'package:healthdastaan/features/phr/presentation/ice/emergency_ice_card_screen.dart';
 import 'package:healthdastaan/features/phr/presentation/medications/medications_list_screen.dart';
 import 'package:healthdastaan/features/phr/presentation/observations/add_observation_screen.dart';
 import 'package:healthdastaan/features/phr/presentation/observations/observations_list_screen.dart';
@@ -289,6 +290,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: 'phrContacts',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const EmergencyContactsScreen(),
+      ),
+      GoRoute(
+        path: '/phr/ice-card',
+        name: 'phrIceCard',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const EmergencyIceCardScreen(),
       ),
       GoRoute(
         path: '/shared/patients',

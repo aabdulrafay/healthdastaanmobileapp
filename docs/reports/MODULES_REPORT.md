@@ -1,9 +1,10 @@
 # Modules Report — `healthdastaanmobileapp`
 
-> **Status:** Current · **Last updated:** 2026-12-25 · **Branch:** `hassanzahid` · **Commit:** `c00ee7e`
+> **Status:** Current · **Last updated:** 2026-12-26 · **Branch:** `hassanzahid`
 
 ## Changes Since Last Report
 
+- **Final FYP-I Closure (`R1`, `R2`, `R6`):** Added calculated BMI tile (`ValueKey('vital-tile-bmi')` with `"Add height"`/`"Add weight"` prompt) on `AddObservationScreen`, offline-cached `EmergencyIceCardScreen` (`/phr/ice-card`) with section toggles and Home shortcut, `noShowAppointment` action on `DoctorAppointmentsScreen`, and synced `APPOINTMENT_NOT_ARRIVABLE`, `APPOINTMENT_NOT_NOSHOWABLE`, and `API_CLIENT_SUSPENDED` in `contract_errors.dart`.
 - **Clinic Names & Error Catalogue Sync (G3/G4):** Verified clinic `organizationName` rendering on patient and doctor appointment screens (`appointments_widget_test.dart`), and added `INSUFFICIENT_SCOPE` and `FHIR_VALIDATION_ERROR` English/Urdu error catalogue entries (`error_mapper_test.dart`).
 - **Phase 2 UX Refinement (`docs/ux/UX_RESULTS.md`):** Updated doctor 5-tab navigation (`Home`, `Requests`, `Visits`, `Patients`, `Profile`) with persistent online/offline app-bar switch across all doctor tabs, split allergy, consent, and incomplete-profile forms into stepped wizards with progress indicators, moved profile/drawer labels into English/Urdu `.arb` catalogues, enforced 48dp minimum touch targets, and aligned clinical cards and surface tokens.
 - **Pagination & Part A/B/C:** Added infinite scroll / pull-to-refresh (`paginated_list_footer_test.dart`), vital-sign tile grid (`add_observation_grid_test.dart`), day/night fees, instant consultations, time requests (`part_c_availability_requests_test.dart`), and doctor/patient mode switching (`doctor_mode_and_switch_test.dart`).

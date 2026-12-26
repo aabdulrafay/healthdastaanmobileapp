@@ -39,6 +39,7 @@ abstract class AppointmentsRemoteDataSource {
     required String appointmentId,
     String? notes,
   });
+  Future<AppointmentModel> noShowAppointment(String appointmentId);
   Future<List<AvailabilitySlotModel>> getMyDoctorSlots({
     DateTime? from,
     DateTime? to,
@@ -302,6 +303,18 @@ class AppointmentsRemoteDataSourceImpl implements AppointmentsRemoteDataSource {
           .whereType<Map<String, dynamic>>()
           .map(AppointmentModel.fromJson)
           .toList();
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDioException(e);
+    }
+  }
+
+  @override
+  Future<AppointmentModel> noShowAppointment(String appointmentId) async {
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(
+        '/appointments/$appointmentId/no-show',
+      );
+      return AppointmentModel.fromJson(_extractObject(response.data));
     } on DioException catch (e) {
       throw ErrorMapper.fromDioException(e);
     }

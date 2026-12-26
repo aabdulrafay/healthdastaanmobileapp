@@ -256,6 +256,43 @@ class _DoctorAppointmentsScreenState
                                 onPressed: () => _confirmComplete(appt),
                               ),
                             ],
+                            if (appt.status == 'booked' ||
+                                appt.status == 'arrived') ...[
+                              const SizedBox(height: DesignTokens.space8),
+                              AppButton(
+                                variant: AppButtonVariant.secondary,
+                                icon: Icons.person_off_outlined,
+                                label:
+                                    Localizations.localeOf(
+                                          ctx,
+                                        ).languageCode ==
+                                        'ur'
+                                    ? 'غیر حاضر'
+                                    : 'No-show',
+                                onPressed: () async {
+                                  await ref
+                                      .read(
+                                        doctorAppointmentsControllerProvider
+                                            .notifier,
+                                      )
+                                      .noShowAppointment(appt.id);
+                                  if (ctx.mounted) {
+                                    ScaffoldMessenger.of(ctx).showSnackBar(
+                                      SnackBar(
+                                        content: Text(
+                                          Localizations.localeOf(
+                                                    ctx,
+                                                  ).languageCode ==
+                                                  'ur'
+                                              ? 'غیر حاضری درج ہو گئی۔'
+                                              : 'Marked as no-show.',
+                                        ),
+                                      ),
+                                    );
+                                  }
+                                },
+                              ),
+                            ],
                             if (canCancel) ...[
                               const SizedBox(height: DesignTokens.space8),
                               AppButton(

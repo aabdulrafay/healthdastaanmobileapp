@@ -70,6 +70,14 @@ class MyPatientAppointmentsController
     await refresh();
     return updated;
   }
+
+  Future<AppointmentModel> noShowAppointment(String appointmentId) async {
+    final updated = await ref
+        .read(appointmentsRepositoryProvider)
+        .noShowAppointment(appointmentId);
+    await refresh();
+    return updated;
+  }
 }
 
 final myPatientAppointmentsControllerProvider =
@@ -148,6 +156,14 @@ class DoctorAppointmentsController
     final updated = await ref
         .read(appointmentsRepositoryProvider)
         .cancelAppointment(appointmentId: appointmentId, reason: reason);
+    await refresh();
+    return updated;
+  }
+
+  Future<AppointmentModel> noShowAppointment(String appointmentId) async {
+    final updated = await ref
+        .read(appointmentsRepositoryProvider)
+        .noShowAppointment(appointmentId);
     await refresh();
     return updated;
   }

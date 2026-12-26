@@ -400,6 +400,38 @@ class HomeTabScreen extends ConsumerWidget {
                 ),
               ],
             ),
+            // Emergency ICE Card Shortcut (FR-014)
+            if (authState is Authenticated && authState.user.isPatient) ...[
+              const SizedBox(height: DesignTokens.space20),
+              AppCard(
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(
+                    Icons.emergency_outlined,
+                    color: colorScheme.error,
+                    size: 28,
+                  ),
+                  title: Text(
+                    Localizations.localeOf(context).languageCode == 'ur'
+                        ? 'ہنگامی ICE کارڈ'
+                        : 'Emergency ICE Card',
+                    style: textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  subtitle: Text(
+                    Localizations.localeOf(context).languageCode == 'ur'
+                        ? 'بلڈ گروپ، الرجی، ادویات اور ہنگامی رابطے'
+                        : 'Blood group, allergies, medications & contacts',
+                    style: textTheme.bodySmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => context.push('/phr/ice-card'),
+                ),
+              ),
+            ],
             const SizedBox(height: DesignTokens.space24),
 
             // D. RECENT ACTIVITY: Max 2 Recent Vitals / Observations
@@ -457,6 +489,70 @@ class HomeTabScreen extends ConsumerWidget {
                 );
               },
             ),
+            // Emergency ICE Card Shortcut (FR-014)
+            if (authState is Authenticated && authState.user.isPatient) ...[
+              const SizedBox(height: DesignTokens.space20),
+              AppCard(
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(
+                    Icons.emergency_outlined,
+                    color: colorScheme.error,
+                    size: 28,
+                  ),
+                  title: Text(
+                    Localizations.localeOf(context).languageCode == 'ur'
+                        ? 'ہنگامی ICE کارڈ'
+                        : 'Emergency ICE Card',
+                    style: textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  subtitle: Text(
+                    Localizations.localeOf(context).languageCode == 'ur'
+                        ? 'بلڈ گروپ، الرجی، ادویات اور ہنگامی رابطے'
+                        : 'Blood group, allergies, medications & contacts',
+                    style: textTheme.bodySmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => context.push('/phr/ice-card'),
+                ),
+              ),
+            ],
+            // Emergency ICE Card Shortcut (FR-014)
+            if (authState is Authenticated && authState.user.isPatient) ...[
+              const SizedBox(height: DesignTokens.space20),
+              AppCard(
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(
+                    Icons.emergency_outlined,
+                    color: colorScheme.error,
+                    size: 28,
+                  ),
+                  title: Text(
+                    Localizations.localeOf(context).languageCode == 'ur'
+                        ? 'ہنگامی ICE کارڈ'
+                        : 'Emergency ICE Card',
+                    style: textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  subtitle: Text(
+                    Localizations.localeOf(context).languageCode == 'ur'
+                        ? 'بلڈ گروپ، الرجی، ادویات اور ہنگامی رابطے'
+                        : 'Blood group, allergies, medications & contacts',
+                    style: textTheme.bodySmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => context.push('/phr/ice-card'),
+                ),
+              ),
+            ],
             const SizedBox(height: DesignTokens.space24),
           ],
         ),

@@ -126,14 +126,22 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
           _nationalityCtrl.text.trim().isNotEmpty) {
         body['nationalityCode'] = _nationalityCtrl.text.trim().toUpperCase();
       }
-      if (fields.contains('national_id') &&
-          _nationalIdCtrl.text.trim().isNotEmpty) {
-        final cnic = RefinementValidation.cnic(_nationalIdCtrl.text.trim());
-        body['nationalId'] = cnic ?? _nationalIdCtrl.text.trim();
-      }
 
       if (body.isNotEmpty) {
-        await api.request('/phr/me/profile', method: 'PATCH', body: body);
+        await api.request('/phr/me', method: 'PATCH', body: body);
+      }
+      if (fields.contains('national_id') &&
+          _nationalIdCtrl.text.trim().isNotEmpty) {
+        final rawId = _nationalIdCtrl.text.trim();
+        final cnic = RefinementValidation.cnic(rawId);
+        await api.request(
+          '/phr/me/identifiers',
+          method: 'POST',
+          body: {
+            'idType': cnic != null ? 'cnic' : 'passport',
+            'value': cnic ?? rawId,
+          },
+        );
       }
       await ref.read(authControllerProvider.notifier).refreshProfile();
       if (!mounted) return;

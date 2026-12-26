@@ -857,12 +857,14 @@ class _StepIndicator extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 6),
-        Text(
-          title,
-          style: TextStyle(
-            fontSize: DesignTokens.captionSize,
-            color: color,
-            fontWeight: isCurrent ? FontWeight.w800 : FontWeight.w500,
+        Flexible(
+          child: Text(
+            title,
+            style: TextStyle(
+              fontSize: DesignTokens.captionSize,
+              color: color,
+              fontWeight: isCurrent ? FontWeight.w800 : FontWeight.w500,
+            ),
           ),
         ),
       ],

@@ -89,6 +89,10 @@ class AppointmentsRepositoryImpl implements AppointmentsRepository {
   ) => _remote.createDoctorSlots(slots);
 
   @override
+  Future<AppointmentModel> noShowAppointment(String appointmentId) =>
+      _remote.noShowAppointment(appointmentId);
+
+  @override
   Future<void> deleteDoctorSlot(String slotId) =>
       _remote.deleteDoctorSlot(slotId);
 

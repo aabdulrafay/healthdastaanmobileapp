@@ -75,43 +75,46 @@ class _AiAssistantPreviewScreenState extends State<AiAssistantPreviewScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            Semantics(
-              liveRegion: true,
-              label: _bannerText(context),
-              child: Container(
-                width: double.infinity,
-                margin: const EdgeInsets.all(DesignTokens.space16),
-                padding: const EdgeInsets.all(DesignTokens.space12),
-                decoration: BoxDecoration(
-                  color: colorScheme.secondaryContainer,
-                  borderRadius: BorderRadius.circular(
-                    DesignTokens.radiusMedium,
-                  ),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(
-                      Icons.info_outline_rounded,
-                      color: colorScheme.onSecondaryContainer,
-                    ),
-                    const SizedBox(width: DesignTokens.space8),
-                    Expanded(
-                      child: Text(
-                        _bannerText(context),
-                        style: textTheme.bodySmall?.copyWith(
-                          color: colorScheme.onSecondaryContainer,
-                          fontWeight: FontWeight.w600,
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.only(bottom: DesignTokens.space12),
+                children: [
+                  Semantics(
+                    liveRegion: true,
+                    label: _bannerText(context),
+                    child: Container(
+                      width: double.infinity,
+                      margin: const EdgeInsets.all(DesignTokens.space16),
+                      padding: const EdgeInsets.all(DesignTokens.space12),
+                      decoration: BoxDecoration(
+                        color: colorScheme.secondaryContainer,
+                        borderRadius: BorderRadius.circular(
+                          DesignTokens.radiusMedium,
                         ),
                       ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(
+                            Icons.info_outline_rounded,
+                            color: colorScheme.onSecondaryContainer,
+                          ),
+                          const SizedBox(width: DesignTokens.space8),
+                          Expanded(
+                            child: Text(
+                              _bannerText(context),
+                              style: textTheme.bodySmall?.copyWith(
+                                color: colorScheme.onSecondaryContainer,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ],
-                ),
-              ),
-            ),
-            Expanded(
-              child: _messages.isEmpty
-                  ? Padding(
+                  ),
+                  if (_messages.isEmpty)
+                    Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: DesignTokens.space16,
                       ),
@@ -122,44 +125,49 @@ class _AiAssistantPreviewScreenState extends State<AiAssistantPreviewScreen> {
                         ),
                       ),
                     )
-                  : ListView.separated(
+                  else
+                    Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: DesignTokens.space16,
                       ),
-                      itemCount: _messages.length,
-                      separatorBuilder: (_, _) =>
-                          const SizedBox(height: DesignTokens.space8),
-                      itemBuilder: (context, index) {
-                        final msg = _messages[index];
-                        return Align(
-                          alignment: msg.isUser
-                              ? AlignmentDirectional.centerEnd
-                              : AlignmentDirectional.centerStart,
-                          child: Container(
-                            constraints: const BoxConstraints(maxWidth: 320),
-                            padding: const EdgeInsets.all(
-                              DesignTokens.space12,
-                            ),
-                            decoration: BoxDecoration(
-                              color: msg.isUser
-                                  ? vitality.brandPrimary
-                                  : colorScheme.surfaceContainerHigh,
-                              borderRadius: BorderRadius.circular(
-                                DesignTokens.radiusMedium,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (var i = 0; i < _messages.length; i++) ...[
+                            if (i > 0) const SizedBox(height: DesignTokens.space8),
+                            Align(
+                              alignment: _messages[i].isUser
+                                  ? AlignmentDirectional.centerEnd
+                                  : AlignmentDirectional.centerStart,
+                              child: Container(
+                                constraints: const BoxConstraints(maxWidth: 320),
+                                padding: const EdgeInsets.all(
+                                  DesignTokens.space12,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: _messages[i].isUser
+                                      ? vitality.brandPrimary
+                                      : colorScheme.surfaceContainerHigh,
+                                  borderRadius: BorderRadius.circular(
+                                    DesignTokens.radiusMedium,
+                                  ),
+                                ),
+                                child: Text(
+                                  _messages[i].text,
+                                  style: textTheme.bodyMedium?.copyWith(
+                                    color: _messages[i].isUser
+                                        ? colorScheme.onPrimary
+                                        : colorScheme.onSurface,
+                                  ),
+                                ),
                               ),
                             ),
-                            child: Text(
-                              msg.text,
-                              style: textTheme.bodyMedium?.copyWith(
-                                color: msg.isUser
-                                    ? colorScheme.onPrimary
-                                    : colorScheme.onSurface,
-                              ),
-                            ),
-                          ),
-                        );
-                      },
+                          ],
+                        ],
+                      ),
                     ),
+                ],
+              ),
             ),
             Padding(
               padding: const EdgeInsets.all(DesignTokens.space16),

@@ -1,6 +1,12 @@
-> Status: Current | Last updated: 2026-12-24
+> Status: Current | Last updated: 2026-12-26
 
 # Mobile changelog
+
+## 2026-12-26
+
+### Fixed
+
+- Fixed `RenderFlex` overflows on `RegisterScreen` step indicators (`360px` Urdu + `2.0x` text scale), `AddObservationScreen` card headers, and `AiAssistantPreviewScreen` with open keyboard; added `test/ui_audit_matrix_test.dart`, `docs/qa/UI_AUDIT_RESULTS.md`, and `docs/qa/USABILITY_REPORT.md`.
 
 ## 2026-12-25
 

@@ -702,19 +702,27 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
                     Icon(_vitalIcon(selectedKey), color: vitality.brandCyan),
                     const SizedBox(width: DesignTokens.space12),
                     Expanded(
-                      child: Text(
-                        _vitalLabel(context, selectedKey),
-                        style: textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
+                      child: Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: DesignTokens.space8,
+                        runSpacing: DesignTokens.space4,
+                        children: [
+                          Text(
+                            _vitalLabel(context, selectedKey),
+                            style: textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () => setState(() {
+                              _errorMessage = null;
+                              _selectedVitalType = null;
+                            }),
+                            child: Text(l10n.mobileChangeVital),
+                          ),
+                        ],
                       ),
-                    ),
-                    TextButton(
-                      onPressed: () => setState(() {
-                        _errorMessage = null;
-                        _selectedVitalType = null;
-                      }),
-                      child: Text(l10n.mobileChangeVital),
                     ),
                   ],
                 ),
@@ -745,14 +753,16 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          context.l10n.mobileMeasurementInput,
-                          style: textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
+                        Expanded(
+                          child: Text(
+                            context.l10n.mobileMeasurementInput,
+                            style: textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
+                        const SizedBox(width: DesignTokens.space8),
                         ClinicalStatusChip(
                           label: spec['unit']!,
                           type: ClinicalChipType.normal,

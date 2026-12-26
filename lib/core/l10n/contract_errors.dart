@@ -421,4 +421,16 @@ const contractErrorMessages = <String, (String, String)>{
     'The submitted FHIR resource is invalid or incomplete.',
     'جمع کرایا گیا FHIR ریسورس درست نہیں یا نامکمل ہے۔',
   ),
+  'APPOINTMENT_NOT_ARRIVABLE': (
+    'This appointment cannot be marked as arrived.',
+    'اس اپائنٹمنٹ کو آمد کے طور پر نشان زد نہیں کیا جا سکتا۔',
+  ),
+  'APPOINTMENT_NOT_NOSHOWABLE': (
+    'This appointment cannot be marked as no-show.',
+    'اس اپائنٹمنٹ کو غیر حاضری کے طور پر نشان زد نہیں کیا جا سکتا۔',
+  ),
+  'API_CLIENT_SUSPENDED': (
+    'This API client has been suspended by the platform.',
+    'یہ API کلائنٹ پلیٹ فارم کی جانب سے معطل کر دیا گیا ہے۔',
+  ),
 };

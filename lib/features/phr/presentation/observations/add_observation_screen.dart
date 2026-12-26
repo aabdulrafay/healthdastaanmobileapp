@@ -327,6 +327,115 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
     return '';
   }
 
+  Widget _buildBmiSummaryCard(
+    BuildContext context,
+    Map<String, ObservationModel> latestMap,
+    List<ObservationModel> fallbackItems,
+  ) {
+    final isUr = Localizations.localeOf(context).languageCode == 'ur';
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+    final weightObs = latestMap['29463-7'] ?? _latestForVital(fallbackItems, '29463-7');
+    final heightObs = latestMap['8302-2'] ?? _latestForVital(fallbackItems, '8302-2');
+    final weightKg = weightObs?.valueNumeric;
+    final heightCm = heightObs?.valueNumeric;
+
+    double? bmi;
+    var category = '';
+    if (weightKg != null && weightKg > 0 && heightCm != null && heightCm > 0) {
+      final heightM = heightCm / 100.0;
+      bmi = weightKg / (heightM * heightM);
+      if (bmi < 18.5) {
+        category = isUr ? 'کم وزن' : 'Underweight';
+      } else if (bmi < 25) {
+        category = isUr ? 'نارمل' : 'Normal';
+      } else if (bmi < 30) {
+        category = isUr ? 'زیادہ وزن' : 'Overweight';
+      } else {
+        category = isUr ? 'موٹاپا' : 'Obese';
+      }
+    }
+
+    return Semantics(
+      label: isUr ? 'باڈی ماس انڈیکس (BMI)' : 'Body Mass Index (BMI)',
+      child: Card(
+        key: const ValueKey('vital-tile-bmi'),
+        elevation: 0,
+        margin: EdgeInsets.zero,
+        color: colorScheme.surfaceContainerLow,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(DesignTokens.radiusLarge),
+          side: BorderSide(color: colorScheme.outlineVariant),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(DesignTokens.space12),
+          child: Row(
+            children: [
+              Icon(
+                Icons.calculate_outlined,
+                color: context.vitality.brandCyan,
+                size: 24,
+              ),
+              const SizedBox(width: DesignTokens.space12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      isUr ? 'BMI (خودکار حساب)' : 'BMI (Calculated)',
+                      style: textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: DesignTokens.space4),
+                    if (bmi != null)
+                      Text(
+                        '${bmi.toStringAsFixed(1)} kg/m² · $category',
+                        style: textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      )
+                    else if (heightCm == null)
+                      Text(
+                        isUr ? 'قد شامل کریں' : 'Add height',
+                        style: textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      )
+                    else
+                      Text(
+                        isUr ? 'وزن شامل کریں' : 'Add weight',
+                        style: textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              if (bmi == null)
+                TextButton(
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size.square(DesignTokens.touchTarget),
+                  ),
+                  onPressed: () {
+                    setState(() {
+                      _errorMessage = null;
+                      _selectedVitalType = heightCm == null ? 'height' : 'weight';
+                    });
+                  },
+                  child: Text(
+                    heightCm == null
+                        ? (isUr ? 'قد شامل کریں' : 'Add height')
+                        : (isUr ? 'وزن شامل کریں' : 'Add weight'),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildVitalGrid(BuildContext context) {
     final l10n = context.l10n;
     final textTheme = Theme.of(context).textTheme;
@@ -395,6 +504,8 @@ class _AddObservationScreenState extends ConsumerState<AddObservationScreen> {
                   ),
                 ),
               ],
+              const SizedBox(height: DesignTokens.space12),
+              _buildBmiSummaryCard(context, latestMap, fallbackItems),
               const SizedBox(height: DesignTokens.space12),
               GridView.builder(
                 shrinkWrap: true,

@@ -41,6 +41,8 @@ abstract class AppointmentsRepository {
     String? notes,
   });
 
+  Future<AppointmentModel> noShowAppointment(String appointmentId);
+
   Future<List<AvailabilitySlotModel>> getMyDoctorSlots({
     DateTime? from,
     DateTime? to,
